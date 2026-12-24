@@ -21,7 +21,7 @@ ColumnLayout {
             const d = new Date(Date.now() - i * 86400000);
             const key = Qt.formatDate(d, "yyyy-MM-dd");
             const apps = ScreenTime.days[key] || {};
-            out.push({ day: Qt.formatDate(d, "ddd"), key: key, total: Object.values(apps).reduce((a, b) => a + b, 0) });
+            out.push({ day: Tr.date(d, "ddd"), key: key, total: Object.values(apps).reduce((a, b) => a + b, 0) });
         }
         return out;
     }

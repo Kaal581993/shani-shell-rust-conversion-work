@@ -273,7 +273,7 @@ PanelWindow {
                     font.weight: Font.DemiBold
                 }
                 Text {
-                    text: Qt.formatDate(clock.date, "dddd d MMMM")
+                    text: Tr.date(clock.date, "dddd d MMMM")
                     color: Theme.dim
                     font.pixelSize: Theme.type("heading")
                 }

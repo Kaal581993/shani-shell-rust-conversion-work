@@ -33,7 +33,7 @@ Rectangle {
     Accessible.role: interactive ? Accessible.Button : Accessible.StaticText
     Accessible.ignored: label === ""     // the blanks before the 1st
     Accessible.name: isWeek ? Tr.t("Week %1").arg(label)
-                   : (date ? Qt.formatDate(date, "dddd d MMMM yyyy") : label)
+                   : (date ? Tr.date(date, "dddd d MMMM yyyy") : label)
                      + (isToday ? " (" + Tr.t("today") + ")" : "")
     Accessible.onPressAction: if (interactive) activated()
 

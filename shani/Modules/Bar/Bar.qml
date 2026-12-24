@@ -983,7 +983,7 @@ Variants {
                 // the clock: a chip like the others (it had no width of its own and drew nothing)
                 Chip {
                     pill: true
-                    name: Qt.formatDateTime(clock.date, Settings.data.use24h ? "HH:mm, dddd d MMMM" : "h:mm AP, dddd d MMMM")
+                    name: Tr.date(clock.date, Settings.data.use24h ? "HH:mm, dddd d MMMM" : "h:mm AP, dddd d MMMM")
                           + (Updates.attention ? ", " + Tr.t("updates waiting") : "") + ", " + Tr.t("calendar and notes")
                     active: Ui.controlCenter && Ui.expanded === ""
                     hint: Tr.t("Calendar, notes and notifications")
@@ -1010,7 +1010,7 @@ Variants {
                     }
                     Text {
                         visible: !bar.narrow && Settings.data.barDate
-                        text: Qt.formatDateTime(clock.date, "ddd d MMM")
+                        text: Tr.date(clock.date, "ddd d MMM")
                         font.features: { "tnum": 1 }
                         color: Theme.dim
                         font.family: Theme.font

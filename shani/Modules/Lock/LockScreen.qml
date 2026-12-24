@@ -251,7 +251,7 @@ Scope {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatDate(clock.date, "dddd, d MMMM")
+                    text: Tr.date(clock.date, "dddd, d MMMM")
                     visible: Settings.data.lockScreenDate
                     color: Theme.dim
                     font.family: Theme.font

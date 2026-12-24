@@ -93,7 +93,7 @@ Singleton {
                     return;
                 }
                 root.size = f[0] === "directory" ? -1 : Number(f[1]);
-                root.modified = Qt.formatDateTime(new Date(Number(f[2]) * 1000), "d MMM yyyy, hh:mm");
+                root.modified = Tr.date(new Date(Number(f[2]) * 1000), "d MMM yyyy, hh:mm");
                 let k = root.kindOf(root.path, f[0] === "directory");
                 if (k === "maybe-text")
                     k = Number(f[1]) < 2000000 ? "text" : "other";

@@ -42,7 +42,7 @@ ColumnLayout {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: Qt.formatDateTime(sidebarClock.date, "dddd, d MMMM")
+                text: Tr.date(sidebarClock.date, "dddd, d MMMM")
                       + (Power.hasBattery ? "  ·  " + Math.round(Power.percent * 100) + "%" + (Power.timeLeft ? " · " + Power.timeLeft : "") : "")
                 font.features: { "tnum": 1 }
                 color: Theme.dim

@@ -148,7 +148,7 @@ ColumnLayout {
             Layout.fillWidth: true
             icon: "preferences-system-notifications"
             title: modelData.summary
-            subtitle: modelData.app + " · " + Qt.formatDateTime(new Date(modelData.time), Settings.data.use24h ? "ddd HH:mm" : "ddd h:mm AP")
+            subtitle: modelData.app + " · " + Tr.date(new Date(modelData.time), Settings.data.use24h ? "ddd HH:mm" : "ddd h:mm AP")
                 + (modelData.body ? " - " + modelData.body : "")
             // a tap forgets this row; say so to a screen reader, not just in the Hint
             Accessible.description: subtitle + ". " + Tr.t("Click to clear it")

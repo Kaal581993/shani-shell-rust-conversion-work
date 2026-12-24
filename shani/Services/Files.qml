@@ -1996,8 +1996,8 @@ Singleton {
         if (sameDay)
             return Qt.formatTime(d, "HH:mm");
         if (d.getFullYear() === now.getFullYear())
-            return Qt.formatDate(d, "d MMM");
-        return Qt.formatDate(d, "d MMM yyyy");
+            return Tr.date(d, "d MMM");
+        return Tr.date(d, "d MMM yyyy");
     }
 
     // the icon a file gets: its kind, not its name

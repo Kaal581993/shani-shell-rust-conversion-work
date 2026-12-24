@@ -145,6 +145,6 @@ Singleton {
         const d = new Date(t.due * 1000), today = new Date();
         const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
         const hm = d.getHours() || d.getMinutes() ? " " + Qt.formatTime(d, Settings.data.use24h ? "HH:mm" : "h:mm AP") : "";
-        return (days === 0 ? Tr.t("Today") : days === 1 ? Tr.t("Tomorrow") : days === -1 ? Tr.t("Yesterday") : days < 0 ? Tr.t("%1 days late").arg(-days) : Qt.formatDate(d, "ddd d MMM")) + hm;
+        return (days === 0 ? Tr.t("Today") : days === 1 ? Tr.t("Tomorrow") : days === -1 ? Tr.t("Yesterday") : days < 0 ? Tr.t("%1 days late").arg(-days) : Tr.date(d, "ddd d MMM")) + hm;
     }
 }

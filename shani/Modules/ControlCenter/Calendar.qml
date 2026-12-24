@@ -20,7 +20,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: Qt.formatDate(root.month, "MMMM yyyy")
+            text: Tr.date(root.month, "MMMM yyyy")
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")

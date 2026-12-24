@@ -853,7 +853,7 @@ AppWindow {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: [krow.modelData.secret ? Tr.t("yours") : Tr.t("someone else's"), krow.modelData.id,
-                               krow.modelData.expires ? Tr.t("until %1", Qt.formatDate(new Date(krow.modelData.expires * 1000), "d MMM yyyy")) : Tr.t("no end date")].join("  ·  ")
+                               krow.modelData.expires ? Tr.t("until %1", Tr.date(new Date(krow.modelData.expires * 1000), "d MMM yyyy")) : Tr.t("no end date")].join("  ·  ")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
                     }
                 }
@@ -985,7 +985,7 @@ AppWindow {
                         elide: Text.ElideRight
                         text: (prow.modelData.rp_id ? prow.modelData.rp_id + "  ·  " : "")
                             + (prow.modelData.source === "shell" ? Tr.t("Shell-created") : Tr.t("Browser reference"))
-                            + (prow.modelData.created ? "  ·  " + Qt.formatDate(new Date(prow.modelData.created * 1000), "d MMM yyyy") : "")
+                            + (prow.modelData.created ? "  ·  " + Tr.date(new Date(prow.modelData.created * 1000), "d MMM yyyy") : "")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                     }
                     Text {

@@ -114,7 +114,7 @@ Singleton {
         if (parts.length !== 3) return "";
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         if (isNaN(d.getTime())) return "";
-        return Qt.formatDate(d, "d MMM");
+        return Tr.date(d, "d MMM");
     }
     // 355 -> "5 h 55 min"; short enough for a tile
     function duration(minutes) {

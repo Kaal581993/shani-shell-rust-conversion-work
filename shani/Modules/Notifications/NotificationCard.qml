@@ -78,7 +78,7 @@ Glass {
         if (!t)
             return "";
         const m = Math.floor((now - t) / 60000);
-        return m < 1 ? "now" : m < 60 ? m + " min" : m < 24 * 60 ? Math.floor(m / 60) + " h" : Qt.formatDateTime(new Date(t), "d MMM");
+        return m < 1 ? "now" : m < 60 ? m + " min" : m < 24 * 60 ? Math.floor(m / 60) + " h" : Tr.date(new Date(t), "d MMM");
     }
 
     // a popup slides in from the edge it lives on

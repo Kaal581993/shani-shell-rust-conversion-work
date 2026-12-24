@@ -118,8 +118,26 @@ def test_the_key_is_translated_to_something(lang, key):
 
 
 # a language starts with the login screen (the first words anyone reads, in the
-# machine's language); the desktop's catalogs then cover a real share of it
+# machine's language) and the surfaces open all day - the bar, Quick Settings,
+# the lock screen, notifications, the dock, the OSD and the island; the
+# desktop's catalogs then cover a real share of the rest
 LOGIN_ONLY = ("de", "es", "fr")
+CORE = ("Bar", "ControlCenter", "Lock", "Notifications", "Dock", "Osd", "Island")
+
+
+def _core_strings():
+    import re
+    out = set()
+    for mod in CORE:
+        for f in (ROOT / "shani/Modules" / mod).glob("*.qml"):
+            out |= set(re.findall(r'Tr\.[tn]\("((?:[^"\\]|\\.)*)"', f.read_text()))
+    return out
+
+
+@pytest.mark.parametrize("lang", LOGIN_ONLY)
+def test_a_started_catalog_covers_the_surfaces_open_all_day(lang):
+    missing = sorted(_core_strings() - set(catalog(lang)))
+    assert not missing, f"{lang} lacks {len(missing)} of the bar, Quick Settings and the rest: {missing[:10]}"
 
 
 def _login_strings():

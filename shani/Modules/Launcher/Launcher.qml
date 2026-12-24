@@ -293,7 +293,7 @@ PanelWindow {
         if (key === todayKey) return Tr.t("Today");
         if (key === yesterdayKey) return Tr.t("Yesterday");
         const p = key.split("-").map(Number);
-        return Qt.formatDate(new Date(p[0], p[1] - 1, p[2]), "d MMM");
+        return Tr.date(new Date(p[0], p[1] - 1, p[2]), "d MMM");
     }
     // Undated entries keep one flat "Recent files" group: nothing is dropped,
     // and no day is guessed for them. That is also the whole fallback when a
@@ -581,7 +581,7 @@ PanelWindow {
                     kind: "event",
                     icon: "x-office-calendar",
                     title: e.title || Tr.t("Untitled event"),
-                    subtitle: e.start ? Qt.formatDateTime(new Date(e.start * 1000), Settings.data.use24h ? "ddd HH:mm" : "ddd h:mm AP") : "",
+                    subtitle: e.start ? Tr.date(new Date(e.start * 1000), Settings.data.use24h ? "ddd HH:mm" : "ddd h:mm AP") : "",
                     run: () => { Ui.closeAll(); Ui.calendar = true; },
                 })) });
             }

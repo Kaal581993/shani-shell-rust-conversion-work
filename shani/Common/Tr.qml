@@ -36,19 +36,21 @@ Singleton {
         printErrors: false
         onLoaded: { const m = /^LANG=(\S+)/m.exec(text()); root.system = m ? m[1] : ""; }
     }
+    // "C", "C.UTF-8", "POSIX": no language at all (it read "c." from C.UTF-8)
+    function named(v) { return !!v && !/^(C|POSIX)([._@]|$)/.test(v); }
     readonly property string lang: {
         const forced = Quickshell.env("SHANI_SHELL_LANG");
         if (forced)
             return forced.slice(0, 2).toLowerCase();
-        if (root.chosen && root.chosen !== "C" && root.chosen !== "POSIX")
+        if (root.named(root.chosen))
             return root.chosen.slice(0, 2).toLowerCase();
         for (const v of ["LC_ALL", "LC_MESSAGES", "LANG"]) {
             const x = Quickshell.env(v);
-            if (x && x !== "C" && x !== "POSIX")
+            if (root.named(x))
                 return x.slice(0, 2).toLowerCase();
         }
         // the machine's language (the login screen: greetd gives its account no LANG)
-        if (root.system && root.system !== "C" && root.system !== "POSIX")
+        if (root.named(root.system))
             return root.system.slice(0, 2).toLowerCase();
         return "en";
     }
@@ -77,6 +79,9 @@ Singleton {
         args.forEach((a, i) => out = out.replace("%" + (i + 1), a));
         return out;
     }
+    // a date with day and month names in the shell's language (Qt.formatDateTime
+    // names them in the process's locale, which a live language change leaves be)
+    function date(d, format) { return Qt.locale(root.lang).toString(d, format); }
     // marks text kept as a value and translated where it is shown (tools/i18n.py lists it)
     function n(s) { return s; }
     property bool loaded: false         // both files read: only then is a miss a real one

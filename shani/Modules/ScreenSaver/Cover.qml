@@ -93,7 +93,7 @@ Variants {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(clock.date, "dddd, d MMMM")
+                    text: Tr.date(clock.date, "dddd, d MMMM")
                     color: Qt.rgba(1, 1, 1, 0.75)
                     font.family: Theme.font
                     font.pixelSize: Theme.px(22) * Theme.fontScale

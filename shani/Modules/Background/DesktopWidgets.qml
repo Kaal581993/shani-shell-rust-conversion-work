@@ -131,7 +131,7 @@ Variants {
                         Text {
                             width: parent.width
                             horizontalAlignment: scr.phone ? Text.AlignHCenter : Text.AlignLeft
-                            text: Qt.formatDate(deskClock.date, "dddd d MMMM")
+                            text: Tr.date(deskClock.date, "dddd d MMMM")
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")

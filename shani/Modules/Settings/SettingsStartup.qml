@@ -32,7 +32,7 @@ ColumnLayout {
 
     function when(iso) {
         const d = new Date(iso);
-        return isNaN(d.getTime()) ? "" : Qt.formatDateTime(d, "dd MMM yyyy hh:mm");
+        return isNaN(d.getTime()) ? "" : Tr.date(d, "dd MMM yyyy hh:mm");
     }
     function saveSession() {
         if (Sessions.saveCurrent(sessionName.text)) {

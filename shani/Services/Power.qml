@@ -131,10 +131,12 @@ Singleton {
         if (!s || s <= 0)
             return "";
         const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-        return (h > 0 ? h + " h " : "") + m + " min" + (charging ? " to full" : " left");
+        if (charging)
+            return h > 0 ? Tr.t("%1 h %2 min to full", h, m) : Tr.t("%1 min to full", m);
+        return h > 0 ? Tr.t("%1 h %2 min left", h, m) : Tr.t("%1 min left", m);
     }
-    readonly property string profileName: profile === PowerProfile.PowerSaver ? "Power saver"
-        : profile === PowerProfile.Performance ? "Performance" : "Balanced"
+    readonly property string profileName: profile === PowerProfile.PowerSaver ? Tr.n("Power saver")
+        : profile === PowerProfile.Performance ? Tr.n("Performance") : Tr.n("Balanced")     // shown through Tr.t
     readonly property string profileIcon: profile === PowerProfile.PowerSaver ? "power-profile-power-saver"
         : profile === PowerProfile.Performance ? "power-profile-performance" : "power-profile-balanced"
 

@@ -651,7 +651,7 @@ AppWindow {
                     if (sp < 0)
                         continue;
                     const size = parseFloat(rest.substring(0, sp));
-                    out.push({ path: rest.substring(sp + 1), time: t, size: size, month: Qt.formatDate(new Date(t * 1000), "MMMM yyyy") });
+                    out.push({ path: rest.substring(sp + 1), time: t, size: size, month: Tr.date(new Date(t * 1000), "MMMM yyyy") });
                 }
                 win.photos = out;
                 win.scanning = false;

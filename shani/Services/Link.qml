@@ -162,7 +162,7 @@ Singleton {
         const d = new Date(secs * 1000);
         if (isNaN(d.getTime())) return "";
         if (d.toDateString() === new Date().toDateString()) return Qt.formatTime(d, Settings.data.use24h ? "HH:mm" : "h:mm AP");
-        return Qt.formatDate(d, "d MMM");
+        return Tr.date(d, "d MMM");
     }
 
     // 95 -> "1:35": how long a call lasted

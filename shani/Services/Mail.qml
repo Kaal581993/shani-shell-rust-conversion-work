@@ -39,7 +39,7 @@ Singleton {
         const d = new Date(value);
         if (isNaN(d.getTime())) return String(value).slice(0, 16);
         if (d.toDateString() === new Date().toDateString()) return Qt.formatTime(d, "HH:mm");
-        return Qt.formatDate(d, "d MMM");
+        return Tr.date(d, "d MMM");
     }
 
     function state() { run("state", []) }

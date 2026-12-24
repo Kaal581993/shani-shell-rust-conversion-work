@@ -212,7 +212,7 @@ def test_shipping_js_matches_the_rules(counts, exp_r, exp_h, exp_dots, exp_over)
         const Agenda = { events: %s };
         const month = new Date(2026, 10, 1);
         const cellDotCap = 3;
-        const Tr = { t: s => s };
+        const Tr = { t: s => s, date: () => "DATE" };
         const Qt = { formatDate: () => "DATE" };
         %s
         process.stdout.write(JSON.stringify({

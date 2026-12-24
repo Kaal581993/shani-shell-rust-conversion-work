@@ -223,7 +223,7 @@ Singleton {
     function when(e) {
         const s = new Date(e.start * 1000), now = new Date();
         const day = s.toDateString() === now.toDateString() ? "Today"
-            : s.toDateString() === new Date(now.getTime() + 86400000).toDateString() ? "Tomorrow" : Qt.formatDate(s, "ddd d MMM");
+            : s.toDateString() === new Date(now.getTime() + 86400000).toDateString() ? "Tomorrow" : Tr.date(s, "ddd d MMM");
         return day + (e.allDay ? "" : " · " + Qt.formatTime(s, "HH:mm"));
     }
 

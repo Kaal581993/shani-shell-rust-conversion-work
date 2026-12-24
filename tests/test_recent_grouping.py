@@ -82,7 +82,7 @@ def test_the_view_groups_by_day_without_inventing_attribution():
     assert "function groupRecent(entries, perGroup)" in q
     assert 'Tr.t("Today")' in q
     assert 'Tr.t("Yesterday")' in q
-    assert 'Qt.formatDate(new Date(p[0], p[1] - 1, p[2]), "d MMM")' in q
+    assert 'Tr.date(new Date(p[0], p[1] - 1, p[2]), "d MMM")' in q
     # undated entries land in one flat fallback group, not a fabricated day
     assert 'other = { key: "", label: Tr.t("Recent files"), items: [] }' in q
     assert "groups.concat(other ? [other] : [])" in q

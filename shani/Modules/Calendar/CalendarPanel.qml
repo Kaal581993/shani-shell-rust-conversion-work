@@ -141,7 +141,7 @@ AppWindow {
     function cellOverflow(day) { return Math.max(0, cellReminders(day).length - cellDotCap); }
     function cellA11yName(day) {
         if (day <= 0) return "";
-        let s = Qt.formatDate(new Date(month.getFullYear(), month.getMonth(), day), "dddd d MMMM yyyy");
+        let s = Tr.date(new Date(month.getFullYear(), month.getMonth(), day), "dddd d MMMM yyyy");
         const r = cellReminders(day).length, h = cellHolidays(day).length;
         if (r || h) s += ", " + Tr.t("has events");
         if (r) s += ", " + Tr.t("Reminders") + ": " + r;
@@ -263,8 +263,8 @@ AppWindow {
         if (view === "agenda") return Tr.t("Agenda");
         if (view === "week") return weekLabel;
         if (view === "year") return String(month.getFullYear());
-        if (view === "day") return Qt.formatDate(selectedDate, "dddd d MMMM yyyy");
-        return Qt.formatDate(month, "MMMM yyyy");
+        if (view === "day") return Tr.date(selectedDate, "dddd d MMMM yyyy");
+        return Tr.date(month, "MMMM yyyy");
     }
     function prevTip() {
         if (view === "week" || view === "agenda") return Tr.t("Previous week");
@@ -326,7 +326,7 @@ AppWindow {
     // An all-day event has its own date; it is not necessarily "Today".
     function detailWhen(e) {
         if (!e || !e.start) return "";
-        const day = Qt.formatDate(new Date(e.start * 1000), "ddd d MMM yyyy");
+        const day = Tr.date(new Date(e.start * 1000), "ddd d MMM yyyy");
         return e.allDay ? day + " · " + Tr.t("All day")
                         : day + " · " + win.zoneTime(e.start) + " – " + win.zoneTime(e.end || 0);
     }
@@ -378,7 +378,7 @@ AppWindow {
     readonly property date weekStart: new Date(weekAnchor.getFullYear(), weekAnchor.getMonth(),
         weekAnchor.getDate() - (sundayFirst ? weekAnchor.getDay() : (weekAnchor.getDay() + 6) % 7))
     readonly property var weekDays: Array.from({ length: 7 }, (_, i) => new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i))
-    readonly property string weekLabel: Qt.formatDate(weekDays[0], "d MMM") + " – " + Qt.formatDate(weekDays[6], "d MMM yyyy")
+    readonly property string weekLabel: Tr.date(weekDays[0], "d MMM") + " – " + Tr.date(weekDays[6], "d MMM yyyy")
     readonly property var weekEvents: {
         const a = weekDays[0], b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7);
         return Agenda.events.filter(e => { const s = new Date(e.start * 1000); return s >= a && s < b; });
@@ -1006,7 +1006,7 @@ AppWindow {
                             readonly property date dayDate: win.weekDays[index]
                             Layout.fillWidth: true
                             implicitHeight: Math.max(Theme.touchTarget, Theme.px(34))
-                            label: Qt.formatDate(dayDate, "ddd d")
+                            label: Tr.date(dayDate, "ddd d")
                             date: dayDate
                             isToday: win.isSameDay(dayDate, win.today)
                             isSelected: win.isSameDay(dayDate, win.selectedDate)
@@ -1358,7 +1358,7 @@ AppWindow {
                             spacing: 2
                             Text {
                                 Layout.fillWidth: true
-                                text: Qt.formatDate(new Date(yy, mm, 1), "MMMM")
+                                text: Tr.date(new Date(yy, mm, 1), "MMMM")
                                 color: Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
@@ -1483,7 +1483,7 @@ AppWindow {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: Qt.formatDate(win.selectedDate, "dddd d MMMM yyyy")
+                    text: Tr.date(win.selectedDate, "dddd d MMMM yyyy")
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")

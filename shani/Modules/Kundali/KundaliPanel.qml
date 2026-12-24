@@ -522,7 +522,7 @@ AppWindow {
                     Layout.fillWidth: true
                     icon: "avatar-default"
                     title: modelData.name
-                    subtitle: Qt.formatDate(new Date(modelData.date + "T12:00:00"), "d MMM yyyy") + " · " + modelData.time + " · " + modelData.place
+                    subtitle: Tr.date(new Date(modelData.date + "T12:00:00"), "d MMM yyyy") + " · " + modelData.time + " · " + modelData.place
                     onClicked: win.openProfile(modelData)
                     IconButton {
                         icon: modelData.alerts ? "notifications" : "notifications-disabled"
@@ -582,8 +582,8 @@ AppWindow {
             Layout.fillWidth: true
             visible: !win.editing
             icon: "x-office-calendar"
-            title: win.mode === "panchang" ? Qt.formatDate(new Date(win.dateInput + "T12:00:00"), "dddd, d MMMM yyyy")
-                                           : Qt.formatDate(new Date(win.dateInput + "T12:00:00"), "d MMMM yyyy") + " · " + win.timeInput
+            title: win.mode === "panchang" ? Tr.date(new Date(win.dateInput + "T12:00:00"), "dddd, d MMMM yyyy")
+                                           : Tr.date(new Date(win.dateInput + "T12:00:00"), "d MMMM yyyy") + " · " + win.timeInput
             subtitle: win.placeTitle + " · " + win.zoneLabel
             actions: [
                 // a day back, a day on: the panchang is read day by day
@@ -765,7 +765,7 @@ AppWindow {
             visible: win.mode === "panchang" && win.day !== null
             icon: "view-list-details"
             title: Tr.t("The five limbs")
-            subtitle: Qt.formatDate(new Date(win.dateInput + "T12:00:00"), "dddd, d MMMM yyyy") + " · " + win.placeTitle
+            subtitle: Tr.date(new Date(win.dateInput + "T12:00:00"), "dddd, d MMMM yyyy") + " · " + win.placeTitle
             spacing: 0
             Repeater {
                 model: [
@@ -1058,7 +1058,7 @@ AppWindow {
                         interactive: false
                         icon: "x-office-calendar"
                         title: ({ rising: Tr.t("Rising phase"), peak: Tr.t("Peak phase"), setting: Tr.t("Setting phase") })[modelData.name] || modelData.phase
-                        subtitle: Qt.formatDate(new Date(modelData.start), "d MMM yyyy") + " – " + Qt.formatDate(new Date(modelData.end), "d MMM yyyy")
+                        subtitle: Tr.date(new Date(modelData.start), "d MMM yyyy") + " – " + Tr.date(new Date(modelData.end), "d MMM yyyy")
                     }
                 }
             }
@@ -1179,7 +1179,7 @@ AppWindow {
             readonly property var v: win.extra.varshaphal || null
             icon: "x-office-calendar"
             title: Tr.t("Annual chart %1", win.annualYear)
-            subtitle: v && !v.error ? Tr.t("The Sun returns on %1", Qt.formatDateTime(new Date(v.solar_return), "d MMMM yyyy, HH:mm")) : Tr.t("Working it out…")
+            subtitle: v && !v.error ? Tr.t("The Sun returns on %1", Tr.date(new Date(v.solar_return), "d MMMM yyyy, HH:mm")) : Tr.t("Working it out…")
             actions: [
                 IconButton { icon: "go-previous"; tip: Tr.t("The year before"); onClicked: { win.annualYear -= 1; win.loadData(["varshaphal"]); } },
                 IconButton { icon: "go-next"; tip: Tr.t("The year after"); onClicked: { win.annualYear += 1; win.loadData(["varshaphal"]); } }
@@ -1280,7 +1280,7 @@ AppWindow {
                     visible: !!(parent.now.sade_sati || {}).running
                     tone: "warn"
                     readonly property var cur: ((parent.now.sade_sati || {}).phases || [])[0] || {}
-                    text: cur.end ? Tr.t("This Sade Sati phase ends %1", Qt.formatDate(new Date(cur.end + "T12:00:00"), "d MMM yyyy")) : ""
+                    text: cur.end ? Tr.t("This Sade Sati phase ends %1", Tr.date(new Date(cur.end + "T12:00:00"), "d MMM yyyy")) : ""
                 }
                 StatusPill { visible: parent.now.jupiter === "hard"; tone: "warn"; text: Tr.t("Jupiter %1th from the Moon", parent.now.jupiter_from_moon) }
                 StatusPill { visible: parent.now.jupiter === "good"; tone: "ok"; text: Tr.t("Jupiter %1th from the Moon: supportive", parent.now.jupiter_from_moon) }
@@ -1306,14 +1306,14 @@ AppWindow {
                         border.width: 1
                         border.color: Theme.alpha(tone, 0.45)
                         Accessible.role: Accessible.StaticText
-                        Accessible.name: Qt.formatDate(new Date(modelData.date + "T12:00:00"), "dddd d MMMM") + ": "
+                        Accessible.name: Tr.date(new Date(modelData.date + "T12:00:00"), "dddd d MMMM") + ": "
                                          + ((modelData.reasons || []).map(r => Services.KundaliProfiles.reasonText(r)).join(", ") || Tr.t("nothing in the way"))
                         ColumnLayout {
                             id: dcol
                             anchors.centerIn: parent
                             width: parent.width - Theme.space(2)
                             spacing: 0
-                            Text { Layout.alignment: Qt.AlignHCenter; text: Qt.formatDate(new Date(dayTile.modelData.date + "T12:00:00"), "ddd"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: Tr.date(new Date(dayTile.modelData.date + "T12:00:00"), "ddd"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
                             Text { Layout.alignment: Qt.AlignHCenter; text: Qt.formatDate(new Date(dayTile.modelData.date + "T12:00:00"), "d"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
@@ -1336,7 +1336,7 @@ AppWindow {
                     Layout.fillWidth: true
                     interactive: false
                     icon: modelData.tone === "difficult" ? "dialog-warning" : "dialog-information"
-                    title: Qt.formatDate(new Date(modelData.date + "T12:00:00"), "dddd, d MMMM")
+                    title: Tr.date(new Date(modelData.date + "T12:00:00"), "dddd, d MMMM")
                     subtitle: (modelData.reasons || []).map(r => Services.KundaliProfiles.reasonText(r)).join(" · ")
                 }
             }
@@ -1347,7 +1347,7 @@ AppWindow {
                     Layout.fillWidth: true
                     interactive: false
                     icon: "x-office-calendar"
-                    title: Qt.formatDate(new Date(modelData.date + "T12:00:00"), "dddd, d MMMM")
+                    title: Tr.date(new Date(modelData.date + "T12:00:00"), "dddd, d MMMM")
                     subtitle: Services.KundaliProfiles.changeText(modelData)
                 }
             }

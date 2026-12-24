@@ -111,7 +111,7 @@ ColumnLayout {
             can: Net.hasWifi
             icon: Net.icon
             title: Tr.t("Wi-Fi")
-            subtitle: Net.activeWifi ? Net.activeWifi.name : (Net.wifiEnabled ? "Not connected" : "Off")
+            subtitle: Net.activeWifi ? Net.activeWifi.name : (Net.wifiEnabled ? Tr.t("Not connected") : Tr.t("Off"))
             on: Net.wifiEnabled
             hasDetail: true
             expanded: Ui.expanded === "wifi"
@@ -125,9 +125,9 @@ ColumnLayout {
             title: Tr.t("Bluetooth")
             subtitle: {
                 if (!sidebar.bt || !sidebar.bt.enabled)
-                    return "Off";
+                    return Tr.t("Off");
                 const c = Bluetooth.devices.values.filter(d => d.connected);
-                return c.length === 0 ? "On" : c.length === 1 ? c[0].name : c.length + " devices";
+                return c.length === 0 ? Tr.t("On") : c.length === 1 ? c[0].name : Tr.t("%1 devices", c.length);
             }
             on: sidebar.bt !== null && sidebar.bt.enabled
             hasDetail: true
@@ -139,7 +139,7 @@ ColumnLayout {
             tid: "airplane"
             icon: "airplane-mode"
             title: Tr.t("Airplane mode")
-            subtitle: Net.airplane ? "On" : "Off"
+            subtitle: Net.airplane ? Tr.t("On") : Tr.t("Off")
             on: Net.airplane
             onToggled: Net.setAirplane(!Net.airplane)
         }
@@ -148,8 +148,8 @@ ColumnLayout {
             can: Net.hasModem
             icon: "network-cellular-signal-good"
             title: Tr.t("Mobile data")
-            subtitle: !Net.wwanOn ? "Off" : Modem.modem && Modem.modem.locked ? "SIM locked"
-                : (Modem.modem && Modem.modem.operator ? Modem.summary : Net.modemState === "connected" ? "Connected" : "On")
+            subtitle: !Net.wwanOn ? Tr.t("Off") : Modem.modem && Modem.modem.locked ? Tr.t("SIM locked")
+                : (Modem.modem && Modem.modem.operator ? Modem.summary : Net.modemState === "connected" ? Tr.t("Connected") : Tr.t("On"))
             on: Net.wwanOn
             onToggled: Modem.modem && Modem.modem.locked ? Ui.modemDialog = "pin" : Net.setMobile(!Net.wwanOn)
         }
@@ -158,7 +158,7 @@ ColumnLayout {
             can: Net.hasWifi
             icon: "network-wireless-hotspot"
             title: Tr.t("Hotspot")
-            subtitle: Net.hotspotOn ? "Sharing" : "Off"
+            subtitle: Net.hotspotOn ? Tr.t("Sharing") : Tr.t("Off")
             on: Net.hotspotOn
             onToggled: Net.setHotspot(!Net.hotspotOn)
         }
@@ -167,7 +167,7 @@ ColumnLayout {
             can: Net.vpns.length > 0 || Net.hasTailscale
             icon: "network-vpn"
             title: Tr.t("VPN")
-            subtitle: (Net.vpns.find(v => v.active) || { name: Net.tailscaleUp ? "Tailscale" : "Off" }).name
+            subtitle: (Net.vpns.find(v => v.active) || { name: Net.tailscaleUp ? "Tailscale" : Tr.t("Off") }).name
             on: Net.vpnActive || Net.tailscaleUp
             hasDetail: true
             expanded: Ui.expanded === "vpn"
@@ -194,7 +194,7 @@ ColumnLayout {
             tid: "focus"
             icon: Focus.mode ? Focus.mode.icon : "find-location"
             title: Tr.t("Focus")
-            subtitle: Focus.on ? Focus.active + (Settings.data.focusMode === "" ? " · scheduled" : "") : "Off"
+            subtitle: Focus.on ? (Settings.data.focusMode === "" ? Tr.t("%1 · scheduled", Focus.active) : Focus.active) : Tr.t("Off")
             on: Focus.on
             hasDetail: true
             expanded: Ui.expanded === "focus"
@@ -206,7 +206,7 @@ ColumnLayout {
             can: Phone.available
             icon: "phone"
             title: Phone.name || "Phone"
-            subtitle: !Phone.reachable ? "Pair a phone" : Phone.battery >= 0 ? Phone.battery + "% battery" : "Connected"
+            subtitle: !Phone.reachable ? Tr.t("Pair a phone") : Phone.battery >= 0 ? Tr.t("%1% battery", Phone.battery) : Tr.t("Connected")
             hasDetail: true
             expanded: Ui.expanded === "phone"
             onToggled: Ui.expanded = Ui.expanded === "phone" ? "" : "phone"
@@ -235,7 +235,7 @@ ColumnLayout {
             tid: "power"
             icon: Power.profileIcon
             title: Tr.t("Power mode")
-            subtitle: Power.profileName
+            subtitle: Tr.t(Power.profileName)     // Power saver / Balanced / Performance
             on: Power.profileName !== "Balanced"
             onToggled: Power.cycleProfile()
         }
@@ -244,7 +244,7 @@ ColumnLayout {
             can: NightLight.available
             icon: "daytime-sunset"
             title: Tr.t("Night light")
-            subtitle: NightLight.active ? Settings.data.nightLightTemp + " K" : "Off"
+            subtitle: NightLight.active ? Settings.data.nightLightTemp + " K" : Tr.t("Off")
             on: NightLight.active
             onToggled: NightLight.toggle()
         }
@@ -252,7 +252,7 @@ ColumnLayout {
             tid: "dark"
             icon: "preferences-desktop-appearance"
             title: Tr.t("Dark style")
-            subtitle: Appearance.dark ? "On" : "Off"
+            subtitle: Appearance.dark ? Tr.t("On") : Tr.t("Off")
             on: Appearance.dark
             onToggled: Appearance.toggle()
         }
@@ -261,7 +261,7 @@ ColumnLayout {
             can: Audio.source !== null
             icon: Audio.micMuted ? "microphone-sensitivity-muted" : "audio-input-microphone"
             title: Tr.t("Microphone")
-            subtitle: Audio.micMuted ? "Muted" : (Privacy.micInUse ? "In use" : "On")
+            subtitle: Audio.micMuted ? Tr.t("Muted") : (Privacy.micInUse ? Tr.t("In use") : Tr.t("On"))
             on: !Audio.micMuted
             onToggled: Audio.toggleMic()
         }
@@ -270,7 +270,7 @@ ColumnLayout {
             can: Privacy.cameraPresent
             icon: Privacy.cameraEnabled ? "camera-web" : "camera-disabled"
             title: Tr.t("Camera")
-            subtitle: !Privacy.cameraEnabled ? "Off" : (Privacy.cameraInUse ? "In use" : "On")
+            subtitle: !Privacy.cameraEnabled ? Tr.t("Off") : (Privacy.cameraInUse ? Tr.t("In use") : Tr.t("On"))
             on: Privacy.cameraEnabled
             onToggled: Privacy.toggleCamera()
         }
@@ -279,7 +279,7 @@ ColumnLayout {
             can: Camera.available && Privacy.cameraEnabled
             icon: "camera-photo"
             title: Tr.t("Photo")
-            subtitle: Camera.phase === "recording" ? "Video · " + Camera.elapsed : "Camera"
+            subtitle: Camera.phase === "recording" ? Tr.t("Video · %1", Camera.elapsed) : Tr.t("Camera")
             on: Camera.phase === "recording"
             hasDetail: true
             onToggled: {
@@ -297,7 +297,7 @@ ColumnLayout {
             icon: "media-record"
             title: Tr.t("Screen record")
             subtitle: Recorder.recording ? Recorder.elapsed
-                : (Settings.data.recordArea === "region" ? "Part of the screen" : "Focused screen")
+                : (Settings.data.recordArea === "region" ? Tr.t("Part of the screen") : Tr.t("Focused screen"))
                   + (Settings.data.recordSound === "desktop" ? " · sound" : Settings.data.recordSound === "mic" ? " · mic" : Settings.data.recordSound === "both" ? " · sound + mic" : "")
             on: Recorder.recording
             hasDetail: true
@@ -346,7 +346,7 @@ ColumnLayout {
             tid: "captions"
             icon: "media-view-subtitles"
             title: Tr.t("Live captions")
-            subtitle: Captions.on && Captions.source === "speakers" ? "On" : "What is playing"
+            subtitle: Captions.on && Captions.source === "speakers" ? Tr.t("On") : Tr.t("What is playing")
             on: Captions.on && Captions.source === "speakers"
             onToggled: Captions.toggle()
         }
@@ -354,7 +354,7 @@ ColumnLayout {
             tid: "transcribe"
             icon: "audio-input-microphone"
             title: Tr.t("Live transcribe")
-            subtitle: Captions.on && Captions.source === "mic" ? "On · saving" : "The room, as text"
+            subtitle: Captions.on && Captions.source === "mic" ? Tr.t("On · saving") : Tr.t("The room, as text")
             on: Captions.on && Captions.source === "mic"
             onToggled: Captions.transcribe()
         }
@@ -362,7 +362,7 @@ ColumnLayout {
             tid: "speak"
             icon: "audio-speakers"
             title: Tr.t("Read aloud")
-            subtitle: Speak.speaking ? "Tap to stop" : "Selected text"
+            subtitle: Speak.speaking ? Tr.t("Tap to stop") : Tr.t("Selected text")
             on: Speak.speaking
             onToggled: Speak.speaking ? Speak.stop() : Speak.speakSelection()
         }
@@ -383,7 +383,7 @@ ColumnLayout {
             tid: "callrecord"
             icon: "call-start"
             title: Tr.t("Call record")
-            subtitle: CallRecorder.recording ? CallRecorder.elapsed : "Both sides"
+            subtitle: CallRecorder.recording ? CallRecorder.elapsed : Tr.t("Both sides")
             on: CallRecorder.recording
             onToggled: CallRecorder.toggle()
         }
@@ -462,7 +462,7 @@ ColumnLayout {
             can: AutoRotate.available
             icon: AutoRotate.active ? "rotation-allowed" : "rotation-locked"
             title: Tr.t("Auto-rotate")
-            subtitle: AutoRotate.active ? "On" : "Locked"
+            subtitle: AutoRotate.active ? Tr.t("On") : Tr.t("Locked")
             on: AutoRotate.active
             onToggled: AutoRotate.toggle()
         }
@@ -493,7 +493,7 @@ ColumnLayout {
             can: Brightness.torch !== ""
             icon: "media-flash"
             title: Tr.t("Flashlight")
-            subtitle: Brightness.torchOn ? "On" : "Off"
+            subtitle: Brightness.torchOn ? Tr.t("On") : Tr.t("Off")
             on: Brightness.torchOn
             onToggled: Brightness.toggleTorch()
         }
@@ -502,7 +502,7 @@ ColumnLayout {
             can: KbdBacklight.available
             icon: "input-keyboard"
             title: Tr.t("Keyboard backlight")
-            subtitle: KbdBacklight.value > 0 ? "On" : "Off"
+            subtitle: KbdBacklight.value > 0 ? Tr.t("On") : Tr.t("Off")
             on: KbdBacklight.value > 0
             onToggled: KbdBacklight.toggle()
         }
@@ -510,7 +510,7 @@ ColumnLayout {
             tid: "display"
             icon: "video-display"
             title: Tr.t("Display")
-            subtitle: Displays.mirroring ? "Mirroring" : (Displays.outputs.length > 1 ? Displays.outputs.length + " screens" : "Scale")
+            subtitle: Displays.mirroring ? Tr.t("Mirroring") : (Displays.outputs.length > 1 ? Tr.t("%1 screens", Displays.outputs.length) : Tr.t("Scale"))
             on: Displays.mirroring
             hasDetail: true
             expanded: Ui.expanded === "display"
@@ -523,7 +523,7 @@ ColumnLayout {
             icon: "input-keyboard"
             title: Tr.t("Screen keyboard")
             hasDetail: false
-            subtitle: Osk.shown ? "Shown" : "Hidden"
+            subtitle: Osk.shown ? Tr.t("Shown") : Tr.t("Hidden")
             on: Osk.shown
             onToggled: Osk.toggle()
         }
@@ -559,7 +559,7 @@ ColumnLayout {
             tid: "access"
             icon: "preferences-desktop-accessibility"
             title: Tr.t("Accessibility")
-            subtitle: [Settings.data.screenReader ? "Screen reader" : "", Settings.data.largeText ? "Large text" : "",
+            subtitle: [Settings.data.screenReader ? Tr.t("Screen reader") : "", Settings.data.largeText ? Tr.t("Large text") : "",
                        Settings.data.highContrast ? "High contrast" : "", Settings.data.monoAudio ? "Mono" : ""].filter(x => x).join(" · ") || "Off"
             on: Settings.data.screenReader || Settings.data.largeText || Settings.data.highContrast || Settings.data.monoAudio
             hasDetail: true
@@ -571,7 +571,7 @@ ColumnLayout {
             tid: "chronoa"
             icon: "face-smile-big"
             title: Tr.t("Chronoa")
-            subtitle: Chronoa.state === "offline" ? "Offline" : "Ask anything"
+            subtitle: Chronoa.state === "offline" ? Tr.t("Offline") : Tr.t("Ask anything")
             on: Chronoa.open
             onToggled: {
                 Ui.closeAll();

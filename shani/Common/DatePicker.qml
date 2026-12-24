@@ -44,7 +44,7 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: Qt.formatDate(root.month, "MMMM yyyy")
+            text: Tr.date(root.month, "MMMM yyyy")
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")

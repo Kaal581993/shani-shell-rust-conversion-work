@@ -95,7 +95,7 @@ Singleton {
         if (!m) return stamp || "";
         const d = new Date(m[1] + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
         const n = Math.round((t - d) / 86400000);
-        return n === 0 ? Tr.t("today") : n === 1 ? Tr.t("yesterday") : Qt.formatDate(d, "d MMM");
+        return n === 0 ? Tr.t("today") : n === 1 ? Tr.t("yesterday") : Tr.date(d, "d MMM");
     }
 
     // One honest line for the daily copy switch: why it is off, and when it

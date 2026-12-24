@@ -134,7 +134,7 @@ Singleton {
         const d = new Date(iso);
         if (isNaN(d.getTime())) return String(iso).slice(0, 10);
         if (d.toDateString() === new Date().toDateString()) return Qt.formatTime(d, "HH:mm");
-        return Qt.formatDate(d, "d MMM");
+        return Tr.date(d, "d MMM");
     }
 
     // one Process, reused: `what` says which answer this is, and the handlers
