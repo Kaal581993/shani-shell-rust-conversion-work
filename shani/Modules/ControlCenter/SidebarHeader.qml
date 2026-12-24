@@ -17,6 +17,9 @@ ColumnLayout {
     id: header
     required property var sidebar
     required property var sidebarClock
+    // the power choices (log out, suspend, restart...): the sidebar scrolls to and
+    // focuses them when the power button opens them, as it does a tile's details
+    readonly property alias powerChoices: powerGrid
     spacing: Theme.px(14)
 
     GridLayout {
@@ -203,6 +206,7 @@ ColumnLayout {
 
     // up to six (hibernate, UEFI setup where the machine can): three a row
     GridLayout {
+        id: powerGrid
         visible: Ui.expanded === "power"
         Layout.fillWidth: true
         columns: 3

@@ -480,11 +480,18 @@ AppWindow {
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Tasks.setDone(row.modelData, !row.modelData.done) }
                             KeyFocus { name: row.modelData.summary; onActivated: Tasks.setDone(row.modelData, !row.modelData.done) }
                         }
-                        ColumnLayout {
+                        // the texts and their overlays (a click opens it; the key focus ring)
+                        // in a plain Item: a layout's children cannot be anchored
+                        Item {
                             width: Math.max(Theme.px(120), Math.min(Theme.px(260), rowFlow.width - Theme.px(260)))
-                            spacing: 0
+                            implicitHeight: taskTexts.implicitHeight
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.activate(row.modelData) }
                             KeyFocus { name: row.modelData.summary; onActivated: win.activate(row.modelData) }
+                        ColumnLayout {
+                            id: taskTexts
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            spacing: 0
                             Text {
                                 Layout.fillWidth: true
                                 text: row.modelData.summary
@@ -502,6 +509,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                             }
+                        }
                         }
                         Text {
                             visible: row.prio > 0

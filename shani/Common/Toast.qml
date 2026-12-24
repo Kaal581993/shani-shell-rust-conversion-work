@@ -8,6 +8,9 @@ Rectangle {
     property string message: ""
     property bool showUndo: false
     property var undoValue: null     // the previous value to restore
+    // a row in a layout (the control centre's settings page) instead of floating
+    // at its parent's bottom: anchors on a layout's child are undefined behaviour
+    property bool inLayout: false
     signal undo()
 
     // Stay visible through the exit animation; hiding on message-clear would
@@ -33,9 +36,9 @@ Rectangle {
     }
     Component.onCompleted: if (message !== "") { _live = true; opacity = 1; dismiss.restart(); }
 
-    anchors.bottom: parent ? parent.bottom : undefined
-    anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
-    anchors.margins: Theme.px(20)
+    anchors.bottom: parent && !inLayout ? parent.bottom : undefined
+    anchors.horizontalCenter: parent && !inLayout ? parent.horizontalCenter : undefined
+    anchors.margins: inLayout ? 0 : Theme.px(20)
     width: Math.min(parent ? parent.width - 40 : 600, 640)
     implicitHeight: Theme.px(44)
     radius: Theme.radiusLarge

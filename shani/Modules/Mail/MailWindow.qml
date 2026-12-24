@@ -265,7 +265,7 @@ AppWindow {
         if (e.key === Qt.Key_N) { win.nextUnread(1); return true; }
         return false;
     }
-    Keys.onPressed: e => { if (win.mailKey(e)) e.accepted = true; }
+    keyHandler: e => win.mailKey(e)
 
     // ---- compose ------------------------------------------------------------
     function startCompose(to, subject, body) {

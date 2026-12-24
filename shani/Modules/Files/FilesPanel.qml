@@ -1333,7 +1333,7 @@ AppWindow {
                                     border.color: Theme.accentLine
                                 }
                                 Rectangle {
-                                    visible: cell.modelData.isDir && win.folderTint(cell.modelData.path) !== "transparent"
+                                    visible: !!cell.modelData.isDir && win.folderTint(cell.modelData.path) !== "transparent"
                                     anchors.right: parent.right; anchors.rightMargin: Theme.px(10)
                                     anchors.top: parent.top; anchors.topMargin: Theme.px(10)
                                     width: Theme.px(10); height: Theme.px(10); radius: Theme.px(5)
@@ -1471,7 +1471,7 @@ AppWindow {
                                     spacing: Theme.px(10)
                                     FileIcon { entry: row.modelData; thumbnail: Files.thumbs[row.modelData.path] || ""; size: Theme.px(20) }
                                     Rectangle {
-                                        visible: row.modelData.isDir && win.folderTint(row.modelData.path) !== "transparent"
+                                        visible: !!row.modelData.isDir && win.folderTint(row.modelData.path) !== "transparent"
                                         width: Theme.px(9); height: Theme.px(9); radius: Theme.px(4.5)
                                         color: win.folderTint(row.modelData.path)
                                         border.width: 1; border.color: Theme.stroke

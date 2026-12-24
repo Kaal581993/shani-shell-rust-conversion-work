@@ -107,8 +107,7 @@ Glass {
     function activate() {
         const def = root.notification.actions.find(a => a.identifier === "default");
         if (def)
-            def.invoke({ notificationId: root.notification ? root.notification.id : null,
-                         appName: root.notification ? (root.notification.appName || "") : "" });
+            def.invoke();          // NotificationAction.invoke takes no arguments
         // and the app it came from comes forward (an app that raises itself
         // on the default action loses nothing; one that doesn't is shown)
         const w = Niri.windowOfApp(root.notification.desktopEntry, root.notification.appName);
@@ -411,7 +410,7 @@ Glass {
                 spacing: 2
                 Repeater {
                     model: (root.code !== "" ? [{ text: Tr.t("Copy %1").arg(root.code), name: Tr.t("Copy the code %1").arg(root.code), run: () => root.copyCode() }] : [])
-                        .concat(root.actions.map(a => ({ text: a.text, run: () => a.invoke({ notificationId: root.notification ? root.notification.id : null, appName: root.notification ? (root.notification.appName || "") : "" }) })))
+                        .concat(root.actions.map(a => ({ text: a.text, run: () => a.invoke() })))
                         .concat(!root.more ? []
                         : (root.critical ? [] : [{ text: Tr.t("Snooze"), run: () => Notifs.snooze(root.notification, Settings.data.snoozeMinutes || 60) }])
                         .concat(root.critical || !root.notification || !root.notification.appName ? []

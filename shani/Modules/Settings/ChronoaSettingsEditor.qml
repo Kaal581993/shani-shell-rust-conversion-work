@@ -118,6 +118,8 @@ ColumnLayout {
     Dialog {
         id: confirmDialog
         title: Tr.t("Are you sure?")
+        // a set width: its wrapping text and the dialog sized each other (a binding loop)
+        width: Theme.px(380)
         visible: ChronoaSettings.pending !== null
         modal: true
         standardButtons: Dialog.No | Dialog.Yes

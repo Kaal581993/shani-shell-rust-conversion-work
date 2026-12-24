@@ -309,6 +309,7 @@ Singleton {
     property var windowMenuLabels: []                 // the window menu's rows, as shown (the tests read them)
     signal windowMenuAppRequested(int index)          // open one of the app's menus (IPC, the tests)
     signal switcherRequested(bool back) // Alt+Tab / Alt+Shift+Tab
+    property var quickView: ({})        // Sidebar: is the opened section on screen, focus in it (the tests)
     property string expanded: ""        // control-center section: wifi | bluetooth | audio | vpn | power
     property string btMenuFor: ""       // the Bluetooth device whose menu is open (its address)
     property var screen: Quickshell.screens[0]

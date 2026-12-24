@@ -73,18 +73,25 @@ AppWindow {
         const v = String(t || "").toLowerCase();
         return win.phoneTypes.some(x => x[0] === v) ? v : "home";
     }
-    function setPhone(i, key, value) {
-        const rows = win.editPhones.map(x => Object.assign({}, x));
-        rows[i][key] = value; win.editPhones = rows;
+    // one field of a phone/email/address row. Typed text goes into the row in
+    // place: a new list rebuilt every row's fields at each keystroke (the field
+    // lost its focus) and, as a field's first text arrived, looped the Repeater's
+    // model. A type is a click and its chips must redraw: that makes a new list.
+    function setRow(name, i, key, value) {
+        const row = win[name][i];
+        if (!row || row[key] === value)
+            return;
+        if (key !== "type") {
+            row[key] = value;
+            return;
+        }
+        const rows = win[name].map(x => Object.assign({}, x));
+        rows[i][key] = value;
+        win[name] = rows;
     }
-    function setEmail(i, key, value) {
-        const rows = win.editEmails.map(x => Object.assign({}, x));
-        rows[i][key] = value; win.editEmails = rows;
-    }
-    function setAddress(i, key, value) {
-        const rows = win.editAddresses.map(x => Object.assign({}, x));
-        rows[i][key] = value; win.editAddresses = rows;
-    }
+    function setPhone(i, key, value) { win.setRow("editPhones", i, key, value); }
+    function setEmail(i, key, value) { win.setRow("editEmails", i, key, value); }
+    function setAddress(i, key, value) { win.setRow("editAddresses", i, key, value); }
     function toggleSelected(uid) {
         const at = win.chosen.indexOf(uid);
         win.chosen = at < 0 ? win.chosen.concat([uid]) : win.chosen.filter(x => x !== uid);

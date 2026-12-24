@@ -111,6 +111,7 @@ run() {
         # shani-desktop-niri at /desk: its foot.ini, as the image installs it (dev/session.sh)
         shell) box -v "$DESK":/desk:ro $IMG sh /work/dev/shell-test.sh ;;
         # one part of it on a fresh session: dev/shell-parts/<name>.sh
+        shell=*,*) box -v "$DESK":/desk:ro -e SHELL_TEST_ONLY="parts:${1#shell=}" $IMG sh /work/dev/shell-test.sh ;;
         shell=*) box -v "$DESK":/desk:ro -e SHELL_TEST_ONLY="part:${1#shell=}" $IMG sh /work/dev/shell-test.sh ;;
         idle|a11y|perf) box -v "$DESK":/desk:ro -e SHELL_TEST_ONLY="$1" $IMG sh /work/dev/shell-test.sh ;;
         # the greeter's niri config is shani-desktop-niri's, as greetd runs it

@@ -1024,7 +1024,7 @@ AppWindow {
                     }
                 }
                 EmptyState {
-                    anchors.centerIn: parent
+                    Layout.alignment: Qt.AlignCenter     // a layout's child: aligned, not anchored
                     visible: win.partList(win.selectedDisk).length === 0
                     icon: "drive-harddisk"
                     title: Tr.t("No partitions")
@@ -1072,7 +1072,7 @@ AppWindow {
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
                 }
                 EmptyState {
-                    anchors.centerIn: parent
+                    Layout.alignment: Qt.AlignCenter     // a layout's child: aligned, not anchored
                     visible: win.selectedDisk === null
                     icon: "drive-harddisk"
                     title: Tr.t("No disk selected")
@@ -1102,7 +1102,7 @@ AppWindow {
                 }
                 Button { text: Tr.t("Benchmark now"); flat: true; enabled: !!win.selectedDisk && !Disks.busy; onClicked: win.runBench() }
                 EmptyState {
-                    anchors.centerIn: parent
+                    Layout.alignment: Qt.AlignCenter     // a layout's child: aligned, not anchored
                     visible: win.benchHistory.length === 0
                     icon: "drive-harddisk"
                     title: Tr.t("No benchmark results yet")

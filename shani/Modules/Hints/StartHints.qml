@@ -23,11 +23,12 @@ PanelWindow {
     WlrLayershell.namespace: "shani-start-hints"
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    Accessible.role: Accessible.Pane
-    Accessible.name: Tr.t("Start hints")
 
     Glass {
         id: card
+        // the window is not an Item: the screen reader's name sits on what is drawn
+        Accessible.role: Accessible.Pane
+        Accessible.name: Tr.t("Start hints")
         anchors.centerIn: parent
         implicitWidth: col.implicitWidth + 48
         implicitHeight: col.implicitHeight + 36

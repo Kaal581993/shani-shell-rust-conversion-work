@@ -15,6 +15,8 @@ import qs.Modules.Notifications
 
 ColumnLayout {
     required property var sidebar
+    // the sound devices, opened by a slider's arrow: Sidebar scrolls to and focuses them
+    readonly property alias audioChoices: audioPanel
     spacing: Theme.px(14)
 
     SliderRow {
@@ -58,6 +60,7 @@ ColumnLayout {
     }
 
     ColumnLayout {
+        id: audioPanel
         visible: Ui.expanded === "audio"
         Layout.fillWidth: true
         spacing: 2

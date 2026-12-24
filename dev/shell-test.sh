@@ -56,6 +56,35 @@ waitfor "d.get('settingsLoaded') == True" 15 \
 # SHELL_TEST_ONLY=part:<name> (`sh dev/check.sh shell=<name>`): just dev/shell-parts/<name>.sh,
 # on a fresh session - for working on one feature without the half hour. The whole
 # suite runs every part too, at the end.
+# Every part starts from a clean desktop, as it does alone: run one after another
+# in one session they inherited each other's windows, panels, settings and
+# workspace (a floating window left over the left edge made the rail step aside,
+# so the next part's wheel over it missed - green alone, red in the full run).
+fresh_desktop() {
+    unlock
+    ipc closeAll
+    niri msg action close-overview >/dev/null 2>&1 || true
+    for id in $(niri msg -j windows | python3 -c "import json,sys; print(' '.join(str(w['id']) for w in json.load(sys.stdin)))"); do
+        niri msg action close-window --id "$id" >/dev/null 2>&1 || true
+    done
+    _n=0; until [ "$(niri msg -j windows | python3 -c "import json,sys; print(len(json.load(sys.stdin)))")" = 0 ] || [ $_n -ge 20 ]; do sleep 0.25; _n=$((_n+1)); done
+    niri msg action focus-workspace 1 >/dev/null 2>&1 || true
+    settings '{}'
+    sleep 0.5
+}
+# SHELL_TEST_ONLY=parts:<a>,<b>,... (`sh dev/check.sh shell=a,b`): those parts in
+# that order in one session, each from fresh_desktop - an order the full run
+# breaks reproduced without its hour
+case "${SHELL_TEST_ONLY:-}" in parts:*)
+    for name in $(echo "${SHELL_TEST_ONLY#parts:}" | tr ',' ' '); do
+        part="/work/dev/shell-parts/$name.sh"
+        [ -s "$part" ] || { echo "no shell part with that name: $part"; exit 2; }
+        fresh_desktop
+        . "$part"
+    done
+    bad=$(qml_bad); [ -z "$bad" ] && result shell-ends-clean PASS || { result shell-ends-clean FAIL; echo "$bad"; }
+    exit $fail ;;
+esac
 case "${SHELL_TEST_ONLY:-}" in part:*)
     # an empty or misspelled part must fail: the three checks above still PASS
     # on an empty file, which used to make a typo look green
@@ -2630,7 +2659,9 @@ unlock
 
 # ---- the parts in dev/shell-parts/, each a feature's checks (also runnable alone) --------
 for part in /work/dev/shell-parts/*.sh; do
-    [ -f "$part" ] && . "$part"
+    [ -f "$part" ] || continue
+    fresh_desktop
+    . "$part"
 done
 
 # ---- the shell in Marathi (shani/i18n/mr.json), read as a screen reader would -----------

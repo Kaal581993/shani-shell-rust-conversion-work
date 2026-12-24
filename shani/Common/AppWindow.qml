@@ -42,6 +42,10 @@ FloatingWindow {
     // guard cannot be bypassed. A child that handles a key first still wins.
     property var shortcutSearch: null
     property var shortcutRefresh: null
+    // the app's own keys: function(event) -> true when it took the key. Called
+    // first, from the frame every key bubbles up to (Keys on the window itself
+    // does not attach - a window is not an Item)
+    property var keyHandler: null
     readonly property alias body: body
     readonly property string desktopId: ShellApps.idFor(appName)
     readonly property var entry: desktopId !== "" ? DesktopEntries.byId(desktopId) : null
@@ -92,6 +96,10 @@ FloatingWindow {
         Accessible.name: win.title
         // Reach a scrolling toolbar without tabbing through a document's text.
         Keys.onPressed: e => {
+            if (win.keyHandler && win.keyHandler(e)) {
+                e.accepted = true;
+                return;
+            }
             if (e.key === Qt.Key_F6) {
                 Ui.focusFirst(e.modifiers & Qt.ShiftModifier || !toolStrip.visible ? body : toolStrip.row);
                 e.accepted = true;

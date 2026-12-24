@@ -481,6 +481,8 @@ ColumnLayout {
     // the page). In the control centre there is no window, so the same feedback
     // is rendered here instead; only one of the two ever has a message.
     Toast {
+        inLayout: true
+        Layout.fillWidth: true
         message: !page.inWindow ? page.toastMsg : ""
         showUndo: page.toastUndo !== undefined
         onUndo: page.undoToast()

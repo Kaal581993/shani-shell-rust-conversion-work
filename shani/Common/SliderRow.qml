@@ -115,7 +115,7 @@ RowLayout {
     IconButton {
         visible: root.hasDetail
         icon: "go-next"
-        tip: Tr.t("More")
+        tip: Tr.t("More: %1", root.readableName)
         size: Theme.px(28)
         rotation: root.expanded ? 90 : 0
         onClicked: root.detail()

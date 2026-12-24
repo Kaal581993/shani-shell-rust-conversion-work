@@ -177,6 +177,13 @@ export CHRONO_SERVICES_LIB=/chrono-services
 # the bridges import `phone` as they do installed, where /usr/lib/shani-shell/phone
 # is a link to /usr/lib/chrono-services/phone
 export PYTHONPATH=/chrono-services${PYTHONPATH:+:$PYTHONPATH}
+# the bridge tools where the package installs them (shani-pkgbuilds/shani-shell:
+# bridge/*.py flat in /usr/lib/shani-shell, phone a link beside them), as links
+# so edits apply. Without them every tool with no SHANI_*_TOOL override here
+# failed to start (location.py was the one that said so) and went untested.
+mkdir -p /usr/lib/shani-shell
+for f in /work/bridge/*.py; do ln -sf "$f" /usr/lib/shani-shell/; done
+[ -e /usr/lib/shani-shell/phone ] || ln -s /chrono-services/phone /usr/lib/shani-shell/phone
 install -Dm644 /chrono-services/data/dbus/dev.shani.Phone.service \
     /usr/share/dbus-1/services/dev.shani.Phone.service
 install -Dm644 /work/data/chrono-phone/50-shell.conf \

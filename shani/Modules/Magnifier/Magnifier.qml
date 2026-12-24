@@ -22,8 +22,6 @@ PanelWindow {
     WlrLayershell.namespace: "shani-magnifier"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (visible) && !Osk.remote ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    Accessible.role: Accessible.Window
-    Accessible.name: Tr.t("Magnifier %1×").arg(win.zoom.toFixed(1))
 
     property real zoom: 2.5
     property point at: Qt.point(width / 2, height / 2)
@@ -76,6 +74,9 @@ PanelWindow {
         id: keys
         anchors.fill: parent
         focus: true
+        // the window is not an Item: the name sits on what holds the focus
+        Accessible.role: Accessible.Window
+        Accessible.name: Tr.t("Magnifier %1×").arg(win.zoom.toFixed(1))
         Keys.onEscapePressed: Ui.magnifier = false
         Keys.onPressed: e => {
             if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) win.zoom = Math.min(6, win.zoom + 0.5);

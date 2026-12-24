@@ -531,7 +531,7 @@ ColumnLayout {
             tid: "keyboard"
             can: Ime.running || Niri.layouts.length > 1
             icon: "input-keyboard"
-            title: Ime.running ? "Input method" : "Keyboard"
+            title: Ime.running ? Tr.t("Input method") : Tr.t("Keyboard")
             subtitle: Ime.running ? Ime.current : Niri.layout
             on: Ime.running && !Ime.current.startsWith("keyboard-")
             hasDetail: Ime.available

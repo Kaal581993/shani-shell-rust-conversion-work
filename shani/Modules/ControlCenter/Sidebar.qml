@@ -28,6 +28,38 @@ PanelWindow {
     // a section jump stays pending until the column has settled tall enough
     // to actually reach it (notes/details load async and grow the column)
     property bool scrollPending: false
+    // An open section's content, where it is: most are panes in the details below
+    // the tiles, but the power choices are in the header, the sound devices under
+    // the sliders and the bell's list at the foot. Scrolling and focusing the
+    // details pane for those took the panel away from what was opened (and the
+    // pane showed empty).
+    function openedSection() {
+        switch (Ui.expanded) {
+        case "": return null;
+        case "power": return headerSection.powerChoices;
+        case "audio": return slidersSection.audioChoices;
+        case "notifications": return notifSection;
+        default: return details;
+        }
+    }
+    // for the tests: the opened section all on screen, and the keyboard in it
+    function publishView() {
+        const t = win.openedSection();
+        const info = { expanded: Ui.expanded };
+        if (t && t.visible && win.visible) {
+            const top = t.mapToItem(flick.contentItem, 0, 0).y;
+            info.shown = top >= flick.contentY - 1 && top + t.height <= flick.contentY + flick.height + 1;
+            info.topShown = top >= flick.contentY - 1 && top < flick.contentY + flick.height;
+            let f = flick.Window.activeFocusItem, inside = false;
+            for (; f; f = f.parent)
+                if (f === t) { inside = true; break; }
+            info.focusIn = inside;
+        }
+        Ui.quickView = info;
+    }
+    Timer { id: viewInfo; interval: 400; onTriggered: win.publishView() }
+    Connections { target: Ui; function onExpandedChanged() { viewInfo.restart(); } }
+    readonly property bool paneOpen: Ui.expanded !== "" && Ui.expanded !== "power" && Ui.expanded !== "audio" && Ui.expanded !== "notifications"
     function showDetails() {
         if (Ui.expanded === "")
             return;
@@ -37,33 +69,37 @@ PanelWindow {
         // pulled the panel back up the moment anything in the list relaid out
         // (a rename, a device connecting), since the focused control is kept in view.
         // The bell's section has no detail pane, so focus lands there instead.
-        if (!win.narrow)
-            Ui.focusFirst(Ui.expanded === "notifications" ? notifSection : details);
+        if (!win.narrow && win.openedSection())
+            Ui.focusFirst(win.openedSection());
     }
     function applyScroll() {
         // the bell's "notifications" has no detail pane: its section is at
         // the foot of the column. Anything else unknown opens at the sliders.
-        const target = Ui.expanded === "notifications" ? notifSection
-            : details.visible ? details : null;
-        if (!target || Ui.expanded === "") {
+        const target = win.openedSection();
+        if (!target || !target.visible) {
             scrollPending = false;
             return;
         }
-        const top = target.y - Theme.px(8);
-        // already on screen: do not jump (expanding from a tile in view
-        // used to yank the column away from under the pointer)
-        if (top >= flick.contentY && top < flick.contentY + flick.height) {
+        // its place in the scrolling column (the power and sound choices sit inside a section)
+        const top = target.mapToItem(flick.contentItem, 0, 0).y - Theme.px(8);
+        const bottom = top + target.height + Theme.px(16);
+        const shown = () => top >= flick.contentY && bottom <= flick.contentY + flick.height;
+        // already all on screen: do not jump (expanding from a tile in view used to
+        // yank the column away from under the pointer). Its top in view and the rest
+        // below the fold counted as shown too, and the power choices stayed hidden:
+        // now it moves just far enough, its top never above the panel's
+        if (shown()) {
             scrollPending = false;
             return;
         }
-        flick.contentY = Math.max(flick.originY, Math.min(top, flick.originY + flick.contentHeight - flick.height));
+        const want = top < flick.contentY ? top : Math.min(top, bottom - flick.height);
+        flick.contentY = Math.max(flick.originY, Math.min(want, flick.originY + flick.contentHeight - flick.height));
         // clamped short of the target: stay pending for the next relayout
-        if (top >= flick.contentY && top < flick.contentY + flick.height)
+        // (a section taller than the panel is settled with its top at the panel's)
+        if (shown() || Math.abs(flick.contentY - top) < 1)
             scrollPending = false;
     }
     screen: Ui.screen
-    Accessible.role: Accessible.Pane
-    Accessible.name: Tr.t("Control centre")
     // a phone: the sidebar is a shade that covers the screen, so while it is
     // closed it must not be there at all - a transparent window would still
     // take the taps meant for the desktop
@@ -99,6 +135,9 @@ PanelWindow {
 
     Glass {
         id: slide
+        // the window is not an Item: the screen reader's name sits on what is drawn
+        Accessible.role: Accessible.Pane
+        Accessible.name: Tr.t("Control centre")
         strong: true
         // never wider than the screen (a phone's is ~412)
         readonly property bool narrow: win.narrow
@@ -202,6 +241,7 @@ PanelWindow {
             anchors.margins: Theme.px(16)
             contentHeight: col.implicitHeight
             onContentHeightChanged: if (win.scrollPending) win.applyScroll()
+            onContentYChanged: if (win.visible) viewInfo.restart()
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -212,16 +252,18 @@ PanelWindow {
                 spacing: Theme.px(14)
 
                 // ---- header ---------------------------------------------------
-                SidebarHeader { objectName: "region:header"; Layout.fillWidth: true; sidebar: win; sidebarClock: clock }
+                SidebarHeader { id: headerSection; objectName: "region:header"; Layout.fillWidth: true; sidebar: win; sidebarClock: clock }
 
                 // ---- sliders --------------------------------------------------
-                SidebarSliders { objectName: "region:sliders"; Layout.fillWidth: true; sidebar: win }
+                SidebarSliders { id: slidersSection; objectName: "region:sliders"; Layout.fillWidth: true; sidebar: win }
 
                 // ---- tiles ----------------------------------------------------
                 SidebarTiles { objectName: "region:tiles"; Layout.fillWidth: true; sidebar: win }
 
                 // ---- detail lists -------------------------------------------
-                SidebarDetails { id: details; objectName: "region:details"; Layout.fillWidth: true; sidebar: win; visible: Ui.expanded !== "" }
+                SidebarDetails { id: details; objectName: "region:details"; Layout.fillWidth: true; sidebar: win
+                    // only a section with a pane here (see openedSection)
+                    visible: win.paneOpen }
 
                 // ---- quick notes ---------------------------------------------------
                 SidebarNotes { objectName: "region:notes"; Layout.fillWidth: true }

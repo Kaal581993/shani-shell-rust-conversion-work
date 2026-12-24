@@ -621,22 +621,27 @@ process.stdout.write(JSON.stringify({
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_set_phone_set_email_reassign_a_copy_not_the_property_array():
+    # A type (a click) gives a new list, so its chips redraw; typed text goes into
+    # the edit row in place - a new list per keystroke rebuilt every field (focus
+    # lost) and looped the Repeater's model. The saved contact is never touched:
+    # the edit lists are copies made when the editor opens.
     s = src(CONTACTS)
+    assert "win.editPhones = (c.phones || []).map(x => Object.assign({}, x));" in s
     prog = """
 var win = { editPhones: [{type:"cell",number:"1"}], editEmails: [{type:"home",address:"a"}] };
-%s
 %s
 var p = win.editPhones, e = win.editEmails;
 win.setPhone(0, "type", "work");
 win.setEmail(0, "address", "b");
-process.stdout.write(JSON.stringify({ p: p, e: e, nowP: win.editPhones, nowE: win.editEmails }));
-""" % (bind(s, "win", "setPhone"), bind(s, "win", "setEmail"))
+var same = win.editEmails === e;
+win.setEmail(0, "address", "b");
+process.stdout.write(JSON.stringify({ p: p, nowP: win.editPhones, nowE: win.editEmails, same: same, still: win.editEmails === e }));
+""" % bind(s, "win", "setRow", "setPhone", "setEmail")
     out = node(prog)
-    assert out["p"] == [{"type": "cell", "number": "1"}], "source array mutated"
-    assert out["e"] == [{"type": "home", "address": "a"}], "source array mutated"
+    assert out["p"] == [{"type": "cell", "number": "1"}], "a type change must not edit the old list"
     assert out["nowP"] == [{"type": "work", "number": "1"}], out
     assert out["nowE"] == [{"type": "home", "address": "b"}], out
-
+    assert out["same"] and out["still"], "typed text must not replace the list"
 
 def test_contacts_service_forwards_typed_arrays():
     s = src(CONTACTS_SVC, marker="phones: d.phones || []")

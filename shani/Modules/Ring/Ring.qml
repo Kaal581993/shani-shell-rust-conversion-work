@@ -15,8 +15,6 @@ import "../../Common/Gestures.js" as Hold
 PanelWindow {
     NavWindow {}     // known to the keys-and-controller reach check (Ui.navAuditAll)
     id: win
-    Accessible.role: Accessible.Dialog
-    Accessible.name: Tr.t("Ring menu")
     visible: Ui.ring
     screen: Quickshell.screens.find(s => s.name === Niri.focusedOutput) || Quickshell.screens[0]
     anchors { top: true; bottom: true; left: true; right: true }
@@ -237,6 +235,9 @@ PanelWindow {
     // ---- drawing ----------------------------------------------------------
     Rectangle {
         id: disc
+        // the window is not an Item: the screen reader's name sits on what is drawn
+        Accessible.role: Accessible.Dialog
+        Accessible.name: Tr.t("Ring menu")
         x: win.center.x - width / 2
         y: win.center.y - height / 2
         width: win.radius * 2 + 64

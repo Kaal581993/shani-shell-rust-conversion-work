@@ -18,8 +18,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
-    Accessible.role: Accessible.AlertMessage
-    Accessible.name: Ui.lastFlash ? Tr.t("Alert: %1").arg(Ui.lastFlash) : Tr.t("Alert")
 
     // Rate guard: a burst of alerts must not strobe. Ignore restarts inside
     // one second, cap at 12 flashes/minute, and dim flashes after the first few.
@@ -55,6 +53,9 @@ PanelWindow {
     }
     Rectangle {
         id: glow
+        // the window is not an Item: the screen reader's name sits on what is drawn
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: Ui.lastFlash ? Tr.t("Alert: %1").arg(Ui.lastFlash) : Tr.t("Alert")
         anchors.fill: parent
         color: "transparent"
         border.width: Theme.px(14)

@@ -82,7 +82,9 @@ Rectangle {
             name: "object-select-symbolic"
             size: Theme.px(14)
             color: Theme.accent
-            anchors.verticalCenter: tail.verticalCenter
+            // a Row places x only; centred by y, not anchors (an anchor to the
+            // Row warned while a delegate was torn down)
+            y: (tail.height - height) / 2
         }
         Text {
             visible: root.trailing !== ""
@@ -90,7 +92,7 @@ Rectangle {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
-            anchors.verticalCenter: tail.verticalCenter
+            y: (tail.height - height) / 2
         }
     }
 

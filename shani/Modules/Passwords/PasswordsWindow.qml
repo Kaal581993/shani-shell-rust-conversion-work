@@ -682,11 +682,17 @@ AppWindow {
                 Accessible.role: Accessible.ListItem
                 Accessible.name: prow.modelData.label
                 Accessible.description: win.about(prow.modelData)
-                KeyFocus { name: prow.modelData.label + ", " + Tr.t("Show password"); onActivated: win.reveal(prow.modelData) }
-                RowLayout {
+                // the row and its overlays (a click anywhere shows it; the key focus ring)
+                // in a plain Item: a layout's children cannot be anchored
+                Item {
                     Layout.fillWidth: true
-                    spacing: Theme.px(8)
+                    implicitHeight: prowMain.implicitHeight
                     MouseArea { anchors.fill: parent; onClicked: win.reveal(prow.modelData) }
+                    KeyFocus { name: prow.modelData.label + ", " + Tr.t("Show password"); onActivated: win.reveal(prow.modelData) }
+                RowLayout {
+                    id: prowMain
+                    anchors.fill: parent
+                    spacing: Theme.px(8)
                     Icon { name: "dialog-password"; size: Theme.px(20); color: Theme.dim }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -753,6 +759,7 @@ AppWindow {
                             onClicked: { if (win.removing === prow.modelData.path) { win.removing = ""; win.run(["delete", prow.modelData.path]); } else win.removing = prow.modelData.path; }
                         }
                     }
+                }
                 }
                 RowLayout {
                     visible: win.changing === prow.modelData.path

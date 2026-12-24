@@ -46,6 +46,7 @@ import os
 import queue
 import re
 import secrets
+import select
 import socket
 import ssl
 import struct
@@ -575,6 +576,11 @@ class Chromecast:
         self.media: dict = {}
         self.level = -1
         self.cond = threading.Condition()
+        # one TLS connection, three threads (requests, the heartbeat, the reader's
+        # PONG): OpenSSL is not safe for two of them at once - interleaved writes
+        # reached the Chromecast as corrupt records ("bad record mac") and it hung
+        # up. Every read and write holds this; the reader waits outside it.
+        self.io = threading.Lock()
 
     def connect(self):
         if self.sock:
@@ -587,17 +593,22 @@ class Chromecast:
             self.sock = ctx.wrap_socket(raw)
         except OSError as e:
             raise CastError("the Chromecast is not answering") from e
-        self.sock.settimeout(None)
+        # short, so a read holding self.io never keeps a write waiting long
+        self.sock.settimeout(2.0)
         threading.Thread(target=self.reader, daemon=True).start()
         threading.Thread(target=self.beat, daemon=True).start()
         self.send("receiver-0", NS_CONN, {"type": "CONNECT"})
+
+    def write(self, sock, frame: bytes) -> None:
+        with self.io:
+            sock.sendall(frame)
 
     def send(self, dst: str, ns: str, payload: dict) -> int:
         if ns not in (NS_CONN, NS_BEAT):
             self.req += 1
             payload = dict(payload, requestId=self.req)
         try:
-            self.sock.sendall(cast_frame("sender-0", dst, ns, payload))
+            self.write(self.sock, cast_frame("sender-0", dst, ns, payload))
         except (OSError, AttributeError) as e:
             self.sock = None
             raise CastError("the Chromecast is not answering") from e
@@ -624,7 +635,16 @@ class Chromecast:
         try:
             while True:
                 while len(buf) < 4 or len(buf) < 4 + struct.unpack(">I", buf[:4])[0]:
-                    chunk = sock.recv(65536)
+                    # wait for data outside the lock, then read under it
+                    if not sock.pending() and not select.select([sock], [], [], 1.0)[0]:
+                        if self.sock is not sock:
+                            raise OSError("replaced")
+                        continue
+                    with self.io:
+                        try:
+                            chunk = sock.recv(65536)
+                        except (socket.timeout, ssl.SSLWantReadError):
+                            continue
                     if not chunk:
                         raise OSError("closed")
                     buf += chunk
@@ -635,7 +655,7 @@ class Chromecast:
                 except ValueError:
                     continue
                 if m.get("ns") == NS_BEAT and p.get("type") == "PING":
-                    sock.sendall(cast_frame("sender-0", m.get("src", "receiver-0"), NS_BEAT, {"type": "PONG"}))
+                    self.write(sock, cast_frame("sender-0", m.get("src", "receiver-0"), NS_BEAT, {"type": "PONG"}))
                     continue
                 with self.cond:
                     if p.get("type") == "MEDIA_STATUS" and p.get("status"):
@@ -658,7 +678,7 @@ class Chromecast:
             time.sleep(5)
             try:
                 if self.sock is not None:
-                    self.sock.sendall(cast_frame("sender-0", "receiver-0", NS_BEAT, {"type": "PING"}))
+                    self.write(self.sock, cast_frame("sender-0", "receiver-0", NS_BEAT, {"type": "PING"}))
             except OSError:
                 return
 

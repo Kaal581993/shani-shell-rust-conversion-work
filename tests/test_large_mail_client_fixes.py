@@ -135,7 +135,9 @@ def test_multi_select_bulk_actions_and_undo():
 
 def test_keyboard_navigation_and_shortcuts():
     """j/k move, Enter opens, r/a/s/u act, n finds unread, / searches, Esc backs out."""
-    assert "Keys.onPressed: e => { if (win.mailKey(e)) e.accepted = true; }" in MAIL
+    # through AppWindow's frame: Keys on the window itself never attached
+    assert "keyHandler: e => win.mailKey(e)" in MAIL
+    assert "win.keyHandler && win.keyHandler(e)" in (ROOT / "shani/Common/AppWindow.qml").read_text()
     assert "function mailKey(e) {" in MAIL
     assert "function isTyping() {" in MAIL
     assert "f instanceof TextInput || f instanceof TextEdit" in MAIL

@@ -21,7 +21,6 @@ PanelWindow {
     Region { id: blurArea; item: blurCard; radius: blurCard.radius }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (visible) && !Osk.remote ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    Accessible.name: Tr.t("Share %1").arg(Share.name)
 
     // nothing preselected: a stray Enter must not share over the network
     property int sel: -1
@@ -30,6 +29,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         focus: win.visible
+        // the window is not an Item: the name sits on what holds the focus
+        Accessible.name: Tr.t("Share %1").arg(Share.name)
         Keys.onEscapePressed: Share.close()
         Keys.onDownPressed: win.sel = Math.min(win.sel + 1, Share.targets.length - 1)
         Keys.onUpPressed: win.sel = Math.max(win.sel - 1, 0)

@@ -12,11 +12,19 @@ Singleton {
     id: root
     property var answers: ({})            // id -> { paths } | { cancelled }
     property string current: ""           // the id the picker is showing
+    // base64 to a byte string (Qt 6.11's array-like Qt.atob: the string form is deprecated)
+    function unbase64(text) {
+        const bytes = new Uint8Array(Qt.atob(Array.from(text)));
+        let out = "";
+        for (let i = 0; i < bytes.length; i++)
+            out += String.fromCharCode(bytes[i]);
+        return out;
+    }
     function pick(id, optsJson) {
         if (!id || FilePicker.shown) return;
         // the options come base64-encoded JSON (qs ipc splits arguments at commas)
         let o = {};
-        try { o = JSON.parse(decodeURIComponent(escape(Qt.atob(optsJson || "")))); } catch (e) { try { o = JSON.parse(optsJson || "{}"); } catch (e2) {} }
+        try { o = JSON.parse(decodeURIComponent(escape(root.unbase64(optsJson || "")))); } catch (e) { try { o = JSON.parse(optsJson || "{}"); } catch (e2) {} }
         root.current = id;
         // asked by another app's window: the picker comes up over everything (Ui.closeAll)
         Ui.closeAll();

@@ -169,6 +169,10 @@ Rectangle {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.detail()
+            // a screen reader's way to the details (it was an unnamed area)
+            Accessible.role: Accessible.Button
+            Accessible.name: Tr.t("%1 details", root.title)
+            Accessible.onPressAction: root.detail()
         }
     }
     // keyboard and controller: arrows move across the grid as it is laid out, Enter

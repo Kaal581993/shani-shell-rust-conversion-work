@@ -182,7 +182,7 @@ PanelWindow {
                 }
             }
             Text {
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.alignment: Qt.AlignVCenter
                 text: Tr.t("Tools:")
                 color: Theme.faint
                 font.family: Theme.font

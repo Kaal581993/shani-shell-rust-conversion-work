@@ -408,6 +408,13 @@ def test_no_accessible_names_were_dropped():
         check=False,
     ).stdout
     busy_files = BUSY_FILES
+    # a name moved within its file (from a window onto its content item) is kept
+    added, cur = {}, None
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            cur = line[6:]
+        elif line.startswith("+") and not line.startswith("+++"):
+            added.setdefault(cur, set()).add(line[1:].strip())
     rel, ln = None, 0
     for line in diff.splitlines():
         if line.startswith("+++ b/"):
@@ -417,6 +424,8 @@ def test_no_accessible_names_were_dropped():
             ln = int(m.group(1)) if m else 0
         elif line.startswith("-") and not line.startswith("---"):
             if rel and re.search(r"\b(?:Accessible\.name|accessibleName)\s*:", line):
+                if line[1:].strip() in added.get(rel, set()):
+                    continue
                 if not any(f in rel for f in busy_files):
                     bad.append(f"{rel}:{ln}: {line.strip()}")
         elif line.startswith("+") or not line.startswith("\\"):

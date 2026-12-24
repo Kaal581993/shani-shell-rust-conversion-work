@@ -81,6 +81,10 @@ ColumnLayout {
         page.draft = d;
     }
     function setDraft(key, value) {
+        // only a real change: a new draft re-runs every field's text binding, and a
+        // field writing back what its binding just gave it was a binding loop
+        if (page.draft[key] !== undefined && String(page.draft[key]) === String(value))
+            return;
         const d = Object.assign({}, page.draft);
         d[key] = String(value);
         page.draft = d;
@@ -171,7 +175,7 @@ ColumnLayout {
                     mode: row.modelData.options ? "digits" : ""
                     text: String(page.draft[row.modelData.key] || "")
                     error: page.fieldError(row.modelData)
-                    onTextChanged: page.setDraft(row.modelData.key, text)
+                    onTextChanged: if (text !== String(page.draft[row.modelData.key] || "")) page.setDraft(row.modelData.key, text)
                 }
                 Text {
                     Layout.fillWidth: true

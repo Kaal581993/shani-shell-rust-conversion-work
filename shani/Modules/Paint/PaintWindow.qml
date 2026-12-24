@@ -271,11 +271,11 @@ AppWindow {
     }
 
     // ---- the window ---------------------------------------------------------------
-    Shortcut { sequence: StandardKey.Undo; onActivated: Paint.undoRequested() }
-    Shortcut { sequence: StandardKey.Redo; onActivated: Paint.redoRequested() }
-    Shortcut { sequence: StandardKey.Save; onActivated: Paint.save("") }
-    Shortcut { sequence: StandardKey.ZoomIn; onActivated: { win.zoom = win.shown * 1.25; win.fit = false; } }
-    Shortcut { sequence: StandardKey.ZoomOut; onActivated: { win.zoom = win.shown / 1.25; win.fit = false; } }
+    Shortcut { sequences: [StandardKey.Undo]; onActivated: Paint.undoRequested() }
+    Shortcut { sequences: [StandardKey.Redo]; onActivated: Paint.redoRequested() }
+    Shortcut { sequences: [StandardKey.Save]; onActivated: Paint.save("") }
+    Shortcut { sequences: [StandardKey.ZoomIn]; onActivated: { win.zoom = win.shown * 1.25; win.fit = false; } }
+    Shortcut { sequences: [StandardKey.ZoomOut]; onActivated: { win.zoom = win.shown / 1.25; win.fit = false; } }
 
     function saveAs() {
         FilePicker.open({ mode: "save", title: Tr.t("Save the picture as…"),

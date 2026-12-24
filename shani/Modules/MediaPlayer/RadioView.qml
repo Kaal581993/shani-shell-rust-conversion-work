@@ -65,9 +65,13 @@ ColumnLayout {
     // a station is playing when it matches what the queue is playing now
     function played(s) { return !!s && !!s.url && PlayQueue.current === s.url; }
 
+    // a Flow's implicit width follows its own wrapping: the layout must not read
+    // it back (preferredWidth 0, fillWidth) or each wrap re-laid the page
+    // ("Detected recursive rearrange")
     Flow {
         visible: recent.length > 0 && view.radioSource === "internet"
         Layout.fillWidth: true
+        Layout.preferredWidth: 0
         Layout.leftMargin: Theme.px(10)
         Layout.rightMargin: Theme.px(10)
         spacing: Theme.px(6)
@@ -80,6 +84,7 @@ ColumnLayout {
     Flow {
         visible: view.radioSource === "internet"
         Layout.fillWidth: true
+        Layout.preferredWidth: 0
         Layout.maximumWidth: Math.max(Theme.px(120), view.width - Theme.px(20))
         Layout.leftMargin: Theme.px(10)
         Layout.rightMargin: Theme.px(10)

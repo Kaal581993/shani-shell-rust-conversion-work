@@ -28,11 +28,19 @@ if [ -f "$A11Y" ]; then
         && result firewall-rich-rule-added PASS || result firewall-rich-rule-added FAIL "$(cut -d'|' -f6 "$Z" | tr '\n' ';')"
 
     # …typed by hand, which is the only way to reach a rule no preset covers
+    # wtype types into the window niri gives the keyboard, and the press only moves
+    # focus inside the shell: the Settings window gets the keyboard first, and the
+    # field must hold the text before Add (typed blind, it raced in the full run)
+    sid=$(niri msg -j windows | python3 -c "import json,sys; print(next((w['id'] for w in json.load(sys.stdin) if 'Settings' in (w.get('title') or '')), ''))")
+    [ -n "$sid" ] && niri msg action focus-window --id "$sid"
     timeout 20 python3 "$A11Y" press 'text:^rule service name="ssh" reject' >/dev/null 2>&1
-    sleep 0.4; wtype 'rule family="ipv4" source address="10.0.0.0/8" service name="ssh" accept'; sleep 0.8
+    _n=0; until timeout 5 python3 "$A11Y" focused-text >/dev/null 2>&1 || [ $_n -ge 12 ]; do sleep 0.25; _n=$((_n+1)); done
+    wtype 'rule family="ipv4" source address="10.0.0.0/8" service name="ssh" accept'
+    _n=0; until timeout 5 python3 "$A11Y" focused-text 2>/dev/null | grep -q '10.0.0.0/8' || [ $_n -ge 12 ]; do sleep 0.25; _n=$((_n+1)); done
+    typed=$(timeout 5 python3 "$A11Y" focused-text 2>/dev/null)
     timeout 20 python3 "$A11Y" press "button:^Add$" >/dev/null 2>&1; sleep 1.2
     grep -q 'source address="10.0.0.0/8"' "$Z" \
-        && result firewall-rich-rule-typed PASS || result firewall-rich-rule-typed FAIL "$(cut -d'|' -f6 "$Z" | tr '\n' ';')"
+        && result firewall-rich-rule-typed PASS || result firewall-rich-rule-typed FAIL "field [$typed] window [$sid] zone $(cut -d'|' -f6 "$Z" | tr '\n' ';')"
 
     # …and taken off again, by the rule's own Remove (named after the rule, so
     # it is not confused with a port's or a service's Remove)
