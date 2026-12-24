@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Greetd
+import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
@@ -28,11 +29,53 @@ ShellRoot {
 
     // What a successful login starts; SHANI_GREETER_SESSION overrides it
     // (space-separated) so another session can be tried without a rebuild.
-    readonly property var sessionCmd: (Quickshell.env("SHANI_GREETER_SESSION") || "niri-session").split(" ")
+    readonly property var defaultCmd: (Quickshell.env("SHANI_GREETER_SESSION") || "niri-session").split(" ")
+    // Every desktop installed (/usr/share/wayland-sessions, as GDM's gear lists
+    // them): the one picked last by each person is theirs next time.
+    property var sessions: []           // [{ file, name, exec }]
+    property string sessionFile: ""     // picked; "" = the default
+    readonly property var picked: sessions.find(x => x.file === sessionFile) || null
+    readonly property var sessionCmd: picked ? picked.exec.replace(/ ?%[a-zA-Z]/g, "").trim().split(/\s+/) : defaultCmd
+    Process {
+        running: true
+        command: ["sh", "-c", 'for f in "${SHANI_SESSIONS_DIR:-/usr/share/wayland-sessions}"/*.desktop; do [ -e "$f" ] || continue; '
+            + 'grep -qE "^(NoDisplay|Hidden)=true" "$f" && continue; '
+            + 'printf "%s\\t%s\\t%s\\n" "$(basename "$f" .desktop)" "$(sed -n "s/^Name=//p" "$f" | head -1)" "$(sed -n "s/^Exec=//p" "$f" | head -1)"; done']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.sessions = text.split("\n").filter(l => l.split("\t").length === 3 && l.split("\t")[2])
+                    .map(l => { const f = l.split("\t"); return { file: f[0], name: f[1] || f[0], exec: f[2] }; });
+                root.recallSession();
+            }
+        }
+    }
+    // each person's last session, kept by the greeter (homes are not its to read)
+    FileView {
+        id: sessionMemory
+        path: Quickshell.statePath("sessions.json")
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+    function sessionsKept() { try { return JSON.parse(sessionMemory.text() || "{}"); } catch (e) { return {}; } }
+    function recallSession() {
+        const kept = sessionsKept()[(root.knownUser || "").trim() || lastUser.text().trim()] || "";
+        // the default desktop's own entry when nothing was kept
+        const mine = root.sessions.find(x => x.exec.split(/\s+/)[0] === root.defaultCmd[0]);
+        root.sessionFile = root.sessions.some(x => x.file === kept) ? kept : (mine ? mine.file : "");
+    }
+    // the login banner an administrator sets (GDM's banner message): plain text
+    FileView {
+        id: bannerFile
+        path: Quickshell.env("SHANI_LOGIN_BANNER") || "/etc/shani/login-banner"
+        blockLoading: true
+        printErrors: false
+    }
+    readonly property string banner: (bannerFile.text() || "").trim()
     readonly property string wallpaper: Quickshell.env("SHANI_GREETER_WALLPAPER")
         || "/usr/share/backgrounds/shani/shani-dark.jpg"
 
-    property string prompt: "Password"
+    property string prompt: Tr.n("Password")
     property bool echo: false
     property string info: ""
     property string error: ""
@@ -104,7 +147,8 @@ ShellRoot {
     readonly property string sessionsDir: Quickshell.env("SHANI_GREETER_SESSIONS") || "/run/user"
     property bool firstSignIn: true
     property string probedUser: ""
-    onKnownUserChanged: probeSession()
+    // the account in the name field: whether it is signed in already, and its own session
+    onKnownUserChanged: { probeSession(); recallSession(); }
     function probeSession() {
         if (knownUser.trim() === "") return;
         probedUser = knownUser.trim();
@@ -117,7 +161,7 @@ ShellRoot {
         onExited: code => {
             root.firstSignIn = code !== 0;
             if (root.firstSignIn && root.info === "" && root.probedUser !== root.guest)   // the guest has no password
-                root.info = "Type your password - the first time after a restart, so your saved passwords unlock too";
+                root.info = Tr.n("Type your password - the first time after a restart, so your saved passwords unlock too");
             else if (!root.firstSignIn && root.info.startsWith("Type your password - the first"))
                 root.info = "";
             root.lookForFace();
@@ -128,7 +172,7 @@ ShellRoot {
     function lookForFace() {
         if (face && !firstSignIn && !faceTried && !busy && knownUser.trim() !== "") {
             faceTried = true;
-            info = "Looking for your face…";
+            info = Tr.n("Looking for your face…");
             Greetd.createSession(knownUser.trim());
         }
     }
@@ -140,10 +184,10 @@ ShellRoot {
         command: ["sh", "-c", 'touch "$1/fingerprint"', "sh", root.runDir]
         onExited: code => {
             if (code !== 0) {
-                root.reset("Fingerprint sign-in is not available here");
+                root.reset(Tr.n("Fingerprint sign-in is not available here"));
                 return;
             }
-            root.info = "Touch the fingerprint reader";
+            root.info = Tr.n("Touch the fingerprint reader");
             Greetd.createSession(root.fingerUser);
         }
     }
@@ -184,7 +228,7 @@ ShellRoot {
         asked = false;
         error = message;
         info = "";
-        prompt = "Password";
+        prompt = Tr.n("Password");
         echo = false;
         pending = "";
         pendingSet = false;
@@ -215,7 +259,7 @@ ShellRoot {
         }
 
         function onAuthFailure(message) {
-            root.reset(message || "Login failed");
+            root.reset(message || Tr.n("Login failed"));
         }
 
         function onError(message) {
@@ -224,8 +268,12 @@ ShellRoot {
         }
 
         function onReadyToLaunch() {
-            root.info = "Starting session…";
+            root.info = Tr.n("Starting session…");
             lastUser.setText(Greetd.user);
+            if (root.sessionFile !== "") {
+                const kept = root.sessionsKept(); kept[Greetd.user] = root.sessionFile;
+                sessionMemory.setText(JSON.stringify(kept));
+            }
             // quit=true: Quickshell exits once greetd accepts the session, and
             // the greeter niri's spawn line then ends the compositor.
             Greetd.launch(root.sessionCmd, [], true);
@@ -286,6 +334,27 @@ ShellRoot {
                 onHideRequested: root.kb = false
             }
 
+            // the battery, on a machine that has one (GDM's top bar shows it)
+            Row {
+                visible: win.primary && UPower.displayDevice && UPower.displayDevice.isLaptopBattery
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 20
+                spacing: 6
+                readonly property var dev: UPower.displayDevice
+                Accessible.role: Accessible.StaticText
+                Accessible.name: Tr.t("Battery %1%", Math.round((dev ? dev.percentage : 0) * 100))
+                Icon {
+                    name: !parent.dev ? "battery" : parent.dev.state === UPowerDeviceState.Charging ? "battery-good-charging"
+                        : parent.dev.percentage < 0.15 ? "battery-caution" : parent.dev.percentage < 0.5 ? "battery-low" : "battery-good"
+                    size: 20; color: root.textColor; anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: Math.round((parent.dev ? parent.dev.percentage : 0) * 100) + "%"
+                    color: root.textColor; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
             // accessibility, before anything is typed
             Row {
                 visible: win.primary
@@ -294,9 +363,9 @@ ShellRoot {
                 anchors.margins: 20
                 spacing: 6
                 Icon { name: "preferences-desktop-accessibility"; size: 20; color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
-                Choice { text: "Larger text"; selected: Settings.data.largeText; onClicked: Settings.data.largeText = !Settings.data.largeText }
-                Choice { text: "High contrast"; selected: Settings.data.highContrast; onClicked: Settings.data.highContrast = !Settings.data.highContrast }
-                Choice { text: "Screen reader"; selected: root.screenReader; onClicked: root.screenReader = !root.screenReader }
+                Choice { text: Tr.t("Larger text"); selected: Settings.data.largeText; onClicked: Settings.data.largeText = !Settings.data.largeText }
+                Choice { text: Tr.t("High contrast"); selected: Settings.data.highContrast; onClicked: Settings.data.highContrast = !Settings.data.highContrast }
+                Choice { text: Tr.t("Screen reader"); selected: root.screenReader; onClicked: root.screenReader = !root.screenReader }
             }
             // the machine itself: sleep, restart, power off (logind; an active local session may)
             Row {
@@ -305,17 +374,28 @@ ShellRoot {
                 anchors.right: parent.right
                 anchors.margins: 20
                 spacing: 8
+                // which desktop starts, when there is more than one
+                Repeater {
+                    model: root.sessions.length > 1 ? root.sessions : []
+                    Choice {
+                        required property var modelData
+                        text: modelData.name
+                        selected: root.sessionFile === modelData.file
+                        Accessible.name: Tr.t("Start %1 after signing in", modelData.name)
+                        onClicked: root.sessionFile = modelData.file
+                    }
+                }
                 Choice {
                     visible: root.layout !== ""
                     text: root.layout
-                    Accessible.name: "Keyboard layout " + root.layout + ", click for the next"
+                    Accessible.name: Tr.t("Keyboard layout %1, click for the next", root.layout)
                     onClicked: { Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"]); layoutDelay.restart(); }
                 }
-                IconButton { icon: "input-keyboard"; on: root.kb; Accessible.name: root.kb ? "Hide the screen keyboard" : "Screen keyboard"; onClicked: root.kb = !root.kb }
-                IconButton { icon: "weather-clear-night"; Accessible.name: "Sleep"; onClicked: Quickshell.execDetached(["systemctl", "suspend"]) }
+                IconButton { icon: "input-keyboard"; on: root.kb; Accessible.name: root.kb ? Tr.t("Hide the screen keyboard") : Tr.t("Screen keyboard"); onClicked: root.kb = !root.kb }
+                IconButton { icon: "weather-clear-night"; Accessible.name: Tr.t("Sleep"); onClicked: Quickshell.execDetached(["systemctl", "suspend"]) }
                 // restart and power off: a second tap, so a brushed button turns nothing off
                 Repeater {
-                    model: [{ icon: "system-reboot", name: "Restart", cmd: "reboot" }, { icon: "system-shutdown", name: "Power off", cmd: "poweroff" }]
+                    model: [{ icon: "system-reboot", name: Tr.n("Restart"), cmd: "reboot" }, { icon: "system-shutdown", name: Tr.n("Power off"), cmd: "poweroff" }]
                     Row {
                         id: powerKey
                         required property var modelData
@@ -325,7 +405,7 @@ ShellRoot {
                         Text {
                             visible: powerKey.armed
                             anchors.verticalCenter: parent.verticalCenter
-                            text: powerKey.modelData.name + "?"
+                            text: Tr.t("%1?", Tr.t(powerKey.modelData.name))
                             color: Theme.danger
                             font.family: Theme.font
                             font.pixelSize: 13 * Theme.fontScale
@@ -333,7 +413,7 @@ ShellRoot {
                         IconButton {
                             icon: powerKey.modelData.icon
                             on: powerKey.armed
-                            Accessible.name: powerKey.armed ? powerKey.modelData.name + ", press again to confirm" : powerKey.modelData.name
+                            Accessible.name: powerKey.armed ? Tr.t("%1, press again to confirm", Tr.t(powerKey.modelData.name)) : Tr.t(powerKey.modelData.name)
                             onClicked: powerKey.armed ? Quickshell.execDetached(["systemctl", powerKey.modelData.cmd]) : (powerKey.armed = true)
                         }
                     }
@@ -362,6 +442,28 @@ ShellRoot {
                     color: root.dimColor
                     font.family: Theme.font
                     font.pixelSize: 18 * Theme.fontScale
+                }
+                Rectangle {
+                    visible: root.banner !== ""
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 14
+                    Layout.preferredWidth: Math.min(bannerText.implicitWidth + 32, 640)
+                    implicitHeight: bannerText.implicitHeight + 20
+                    radius: 12
+                    color: Theme.surface1
+                    border.color: Theme.stroke
+                    Text {
+                        id: bannerText
+                        anchors.fill: parent; anchors.margins: 10; anchors.leftMargin: 16; anchors.rightMargin: 16
+                        text: root.banner
+                        wrapMode: Text.Wrap
+                        horizontalAlignment: Text.AlignHCenter
+                        color: root.textColor
+                        font.family: Theme.font
+                        font.pixelSize: 14 * Theme.fontScale
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: text
+                    }
                 }
             }
 
@@ -413,7 +515,7 @@ ShellRoot {
                                 color: chosen ? Theme.accentSoft : (pick.containsMouse ? Theme.hover : "transparent")
                                 border.color: chosen ? Theme.accent : "transparent"
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Sign in as " + (modelData.fullname || modelData.name)
+                                Accessible.name: Tr.t("Sign in as %1", modelData.fullname || modelData.name)
                                 Column {
                                     anchors.centerIn: parent
                                     spacing: 4
@@ -456,7 +558,7 @@ ShellRoot {
                         id: userField
                         Layout.fillWidth: true
                         visible: !form.picked
-                        placeholder: "User name"
+                        placeholder: Tr.t("User name")
                         enabled: !root.busy
                         text: Quickshell.env("SHANI_GREETER_USER") || lastUser.text().trim() || (root.users.length === 1 ? root.users[0].name : "")
                         onTextChanged: if (win.primary) root.knownUser = text
@@ -466,7 +568,7 @@ ShellRoot {
                     Text {
                         Layout.fillWidth: true
                         visible: root.asked && root.prompt !== "" && root.prompt !== "Password"
-                        text: "Enter the code from your authenticator, or the one sent to you."
+                        text: Tr.t("Enter the code from your authenticator, or the one sent to you.")
                         color: root.dimColor
                         wrapMode: Text.Wrap
                         font.family: Theme.font
@@ -476,7 +578,7 @@ ShellRoot {
                     Field {
                         id: passField
                         Layout.fillWidth: true
-                        placeholder: root.prompt
+                        placeholder: Tr.t(root.prompt)          // PAM's own prompts too, when the catalog has them
                         secret: !root.echo && !root.showPass
                         input.onTextChanged: capsProbe.running = true
                         enabled: Greetd.state !== GreetdState.ReadyToLaunch
@@ -491,7 +593,7 @@ ShellRoot {
                     Text {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        text: root.error !== "" ? root.error : root.info
+                        text: Tr.t(root.error !== "" ? root.error : root.info)
                         color: root.error !== "" ? root.errColor : root.dimColor
                         wrapMode: Text.Wrap
                         font.family: Theme.font
@@ -503,7 +605,7 @@ ShellRoot {
                     Text {
                         Layout.fillWidth: true
                         visible: root.error !== "" && !root.asked
-                        text: "Check what you typed and try again."
+                        text: Tr.t("Check what you typed and try again.")
                         color: root.dimColor
                         wrapMode: Text.Wrap
                         font.family: Theme.font
@@ -516,7 +618,7 @@ ShellRoot {
                         Text {
                             Layout.fillWidth: true
                             visible: root.caps
-                            text: "Caps Lock is on"
+                            text: Tr.t("Caps Lock is on")
                             color: Theme.amber
                             font.family: Theme.font
                             font.pixelSize: 12 * Theme.fontScale
@@ -524,19 +626,19 @@ ShellRoot {
                         Item { Layout.fillWidth: true; visible: !root.caps }
                         Choice {
                             visible: form.picked && !root.busy && !root.asked
-                            text: "Someone else"
+                            text: Tr.t("Someone else")
                             onClicked: { root.otherUser = true; userField.text = ""; userField.input.forceActiveFocus(); }
                         }
                         // without the code there must still be a way out of
                         // a prompt that named an account not in the list
                         Choice {
                             visible: root.asked
-                            text: "Cancel — use another account"
+                            text: Tr.t("Cancel — use another account")
                             onClicked: { Greetd.cancelSession(); root.reset(""); }
                         }
                         Choice {
                             visible: !root.echo
-                            text: root.showPass ? "Hide password" : "Show password"
+                            text: root.showPass ? Tr.t("Hide password") : Tr.t("Show password")
                             selected: root.showPass
                             onClicked: root.showPass = !root.showPass
                         }
@@ -547,14 +649,14 @@ ShellRoot {
                         kind: "primary"
                         visible: Greetd.state !== GreetdState.ReadyToLaunch
                         enabled: root.asked || userField.text !== ""
-                        text: "Sign in"
+                        text: Tr.t("Sign in")
                         onClicked: { root.submit(userField.text, passField.text); passField.text = ""; }
                     }
 
                     Button {
                         Layout.alignment: Qt.AlignHCenter
                         visible: root.fingerprint && !root.firstSignIn && !root.busy
-                        text: "Use fingerprint"
+                        text: Tr.t("Use fingerprint")
                         onClicked: root.useFingerprint(userField.text)
                     }
 

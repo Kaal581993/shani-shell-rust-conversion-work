@@ -79,4 +79,4 @@ def test_setup_validation_error_is_loud():
 
 def test_greeter_error_offers_a_next_step():
     g = read("greeter/shell.qml")
-    assert 'text: "Check what you typed and try again."' in g
+    assert 'text: Tr.t("Check what you typed and try again.")' in g

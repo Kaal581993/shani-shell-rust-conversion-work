@@ -251,16 +251,22 @@ Singleton {
     // a radius from the scale by name ("s", "m", "l", "xl" …)
     function radiusToken(token) { return Shape.radius(token, 1); }
     readonly property int gap: 12
-    readonly property int barHeight: 40
+    // scales with the shell size like everything in the bar (it stayed 40 while its
+    // contents grew: at size 2 the clock and the island stood out of a thin strip)
+    readonly property int barHeight: px(40)
+    // The pace of every animation: Settings > Windows > Speed (niri's own slowdown,
+    // 0.7 brisk, 1 normal, 1.5 relaxed) - one control for windows and the shell
+    readonly property real pace: Math.max(0.3, Math.min(3, Number(Settings.data.winSpeed) || 1))
     // 0 with reduce motion: every Behavior keyed on it jumps instead of moving
-    readonly property int anim: Settings.lessMotion ? 0 : 160
-    // Motion (Material 3's "emphasized"): a panel arrives over a longer time
-    // on a strongly decelerating curve and leaves quickly - the polish of a
-    // drawer, not a pop. All 0 with reduce motion.
-    readonly property int animEnter: Settings.lessMotion ? 0 : 420
-    readonly property int animExit: Settings.lessMotion ? 0 : 200
-    // Ad-hoc durations use this so every animation honours reduce motion.
-    function mot(ms) { return Settings.lessMotion ? 0 : ms; }
+    readonly property int anim: Settings.lessMotion ? 0 : Math.round(160 * pace)
+    // Motion (Material 3's "emphasized"): a panel arrives on a strongly
+    // decelerating curve and leaves quicker. 420 ms read as sluggish on a
+    // desktop (GNOME and macOS open in about 250): 300 settles in a glance.
+    // All 0 with reduce motion.
+    readonly property int animEnter: Settings.lessMotion ? 0 : Math.round(300 * pace)
+    readonly property int animExit: Settings.lessMotion ? 0 : Math.round(160 * pace)
+    // Ad-hoc durations use this so every animation honours reduce motion and the pace.
+    function mot(ms) { return Settings.lessMotion ? 0 : Math.round(ms * pace); }
     readonly property var emphasized: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]           // decelerate: arriving
     readonly property var emphasizedExit: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]       // accelerate: leaving
 

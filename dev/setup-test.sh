@@ -83,6 +83,13 @@ call next
 waitfor "d['page'] == 'network'" 3
 shot 82-setup-network
 call next
+# privacy (as GNOME's first setup asks): location services, a click each
+waitfor "d['page'] == 'privacy' and d['locationOn'] == False" 3 && result setup-privacy-page-location-off-first PASS \
+    || result setup-privacy-page-location-off-first FAIL "$(st)"
+call set locationOn true
+waitfor "d['locationOn']" 2 || true
+shot 82b-setup-privacy
+call next
 call set timezone Asia/Kolkata
 shot 83-setup-time
 call next
@@ -120,7 +127,7 @@ SET=/home/shani/.config/shani-shell/settings.json
 python3 - "$SET" <<'PY' && result setup-choices-reach-account PASS || result setup-choices-reach-account FAIL "$(cat "$SET" 2>&1)"
 import json, sys
 d = json.load(open(sys.argv[1]))
-sys.exit(0 if d.get("chronoaEnabled") is False and d.get("largeText") is True else 1)
+sys.exit(0 if d.get("chronoaEnabled") is False and d.get("largeText") is True and d.get("useLocation") is True else 1)
 PY
 [ "$(stat -c %U "$SET" 2>/dev/null)" = shani ] && [ "$(stat -c %U /home/shani/.config/shani-shell 2>/dev/null)" = shani ] \
     && result setup-choices-owned-by-account PASS || result setup-choices-owned-by-account FAIL "$(ls -la /home/shani/.config/shani-shell 2>&1)"

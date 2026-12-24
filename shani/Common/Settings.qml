@@ -394,7 +394,7 @@ Singleton {
             property bool tpDwtp: true               // the touchpad rests while the trackpoint is used
             // a ThinkPad's red dot and a trackball (niri's trackpoint / trackball sections)
             property real tpointSpeed: 0.0
-            property string tpointAccel: "flat"
+            property string tpointAccel: "adaptive"     // libinput's own default: flat at speed 0 crawled
             property bool tpointNaturalScroll: false
             property real tballSpeed: 0.0
             property string tballAccel: "adaptive"

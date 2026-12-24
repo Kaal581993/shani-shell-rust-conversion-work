@@ -369,7 +369,7 @@ def test_shot_review_fixes_are_wired():
             "error: root.accountProblem",
         ],
         "greeter/shell.qml": [
-            'text: "Sign in"',
+            'text: Tr.t("Sign in")',
             "Enter the code from your authenticator",
         ],
     }

@@ -5,6 +5,12 @@
 
 var strings = {
     en: {
+        privacy: "Privacy",
+        privacySub: "Choose what this computer may know about where you are.",
+        locationOn: "Use location services",
+        locationOnDesc: "Weather, maps, sunrise for Night Light and your time zone can follow where you are. Asked from your Wi-Fi surroundings; nothing is kept.",
+        locationOff: "Keep location off",
+        locationOffDesc: "Nothing asks where you are. You can choose places by hand, and turn this on later in Settings > Privacy.",
         welcome: "Welcome to Shani OS", welcomeSub: "Choose your language. It can be changed later in Settings.",
         keyboard: "Your keyboard", keyboardSub: "Add the layouts you type in. Super+Space switches between them.",
         network: "Get connected", networkSub: "Connect now for the right time and updates — or skip this.",
@@ -31,6 +37,12 @@ var strings = {
         adminNote: "This account is this computer's administrator — it can install software and change system settings."
     },
     mr: {
+        privacy: "गोपनीयता",
+        privacySub: "तुम्ही कुठे आहात हे या संगणकाला किती कळावे ते निवडा.",
+        locationOn: "स्थान सेवा वापरा",
+        locationOnDesc: "हवामान, नकाशे, नाईट लाईटसाठी सूर्योदय आणि तुमचा वेळ क्षेत्र तुमच्या ठिकाणानुसार चालू शकतात. आजूबाजूच्या वाय-फायवरून ठरवले जाते; काहीही जतन होत नाही.",
+        locationOff: "स्थान बंद ठेवा",
+        locationOffDesc: "तुम्ही कुठे आहात हे काहीही विचारत नाही. ठिकाणे हाताने निवडा, आणि नंतर सेटिंग्ज > गोपनीयता मध्ये हे चालू करा.",
         welcome: "Shani OS मध्ये आपले स्वागत", welcomeSub: "तुमची भाषा निवडा. ती नंतर सेटिंग्जमध्ये बदलता येईल.",
         keyboard: "तुमचा कीबोर्ड", keyboardSub: "तुम्ही ज्या लेआउटमध्ये टाइप करता ते जोडा. Super+Space ने त्यांच्यात बदला.",
         network: "जोडणी करा", networkSub: "योग्य वेळ आणि अपडेटसाठी आताच जोडा — किंवा हे वगळा.",
@@ -64,6 +76,12 @@ var strings = {
         chronoaOff: "Skip Chronoa",
         chronoaOffDesc: "Everything works normally — you just get no assistant suggestions or answers.",},
     hi: {
+        privacy: "गोपनीयता",
+        privacySub: "चुनें कि यह कंप्यूटर आपकी जगह के बारे में क्या जान सकता है।",
+        locationOn: "स्थान सेवाएँ उपयोग करें",
+        locationOnDesc: "मौसम, नक्शे, नाइट लाइट के लिए सूर्योदय और आपका समय क्षेत्र आपकी जगह के अनुसार चल सकते हैं। आसपास के वाई-फ़ाई से पूछा जाता है; कुछ भी सहेजा नहीं जाता।",
+        locationOff: "स्थान बंद रखें",
+        locationOffDesc: "कोई भी आपकी जगह नहीं पूछता। जगहें हाथ से चुनें, और बाद में सेटिंग्स > गोपनीयता में इसे चालू करें।",
         welcome: "Shani OS में आपका स्वागत है", welcomeSub: "अपनी भाषा चुनें। इसे बाद में सेटिंग्स में बदला जा सकता है।",
         keyboard: "आपका कीबोर्ड", keyboardSub: "जिन लेआउट में आप टाइप करते हैं उन्हें जोड़ें। Super+Space से उनके बीच बदलें।",
         network: "कनेक्ट करें", networkSub: "सही समय और अपडेट के लिए अभी कनेक्ट करें — या इसे छोड़ दें।",
@@ -97,6 +115,12 @@ var strings = {
         chronoaOff: "Skip Chronoa",
         chronoaOffDesc: "Everything works normally — you just get no assistant suggestions or answers.",},
     de: {
+        privacy: "Datenschutz",
+        privacySub: "Wählen Sie, was dieser Computer über Ihren Standort wissen darf.",
+        locationOn: "Ortungsdienste verwenden",
+        locationOnDesc: "Wetter, Karten, der Sonnenaufgang fürs Nachtlicht und Ihre Zeitzone können Ihrem Standort folgen. Ermittelt aus den WLANs in der Nähe; nichts wird gespeichert.",
+        locationOff: "Ortung ausgeschaltet lassen",
+        locationOffDesc: "Nichts fragt nach Ihrem Standort. Orte wählen Sie selbst, und Sie können dies später unter Einstellungen > Datenschutz einschalten.",
         welcome: "Willkommen bei Shani OS", welcomeSub: "Wählen Sie Ihre Sprache. Sie lässt sich später in den Einstellungen ändern.",
         keyboard: "Ihre Tastatur", keyboardSub: "Fügen Sie die Belegungen hinzu, mit denen Sie schreiben. Super+Leertaste wechselt.",
         network: "Verbinden", networkSub: "Jetzt verbinden für die richtige Uhrzeit und Aktualisierungen — oder überspringen.",
@@ -130,6 +154,12 @@ var strings = {
         chronoaOff: "Skip Chronoa",
         chronoaOffDesc: "Everything works normally — you just get no assistant suggestions or answers.",},
     es: {
+        privacy: "Privacidad",
+        privacySub: "Elige qué puede saber este equipo sobre dónde estás.",
+        locationOn: "Usar servicios de ubicación",
+        locationOnDesc: "El tiempo, los mapas, el amanecer para la luz nocturna y tu zona horaria pueden seguir dónde estás. Se calcula con las redes wifi cercanas; no se guarda nada.",
+        locationOff: "Mantener la ubicación desactivada",
+        locationOffDesc: "Nada pregunta dónde estás. Puedes elegir lugares a mano y activarlo más tarde en Ajustes > Privacidad.",
         welcome: "Te damos la bienvenida a Shani OS", welcomeSub: "Elige tu idioma. Podrás cambiarlo más tarde en Ajustes.",
         keyboard: "Tu teclado", keyboardSub: "Añade las distribuciones en las que escribes. Super+Espacio cambia entre ellas.",
         network: "Conéctate", networkSub: "Conéctate ahora para tener la hora correcta y actualizaciones, u omite este paso.",
@@ -163,6 +193,12 @@ var strings = {
         chronoaOff: "Skip Chronoa",
         chronoaOffDesc: "Everything works normally — you just get no assistant suggestions or answers.",},
     fr: {
+        privacy: "Confidentialité",
+        privacySub: "Choisissez ce que cet ordinateur peut savoir de l’endroit où vous êtes.",
+        locationOn: "Utiliser les services de localisation",
+        locationOnDesc: "La météo, les cartes, le lever du soleil pour l’éclairage nocturne et votre fuseau horaire peuvent suivre l’endroit où vous êtes. Déduit des réseaux Wi-Fi alentour ; rien n’est conservé.",
+        locationOff: "Laisser la localisation désactivée",
+        locationOffDesc: "Rien ne demande où vous êtes. Choisissez les lieux à la main, et activez-la plus tard dans Paramètres > Confidentialité.",
         welcome: "Bienvenue dans Shani OS", welcomeSub: "Choisissez votre langue. Vous pourrez la changer plus tard dans les Paramètres.",
         keyboard: "Votre clavier", keyboardSub: "Ajoutez les dispositions dans lesquelles vous écrivez. Super+Espace passe de l'une à l'autre.",
         network: "Se connecter", networkSub: "Connectez-vous maintenant pour l'heure exacte et les mises à jour — ou passez.",

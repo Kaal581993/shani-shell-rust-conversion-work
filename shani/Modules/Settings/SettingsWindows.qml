@@ -88,9 +88,10 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
         }
+        // windows and the shell's own panels alike (Theme.pace)
         Picks {
             label: Tr.t("Speed")
-            enabled: page.d.winAnimations && !page.d.reduceMotion
+            enabled: !page.d.reduceMotion
             options: [{ label: Tr.t("Brisk"), value: 0.7 }, { label: Tr.t("Normal"), value: 1.0 }, { label: Tr.t("Relaxed"), value: 1.5 }]
             current: page.d.winSpeed
             onPicked: v => page.d.winSpeed = v

@@ -22,11 +22,17 @@ ROOT = Path(__file__).resolve().parents[1] / "shani"
 I18N = ROOT / "i18n"
 PROPS = r"(?:text|title|label|hint|placeholder|subtitle|tip|Accessible\.name)"
 LITERAL = re.compile(r"(\b" + PROPS + r'\s*:\s*)"((?:[^"\\]|\\.){2,}?)"(?=\s*[,;}\n])')
-CALL = re.compile(r'Tr\.t\("((?:[^"\\]|\\.)*)"')
+# Tr.t("…") translates; Tr.n("…") only marks text kept as a value and translated
+# where it is shown (a status line: Tr.t(root.info))
+CALL = re.compile(r'Tr\.[tn]\("((?:[^"\\]|\\.)*)"')
 
 
 def qml_files():
-    return sorted(p for p in ROOT.rglob("*.qml") if p.name != "Tr.qml")
+    # the login screen and first setup share the catalog (their Common is a link here)
+    own = [p for p in ROOT.rglob("*.qml") if p.name != "Tr.qml"]
+    for d in ("greeter", "setup"):
+        own += [p for p in (ROOT.parent / d).glob("*.qml")]
+    return sorted(own)
 
 
 def wrap() -> int:

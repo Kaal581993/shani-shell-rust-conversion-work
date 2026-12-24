@@ -33,20 +33,25 @@ ShellRoot {
     readonly property var applyCmd: (Quickshell.env("SHANI_SETUP_APPLY") || "pkexec /usr/lib/shani-shell/first-account.py").split(" ")
     readonly property string layoutTool: Quickshell.env("SHANI_OSK_LAYOUT_TOOL") || "/usr/lib/shani-shell/osk-layout.py"
 
-    readonly property var pages: ["welcome", "keyboard", "network", "time", "account", "chronoa", "done"]
+    readonly property var pages: ["welcome", "keyboard", "network", "privacy", "time", "account", "chronoa", "done"]
     property int page: 0
     // the furthest step reached: the rail lets you go back to any of them
     property int furthest: 0
     readonly property string pageId: pages[page]
     // the wizard's words, in the language picked on the first page (strings.js)
     function t(key) { return Strings.tr(root.locale, key); }
+    // a page's name, in the rail and as its heading (one list: the rail showed no
+    // name for Chronoa, and a new page kept the last heading)
+    function pageTitle(id) { return t(id === "chronoa" ? "chronoaTitle" : id); }
     function stepIcon(id) {
         return ({ welcome: "preferences-desktop-locale", keyboard: "input-keyboard", network: "network-wireless",
-                  time: "preferences-system-time", account: "avatar-default", chronoa: "face-smile-big",
+                  time: "preferences-system-time", privacy: "preferences-system-privacy", account: "avatar-default", chronoa: "face-smile-big",
                   done: "object-select" })[id] || "go-next";
     }
     // Chronoa offer: user's choice to enable or skip
     property bool chronoaOn: true
+    // location services (GNOME's first setup asks too): off until chosen, as in Settings
+    property bool locationOn: false
 
     // what will be applied
     property string locale: ""
@@ -311,7 +316,7 @@ ShellRoot {
                 timezone: root.timezone, hostname: root.hostname,
                 // the desktop choices made here, carried into the new account
                 shell: { chronoaEnabled: root.chronoaOn, largeText: Settings.data.largeText,
-                         highContrast: Settings.data.highContrast }
+                         highContrast: Settings.data.highContrast, useLocation: root.locationOn }
             }) + "\n");
             stdinEnabled = false;          // EOF: the helper reads the whole object
         }
@@ -342,7 +347,7 @@ ShellRoot {
         function state(): string {
             return JSON.stringify({ page: root.pageId, locale: root.locale, keymap: root.keymap, timezone: root.timezone,
                                     username: root.username, hostname: root.hostname, problem: root.accountProblem,
-                                    status: root.status, warnings: root.warnings, greetd: String(Greetd.state),
+                                    status: root.status, warnings: root.warnings, greetd: String(Greetd.state), locationOn: root.locationOn,
                                     locales: root.locales.length, zones: root.zones.length, nextWord: root.t("next"),
                                     screenReader: root.screenReader });
         }
@@ -507,7 +512,7 @@ ShellRoot {
                                         }
                                         Text {
                                             Layout.fillWidth: true
-                                            text: root.t(modelData)
+                                            text: root.pageTitle(modelData)
                                             color: current ? Theme.accent : (reachable ? Theme.text : Theme.faint)
                                             elide: Text.ElideRight
                                             font.family: Theme.font
@@ -575,8 +580,7 @@ ShellRoot {
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: ({ welcome: root.t("welcome"), keyboard: root.t("keyboard"), network: root.t("network"),
-                                             time: root.t("time"), account: root.t("account"), chronoa: root.t("chronoaTitle"), done: root.t("done") })[root.pageId]
+                                    text: root.pageTitle(root.pageId)
                                     color: Theme.text
                                     font.family: Theme.font
                                     font.pixelSize: 24 * Theme.fontScale
@@ -606,6 +610,7 @@ ShellRoot {
                                      keyboard: root.t("keyboardSub"),
                                      network: root.t("networkSub"),
                                      time: root.t("timeSub"),
+                                     privacy: root.t("privacySub"),
                                      account: root.t("accountSub"),
                                      chronoa: root.t("chronoaSub"),
                                      done: root.status === "signing-in" ? root.t("signingIn") : "" })[root.pageId]
@@ -866,6 +871,47 @@ ShellRoot {
                                         }
                                     }
                                 }
+                            }
+
+                            // privacy: location services on or off, a click each
+                            ColumnLayout {
+                                anchors.fill: parent
+                                visible: root.pageId === "privacy"
+                                spacing: 12
+                                Repeater {
+                                    model: [{ on: true, title: "locationOn", desc: "locationOnDesc", icon: "find-location" },
+                                            { on: false, title: "locationOff", desc: "locationOffDesc", icon: "location-services-disabled" }]
+                                    Rectangle {
+                                        id: locCard
+                                        required property var modelData
+                                        readonly property bool chosen: root.locationOn === modelData.on
+                                        Layout.fillWidth: true
+                                        implicitHeight: locCol.implicitHeight + 20
+                                        radius: 12
+                                        color: chosen ? Theme.accentSoft : Theme.surface1
+                                        border.width: 1
+                                        border.color: chosen ? Theme.accent : Theme.stroke
+                                        Accessible.role: Accessible.RadioButton
+                                        Accessible.name: root.t(modelData.title)
+                                        Accessible.checked: chosen
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 12
+                                            Icon { name: locCard.modelData.icon; size: 28; color: locCard.chosen ? Theme.accent : Theme.dim; Layout.alignment: Qt.AlignTop }
+                                            ColumnLayout {
+                                                id: locCol
+                                                Layout.fillWidth: true
+                                                spacing: 2
+                                                Text { text: root.t(locCard.modelData.title); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text }
+                                                Text { Layout.fillWidth: true; text: root.t(locCard.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap }
+                                            }
+                                        }
+                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.locationOn = locCard.modelData.on }
+                                        KeyFocus { onActivated: root.locationOn = locCard.modelData.on }
+                                    }
+                                }
+                                Item { Layout.fillHeight: true }
                             }
 
                             // time zone: the map — click where you are — quick

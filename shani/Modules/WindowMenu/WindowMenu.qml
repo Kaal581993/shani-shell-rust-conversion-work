@@ -149,7 +149,7 @@ PanelWindow {
             if (win.openMenu >= 0) { win.openMenu = -1; win.expanded = ({}); }
             else Ui.windowMenu = false;
         }
-        Keys.onPressed: {
+        Keys.onPressed: event => {
             if (event.key === Qt.Key_Down) win.sel = Math.min(win.sel + 1, win.entries.length - 1)
             else if (event.key === Qt.Key_Up) win.sel = Math.max(win.sel - 1, 0)
             else if (event.key === Qt.Key_Home) win.sel = 0

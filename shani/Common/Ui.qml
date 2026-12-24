@@ -611,6 +611,63 @@ Singleton {
         walk(root);
         return out;
     }
+    // What does not fit, in one surface (dev/shell-parts/feel.sh, at every size):
+    // text cut off with no ellipsis or wrap to say so, and anything that reaches
+    // past the edge of its window. What scrolls or clips on purpose is left alone.
+    function fitAudit(root, win) {
+        const out = [];
+        const kind = o => String(o).replace(/\(0x[0-9a-f]+.*$/, "").replace(/_QML(TYPE)?_\d+$/, "");
+        function shown(it) {
+            for (let p = it; p; p = p.parent)
+                if (!p.visible || p.opacity === 0) return false;
+            return it.width > 1 && it.height > 1;
+        }
+        // inside something that scrolls or clips: it may run past its window on purpose
+        function contained(it) {
+            for (let p = it.parent; p && p !== root; p = p.parent)
+                if (p.clip || p.contentY !== undefined) return true;
+            return false;
+        }
+        function name(it) {
+            const t = typeof it.text === "string" ? it.text.replace(/<[^>]+>/g, "").slice(0, 40) : "";
+            return (t ? "\"" + t + "\" " : "") + "[" + kind(it) + " < " + kind(it.parent) + " < " + kind(it.parent && it.parent.parent) + "]";
+        }
+        const W = win ? win.width : root.width, H = win ? win.height : root.height;
+        function walk(it) {
+            if (!it || !it.visible || it.opacity === 0) return;
+            if (String(it.objectName) === "fit:free") return;     // moves off its window by design
+            // a shadow or glow is drawn past its item on purpose
+            if (/MultiEffect|ShaderEffect|GfxSourceProxy|Shadow/.test(kind(it))) return;
+            const isText = String(it).indexOf("QQuickText(") === 0 || String(it).indexOf("QQuickText_") === 0 || kind(it) === "QQuickText";
+            if (isText && shown(it) && it.text && it.elide === Text.ElideNone && it.wrapMode === Text.NoWrap
+                && !it.clip && it.contentWidth > it.width + 2 && it.width > 4 && !contained(it))
+                out.push("cut " + Math.round(it.contentWidth) + ">" + Math.round(it.width) + " " + name(it));
+            if (shown(it) && it !== root && it.width > 4 && it.height > 4 && !contained(it)) {
+                const r = it.mapToItem(root, 0, 0, it.width, it.height);
+                if (r.x < -2 || r.y < -2 || r.x + r.width > W + 2 || r.y + r.height > H + 2) {
+                    out.push("outside " + [r.x, r.y, r.width, r.height].map(Math.round).join(",") + " of " + Math.round(W) + "x" + Math.round(H) + " " + name(it));
+                    return;                                      // its children go with it
+                }
+            }
+            const ch = it.children || [];
+            for (let i = 0; i < ch.length; i++) walk(ch[i]);
+        }
+        walk(root);
+        return out;
+    }
+    function fitAuditAll() {
+        const out = [];
+        for (const w of navWindows) {
+            let item = null, shown = false;
+            try { item = w.contentItem; shown = w.visible; } catch (e) { continue; }
+            if (item && shown) for (const f of fitAudit(item, w)) out.push(f);
+        }
+        for (const name in navRoots) {
+            const r = navRoots[name];
+            if (r && r.visible) for (const f of fitAudit(r, r.Window.window)) out.push(name + ": " + f);
+        }
+        return out.filter((f, i) => out.indexOf(f) === i);
+    }
     // ...and in every surface of the shell that is showing. QML cannot list the
     // shell's windows, so each makes itself known: every Common/KeyFocus says which
     // window it is in, and a surface without one has a Common/NavWindow.

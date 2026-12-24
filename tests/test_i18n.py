@@ -117,7 +117,24 @@ def test_the_key_is_translated_to_something(lang, key):
 # ---- how much is covered ---------------------------------------------------
 
 
+# a language starts with the login screen (the first words anyone reads, in the
+# machine's language); the desktop's catalogs then cover a real share of it
+LOGIN_ONLY = ("de", "es", "fr")
+
+
+def _login_strings():
+    import re
+    text = (ROOT / "greeter/shell.qml").read_text()
+    return set(re.findall(r'Tr\.[tn]\("((?:[^"\\]|\\.)*)"', text))
+
+
 @pytest.mark.parametrize("lang", CATALOGS)
+def test_every_catalog_covers_the_login_screen(lang):
+    missing = sorted(_login_strings() - set(catalog(lang)))
+    assert not missing, f"{lang} lacks on the login screen: {missing}"
+
+
+@pytest.mark.parametrize("lang", [c for c in CATALOGS if c not in LOGIN_ONLY])
 def test_the_coverage_is_reported_and_reasonable(lang):
     done = len(catalog(lang))
     assert done > 500, f"{lang} covers {done} of {len(KEYS)}"

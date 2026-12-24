@@ -30,6 +30,12 @@ Singleton {
         onLoaded: { const m = /^LANG=(\S+)/m.exec(text()); root.chosen = m ? m[1] : ""; }
         onLoadFailed: root.chosen = ""
     }
+    property string system: ""
+    FileView {
+        path: "/etc/locale.conf"
+        printErrors: false
+        onLoaded: { const m = /^LANG=(\S+)/m.exec(text()); root.system = m ? m[1] : ""; }
+    }
     readonly property string lang: {
         const forced = Quickshell.env("SHANI_SHELL_LANG");
         if (forced)
@@ -41,6 +47,9 @@ Singleton {
             if (x && x !== "C" && x !== "POSIX")
                 return x.slice(0, 2).toLowerCase();
         }
+        // the machine's language (the login screen: greetd gives its account no LANG)
+        if (root.system && root.system !== "C" && root.system !== "POSIX")
+            return root.system.slice(0, 2).toLowerCase();
         return "en";
     }
     // short weekday names in the shell's language, Sunday first (Qt's
@@ -68,6 +77,8 @@ Singleton {
         args.forEach((a, i) => out = out.replace("%" + (i + 1), a));
         return out;
     }
+    // marks text kept as a value and translated where it is shown (tools/i18n.py lists it)
+    function n(s) { return s; }
     property bool loaded: false         // both files read: only then is a miss a real one
     property int asked: 0               // strings handed to the model (the tests)
     FileView {

@@ -150,5 +150,25 @@ got=$(SHANI_GREETER_USER=guest SHANI_GUEST_MARKER=/tmp/guest-marker greet guest 
 [ "$got" = "create_session post_auth_message_response start_session" ] && [ ! -e "$FRUN/fingerprint" ] \
     && result greeter-guest-enter-signs-in PASS || result greeter-guest-enter-signs-in FAIL "got: $got; flag $(ls "$FRUN")"
 
+# ---- more than one desktop installed (GDM's session gear): each is a click on
+# the login screen, and the one a person picked last starts for them again; the
+# administrator's login banner shows under the clock (19-greeter-sessions.png)
+rm -f "$FRUN/fingerprint"; unset SHANI_GUEST_MARKER
+WS=/tmp/wayland-sessions; rm -rf "$WS"; mkdir -p "$WS"
+printf '[Desktop Entry]\nName=Shani\nExec=niri-session\n' > "$WS/niri.desktop"
+printf '[Desktop Entry]\nName=Game console\nExec=other-session --flag %%U\n' > "$WS/other.desktop"
+printf '[Desktop Entry]\nName=Hidden one\nExec=hidden\nNoDisplay=true\n' > "$WS/hidden.desktop"
+st=$(dirname "$(find /root/.local/state/quickshell -name last-user | head -1)")
+printf '{"shani": "other"}' > "$st/sessions.json"
+printf 'Authorised use only. Activity on this computer may be monitored.\n' > /tmp/login-banner
+SHANI_GREETER_FINGERPRINT=0 SHANI_SESSIONS_DIR="$WS" SHANI_LOGIN_BANNER=/tmp/login-banner greet sessions shani-test >/dev/null
+python3 -c '
+import json, sys
+starts = [m for m in map(json.loads, filter(str.strip, open(sys.argv[1]))) if m["type"] == "start_session"]
+sys.exit(0 if [m["cmd"] for m in starts] == [["other-session", "--flag"]] else 1)
+' /work/out/logs/greetd-sessions.log && result greeter-starts-the-kept-session PASS \
+    || result greeter-starts-the-kept-session FAIL "$(grep start_session /work/out/logs/greetd-sessions.log)"
+grep -q '"shani": *"other"' "$st/sessions.json" && result greeter-keeps-each-session PASS || result greeter-keeps-each-session FAIL "$(cat "$st/sessions.json")"
+
 pkill -f fake-greetd.py 2>/dev/null || true
 [ "$fail" = 0 ]

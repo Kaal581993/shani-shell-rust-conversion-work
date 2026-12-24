@@ -284,6 +284,7 @@ PanelWindow {
         }
         // the dock: a pill that stays, or a thin line where it waits
         Rectangle {
+            id: miniDock
             visible: !!mini.s.dock
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height - height - (mini.s.dockVisibility === "hide" ? 1 : 2.5) * mini.u - (mini.barBottom ? mini.barH : 0)
@@ -294,7 +295,8 @@ PanelWindow {
             color: Theme.alpha("#000000", 0.4)
             border.width: 1; border.color: Theme.alpha("#ffffff", 0.25)
             Row { visible: mini.s.dockVisibility !== "hide"; anchors.centerIn: parent; spacing: mini.u
-                Repeater { model: 5; Rectangle { width: parent.parent.cell; height: width; radius: width / 3.5; color: Qt.hsla(index / 5, 0.55, 0.62, 1) } } }
+                Repeater { model: 5; Rectangle { width: miniDock.cell; height: width;    // (a delegate has no parent yet while it is made)
+                 radius: width / 3.5; color: Qt.hsla(index / 5, 0.55, 0.62, 1) } } }
         }
         // Smart Touch
         Rectangle { visible: !!mini.s.assistiveTouch; x: parent.width - 16 * mini.u; y: parent.height * 0.55; width: 9 * mini.u; height: width; radius: width / 2

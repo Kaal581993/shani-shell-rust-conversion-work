@@ -16,7 +16,8 @@ Input, one JSON object on stdin:
    "locale": "mr_IN.UTF-8", "keymap": ["us", "in+marathi"],
    "keymapSwitch": "grp:win_space_toggle", "timezone": "Asia/Kolkata",
    "hostname": "asha-laptop",
-   "shell": {"chronoaEnabled": true, "largeText": false, "highContrast": false}}
+   "shell": {"chronoaEnabled": true, "largeText": false, "highContrast": false,
+             "useLocation": false}}
 "shell" holds the wizard's choices for the desktop; they become the new
 account's first ~/.config/shani-shell/settings.json (only the keys in
 SHELL_KEYS, only true/false). Only username and password are required. Output, one JSON object:
@@ -99,7 +100,7 @@ def validate(req: dict) -> str:
 
 
 #: the wizard's desktop choices that are carried into the new account
-SHELL_KEYS = ("chronoaEnabled", "largeText", "highContrast")
+SHELL_KEYS = ("chronoaEnabled", "largeText", "highContrast", "useLocation")
 
 
 def seed_shell_settings(user: str, prefs) -> str:
