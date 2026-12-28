@@ -636,6 +636,72 @@ ColumnLayout {
         }
     }
 
+    // Share this screen (Services/ScreenShare): wayvnc, off until turned on,
+    // a password always, and gone at sign-out
+    SettingsSection {
+        objectName: "screenShare"         // Ui.openSettings("sharing", "screenShare")
+        Layout.fillWidth: true
+        title: Tr.t("Share this screen")
+        SwitchRow {
+            Layout.fillWidth: true
+            // only a policy that forbids sharing locks the switch
+            setting: ScreenShare.allowed ? "" : "screenShareAllowed"
+            text: Tr.t("Let another computer see and control this screen")
+            hint: ScreenShare.running
+                ? (ScreenShare.scope === "lan"
+                    ? Tr.t("On - connect a VNC viewer to %1:%2").arg(ScreenShare.addresses[0] || ScreenShare.hostName).arg(ScreenShare.port)
+                    : Tr.t("On - through this computer only: ssh -L %1:localhost:%1 %2@%3, then a VNC viewer to localhost:%1").arg(ScreenShare.port).arg(ScreenShare.username).arg(ScreenShare.hostName))
+                : Tr.t("Off - nobody can see this screen. It turns off again when you sign out.")
+            checked: ScreenShare.wanted
+            onToggled: on => on ? ScreenShare.start() : ScreenShare.stop()
+        }
+        Picks {
+            Layout.fillWidth: true
+            label: Tr.t("Who can connect")
+            setting: "screenShareScope"
+            options: [{ label: Tr.t("Only through this computer (an SSH tunnel)"), value: "local" },
+                      { label: Tr.t("Any computer on this network"), value: "lan" }]
+            current: ScreenShare.scope
+            onPicked: v => Settings.data.screenShareScope = v
+        }
+        SwitchRow {
+            Layout.fillWidth: true
+            setting: "screenShareViewOnly"
+            text: Tr.t("View only")
+            hint: Tr.t("They can watch but not use the mouse or keyboard")
+            checked: ScreenShare.viewOnly
+            onToggled: on => Settings.data.screenShareViewOnly = on
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            visible: ScreenShare.password !== ""
+            spacing: Theme.px(8)
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: Tr.t("Sign in as %1 with the password %2").arg(ScreenShare.username).arg(ScreenShare.password)
+                color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            }
+            Button {
+                text: Tr.t("Copy password")
+                Accessible.name: Tr.t("Copy the screen sharing password")
+                onClicked: Quickshell.clipboardText = ScreenShare.password
+            }
+            Button {
+                text: Tr.t("New password")
+                Accessible.name: Tr.t("Make a new screen sharing password")
+                onClicked: ScreenShare.newPassword()
+            }
+        }
+        InfoBanner {
+            Layout.fillWidth: true
+            visible: ScreenShare.error !== ""
+            tone: "error"
+            text: ScreenShare.error
+            accessibleRole: Accessible.StatusBar
+        }
+    }
+
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Network folders (NFS)")

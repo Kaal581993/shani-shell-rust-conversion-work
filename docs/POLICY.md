@@ -40,11 +40,37 @@ again.
 
 ## Applying a change
 
-The shell watches `policy.json` and applies a change within a second. After
-editing a file in `policy.d`, `touch /etc/shani-shell/policy.json` (or sign out
-and back in).
+The shell watches `policy.json` and the `policy.d` folder, and applies a change
+within a second: a file added, replaced or removed. Write a file aside and
+rename it into place, so the shell never reads half of one.
+
+## From a fleet
+
+On a machine enrolled with Shani Fleet, the platform's **Desktop policy**
+command writes `policy.d/50-fleet.json` (signed by the fleet key, checked by the
+agent, then renamed into place) and a later command with an empty policy removes
+it. Files you write yourself keep working beside it: name them after `50-` to
+win over the fleet, before it to give way.
 
 Checked by `sh dev/check.sh shell=policy`.
+
+## Screen sharing
+
+Settings > Sharing > Share this screen lets another computer see and control
+the session over VNC (wayvnc). Three keys govern it:
+
+- `screenShareAllowed: false` forbids it. Locked, it also stops a share that
+  is running.
+- `screenShareScope`: `"local"` (the default) listens on this computer only,
+  so it is reached through an SSH tunnel. `"lan"` listens on the network and
+  opens the firewall port for that session only.
+- `screenShareViewOnly: true`: the person on the other end can watch but not
+  use the mouse or keyboard.
+
+Sharing is always off at sign-in and always asks for a password, which travels
+encrypted (RSA-AES).
+
+Checked by `sh dev/check.sh shell=screen-share`.
 
 ## The login screen
 

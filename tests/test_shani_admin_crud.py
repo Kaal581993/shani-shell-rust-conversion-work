@@ -440,3 +440,52 @@ def test_sleep_crud(tmp_path, monkeypatch):
     assert "HibernateDelaySec=1800" in sa.SLEEP_DROPIN.read_text()
     with pytest.raises(Exception):
         sa.sleep_set({"settings": {"SuspendState": "bad"}})
+
+
+def test_sleep_mode_is_one_the_kernel_offers_and_keeps_other_keys(tmp_path, monkeypatch):
+    """Settings > Power > How it sleeps: MemorySleepMode= in the drop-in, merged
+    with what is there (saving one key used to rewrite the file with it alone)."""
+    sa = load_admin(tmp_path, monkeypatch)
+    mem = tmp_path / "mem_sleep"
+    mem.write_text("[s2idle] deep\n")
+    monkeypatch.setattr(sa, "MEM_SLEEP", mem)
+    sa.sleep_set({"settings": {"HibernateDelaySec": 1800}})
+    r = sa.sleep_set({"settings": {"MemorySleepMode": "deep"}})
+    assert r["settings"] == {"HibernateDelaySec": "1800", "MemorySleepMode": "deep"}
+    assert r["modes"] == ["deep", "s2idle"]
+    text = sa.SLEEP_DROPIN.read_text()
+    assert "MemorySleepMode=deep" in text and "HibernateDelaySec=1800" in text
+    # a mode this kernel lacks would abort every suspend: refused, file unchanged
+    with pytest.raises(sa.Refused, match="does not offer shallow"):
+        sa.sleep_set({"settings": {"MemorySleepMode": "shallow"}})
+    with pytest.raises(sa.Refused):
+        sa.sleep_set({"settings": {"MemorySleepMode": "mem"}})
+    assert sa.SLEEP_DROPIN.read_text() == text
+    # empty gives the system's choice back; no keys left removes the file
+    r = sa.sleep_set({"settings": {"MemorySleepMode": ""}})
+    assert r["settings"] == {"HibernateDelaySec": "1800"}
+    sa.sleep_set({"settings": {"HibernateDelaySec": ""}})
+    assert not sa.SLEEP_DROPIN.exists()
+
+
+def test_power_keys_and_logind_set_keep_each_others_keys(tmp_path, monkeypatch):
+    """They share logind's drop-in: each used to rewrite it with its own keys
+    alone, so saving the power button dropped the docked lid and the idle action."""
+    sa = load_admin(tmp_path, monkeypatch)
+    sa.logind_set({"settings": {"IdleAction": "lock", "IdleActionSec": 600}})
+    sa.power_keys({"lid": "suspend", "lidOnPower": "lock", "powerKey": "suspend", "lidDocked": "ignore"})
+    txt = sa.LOGIND_DROPIN.read_text()
+    for line in ("IdleAction=lock", "IdleActionSec=600", "HandleLidSwitchExternalPower=lock",
+                 "HandlePowerKey=suspend", "HandleLidSwitchDocked=ignore"):
+        assert line in txt.splitlines(), line
+    # a later save without the docked choice keeps it
+    sa.power_keys({"lid": "lock", "lidOnPower": "lock", "powerKey": "poweroff"})
+    txt = sa.LOGIND_DROPIN.read_text().splitlines()
+    assert "HandleLidSwitchDocked=ignore" in txt and "HandleLidSwitch=lock" in txt
+    assert txt.count("[Login]") == 1
+    with pytest.raises(Exception):
+        sa.power_keys({"lid": "lock", "lidOnPower": "lock", "powerKey": "poweroff", "lidDocked": "explode"})
+    # logind-set's "defaults" drops its own keys only
+    sa.logind_set({"settings": {}})
+    txt = sa.LOGIND_DROPIN.read_text().splitlines()
+    assert "HandlePowerKey=poweroff" in txt and not any(l.startswith("IdleAction") for l in txt)

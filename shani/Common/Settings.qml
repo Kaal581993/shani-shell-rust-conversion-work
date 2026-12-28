@@ -320,6 +320,12 @@ Singleton {
             property bool effectsWithoutGpu: false
             // a removable drive plugged in while signed in is mounted (Services/Drives)
             property bool automountDrives: true
+            // Settings > Sharing > Share this screen (Services/ScreenShare): an
+            // administrator's policy can lock these - false forbids sharing, and
+            // "local" keeps it reachable only through this computer
+            property bool screenShareAllowed: true
+            property string screenShareScope: "local"     // "local" (127.0.0.1) or "lan"
+            property bool screenShareViewOnly: false      // they can watch, not control
             // an app that crashed is said by name (Services/Crashes)
             property bool crashNotices: true
             property real animationSpeed: 1.0

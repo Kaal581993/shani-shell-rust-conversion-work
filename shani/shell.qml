@@ -1308,6 +1308,8 @@ ShellRoot {
                 automationsFired: Automations.fired,
                 language: Tr.lang, sampleWord: Tr.t("Notifications"),
                 policyLocked: Policy.lockedCount, policySources: Policy.sources.length, policyIgnored: Policy.ignored,
+                screenShareRunning: ScreenShare.running, screenShareWanted: ScreenShare.wanted, screenShareError: ScreenShare.error,
+                screenShareUser: ScreenShare.username, screenSharePassword: ScreenShare.password,
                 policyValues: Object.keys(Policy.locked).concat(Object.keys(Policy.defaults)).reduce((o, k) => { o[k] = Settings.data[k]; return o; }, {}),
                 policyWhy: Object.keys(Policy.locked).map(k => Policy.why(k)),
                 minimised: Niri.minimised.map(w => w.id), visibleWorkspaces: Niri.workspacesOn(Niri.focusedOutput).length,

@@ -74,14 +74,13 @@ def test_power_keys_uses_settings_sections_and_keeps_actions():
     assert s.count("SettingsSection {") >= 3
     assert 'title: Tr.t("Lid, power button and battery")' in s
     assert 'title: Tr.t("What can wake this computer")' in s
-    assert 'title: Tr.t("Lid & idle (logind)")' in s
-    assert 'title: Tr.t("Sleep (systemd-sleep)")' in s
+    assert 'title: Tr.t("How it sleeps")' in s
     assert "page.save(" in s
     assert "page.saveLimit(" in s
     assert "page.savePowerLimit(" in s
     assert "page.saveWake(" in s
-    assert "page.saveLogind(" in s
     assert "page.saveSleep(" in s
+    assert "page.saveSleepMode(" in s
     assert "Power.sleepVerb" in s
 
 

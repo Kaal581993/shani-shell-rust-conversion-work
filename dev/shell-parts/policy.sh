@@ -75,6 +75,25 @@ sleep 2
 python3 -c "import json,sys; sys.exit(0 if json.load(open('$SHANI_SHELL_SETTINGS')).get('reduceMotion') is False else 1)" \
     && result policy-unlock-gives-back PASS || result policy-unlock-gives-back FAIL "$(grep -o '"reduceMotion": *[a-z]*' "$SHANI_SHELL_SETTINGS")"
 
+# the fleet agent's way: a finished file renamed into policy.d, never a touch
+# of policy.json. Added, replaced in place (same name, new contents) and
+# removed - each must apply live.
+drop() {  # drop JSON: what the agent does - write aside, then rename over
+    printf '%s\n' "$1" > "$pol/policy.d/.50-fleet.json.tmp"
+    chmod 644 "$pol/policy.d/.50-fleet.json.tmp"
+    mv -f "$pol/policy.d/.50-fleet.json.tmp" "$pol/policy.d/50-fleet.json"
+}
+rm -f "$pol/policy.d/loose.json"
+drop '{ "locked": { "weekNumbers": false }, "reason": "Set by the fleet." }'
+waitfor "d['policyLocked'] == 1 and d['policyValues'].get('weekNumbers') is False" 6 \
+    && result policy-dropin-added-live PASS || result policy-dropin-added-live FAIL "$(q "['policyLocked']") $(q "['policyValues']")"
+drop '{ "locked": { "weekNumbers": true, "reduceMotion": true } }'
+waitfor "d['policyLocked'] == 2 and d['policyValues'].get('weekNumbers') is True" 6 \
+    && result policy-dropin-replaced-live PASS || result policy-dropin-replaced-live FAIL "$(q "['policyLocked']") $(q "['policyValues']")"
+rm -f "$pol/policy.d/50-fleet.json"
+waitfor "d['policyLocked'] == 0" 6 \
+    && result policy-dropin-removed-live PASS || result policy-dropin-removed-live FAIL "$(q "['policyLocked']")"
+
 cp "$pol/settings.before" "$SHANI_SHELL_SETTINGS"
 policy_shell ""
 waitfor "d['policyLocked'] == 0" 15 && result policy-off-again PASS || result policy-off-again FAIL "$(q "['policyLocked']")"

@@ -542,11 +542,18 @@ def test_calendar_cell_marker_labels_are_translatable():
     )
 
 
-def test_w12_logind_derefs_still_guarded():
-    """SettingsPowerKeys.qml — the page.logind deref was fixed once already."""
+def test_w12_power_page_calls_only_what_it_defines():
+    """SettingsPowerKeys.qml — two sections called page.logind, page.sleep,
+    saveLogind and saveSleep(key, value) for months after their definitions
+    were lost (9e093ff): every Save threw. Each page.<name> it uses must exist."""
+    import re
     s = read("shani/Modules/Settings/SettingsPowerKeys.qml")
-    assert "(page.logind && page.logind[modelData])" in s
-    assert '(page.logind && page.logind["IdleActionSec"])' in s
+    defined = set(re.findall(r"^\s*(?:readonly\s+)?property\s+\S+\s+(\w+)", s, re.M))
+    defined |= set(re.findall(r"^\s*function\s+(\w+)", s, re.M))
+    defined |= set(re.findall(r"^\s*signal\s+(\w+)", s, re.M))
+    defined |= {"active", "visible", "width", "height"}
+    used = set(re.findall(r"\bpage\.(\w+)", s))
+    assert used <= defined, sorted(used - defined)
 
 
 def test_w12_read_only_status_never_uses_pkexec():

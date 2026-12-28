@@ -25,6 +25,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import Qt.labs.folderlistmodel
 
 Singleton {
     id: root
@@ -113,13 +114,34 @@ Singleton {
             console.warn("policy: ignored " + skipped.join("; "));
     }
 
-    // policy.json is watched; a change to policy.d is picked up with it
-    // (touch policy.json after editing policy.d) or at the next sign-in
+    // policy.json is watched, and so is policy.d: a file added, replaced or
+    // removed there (the fleet agent writes 50-fleet.json by renaming a
+    // finished file into place) applies within a second, with no sign-out.
+    // The package ships the empty folder, because a folder that does not exist
+    // cannot be watched.
     FileView {
         path: root.path
         watchChanges: true
         printErrors: false
         onFileChanged: root.reload()
+    }
+    FolderListModel {
+        id: dropIns
+        folder: "file://" + root.dir
+        nameFilters: ["*.json"]
+        showDirs: false
+        showHidden: false
+        onCountChanged: settle.restart()
+        onRowsInserted: settle.restart()
+        onRowsRemoved: settle.restart()
+        onDataChanged: settle.restart()
+        onModelReset: settle.restart()
+    }
+    // one read for a burst of changes (a rename is a remove and an insert)
+    Timer {
+        id: settle
+        interval: 300
+        onTriggered: root.reload()
     }
     Component.onCompleted: root.reload()
 }

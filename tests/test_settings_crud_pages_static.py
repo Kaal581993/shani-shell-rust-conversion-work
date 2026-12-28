@@ -116,13 +116,12 @@ def test_security_page_has_coredump_hooks():
 def test_power_keys_page_has_logind_and_sleep_hooks():
     text = _read(ROOT / "shani/Modules/Settings/SettingsPowerKeys.qml")
     for needle in [
-        "Lid & idle (logind)",
-        "logind.conf.d/50-shani-shell.conf",
         "HandleLidSwitch",
-        "IdleActionSec",
-        "Sleep (systemd-sleep)",
+        "HandleLidSwitchDocked",
+        "power-keys",
         "sleep.conf.d/50-shani-shell.conf",
-        "SuspendState",
+        "sleep-set",
+        "MemorySleepMode",
         "HibernateDelaySec",
     ]:
         assert needle in text, f"SettingsPowerKeys.qml missing {needle}"

@@ -41,7 +41,6 @@ SAVE_BUTTONS = [
     ("SettingsJournal.qml", "Save", "page.busy"),
     ("SettingsModules.qml", "Save", "page.busy"),
     ("SettingsNetwork.qml", "Save resolved", "page.resolvedBusy"),
-    ("SettingsPowerKeys.qml", "Save", "writer.running"),
     ("SettingsSecurity.qml", "Save policy", "page.pwBusy"),
     ("SettingsSecurity.qml", "Save hosts", "page.hostsBusy"),
     ("SettingsSecurity.qml", "Save sudo rules", "page.sudoersBusy"),

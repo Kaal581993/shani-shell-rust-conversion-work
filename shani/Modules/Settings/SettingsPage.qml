@@ -19,7 +19,10 @@ ColumnLayout {
     property var wallpapers: []
     property string myZone: ""          // this computer's time zone (its city: a weather pick)
 
-    function minutes(s) { return s <= 0 ? "Never" : Math.round(s / 60) + " min"; }
+    // 30 s read "1 min" beside the real 1 min, so the two looked like one choice twice
+    function minutes(s) {
+        return s <= 0 ? Tr.t("Never") : s < 60 ? Tr.t("%1 sec").arg(s) : Tr.t("%1 min").arg(Math.round(s / 60));
+    }
 
     Process {
         running: page.visible

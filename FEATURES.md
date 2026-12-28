@@ -414,6 +414,10 @@ in that nested session - not yet on an installed image - is listed in
   with LocalSend, a folder opened to this network as a QR link, email, or the clipboard.
   The QR link's Stop control lives in Files; sharing a folder asks for it explicitly.
 - **Cast your screen** to a TV or Chromecast (Miracast and Chromecast mirroring).
+- **Share this screen** with another computer (VNC): it sees this desktop and,
+  unless View only is on, uses it. Off until you turn it on, and off again when
+  you sign out; a password every time, sent encrypted; reached through this
+  computer only (an SSH tunnel) or from any computer on the network.
 - **Play on a TV** — send a video, a song or a picture from the Media Player or a
   file's Share menu to a smart TV, a sound bar or a set-top box (DLNA) or a
   Chromecast. The TV plays the file itself, not a copy of your screen; the media

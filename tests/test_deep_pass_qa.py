@@ -209,11 +209,13 @@ def test_batch_results_are_reassigned_not_mutated():
 # ---------------------------------------------------------------------------
 
 
-def test_logind_values_still_guarded_against_a_missing_object():
-    """SettingsPowerKeys.qml:222,229 — the page.logind deref was fixed once."""
+def test_power_page_offers_logind_and_sleep_choices_by_click():
+    """SettingsPowerKeys.qml — the raw logind/sleep key fields (typed values,
+    nothing behind them) became choices: docked lid, hibernate delay."""
     src = read("shani/Modules/Settings/SettingsPowerKeys.qml")
-    assert "(page.logind && page.logind[modelData])" in src
-    assert '(page.logind && page.logind["IdleActionSec"])' in src
+    assert "page.save({ lidDocked: v })" in src
+    assert "page.saveSleep({ HibernateDelaySec: v })" in src
+    assert "page.logind" not in src and "saveLogind" not in src
 
 
 def test_read_only_status_does_not_use_pkexec():

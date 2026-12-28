@@ -10,6 +10,9 @@ ColumnLayout {
     property string label
     property var options: []
     property var current
+    // the Settings key the choice sets: each chip shows an administrator's lock
+    // and the reason (Common/Policy, Choice.setting)
+    property string setting: ""
     signal picked(var value)
     function valueOf(o) { return o !== null && typeof o === "object" ? o.value : o; }
     function isCurrent(v) { return typeof v === "number" && typeof current === "number" ? Math.abs(current - v) < 0.001 : String(current) === String(v); }
@@ -24,14 +27,19 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
     }
+    // the chips are one group named by the label: a screen reader says which
+    // question a "Lock" or "Nothing" answers when several rows offer the same words
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)
+        Accessible.role: Accessible.Grouping
+        Accessible.name: picks.label
         Repeater {
             model: picks.options
             Choice {
                 required property var modelData
                 text: modelData !== null && typeof modelData === "object" ? modelData.label : String(modelData)
+                setting: picks.setting
                 selected: picks.isCurrent(picks.valueOf(modelData))
                 onClicked: picks.picked(picks.valueOf(modelData))
             }

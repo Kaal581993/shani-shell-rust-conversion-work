@@ -44,6 +44,25 @@ p() { busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.fre
 [ "$(p HandleLidSwitch)" = 's "lock"' ] && [ "$(p HandleLidSwitchExternalPower)" = 's "ignore"' ] && [ "$(p HandlePowerKey)" = 's "suspend"' ] \
     && result power-keys-reach-logind PASS || result power-keys-reach-logind FAIL "$out $(p HandleLidSwitch) $(p HandlePowerKey)"
 
+# ---- how it sleeps: MemorySleepMode= in systemd-sleep's own drop-in, only a mode the kernel offers ----
+offered=$(tr -d '[]' < /sys/power/mem_sleep)
+out=$(echo '{"settings": {"HibernateDelaySec": 1800}}' | A sleep-set)
+if echo " $offered " | grep -q ' deep '; then
+    out=$(echo '{"settings": {"MemorySleepMode": "deep"}}' | A sleep-set)
+    systemd-analyze cat-config systemd/sleep.conf 2>/dev/null | grep -qx 'MemorySleepMode=deep' \
+        && grep -qx 'HibernateDelaySec=1800' /etc/systemd/sleep.conf.d/50-shani-shell.conf \
+        && result sleep-mode-reaches-systemd PASS || result sleep-mode-reaches-systemd FAIL "$out $(cat /etc/systemd/sleep.conf.d/50-shani-shell.conf 2>&1)"
+fi
+missing=""; for m in deep s2idle shallow; do echo " $offered " | grep -q " $m " || missing=$m; done
+if [ -n "$missing" ]; then
+    out=$(echo "{\"settings\": {\"MemorySleepMode\": \"$missing\"}}" | A sleep-set)
+    echo "$out" | grep -q 'does not offer' && ! grep -q "MemorySleepMode=$missing" /etc/systemd/sleep.conf.d/50-shani-shell.conf \
+        && result sleep-mode-refuses-what-the-kernel-lacks PASS || result sleep-mode-refuses-what-the-kernel-lacks FAIL "$out"
+fi
+out=$(echo '{"settings": {"MemorySleepMode": "", "HibernateDelaySec": ""}}' | A sleep-set)
+[ ! -e /etc/systemd/sleep.conf.d/50-shani-shell.conf ] && result sleep-mode-system-default-removes-file PASS \
+    || result sleep-mode-system-default-removes-file FAIL "$out"
+
 # ---- the guest account: no password, never an admin, its home new before and after each session ----
 install -Dm755 /desk/usr/lib/shani-desktop-niri/guest-reset /usr/lib/shani-desktop-niri/guest-reset
 install -Dm644 /desk/usr/lib/systemd/system/user-runtime-dir@.service.d/50-shani-guest.conf /usr/lib/systemd/system/user-runtime-dir@.service.d/50-shani-guest.conf

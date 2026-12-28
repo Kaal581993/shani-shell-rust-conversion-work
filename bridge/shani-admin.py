@@ -363,6 +363,37 @@ def autologin(req: dict) -> dict:
     return {"autologin": name}
 
 
+def _logind_merge(updates: dict) -> None:
+    """Write logind's drop-in with `updates` over the keys already there.
+    power-keys and logind-set share the file: each used to rewrite it with its
+    own keys alone, so saving the power button dropped the docked lid. A value
+    of None removes the key; a file left with no keys is removed."""
+    keys: dict = {}
+    try:
+        for line in LOGIND_DROPIN.read_text(encoding="utf-8", errors="replace").splitlines():
+            t = line.strip()
+            if t and not t.startswith(("#", "[")) and "=" in t:
+                k, v = t.split("=", 1)
+                keys[k.strip()] = v.strip()
+    except OSError:
+        pass
+    for k, v in updates.items():
+        if v is None:
+            keys.pop(k, None)
+        else:
+            keys[k] = v
+    if not keys:
+        LOGIND_DROPIN.unlink(missing_ok=True)
+        return
+    LOGIND_DROPIN.parent.mkdir(parents=True, exist_ok=True)
+    LOGIND_DROPIN.write_text(
+        "# shani-shell: Settings > Power (delete for the defaults)\n[Login]\n"
+        + "".join(f"{k}={v}\n" for k, v in keys.items()),
+        encoding="utf-8",
+    )
+    LOGIND_DROPIN.chmod(0o644)
+
+
 def power_keys(req: dict) -> dict:
     lid, lid_ac, key = (
         req.get("lid", "suspend"),
@@ -371,12 +402,13 @@ def power_keys(req: dict) -> dict:
     )
     if lid not in LID_ACTIONS or lid_ac not in LID_ACTIONS or key not in KEY_ACTIONS:
         raise Refused("unknown action")
-    LOGIND_DROPIN.parent.mkdir(parents=True, exist_ok=True)
-    LOGIND_DROPIN.write_text(
-        "# shani-shell: Settings > Power (delete for the defaults)\n[Login]\n"
-        f"HandleLidSwitch={lid}\nHandleLidSwitchExternalPower={lid_ac}\nHandlePowerKey={key}\n"
-    )
-    LOGIND_DROPIN.chmod(0o644)
+    updates = {"HandleLidSwitch": lid, "HandleLidSwitchExternalPower": lid_ac, "HandlePowerKey": key}
+    # with another screen connected (docked): sent only by the page that shows it
+    if "lidDocked" in req:
+        if req["lidDocked"] not in LID_ACTIONS:
+            raise Refused("unknown action")
+        updates["HandleLidSwitchDocked"] = req["lidDocked"]
+    _logind_merge(updates)
     # logind rereads its configuration on reload; a failure is not fatal — it applies at boot
     subprocess.run(
         ["systemctl", "reload", "systemd-logind"], capture_output=True, timeout=20
@@ -2011,18 +2043,9 @@ def logind_set(req: dict) -> dict:
             clean[k] = str(iv)
         else:
             raise Refused(f"unknown key: {k}")
-    if clean:
-        content = "# Managed by shani-shell\n[Login]\n" + "".join(
-            f"{k}={v}\n" for k, v in clean.items()
-        )
-        LOGIND_DROPIN.parent.mkdir(parents=True, exist_ok=True)
-        LOGIND_DROPIN.write_text(content, encoding="utf-8")
-        os.chmod(LOGIND_DROPIN, 0o644)
-    else:
-        try:
-            LOGIND_DROPIN.unlink()
-        except OSError:
-            pass
+    # the keys given change; the rest of the file (power-keys' own) stays.
+    # No settings at all is "back to the defaults" for these keys.
+    _logind_merge(clean or {k: None for k in (*LOGIND_KEYS, *LOGIND_INT_KEYS)})
     subprocess.run(
         ["systemctl", "restart", "systemd-logind"],
         capture_output=True,
@@ -2100,6 +2123,19 @@ SLEEP_STATE_KEYS = {
     "HybridSleepState": {"disk", "platform", "shutdown"},
 }
 SLEEP_INT_KEYS = {"HibernateDelaySec": (0, 86400)}
+# Settings > Power > "How it sleeps": systemd writes this to /sys/power/mem_sleep
+# at each suspend (sleep.conf.d(5), MemorySleepMode=). Only a mode the kernel
+# offers on this machine is accepted - writing one it lacks aborts the suspend.
+SLEEP_MODES = {"deep", "s2idle", "shallow"}
+MEM_SLEEP = Path("/sys/power/mem_sleep")
+
+
+def mem_sleep_modes() -> set:
+    """The modes this kernel offers: `s2idle [deep]` -> {"s2idle", "deep"}."""
+    try:
+        return {w.strip("[]") for w in MEM_SLEEP.read_text().split()}
+    except OSError:
+        return set()
 
 
 def sleep_get(_req: dict) -> dict:
@@ -2118,20 +2154,36 @@ def sleep_get(_req: dict) -> dict:
                 continue
             k, v = line.split("=", 1)
             k, v = k.strip(), v.strip()
-            if k in SLEEP_STATE_KEYS or k in SLEEP_INT_KEYS:
+            if k in SLEEP_STATE_KEYS or k in SLEEP_INT_KEYS or k == "MemorySleepMode":
                 settings[k] = v
     except OSError:
         pass
-    return {"settings": settings, "path": str(SLEEP_DROPIN)}
+    return {"settings": settings, "path": str(SLEEP_DROPIN),
+            "modes": sorted(mem_sleep_modes())}
 
 
 def sleep_set(req: dict) -> dict:
+    """Change the keys given and keep the rest: saving one choice used to
+    rewrite the file with that key alone. An empty value removes a key (the
+    system default again); a file left with no keys is removed."""
     updates = req.get("settings") or {}
     if not isinstance(updates, dict):
         raise Refused("settings must be an object")
-    clean = {}
+    clean = dict(sleep_get({})["settings"])
     for k, v in updates.items():
-        if k in SLEEP_STATE_KEYS:
+        if v is None or str(v).strip() == "":
+            if k not in SLEEP_STATE_KEYS and k not in SLEEP_INT_KEYS and k != "MemorySleepMode":
+                raise Refused(f"unknown key: {k}")
+            clean.pop(k, None)
+            continue
+        if k == "MemorySleepMode":
+            v = str(v).strip()
+            if v not in SLEEP_MODES:
+                raise Refused(f"bad value for {k}")
+            if v not in mem_sleep_modes():
+                raise Refused(f"this computer does not offer {v} sleep")
+            clean[k] = v
+        elif k in SLEEP_STATE_KEYS:
             v = str(v).strip()
             if v not in SLEEP_STATE_KEYS[k]:
                 raise Refused(f"bad value for {k}")
@@ -2148,7 +2200,7 @@ def sleep_set(req: dict) -> dict:
         else:
             raise Refused(f"unknown key: {k}")
     if clean:
-        content = "# Managed by shani-shell\n[Sleep]\n" + "".join(
+        content = "# Managed by shani-shell: Settings > Power\n[Sleep]\n" + "".join(
             f"{k}={v}\n" for k, v in clean.items()
         )
         SLEEP_DROPIN.parent.mkdir(parents=True, exist_ok=True)
