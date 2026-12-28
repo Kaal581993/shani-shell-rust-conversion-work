@@ -216,6 +216,9 @@ Every file in `shani/Common/` (the docs-list contract in
 - **KeyFocus.qml** — arrow-key focus chain for grids.
 - **Log.qml** — the log surface's row.
 - **Matugen.qml** — wallpaper-derived dynamic theming.
+- **Policy.qml** — the administrator's policy (`/etc/shani-shell/policy.json`):
+  defaults and locked settings that Settings applies; rows with `setting:` show
+  the lock and the reason (docs/POLICY.md).
 - **PowerState.qml** — power/battery state badge.
 - **CronText.js** — a cron schedule in plain words ("Weekdays at 09:00") and the common schedules as one-click choices (Services > Scheduled jobs).
 - **OtpCode.js** — the one-time code in a message (4-8 digits beside a word that says it is a code), for the notification card's Copy button.

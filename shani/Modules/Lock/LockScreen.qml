@@ -71,6 +71,7 @@ Scope {
         }
         error = false;
         message = "";
+        pamSaid = "";
         pending = text;
         busy = true;
         if (!pam.start()) {
@@ -132,6 +133,11 @@ Scope {
         onError: e => root.bioMessage = ""
     }
 
+    // what PAM itself said in this attempt - "The account is locked due to 3
+    // failed logins. (9 minutes left to unlock)", which faillock sends as two
+    // *info* messages - shown when the attempt fails. A generic "Wrong
+    // password" used to replace it, so a locked-out person kept trying.
+    property string pamSaid: ""
     PamContext {
         id: pam
         config: "shani-lock"
@@ -141,11 +147,11 @@ Scope {
             if (responseRequired) {
                 respond(root.pending);
                 root.pending = "";
-            } else if (messageIsError) {
-                root.message = message;
-                root.error = true;
             } else {
                 root.message = message;
+                root.pamSaid = root.pamSaid === "" ? message : root.pamSaid + " " + message;
+                if (messageIsError)
+                    root.error = true;
             }
         }
         onCompleted: result => {
@@ -158,7 +164,8 @@ Scope {
                 Lock.unlocked();
             } else {
                 root.error = true;
-                root.message = result === PamResult.MaxTries ? "Too many attempts — wait a moment" : "Wrong password";
+                root.message = root.pamSaid !== "" ? root.pamSaid
+                    : result === PamResult.MaxTries ? Tr.t("Too many attempts — wait a moment") : Tr.t("Wrong password");
                 if (root.queued !== "") {
                     const next = root.queued;
                     root.queued = "";

@@ -113,6 +113,7 @@ ColumnLayout {
             Repeater {
                 model: [{ id: "ask", label: Tr.t("Offer to reopen them") }, { id: "always", label: Tr.t("Reopen them") }, { id: "never", label: Tr.t("Start fresh") }]
                 Choice {
+                    setting: "reopenApps"
                     required property var modelData
                     text: modelData.label
                     selected: page.d.reopenApps === modelData.id

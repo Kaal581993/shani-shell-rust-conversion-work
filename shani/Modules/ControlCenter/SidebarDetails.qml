@@ -489,6 +489,7 @@ ColumnLayout {
             Repeater {
                 model: [{ label: Tr.t("Focused screen"), v: "screen" }, { label: Tr.t("Part of the screen"), v: "region" }]
                 Choice {
+                    setting: "recordArea"
                     required property var modelData
                     text: modelData.label
                     selected: Settings.data.recordArea === modelData.v
@@ -502,6 +503,7 @@ ColumnLayout {
             Repeater {
                 model: [{ label: Tr.t("No sound"), v: "none" }, { label: Tr.t("Computer sound"), v: "desktop" }, { label: Tr.t("Microphone"), v: "mic" }, { label: Tr.t("Both"), v: "both" }]
                 Choice {
+                    setting: "recordSound"
                     required property var modelData
                     text: modelData.label
                     selected: Settings.data.recordSound === modelData.v
@@ -786,11 +788,11 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.px(8)
         SectionTitle { text: Tr.t("Accessibility") }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Screen reader"); hint: Access.hasOrca ? "Orca reads the screen aloud" : "install orca"; checked: Settings.data.screenReader; onToggled: on => Settings.data.screenReader = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Large text"); hint: Tr.t("the shell and apps, 125 %"); checked: Settings.data.largeText; onToggled: on => Settings.data.largeText = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("High contrast"); checked: Settings.data.highContrast; onToggled: on => Settings.data.highContrast = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Reduce motion"); checked: Settings.data.reduceMotion; onToggled: on => Settings.data.reduceMotion = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Mono audio"); hint: Tr.t("both ears hear everything"); checked: Settings.data.monoAudio; onToggled: on => Settings.data.monoAudio = on }
+        SwitchRow { setting: "screenReader"; Layout.fillWidth: true; text: Tr.t("Screen reader"); hint: Access.hasOrca ? "Orca reads the screen aloud" : "install orca"; checked: Settings.data.screenReader; onToggled: on => Settings.data.screenReader = on }
+        SwitchRow { setting: "largeText"; Layout.fillWidth: true; text: Tr.t("Large text"); hint: Tr.t("the shell and apps, 125 %"); checked: Settings.data.largeText; onToggled: on => Settings.data.largeText = on }
+        SwitchRow { setting: "highContrast"; Layout.fillWidth: true; text: Tr.t("High contrast"); checked: Settings.data.highContrast; onToggled: on => Settings.data.highContrast = on }
+        SwitchRow { setting: "reduceMotion"; Layout.fillWidth: true; text: Tr.t("Reduce motion"); checked: Settings.data.reduceMotion; onToggled: on => Settings.data.reduceMotion = on }
+        SwitchRow { setting: "monoAudio"; Layout.fillWidth: true; text: Tr.t("Mono audio"); hint: Tr.t("both ears hear everything"); checked: Settings.data.monoAudio; onToggled: on => Settings.data.monoAudio = on }
         SwitchRow { Layout.fillWidth: true; text: Tr.t("Screen keyboard"); checked: Osk.shown; onToggled: on => { if (on !== Osk.shown) Osk.toggle(); } }
     }
 }

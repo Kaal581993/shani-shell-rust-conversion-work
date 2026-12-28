@@ -54,17 +54,17 @@ ColumnLayout {
 
     SettingsSection {
         title: Tr.t("Sound")
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Allow volume above 100 %"); hint: Tr.t("for quiet speakers — loud audio may distort"); checked: page.d.overAmplify; onToggled: on => page.d.overAmplify = on }
+        SwitchRow { setting: "overAmplify"; Layout.fillWidth: true; text: Tr.t("Allow volume above 100 %"); hint: Tr.t("for quiet speakers — loud audio may distort"); checked: page.d.overAmplify; onToggled: on => page.d.overAmplify = on }
     Picks {
         label: Tr.t("Volume keys change it by")
         options: [{ label: "2 %", value: 2 }, { label: "5 %", value: 5 }, { label: "10 %", value: 10 }]
         current: page.d.volumeStep
         onPicked: v => page.d.volumeStep = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("System sounds"); hint: Tr.t("desktop event sounds"); checked: page.d.systemSounds; onToggled: on => page.d.systemSounds = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Volume change sound"); checked: page.d.soundVolumeChange !== false; onToggled: on => page.d.soundVolumeChange = on; enabled: page.d.systemSounds }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Screenshot shutter"); checked: page.d.soundScreenshot !== false; onToggled: on => page.d.soundScreenshot = on; enabled: page.d.systemSounds }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Notification sounds"); checked: page.d.soundNotification !== false; onToggled: on => page.d.soundNotification = on }
+    SwitchRow { setting: "systemSounds"; Layout.fillWidth: true; text: Tr.t("System sounds"); hint: Tr.t("desktop event sounds"); checked: page.d.systemSounds; onToggled: on => page.d.systemSounds = on }
+    SwitchRow { setting: "soundVolumeChange"; Layout.fillWidth: true; text: Tr.t("Volume change sound"); checked: page.d.soundVolumeChange !== false; onToggled: on => page.d.soundVolumeChange = on; enabled: page.d.systemSounds }
+    SwitchRow { setting: "soundScreenshot"; Layout.fillWidth: true; text: Tr.t("Screenshot shutter"); checked: page.d.soundScreenshot !== false; onToggled: on => page.d.soundScreenshot = on; enabled: page.d.systemSounds }
+    SwitchRow { setting: "soundNotification"; Layout.fillWidth: true; text: Tr.t("Notification sounds"); checked: page.d.soundNotification !== false; onToggled: on => page.d.soundNotification = on }
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(8)
@@ -107,6 +107,7 @@ ColumnLayout {
     SettingsSection {
         title: Tr.t("Sound effects")
         SwitchRow {
+        setting: "fxEnabled"
         Layout.fillWidth: true
         text: Tr.t("Sound effects")
         hint: SoundFx.error ? SoundFx.error : SoundFx.on ? (SoundFx.running ? "playing through them into " + (SoundFx.target || "the output") : "starting…") : "equaliser, bass, width, crossfeed, headphone correction"
@@ -122,6 +123,7 @@ ColumnLayout {
         Repeater {
             model: Object.keys(SoundFx.presets)
             Choice {
+                setting: "fxPreset"
                 required property string modelData
                 text: modelData
                 selected: page.d.fxPreset === modelData
@@ -225,6 +227,7 @@ ColumnLayout {
         onPicked: v => page.d.fxWidth = v
     }
     SwitchRow {
+        setting: "fxCrossfeed"
         Layout.fillWidth: true
         text: Tr.t("Headphone crossfeed")
         hint: Tr.t("a little of each side in the other, as speakers would — less tiring on headphones")
@@ -233,6 +236,7 @@ ColumnLayout {
     }
 
     SwitchRow {
+        setting: "fxSpatial"
         Layout.fillWidth: true
         text: Tr.t("Stereo widening")
         hint: Tr.t("a wider image on headphones (matrix spatialiser)")
@@ -242,6 +246,7 @@ ColumnLayout {
     }
 
     SwitchRow {
+        setting: "fxLoudness"
         Layout.fillWidth: true
         text: Tr.t("Even out loudness")
         hint: Tr.t("quiet and loud videos at one level (EBU R128)")
@@ -261,11 +266,12 @@ ColumnLayout {
         Repeater {
             model: [{ id: "off", label: Tr.t("As recorded") }, { id: "gentle", label: Tr.t("Gentle") },
                     { id: "night", label: Tr.t("Night mode — dialogue up, bangs down") }]
-            Choice { required property var modelData; text: modelData.label; selected: page.d.fxCompress === modelData.id; onClicked: page.d.fxCompress = modelData.id }
+            Choice { setting: "fxCompress"; required property var modelData; text: modelData.label; selected: page.d.fxCompress === modelData.id; onClicked: page.d.fxCompress = modelData.id }
         }
     }
 
     SwitchRow {
+        setting: "lyrics"
         Layout.fillWidth: true
         text: Tr.t("Lyrics on the media card")
         hint: Tr.t("the line being sung, looked up on lrclib.net while the sidebar is open - the song's title and artist are sent")
@@ -277,6 +283,7 @@ ColumnLayout {
     SettingsSection {
         title: Tr.t("Microphone")
     SwitchRow {
+        setting: "micNoise"
         Layout.fillWidth: true
         text: Tr.t("Noise suppression")
         hint: SoundFx.micError ? SoundFx.micError : "keyboard, fan and traffic out of calls and recordings (RNNoise)"

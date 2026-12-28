@@ -11,18 +11,23 @@ Rectangle {
     property string accessibleName: ""   // overrides text as the AT name when text is only a hint
     property int columns: 0              // grid width: Up/Down jump a row in the KeyFocus chain
     signal clicked()
+    // the Settings key this chip sets: locked by the administrator (Common/Policy),
+    // the chosen chip still shows and none of them answers
+    property string setting: ""
+    readonly property bool locked: Policy.isLocked(root.setting)
     // flashed after a search lands here (see Ui.flashSetting)
     readonly property bool highlighted: Ui.settingsFlash.length > 0 && String(root.text).toLowerCase().indexOf(Ui.settingsFlash) >= 0
 
     Accessible.role: Accessible.RadioButton
     Accessible.name: root.accessibleName !== "" ? root.accessibleName : root.text
     Accessible.checked: root.selected
-    Accessible.onPressAction: root.clicked()
-    Accessible.onToggleAction: root.clicked()      // a radio button's action is Toggle
+    Accessible.description: root.locked ? Policy.why(root.setting) : ""
+    Accessible.onPressAction: if (!root.locked) root.clicked()
+    Accessible.onToggleAction: if (!root.locked) root.clicked()      // a radio button's action is Toggle
     implicitWidth: Math.max(label.implicitWidth + 20, Theme.touchTarget)
     implicitHeight: Math.max(Theme.px(28), Theme.touchTarget)
     // a disabled chip must not look enabled (WCAG: state is not colour-only)
-    opacity: root.enabled ? 1 : 0.45
+    opacity: root.enabled && !(root.locked && !root.selected) ? 1 : 0.45
     radius: Theme.px(9)
     color: root.danger ? Theme.alpha(Theme.danger, 0.18) : (selected ? Theme.accent : (area.containsMouse ? Theme.pressed : Theme.hover))
     border.width: root.danger ? 1 : 0
@@ -41,10 +46,11 @@ Rectangle {
         id: area
         anchors.fill: parent
         hoverEnabled: true
+        enabled: !root.locked
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }
-    KeyFocus { enabled: root.enabled === true && root.visible === true; columns: root.columns; onActivated: root.clicked() }
+    KeyFocus { enabled: root.enabled === true && root.visible === true && !root.locked; columns: root.columns; onActivated: root.clicked() }
 
     // a search landed here: a pulsing accent edge until the flash clears
     Fade {

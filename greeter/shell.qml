@@ -72,6 +72,16 @@ ShellRoot {
         printErrors: false
     }
     readonly property string banner: (bannerFile.text() || "").trim()
+    // An administrator can hide who has an account here (GDM's disable-user-list):
+    // the file /etc/shani/login-hide-users being there is enough. Then no list of
+    // people, no last name filled in - everyone types their account name.
+    property bool hideUsers: Quickshell.env("SHANI_GREETER_HIDE_USERS") === "1"
+    FileView {
+        path: Quickshell.env("SHANI_GREETER_HIDE_USERS_FILE") || "/etc/shani/login-hide-users"
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.hideUsers = true
+    }
     readonly property string wallpaper: Quickshell.env("SHANI_GREETER_WALLPAPER")
         || "/usr/share/backgrounds/shani/shani-dark.jpg"
 
@@ -139,7 +149,7 @@ ShellRoot {
         command: ["sh", "-c", "test -e /usr/lib/security/pam_linux_hello.so && test -S /run/linux-hello.sock"]
         onExited: code => { root.face = code === 0; root.lookForFace(); }
     }
-    property string knownUser: Quickshell.env("SHANI_GREETER_USER") || lastUser.text().trim()
+    property string knownUser: Quickshell.env("SHANI_GREETER_USER") || (root.hideUsers ? "" : lastUser.text().trim())
     // The password first after a restart: only it unlocks GNOME Keyring, so with
     // no session of this account open yet (logind's /run/user/<uid>) the face
     // and the fingerprint are not offered - /etc/pam.d/shani-greetd's
@@ -173,6 +183,8 @@ ShellRoot {
         if (face && !firstSignIn && !faceTried && !busy && knownUser.trim() !== "") {
             faceTried = true;
             info = Tr.n("Looking for your face…");
+            root.pamSaid = "";
+            root.collectSaid = false;
             Greetd.createSession(knownUser.trim());
         }
     }
@@ -188,6 +200,8 @@ ShellRoot {
                 return;
             }
             root.info = Tr.n("Touch the fingerprint reader");
+            root.pamSaid = "";
+            root.collectSaid = false;
             Greetd.createSession(root.fingerUser);
         }
     }
@@ -212,6 +226,8 @@ ShellRoot {
             }
             pending = answer;
             pendingSet = answer !== "" || user.trim() === guest;
+            root.pamSaid = "";
+            root.collectSaid = true;
             Greetd.createSession(user.trim());
         } else if (Greetd.state === GreetdState.Authenticating) {
             if (asked) {
@@ -224,6 +240,8 @@ ShellRoot {
         }
     }
 
+    property string pamSaid: ""
+    property bool collectSaid: false
     function reset(message) {
         asked = false;
         error = message;
@@ -243,6 +261,12 @@ ShellRoot {
                     root.error = message;
                 else
                     root.info = message;
+                // a password attempt's own words (faillock sends "The account
+                // is locked due to 3 failed logins." and "(9 minutes left to
+                // unlock)" as info), kept for the failure; a face or finger
+                // attempt's prompts ("touch the reader") are not reasons
+                if (root.collectSaid)
+                    root.pamSaid = root.pamSaid === "" ? message : root.pamSaid + " " + message;
                 return;
             }
             root.info = "";
@@ -258,8 +282,13 @@ ShellRoot {
             root.asked = true;
         }
 
+        // PAM's own words for this attempt first ("the account is locked ...
+        // minutes left to unlock"): greetd's generic failure used to replace
+        // them, so a locked-out person saw only "Login failed" and kept trying
         function onAuthFailure(message) {
-            root.reset(message || Tr.n("Login failed"));
+            const said = root.pamSaid;
+            root.pamSaid = "";
+            root.reset(said || message || Tr.n("Login failed"));
         }
 
         function onError(message) {
@@ -560,7 +589,7 @@ ShellRoot {
                         visible: !form.picked
                         placeholder: Tr.t("User name")
                         enabled: !root.busy
-                        text: Quickshell.env("SHANI_GREETER_USER") || lastUser.text().trim() || (root.users.length === 1 ? root.users[0].name : "")
+                        text: Quickshell.env("SHANI_GREETER_USER") || (root.hideUsers ? "" : lastUser.text().trim() || (root.users.length === 1 ? root.users[0].name : ""))
                         onTextChanged: if (win.primary) root.knownUser = text
                         onAccepted: { passField.input.forceActiveFocus(); root.faceTried = false; root.lookForFace(); }
                     }
@@ -669,15 +698,16 @@ ShellRoot {
 
     // everyone who can sign in here (UID 1000–59999 with a login shell), with a picture
     property var users: []                // [{ name, fullname }]
+    onHideUsersChanged: if (hideUsers) users = []
     // the person picked, not typed: one account is chosen already; several are a
     // click each; "Someone else" opens the name field for an account not listed
     property bool otherUser: false
     function fullnameOf(n) { const u = users.find(x => x.name === n); return u ? (u.fullname || u.name) : n; }
     Process {
-        running: true
+        running: !root.hideUsers
         command: ["sh", "-c", 'getent passwd | awk -F: "\\$3 >= 1000 && \\$3 < 60000 && \\$7 !~ /(nologin|false)\\$/ {print \\$1 \\":\\" \\$5}"']
         stdout: StdioCollector {
-            onStreamFinished: root.users = text.trim().split("\n").filter(x => x).map(x => {
+            onStreamFinished: if (!root.hideUsers) root.users = text.trim().split("\n").filter(x => x).map(x => {
                 const i = x.indexOf(":");
                 return { name: x.slice(0, i), fullname: x.slice(i + 1).split(",")[0] };
             })

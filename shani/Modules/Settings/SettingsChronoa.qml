@@ -40,6 +40,7 @@ ColumnLayout {
         hint: ChronoaEngine.service === "active" ? Tr.t("The local engine is running.") : Tr.t("The local engine is not running.")
 
         SwitchRow {
+            setting: "chronoaEnabled"
             Layout.fillWidth: true
             text: Tr.t("Enable Chronoa")
             hint: Tr.t("Enable assistant requests from the Shell.")
@@ -122,6 +123,7 @@ ColumnLayout {
         title: Tr.t("The Island")
 
         SwitchRow {
+            setting: "islandActivities"
             Layout.fillWidth: true
             text: Tr.t("Show what is going on")
             hint: Tr.t("a timer, music, a recording, a suggestion after copying — in the Island while Chronoa is idle")

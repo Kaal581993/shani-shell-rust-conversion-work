@@ -101,6 +101,8 @@ greet() {
     WAYLAND_DISPLAY=wayland-1 grim "/work/out/shots/19-greeter-$1.png" 2>/dev/null || true
     [ -n "$2" ] && WAYLAND_DISPLAY=wayland-1 wtype "$2" -k Return
     [ "$2" = "" ] && [ "$3" = enter ] && WAYLAND_DISPLAY=wayland-1 wtype -k Return
+    # GREET_AFTER=1: the screen once the answer is back (what the person reads)
+    [ -n "${GREET_AFTER:-}" ] && { sleep 2; WAYLAND_DISPLAY=wayland-1 grim "/work/out/shots/19-greeter-$1-after.png" 2>/dev/null || true; }
     i=0
     while kill -0 "$NIRI_PID" 2>/dev/null && [ "$i" -lt 40 ]; do sleep 0.25; i=$((i + 1)); done
     kill "$NIRI_PID" 2>/dev/null
@@ -169,6 +171,36 @@ sys.exit(0 if [m["cmd"] for m in starts] == [["other-session", "--flag"]] else 1
 ' /work/out/logs/greetd-sessions.log && result greeter-starts-the-kept-session PASS \
     || result greeter-starts-the-kept-session FAIL "$(grep start_session /work/out/logs/greetd-sessions.log)"
 grep -q '"shani": *"other"' "$st/sessions.json" && result greeter-keeps-each-session PASS || result greeter-keeps-each-session FAIL "$(cat "$st/sessions.json")"
+
+# ---- a locked account: faillock's own words, not "Login failed" -----------------
+# pam_faillock sends "The account is locked due to 3 failed logins." and the time
+# left as two info lines; greetd's generic failure used to replace them, so a
+# locked-out person read "Login failed" and kept trying
+GREET_AFTER=1 SHANI_GREETER_USER=locked SHANI_GREETER_FINGERPRINT=0 SHANI_GREETER_FACE=0 greet locked anything >/dev/null
+said=$(tesseract "/work/out/shots/19-greeter-locked-after.png" - 2>/dev/null | tr '\n' ' ')
+case "$said" in
+    *"locked due to 3 failed"*"minutes left"*) result greeter-says-account-locked PASS ;;
+    *) result greeter-says-account-locked FAIL "read: $(echo "$said" | head -c 200)" ;;
+esac
+
+# ---- the account list an administrator hides (GDM's disable-user-list) ----------
+# Two accounts, so the login screen lists them by name; with
+# /etc/shani/login-hide-users there, neither name - nor the last one signed in -
+# is shown, only the empty name field
+getent passwd asha >/dev/null || useradd -m -c "Asha Rao" asha
+# the sign-in card alone, enlarged: the whole screen's art drowns the words
+card_text() { magick "$1" -crop 380x380+770+430 -resize 300% -colorspace Gray -threshold 60% png:- | tesseract - - --psm 6 2>/dev/null; }
+SHANI_GREETER_USER= SHANI_GREETER_FINGERPRINT=0 SHANI_GREETER_FACE=0 greet listed "" >/dev/null
+seen=$(card_text /work/out/shots/19-greeter-listed.png | tr '\n' ' ')
+touch /tmp/login-hide-users
+SHANI_GREETER_USER= SHANI_GREETER_HIDE_USERS_FILE=/tmp/login-hide-users SHANI_GREETER_FINGERPRINT=0 SHANI_GREETER_FACE=0 greet hidden "" >/dev/null
+hid=$(card_text /work/out/shots/19-greeter-hidden.png | tr '\n' ' ')
+rm -f /tmp/login-hide-users
+case "$seen" in *Asha*) ok=1 ;; *) ok=0 ;; esac
+case "$hid" in *Asha*|*shani*) ok=0 ;; esac
+case "$hid" in *"Show password"*) ;; *) ok=0 ;; esac     # the card is there, empty of names
+[ "$ok" = 1 ] && result greeter-hides-account-list PASS \
+    || result greeter-hides-account-list FAIL "listed: $(echo "$seen" | head -c 120) | hidden: $(echo "$hid" | head -c 120)"
 
 pkill -f fake-greetd.py 2>/dev/null || true
 [ "$fail" = 0 ]

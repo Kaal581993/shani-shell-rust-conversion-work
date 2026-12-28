@@ -14,6 +14,9 @@ so a test can assert the exact conversation. It authenticates one account:
   user "shani" + $SHANI_GREETER_RUN/fingerprint -> the flag is taken (as the
                                       pam_exec line does) and a finger "touches":
                                       an info message, then success
+  user "locked"                    -> what pam_faillock says to a locked account:
+                                      two info lines, the password prompt, and
+                                      a failure whatever is typed
   anything else                    -> auth_error
 
 Nothing is started: start_session is only recorded.
@@ -61,11 +64,28 @@ def serve(conn: socket.socket) -> None:
             if user == "shani" and os.environ.get("FAKE_FACE") == "match":
                 send(conn, {"type": "success"})   # the face module said yes: no prompt at all
                 continue
+            if user == "locked":
+                # faillock's own words come as info, before the password is asked
+                prompts = [("info", "The account is locked due to 3 failed logins.", ""),
+                           ("info", "(9 minutes left to unlock)", ""),
+                           ("secret", "Password:", None)]
+                send(conn, {"type": "auth_message", "auth_message_type": "info",
+                            "auth_message": prompts[0][1]})
+                continue
             prompts = [("secret", "Password:", {"shani": "shani-test", "guest": ""}.get(user, "otp"))]
             if user == "otp":
                 prompts.append(("visible", "Code:", "123456"))
             send(conn, {"type": "auth_message", "auth_message_type": prompts[0][0],
                         "auth_message": prompts[0][1]})
+        elif kind == "post_auth_message_response" and user == "locked":
+            prompts.pop(0)
+            if prompts:
+                send(conn, {"type": "auth_message", "auth_message_type": prompts[0][0],
+                            "auth_message": prompts[0][1]})
+            else:
+                user = None
+                send(conn, {"type": "error", "error_type": "auth_error",
+                            "description": "Authentication failed"})
         elif kind == "post_auth_message_response" and prompts and prompts[0][0] == "info":
             send(conn, {"type": "success"})     # the finger matched
         elif kind == "post_auth_message_response":

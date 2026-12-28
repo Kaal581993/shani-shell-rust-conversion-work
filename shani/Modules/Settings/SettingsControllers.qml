@@ -163,6 +163,7 @@ ColumnLayout {
             }
         }
         SwitchRow {
+            setting: "gamepadNav"
             Layout.fillWidth: true
             text: Tr.t("Move around the desktop with a controller")
             hint: InputPlumber.managing

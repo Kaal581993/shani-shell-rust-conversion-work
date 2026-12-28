@@ -108,6 +108,7 @@ ColumnLayout {
         onPicked: v => page.d.kbSwitch = v
     }
     SwitchRow {
+        setting: "kbPerWindow"
         Layout.fillWidth: true
         visible: page.d.kbLayouts.length > 1
         text: Tr.t("Each window keeps its own layout")
@@ -155,9 +156,9 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: InputKinds.touchpad || page.allDevices
         title: Tr.t("Touchpad")
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Tap to click"); checked: page.d.tapToClick; onToggled: on => page.d.tapToClick = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Natural scrolling"); hint: Tr.t("content moves with your fingers"); checked: page.d.naturalScroll; onToggled: on => page.d.naturalScroll = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Off while typing"); hint: Tr.t("no stray clicks from a palm"); checked: page.d.typingGuard; onToggled: on => page.d.typingGuard = on }
+    SwitchRow { setting: "tapToClick"; Layout.fillWidth: true; text: Tr.t("Tap to click"); checked: page.d.tapToClick; onToggled: on => page.d.tapToClick = on }
+    SwitchRow { setting: "naturalScroll"; Layout.fillWidth: true; text: Tr.t("Natural scrolling"); hint: Tr.t("content moves with your fingers"); checked: page.d.naturalScroll; onToggled: on => page.d.naturalScroll = on }
+    SwitchRow { setting: "typingGuard"; Layout.fillWidth: true; text: Tr.t("Off while typing"); hint: Tr.t("no stray clicks from a palm"); checked: page.d.typingGuard; onToggled: on => page.d.typingGuard = on }
     Picks {
         label: Tr.t("Pointer speed")
         options: [{ label: Tr.t("Slow"), value: -0.4 }, { label: Tr.t("Normal"), value: 0 }, { label: Tr.t("Fast"), value: 0.4 }, { label: Tr.t("Fastest"), value: 0.8 }]
@@ -188,19 +189,19 @@ ColumnLayout {
         current: page.d.tpAccel
         onPicked: v => page.d.tpAccel = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Off while a mouse is plugged in"); checked: page.d.tpOffWithMouse; onToggled: on => page.d.tpOffWithMouse = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Middle click with both buttons"); hint: Tr.t("press left and right together"); checked: page.d.tpMiddleEmulation; onToggled: on => page.d.tpMiddleEmulation = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Tap and slide to drag"); hint: Tr.t("off: a tap is only ever a click"); checked: page.d.tpDrag; onToggled: on => page.d.tpDrag = on }
-    SwitchRow { Layout.fillWidth: true; enabled: page.d.tpDrag; text: Tr.t("Drag lock"); hint: Tr.t("keep dragging after the finger lifts"); checked: page.d.tpDragLock; onToggled: on => page.d.tpDragLock = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Off while the pointing stick is used"); hint: Tr.t("a ThinkPad's red dot: no stray touches from the hand on the pad"); checked: page.d.tpDwtp; onToggled: on => page.d.tpDwtp = on }
+    SwitchRow { setting: "tpOffWithMouse"; Layout.fillWidth: true; text: Tr.t("Off while a mouse is plugged in"); checked: page.d.tpOffWithMouse; onToggled: on => page.d.tpOffWithMouse = on }
+    SwitchRow { setting: "tpMiddleEmulation"; Layout.fillWidth: true; text: Tr.t("Middle click with both buttons"); hint: Tr.t("press left and right together"); checked: page.d.tpMiddleEmulation; onToggled: on => page.d.tpMiddleEmulation = on }
+    SwitchRow { setting: "tpDrag"; Layout.fillWidth: true; text: Tr.t("Tap and slide to drag"); hint: Tr.t("off: a tap is only ever a click"); checked: page.d.tpDrag; onToggled: on => page.d.tpDrag = on }
+    SwitchRow { setting: "tpDragLock"; Layout.fillWidth: true; enabled: page.d.tpDrag; text: Tr.t("Drag lock"); hint: Tr.t("keep dragging after the finger lifts"); checked: page.d.tpDragLock; onToggled: on => page.d.tpDragLock = on }
+    SwitchRow { setting: "tpDwtp"; Layout.fillWidth: true; text: Tr.t("Off while the pointing stick is used"); hint: Tr.t("a ThinkPad's red dot: no stray touches from the hand on the pad"); checked: page.d.tpDwtp; onToggled: on => page.d.tpDwtp = on }
     Picks {
         label: Tr.t("Tap button order")
         options: [{ label: Tr.t("Left, right, middle"), value: "left-right-middle" }, { label: Tr.t("Left, middle, right"), value: "left-middle-right" }]
         current: page.d.tpTapButtonMap
         onPicked: v => page.d.tpTapButtonMap = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Drag a window to an edge scrolls the view"); checked: page.d.dndEdgeViewScroll; onToggled: on => page.d.dndEdgeViewScroll = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Drag a window to an edge switches workspaces"); checked: page.d.dndEdgeWorkspaceSwitch; onToggled: on => page.d.dndEdgeWorkspaceSwitch = on }
+    SwitchRow { setting: "dndEdgeViewScroll"; Layout.fillWidth: true; text: Tr.t("Drag a window to an edge scrolls the view"); checked: page.d.dndEdgeViewScroll; onToggled: on => page.d.dndEdgeViewScroll = on }
+    SwitchRow { setting: "dndEdgeWorkspaceSwitch"; Layout.fillWidth: true; text: Tr.t("Drag a window to an edge switches workspaces"); checked: page.d.dndEdgeWorkspaceSwitch; onToggled: on => page.d.dndEdgeWorkspaceSwitch = on }
     Text {
         Layout.fillWidth: true
         text: Tr.t("Gestures: three fingers left or right move between columns, up or down between workspaces; four fingers up open the overview.")
@@ -215,8 +216,8 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: InputKinds.mouse || page.allDevices
         title: Tr.t("Mouse")
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Natural scrolling"); checked: page.d.mouseNaturalScroll; onToggled: on => page.d.mouseNaturalScroll = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Left-handed"); hint: Tr.t("swap the buttons (mouse and touchpad)"); checked: page.d.leftHanded; onToggled: on => page.d.leftHanded = on }
+    SwitchRow { setting: "mouseNaturalScroll"; Layout.fillWidth: true; text: Tr.t("Natural scrolling"); checked: page.d.mouseNaturalScroll; onToggled: on => page.d.mouseNaturalScroll = on }
+    SwitchRow { setting: "leftHanded"; Layout.fillWidth: true; text: Tr.t("Left-handed"); hint: Tr.t("swap the buttons (mouse and touchpad)"); checked: page.d.leftHanded; onToggled: on => page.d.leftHanded = on }
     Picks {
         label: Tr.t("Pointer speed")
         options: [{ label: Tr.t("Slow"), value: -0.4 }, { label: Tr.t("Normal"), value: 0 }, { label: Tr.t("Fast"), value: 0.4 }, { label: Tr.t("Fastest"), value: 0.8 }]
@@ -236,9 +237,10 @@ ColumnLayout {
         current: page.d.mouseScroll
         onPicked: v => page.d.mouseScroll = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Middle-click pastes"); hint: Tr.t("the text last selected - in every app"); checked: page.d.middlePaste; onToggled: on => page.d.middlePaste = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Scroll by holding the middle button"); hint: Tr.t("for a mouse without a wheel: hold it and move"); checked: page.d.mouseScrollButton; onToggled: on => page.d.mouseScrollButton = on }
+    SwitchRow { setting: "middlePaste"; Layout.fillWidth: true; text: Tr.t("Middle-click pastes"); hint: Tr.t("the text last selected - in every app"); checked: page.d.middlePaste; onToggled: on => page.d.middlePaste = on }
+    SwitchRow { setting: "mouseScrollButton"; Layout.fillWidth: true; text: Tr.t("Scroll by holding the middle button"); hint: Tr.t("for a mouse without a wheel: hold it and move"); checked: page.d.mouseScrollButton; onToggled: on => page.d.mouseScrollButton = on }
     SwitchRow {
+        setting: "scrollButtonLock"
         Layout.fillWidth: true
         visible: page.d.mouseScrollButton || page.d.tballScrollButton
         text: Tr.t("Click to start and stop scrolling")
@@ -264,7 +266,7 @@ ColumnLayout {
         current: page.d.tpointAccel
         onPicked: v => page.d.tpointAccel = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Pointing stick: natural scrolling"); hint: Tr.t("with the middle button held"); checked: page.d.tpointNaturalScroll; onToggled: on => page.d.tpointNaturalScroll = on }
+    SwitchRow { setting: "tpointNaturalScroll"; Layout.fillWidth: true; text: Tr.t("Pointing stick: natural scrolling"); hint: Tr.t("with the middle button held"); checked: page.d.tpointNaturalScroll; onToggled: on => page.d.tpointNaturalScroll = on }
     Picks {
         label: Tr.t("Trackball speed")
         options: [{ label: Tr.t("Slow"), value: -0.4 }, { label: Tr.t("Normal"), value: 0 }, { label: Tr.t("Fast"), value: 0.4 }, { label: Tr.t("Fastest"), value: 0.8 }]
@@ -277,21 +279,21 @@ ColumnLayout {
         current: page.d.tballAccel
         onPicked: v => page.d.tballAccel = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Trackball: natural scrolling"); checked: page.d.tballNaturalScroll; onToggled: on => page.d.tballNaturalScroll = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Trackball: scroll by rolling with a button held"); hint: Tr.t("for a trackball without a wheel"); checked: page.d.tballScrollButton; onToggled: on => page.d.tballScrollButton = on }
+    SwitchRow { setting: "tballNaturalScroll"; Layout.fillWidth: true; text: Tr.t("Trackball: natural scrolling"); checked: page.d.tballNaturalScroll; onToggled: on => page.d.tballNaturalScroll = on }
+    SwitchRow { setting: "tballScrollButton"; Layout.fillWidth: true; text: Tr.t("Trackball: scroll by rolling with a button held"); hint: Tr.t("for a trackball without a wheel"); checked: page.d.tballScrollButton; onToggled: on => page.d.tballScrollButton = on }
 
     }
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Pointer")
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Hide the pointer while typing"); checked: page.d.cursorHideTyping; onToggled: on => page.d.cursorHideTyping = on }
+    SwitchRow { setting: "cursorHideTyping"; Layout.fillWidth: true; text: Tr.t("Hide the pointer while typing"); checked: page.d.cursorHideTyping; onToggled: on => page.d.cursorHideTyping = on }
     Picks {
         label: Tr.t("Hide the pointer when it is still")
         options: [{ label: Tr.t("Never"), value: 0 }, { label: Tr.t("After 3 s"), value: 3 }, { label: Tr.t("After 5 s"), value: 5 }, { label: Tr.t("After 10 s"), value: 10 }]
         current: page.d.cursorHideIdle
         onPicked: v => page.d.cursorHideIdle = v
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("The pointer goes to the window you switch to"); hint: Tr.t("with the keyboard: Alt+Tab, Mod+arrows"); checked: page.d.warpMouseToFocus; onToggled: on => page.d.warpMouseToFocus = on }
+    SwitchRow { setting: "warpMouseToFocus"; Layout.fillWidth: true; text: Tr.t("The pointer goes to the window you switch to"); hint: Tr.t("with the keyboard: Alt+Tab, Mod+arrows"); checked: page.d.warpMouseToFocus; onToggled: on => page.d.warpMouseToFocus = on }
     Picks {
         label: Tr.t("Double-click speed")
         options: [{ label: Tr.t("Slow"), value: 600 }, { label: Tr.t("Normal"), value: 400 }, { label: Tr.t("Fast"), value: 250 }, { label: Tr.t("Fastest"), value: 150 }]
@@ -323,8 +325,8 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Keyboard button when hidden"); hint: Tr.t("on a touchscreen, or with no keyboard: a small button brings the screen keyboard back"); checked: page.d.oskButton; onToggled: on => page.d.oskButton = on }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Screen keyboard in tablet mode"); hint: Tr.t("folded into a tablet it comes up, unfolded it goes"); checked: page.d.oskWithTabletMode; onToggled: on => page.d.oskWithTabletMode = on }
+    SwitchRow { setting: "oskButton"; Layout.fillWidth: true; text: Tr.t("Keyboard button when hidden"); hint: Tr.t("on a touchscreen, or with no keyboard: a small button brings the screen keyboard back"); checked: page.d.oskButton; onToggled: on => page.d.oskButton = on }
+    SwitchRow { setting: "oskWithTabletMode"; Layout.fillWidth: true; text: Tr.t("Screen keyboard in tablet mode"); hint: Tr.t("folded into a tablet it comes up, unfolded it goes"); checked: page.d.oskWithTabletMode; onToggled: on => page.d.oskWithTabletMode = on }
     Repeater {
         model: [{ key: "tabletOutput", label: Tr.t("A drawing tablet draws on") }, { key: "touchOutput", label: Tr.t("The touchscreen is") }]
         ColumnLayout {
@@ -351,7 +353,7 @@ ColumnLayout {
             }
         }
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Left-handed tablet"); hint: Tr.t("the tablet turned around, buttons on the right"); checked: page.d.tabletLeftHanded; onToggled: on => page.d.tabletLeftHanded = on }
+    SwitchRow { setting: "tabletLeftHanded"; Layout.fillWidth: true; text: Tr.t("Left-handed tablet"); hint: Tr.t("the tablet turned around, buttons on the right"); checked: page.d.tabletLeftHanded; onToggled: on => page.d.tabletLeftHanded = on }
     // a touch or the pen lands off from where it was put: four targets touched, and it is right
     RowLayout {
         Layout.fillWidth: true
@@ -387,6 +389,7 @@ ColumnLayout {
         Repeater {
             model: [{ id: "auto", label: Tr.t("Automatic") }, { id: "on", label: Tr.t("Always on") }, { id: "off", label: Tr.t("Off") }]
             Choice {
+                setting: "kbdBacklight"
                 required property var modelData
                 text: modelData.label
                 selected: page.d.kbdBacklight === modelData.id
@@ -401,6 +404,7 @@ ColumnLayout {
         Repeater {
             model: [1, 2, 3]
             Choice {
+                setting: "kbdBacklightLevel"
                 required property int modelData
                 text: modelData === 1 ? Tr.t("Dim") : modelData === 2 ? Tr.t("Medium") : Tr.t("Bright")
                 selected: page.d.kbdBacklightLevel === modelData
@@ -408,12 +412,13 @@ ColumnLayout {
             }
         }
         Choice {
+            setting: "kbdBacklightLevel"
             text: Tr.t("Full")
             selected: page.d.kbdBacklightLevel === 0
             onClicked: page.d.kbdBacklightLevel = 0
         }
     }
-    SwitchRow { Layout.fillWidth: true; text: Tr.t("Num Lock on at sign-in"); checked: page.d.numlock; onToggled: on => page.d.numlock = on }
+    SwitchRow { setting: "numlock"; Layout.fillWidth: true; text: Tr.t("Num Lock on at sign-in"); checked: page.d.numlock; onToggled: on => page.d.numlock = on }
     Picks {
         label: Tr.t("Repeat starts after")
         options: [{ label: Tr.t("Short"), value: 250 }, { label: Tr.t("Normal"), value: 400 }, { label: Tr.t("Long"), value: 600 }, { label: Tr.t("Longest"), value: 900 }]

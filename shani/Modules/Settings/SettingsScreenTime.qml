@@ -30,6 +30,7 @@ ColumnLayout {
 
 
     SwitchRow {
+        setting: "screenTime"
         Layout.fillWidth: true
         text: Tr.t("Screen time")
         hint: Tr.t("how long each app is in front, kept on this computer")
@@ -112,7 +113,7 @@ ColumnLayout {
             spacing: Theme.px(6)
             Repeater {
                 model: [0, 20, 30, 45, 60, 90]
-                Choice { required property int modelData; text: modelData ? Tr.t("every %1 min", modelData) : Tr.t("Never"); selected: page.d.breakEveryMinutes === modelData; onClicked: page.d.breakEveryMinutes = modelData }
+                Choice { setting: "breakEveryMinutes"; required property int modelData; text: modelData ? Tr.t("every %1 min", modelData) : Tr.t("Never"); selected: page.d.breakEveryMinutes === modelData; onClicked: page.d.breakEveryMinutes = modelData }
             }
         }
         Text { visible: page.d.screenTime; text: Tr.t("Daily screen time reminder"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
@@ -122,7 +123,7 @@ ColumnLayout {
             spacing: Theme.px(6)
             Repeater {
                 model: [0, 120, 240, 360, 480, 600]
-                Choice { required property int modelData; text: modelData ? Tr.t("%1 h", modelData / 60) : Tr.t("Off"); selected: page.d.screenLimitMinutes === modelData; onClicked: page.d.screenLimitMinutes = modelData }
+                Choice { setting: "screenLimitMinutes"; required property int modelData; text: modelData ? Tr.t("%1 h", modelData / 60) : Tr.t("Off"); selected: page.d.screenLimitMinutes === modelData; onClicked: page.d.screenLimitMinutes = modelData }
             }
         }
     }

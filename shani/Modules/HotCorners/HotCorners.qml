@@ -33,7 +33,16 @@ Variants {
                 screen: screenCorners.modelData
                 visible: action !== "none" && !Lock.locked && (Settings.data.hotCornersInFullscreen || !(GameMode.top && GameMode.top.fullscreen))
                 // a corner the pointer already left must not fire after lock/fullscreen hides it
-                onVisibleChanged: if (!visible) dwell.stop()
+                onVisibleChanged: if (!visible) { dwell.stop(); corner.release(); }
+                onActionChanged: corner.release()
+                // "keep awake": a hold while the pointer is here, not a one-shot
+                property bool holding: false
+                function release() {
+                    if (corner.holding) {
+                        corner.holding = false;
+                        Idle.cornerHold = false;
+                    }
+                }
                 anchors {
                     top: modelData.top
                     bottom: !modelData.top
@@ -52,12 +61,19 @@ Variants {
                     anchors.fill: parent
                     hoverEnabled: true
                     onEntered: dwell.restart()
-                    onExited: dwell.stop()
+                    onExited: { dwell.stop(); corner.release(); }
                 }
                 Timer {
                     id: dwell
                     interval: 120
-                    onTriggered: HotCornerActions.run(corner.action)
+                    onTriggered: {
+                        if (corner.action === "awake") {
+                            corner.holding = true;
+                            Idle.cornerHold = true;
+                        } else {
+                            HotCornerActions.run(corner.action);
+                        }
+                    }
                 }
             }
         }

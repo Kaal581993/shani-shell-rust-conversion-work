@@ -348,7 +348,7 @@ AppWindow {
             return;
         Files.loadPlaces();
         if (Files.path === "")
-            Files.open(Files.home);
+            Files.openStart();       // the last folder, still there, or home
     }
 
     // ---- the folder being shown ------------------------------------------------

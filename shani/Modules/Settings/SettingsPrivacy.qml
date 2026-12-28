@@ -110,12 +110,12 @@ ColumnLayout {
 
     SettingsSection {
         title: Tr.t("Lock screen")
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Show notification titles"); hint: Tr.t("off: only how many came in"); checked: page.d.lockPreviews; defaultValue: false; onToggled: on => page.d.lockPreviews = on; onReset: page.d.lockPreviews = false }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Show the clock"); checked: page.d.lockScreenClock; defaultValue: true; onToggled: on => page.d.lockScreenClock = on; onReset: page.d.lockScreenClock = true }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Show the date"); checked: page.d.lockScreenDate; defaultValue: true; onToggled: on => page.d.lockScreenDate = on; onReset: page.d.lockScreenDate = true }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Show battery"); checked: page.d.lockScreenBattery; defaultValue: true; onToggled: on => page.d.lockScreenBattery = on; onReset: page.d.lockScreenBattery = true }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Blur the wallpaper"); hint: Tr.t("a soft, out-of-reach desktop behind the lock"); checked: page.d.lockScreenBlur; defaultValue: true; onToggled: on => page.d.lockScreenBlur = on; onReset: page.d.lockScreenBlur = true }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Show media controls"); hint: Tr.t("play, pause and skip on the lock screen"); checked: page.d.lockScreenMedia; defaultValue: true; onToggled: on => page.d.lockScreenMedia = on; onReset: page.d.lockScreenMedia = true }
+        SwitchRow { setting: "lockPreviews"; Layout.fillWidth: true; text: Tr.t("Show notification titles"); hint: Tr.t("off: only how many came in"); checked: page.d.lockPreviews; defaultValue: false; onToggled: on => page.d.lockPreviews = on; onReset: page.d.lockPreviews = false }
+        SwitchRow { setting: "lockScreenClock"; Layout.fillWidth: true; text: Tr.t("Show the clock"); checked: page.d.lockScreenClock; defaultValue: true; onToggled: on => page.d.lockScreenClock = on; onReset: page.d.lockScreenClock = true }
+        SwitchRow { setting: "lockScreenDate"; Layout.fillWidth: true; text: Tr.t("Show the date"); checked: page.d.lockScreenDate; defaultValue: true; onToggled: on => page.d.lockScreenDate = on; onReset: page.d.lockScreenDate = true }
+        SwitchRow { setting: "lockScreenBattery"; Layout.fillWidth: true; text: Tr.t("Show battery"); checked: page.d.lockScreenBattery; defaultValue: true; onToggled: on => page.d.lockScreenBattery = on; onReset: page.d.lockScreenBattery = true }
+        SwitchRow { setting: "lockScreenBlur"; Layout.fillWidth: true; text: Tr.t("Blur the wallpaper"); hint: Tr.t("a soft, out-of-reach desktop behind the lock"); checked: page.d.lockScreenBlur; defaultValue: true; onToggled: on => page.d.lockScreenBlur = on; onReset: page.d.lockScreenBlur = true }
+        SwitchRow { setting: "lockScreenMedia"; Layout.fillWidth: true; text: Tr.t("Show media controls"); hint: Tr.t("play, pause and skip on the lock screen"); checked: page.d.lockScreenMedia; defaultValue: true; onToggled: on => page.d.lockScreenMedia = on; onReset: page.d.lockScreenMedia = true }
     }
 
     SettingsSection {
@@ -132,10 +132,11 @@ ColumnLayout {
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)
-        Choice { text: Tr.t("Off"); selected: page.d.dynamicLockDevice === ""; onClicked: page.d.dynamicLockDevice = "" }
+        Choice { setting: "dynamicLockDevice"; text: Tr.t("Off"); selected: page.d.dynamicLockDevice === ""; onClicked: page.d.dynamicLockDevice = "" }
         Repeater {
             model: Bluetooth.devices.values.filter(d => d.paired)
             Choice {
+                setting: "dynamicLockDevice"
                 required property var modelData
                 text: modelData.name || modelData.address
                 selected: page.d.dynamicLockDevice === modelData.address
@@ -160,6 +161,7 @@ ColumnLayout {
             model: [{ ms: 10000, label: Tr.t("10 s") }, { ms: 30000, label: Tr.t("30 s") },
                     { ms: 60000, label: Tr.t("1 min") }, { ms: 120000, label: Tr.t("2 min") }]
             Choice {
+                setting: "dynamicLockGrace"
                 required property var modelData
                 text: modelData.label
                 selected: (page.d.dynamicLockGrace || 30000) === modelData.ms
@@ -171,7 +173,7 @@ ColumnLayout {
 
     SettingsSection {
         title: Tr.t("Recent files")
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Remember recently used files"); hint: Tr.t("for apps' Recent lists"); checked: page.d.rememberRecent; onToggled: on => page.d.rememberRecent = on }
+        SwitchRow { setting: "rememberRecent"; Layout.fillWidth: true; text: Tr.t("Remember recently used files"); hint: Tr.t("for apps' Recent lists"); checked: page.d.rememberRecent; onToggled: on => page.d.rememberRecent = on }
     RowLayout {
         spacing: Theme.px(6)
         ConfirmButton {
@@ -196,6 +198,7 @@ ColumnLayout {
         Repeater {
             model: [{ label: Tr.t("Never"), value: 0 }, { label: Tr.t("After 7 days"), value: 7 }, { label: Tr.t("After 30 days"), value: 30 }]
             Choice {
+                setting: "trashDays"
                 required property var modelData
                 text: modelData.label
                 selected: page.d.trashDays === modelData.value
@@ -274,6 +277,7 @@ ColumnLayout {
     SettingsSection {
         title: Tr.t("Location services")
     SwitchRow {
+        setting: "useLocation"
         Layout.fillWidth: true
         text: Tr.t("Use my location")
         hint: Tr.t("GeoClue2 — weather and night light can use where this computer is; apps still ask separately")

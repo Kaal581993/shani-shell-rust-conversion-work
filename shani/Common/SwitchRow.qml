@@ -13,6 +13,11 @@ Item {
     property string info: ""     // hover tooltip for the “why”
     property bool checked: false
     property var defaultValue: undefined   // when set, a reset icon appears when changed
+    // the Settings key this row shows: when the administrator locked it
+    // (Common/Policy) the switch stops answering and says why
+    property string setting: ""
+    readonly property bool locked: Policy.isLocked(root.setting)
+    readonly property bool live: root.enabled && !root.locked
     signal toggled(bool on)
     signal reset()
     // flashed after a search lands here (see Ui.flashSetting)
@@ -20,11 +25,11 @@ Item {
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: root.text
-    Accessible.description: root.hint
+    Accessible.description: root.locked ? Policy.why(root.setting) : root.hint
     Accessible.checkable: true
     Accessible.checked: root.checked
-    Accessible.onToggleAction: if (root.enabled) root.toggled(!root.checked)
-    Accessible.onPressAction: if (root.enabled) root.toggled(!root.checked)
+    Accessible.onToggleAction: if (root.live) root.toggled(!root.checked)
+    Accessible.onPressAction: if (root.live) root.toggled(!root.checked)
     opacity: root.enabled ? 1 : 0.45    // a disabled switch must not look enabled
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
@@ -37,7 +42,17 @@ Item {
             Layout.fillWidth: true
             spacing: Theme.px(1)
             Text { Layout.fillWidth: true; text: root.text; color: Theme.text; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-            Text { Layout.fillWidth: true; visible: root.hint !== ""; text: root.hint; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { Layout.fillWidth: true; visible: root.hint !== "" || root.locked; text: root.locked ? Policy.why(root.setting) : root.hint; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+        }
+        Icon {
+            visible: root.locked
+            name: "changes-prevent-symbolic"
+            size: Theme.px(14)
+            color: Theme.dim
+            ToolTip.visible: lockArea.containsMouse
+            ToolTip.text: Policy.why(root.setting)
+            ToolTip.delay: 300
+            MouseArea { id: lockArea; anchors.fill: parent; hoverEnabled: true }
         }
         Icon {
             visible: root.info !== ""
@@ -59,6 +74,7 @@ Item {
             implicitHeight: Theme.px(22)
             radius: Theme.px(11)
             color: root.checked ? Theme.accent : Theme.pressed
+            opacity: root.locked ? 0.55 : 1     // shows the value; does not offer to change it
             Behavior on color { ColorAnimation { duration: Theme.anim } }
             Rectangle {
                 width: Theme.px(16)
@@ -71,15 +87,15 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: root.enabled
-                cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                enabled: root.live
+                cursorShape: root.live ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: root.toggled(!root.checked)
             }
-            KeyFocus { enabled: root.enabled && root.visible; name: root.text; onActivated: root.toggled(!root.checked) }
+            KeyFocus { enabled: root.live && root.visible; name: root.text; onActivated: root.toggled(!root.checked) }
         }
 
         IconButton {
-            visible: root.defaultValue !== undefined && root.checked !== root.defaultValue
+            visible: !root.locked && root.defaultValue !== undefined && root.checked !== root.defaultValue
             enabled: root.enabled
             icon: "view-refresh"
             size: Theme.px(18)

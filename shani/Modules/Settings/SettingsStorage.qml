@@ -271,6 +271,7 @@ ColumnLayout {
         spacing: Theme.px(8)
         title: Tr.t("Removable drives")
         SwitchRow {
+            setting: "automountDrives"
             Layout.fillWidth: true
             text: Tr.t("Open drives when plugged in")
             hint: Tr.t("a USB stick or card is ready to use; an encrypted one still asks for its passphrase")

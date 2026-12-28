@@ -15,11 +15,11 @@ ColumnLayout {
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Search")
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("File names"); hint: Tr.t("Names in the folders listed below"); checked: page.d.searchFiles; onToggled: on => page.d.searchFiles = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Inside documents"); hint: Tr.t("words in Documents, Desktop and Downloads"); checked: page.d.searchInside; onToggled: on => page.d.searchInside = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("By meaning"); hint: Tr.t("Chronoa finds “the electricity bill from March” even when the words differ"); checked: page.d.searchMeaning; onToggled: on => page.d.searchMeaning = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Results from apps"); hint: Tr.t("what Files, Characters, Calculator … find themselves"); checked: page.d.searchProviders; onToggled: on => page.d.searchProviders = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Sums and conversions"); hint: Tr.t("12*12, 5 km in miles, 100 USD in INR"); checked: page.d.searchCalc; onToggled: on => page.d.searchCalc = on }
+        SwitchRow { setting: "searchFiles"; Layout.fillWidth: true; text: Tr.t("File names"); hint: Tr.t("Names in the folders listed below"); checked: page.d.searchFiles; onToggled: on => page.d.searchFiles = on }
+        SwitchRow { setting: "searchInside"; Layout.fillWidth: true; text: Tr.t("Inside documents"); hint: Tr.t("words in Documents, Desktop and Downloads"); checked: page.d.searchInside; onToggled: on => page.d.searchInside = on }
+        SwitchRow { setting: "searchMeaning"; Layout.fillWidth: true; text: Tr.t("By meaning"); hint: Tr.t("Chronoa finds “the electricity bill from March” even when the words differ"); checked: page.d.searchMeaning; onToggled: on => page.d.searchMeaning = on }
+        SwitchRow { setting: "searchProviders"; Layout.fillWidth: true; text: Tr.t("Results from apps"); hint: Tr.t("what Files, Characters, Calculator … find themselves"); checked: page.d.searchProviders; onToggled: on => page.d.searchProviders = on }
+        SwitchRow { setting: "searchCalc"; Layout.fillWidth: true; text: Tr.t("Sums and conversions"); hint: Tr.t("12*12, 5 km in miles, 100 USD in INR"); checked: page.d.searchCalc; onToggled: on => page.d.searchCalc = on }
 
         Text { visible: page.d.searchFiles; text: Tr.t("Look for files in"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
         EmptyState {
@@ -62,6 +62,7 @@ ColumnLayout {
             Repeater {
                 model: Object.keys(Ui.webSearches)
                 Choice {
+                    setting: "webSearch"
                     required property string modelData
                     text: Ui.webSearches[modelData][0]
                     selected: page.d.webSearch === modelData
@@ -74,7 +75,7 @@ ColumnLayout {
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Launcher")
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Ignore the pointer"); hint: Tr.t("the launcher takes only the keyboard — no hover highlight"); checked: page.d.launcherIgnoreMouse; onToggled: on => page.d.launcherIgnoreMouse = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Hide the navigation hints"); hint: Tr.t("the arrows and Enter/Tab hints along the bottom"); checked: page.d.launcherHideNavLabels; onToggled: on => page.d.launcherHideNavLabels = on }
+        SwitchRow { setting: "launcherIgnoreMouse"; Layout.fillWidth: true; text: Tr.t("Ignore the pointer"); hint: Tr.t("the launcher takes only the keyboard — no hover highlight"); checked: page.d.launcherIgnoreMouse; onToggled: on => page.d.launcherIgnoreMouse = on }
+        SwitchRow { setting: "launcherHideNavLabels"; Layout.fillWidth: true; text: Tr.t("Hide the navigation hints"); hint: Tr.t("the arrows and Enter/Tab hints along the bottom"); checked: page.d.launcherHideNavLabels; onToggled: on => page.d.launcherHideNavLabels = on }
     }
 }

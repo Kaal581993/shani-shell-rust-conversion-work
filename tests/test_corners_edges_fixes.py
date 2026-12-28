@@ -23,7 +23,16 @@ def test_hot_corner_hit_area_is_big_enough_to_trigger():
 
 def test_hot_corner_dwell_stops_when_the_corner_hides():
     src = _src("shani/Modules/HotCorners/HotCorners.qml")
-    assert "onVisibleChanged: if (!visible) dwell.stop()" in src
+    assert "onVisibleChanged: if (!visible) { dwell.stop(); corner.release(); }" in src
+
+
+def test_keep_awake_corner_lets_go_when_the_pointer_leaves():
+    # the hold is only while the pointer rests there: leaving, hiding, or a
+    # changed action all end it, or the screen would never sleep again
+    src = _src("shani/Modules/HotCorners/HotCorners.qml")
+    assert "onExited: { dwell.stop(); corner.release(); }" in src
+    assert "onActionChanged: corner.release()" in src
+    assert "cornerHold" in _src("shani/Services/Idle.qml")
 
 
 def test_edge_strips_are_off_over_a_fullscreen_window():

@@ -726,7 +726,7 @@ ColumnLayout {
                     current: page.d.slideshowMinutes
                     onPicked: v => page.d.slideshowMinutes = v
                 }
-                SwitchRow { visible: page.d.slideshowDir !== ""; Layout.fillWidth: true; text: Tr.t("Shuffle"); hint: Tr.t("in a random order, not by name"); checked: page.d.slideshowShuffle; defaultValue: false; onToggled: on => { page.d.slideshowShuffle = on; Settings.touch("slideshowShuffle"); } onReset: page.d.slideshowShuffle = false }
+                SwitchRow { setting: "slideshowShuffle"; visible: page.d.slideshowDir !== ""; Layout.fillWidth: true; text: Tr.t("Shuffle"); hint: Tr.t("in a random order, not by name"); checked: page.d.slideshowShuffle; defaultValue: false; onToggled: on => { page.d.slideshowShuffle = on; Settings.touch("slideshowShuffle"); } onReset: page.d.slideshowShuffle = false }
                 // colours from the wallpaper: with a picture per screen, which one leads
                 Picks {
                     visible: page.d.adaptivePalette && Matugen.available && page.d.wallpaperPerMonitor && Quickshell.screens.length > 1
@@ -753,8 +753,8 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Files on the desktop"); hint: Tr.t("what is in your Desktop folder - nothing shows while it is empty"); checked: page.d.desktopIcons; onToggled: on => page.d.desktopIcons = on }
-                SwitchRow { Layout.fillWidth: true; visible: page.d.desktopIcons; text: Tr.t("Use stacks"); hint: Tr.t("pile the files by kind - images, screenshots, documents …"); checked: page.d.deskStacks; onToggled: on => page.d.deskStacks = on }
+                SwitchRow { setting: "desktopIcons"; Layout.fillWidth: true; text: Tr.t("Files on the desktop"); hint: Tr.t("what is in your Desktop folder - nothing shows while it is empty"); checked: page.d.desktopIcons; onToggled: on => page.d.desktopIcons = on }
+                SwitchRow { setting: "deskStacks"; Layout.fillWidth: true; visible: page.d.desktopIcons; text: Tr.t("Use stacks"); hint: Tr.t("pile the files by kind - images, screenshots, documents …"); checked: page.d.deskStacks; onToggled: on => page.d.deskStacks = on }
                 Button { visible: page.d.desktopIcons; text: Tr.t("Clean up the desktop's icons"); onClicked: page.d.deskIconPos = {} }
                 Text { text: Tr.t("Drag a card to move it; it is remembered. Click it to open the thing it talks about."); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; Layout.fillWidth: true }
                 Button { text: Tr.t("Reset widget positions"); onClicked: page.d.deskPos = {} }
@@ -826,8 +826,8 @@ ColumnLayout {
                         Accessible.name: Tr.t("Accent from wallpaper")
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Accent from wallpaper"); hint: Tr.t("the wallpaper's most vivid colour, made to read on this style"); checked: page.d.accentFromWallpaper; defaultValue: true; onToggled: on => { page.d.accentFromWallpaper = on; Settings.touch("accentFromWallpaper"); } onReset: page.d.accentFromWallpaper = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Adaptive palette (Material You)"); hint: Tr.t("a full palette from the wallpaper via matugen — the shell and GTK apps follow"); checked: page.d.adaptivePalette; defaultValue: false; enabled: Matugen.available; onToggled: on => { page.d.adaptivePalette = on; Settings.touch("adaptivePalette"); } onReset: page.d.adaptivePalette = false }
+                SwitchRow { setting: "accentFromWallpaper"; Layout.fillWidth: true; text: Tr.t("Accent from wallpaper"); hint: Tr.t("the wallpaper's most vivid colour, made to read on this style"); checked: page.d.accentFromWallpaper; defaultValue: true; onToggled: on => { page.d.accentFromWallpaper = on; Settings.touch("accentFromWallpaper"); } onReset: page.d.accentFromWallpaper = true }
+                SwitchRow { setting: "adaptivePalette"; Layout.fillWidth: true; text: Tr.t("Adaptive palette (Material You)"); hint: Tr.t("a full palette from the wallpaper via matugen — the shell and GTK apps follow"); checked: page.d.adaptivePalette; defaultValue: false; enabled: Matugen.available; onToggled: on => { page.d.adaptivePalette = on; Settings.touch("adaptivePalette"); } onReset: page.d.adaptivePalette = false }
                 // GTK receives the palette (the only matugen target we ship; foot,
                 // not kitty; shani's own bar, not waybar)
                 Flow {
@@ -837,6 +837,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "gtk", label: "GTK apps" }]
                         Choice {
+                            setting: "matugenApps"
                             required property var modelData
                             text: modelData.label
                             selected: (page.d.matugenApps || []).indexOf(modelData.id) >= 0
@@ -887,6 +888,7 @@ ColumnLayout {
                         Repeater {
                             model: ["tonal-spot", "vibrant", "expressive", "fidelity", "content", "monochrome", "neutral", "fruit-salad", "rainbow"]
                             Choice {
+                                setting: "matugenScheme"
                                 required property string modelData
                                 text: modelData
                                 selected: page.d.matugenScheme === modelData
@@ -917,6 +919,7 @@ ColumnLayout {
                         Repeater {
                             model: [0, 1, 2, 3]
                             Choice {
+                                setting: "matugenSourceColor"
                                 required property int modelData
                                 text: String(modelData)
                                 selected: page.d.matugenSourceColor === modelData
@@ -933,6 +936,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "manual", label: Tr.t("By hand") }, { id: "sunset", label: Tr.t("Sunset to sunrise") }, { id: "custom", label: Tr.t("Set hours") }]
                         Choice {
+                            setting: "darkSchedule"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.darkSchedule === modelData.id
@@ -941,6 +945,7 @@ ColumnLayout {
                     }
                 }
                 SwitchRow {
+                    setting: "darkMode"
                     Layout.fillWidth: true
                     text: Tr.t("Dark style now")
                     hint: page.d.darkSchedule === "manual" ? Tr.t("off: the light style") : Tr.t("a schedule is choosing; switch to “By hand” to control it")
@@ -964,12 +969,12 @@ ColumnLayout {
                         onPicked: t => page.d.darkTo = t
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Always show scrollbars"); hint: Tr.t("off: they appear while scrolling"); checked: page.d.showScrollbars; defaultValue: true; onToggled: on => { page.d.showScrollbars = on; Settings.touch("showScrollbars"); } onReset: page.d.showScrollbars = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Blur"); checked: page.d.blur; defaultValue: true; onToggled: on => { page.d.blur = on; Settings.touch("blur"); } onReset: page.d.blur = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Reduce motion"); hint: Tr.t("no slides, fades or zoom"); checked: page.d.reduceMotion; defaultValue: false; onToggled: on => { page.d.reduceMotion = on; Settings.touch("reduceMotion"); } onReset: page.d.reduceMotion = false }
+                SwitchRow { setting: "showScrollbars"; Layout.fillWidth: true; text: Tr.t("Always show scrollbars"); hint: Tr.t("off: they appear while scrolling"); checked: page.d.showScrollbars; defaultValue: true; onToggled: on => { page.d.showScrollbars = on; Settings.touch("showScrollbars"); } onReset: page.d.showScrollbars = true }
+                SwitchRow { setting: "blur"; Layout.fillWidth: true; text: Tr.t("Blur"); checked: page.d.blur; defaultValue: true; onToggled: on => { page.d.blur = on; Settings.touch("blur"); } onReset: page.d.blur = true }
+                SwitchRow { setting: "reduceMotion"; Layout.fillWidth: true; text: Tr.t("Reduce motion"); hint: Tr.t("no slides, fades or zoom"); checked: page.d.reduceMotion; defaultValue: false; onToggled: on => { page.d.reduceMotion = on; Settings.touch("reduceMotion"); } onReset: page.d.reduceMotion = false }
                 // no graphics driver draws this session (Common/Rendering): the effects were turned down
-                SwitchRow { Layout.fillWidth: true; visible: Rendering.software; text: Tr.t("Effects without a graphics driver"); hint: Tr.t("this computer draws on its processor (%1): animations, blur and shadows are off to keep it quick").arg(Rendering.renderer); checked: page.d.effectsWithoutGpu; defaultValue: false; onToggled: on => { page.d.effectsWithoutGpu = on; Settings.touch("effectsWithoutGpu"); } onReset: page.d.effectsWithoutGpu = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Adaptive brightness"); hint: Tr.t("ambient sensor if present, else time of day"); checked: page.d.adaptiveBrightness; onToggled: on => page.d.adaptiveBrightness = on; visible: Brightness.available }
+                SwitchRow { setting: "effectsWithoutGpu"; Layout.fillWidth: true; visible: Rendering.software; text: Tr.t("Effects without a graphics driver"); hint: Tr.t("this computer draws on its processor (%1): animations, blur and shadows are off to keep it quick").arg(Rendering.renderer); checked: page.d.effectsWithoutGpu; defaultValue: false; onToggled: on => { page.d.effectsWithoutGpu = on; Settings.touch("effectsWithoutGpu"); } onReset: page.d.effectsWithoutGpu = false }
+                SwitchRow { setting: "adaptiveBrightness"; Layout.fillWidth: true; text: Tr.t("Adaptive brightness"); hint: Tr.t("ambient sensor if present, else time of day"); checked: page.d.adaptiveBrightness; onToggled: on => page.d.adaptiveBrightness = on; visible: Brightness.available }
                 ActionStrip {
                     Layout.fillWidth: true
                     visible: NightLight.available
@@ -977,6 +982,7 @@ ColumnLayout {
                     Repeater {
                         model: [2700, 3400, 4000, 5000]
                         Choice {
+                            setting: "nightLightTemp"
                             required property int modelData
                             text: modelData + " K"
                             selected: page.d.nightLightTemp === modelData
@@ -985,6 +991,7 @@ ColumnLayout {
                     }
                 }
                 SwitchRow {
+                    setting: "nightLight"
                     Layout.fillWidth: true
                     visible: NightLight.available
                     text: Tr.t("Night light on")
@@ -1001,6 +1008,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "manual", label: Tr.t("By hand") }, { id: "sunset", label: Tr.t("Sunset to sunrise") }, { id: "custom", label: Tr.t("Set hours") }]
                         Choice {
+                            setting: "nightLightSchedule"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.nightLightSchedule === modelData.id
@@ -1039,15 +1047,15 @@ ColumnLayout {
 
                 // ---- the sidebar's tiles: which, and in what order (after Android) -----
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Bar & dock") }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Network speed"); checked: page.d.showNetSpeed; defaultValue: false; onToggled: on => { page.d.showNetSpeed = on; Settings.touch("showNetSpeed"); } onReset: page.d.showNetSpeed = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("CPU and memory"); checked: page.d.showSysStats; defaultValue: false; onToggled: on => { page.d.showSysStats = on; Settings.touch("showSysStats"); } onReset: page.d.showSysStats = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("24-hour clock"); checked: page.d.use24h; defaultValue: true; onToggled: on => { page.d.use24h = on; Settings.touch("use24h"); } onReset: page.d.use24h = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Seconds"); checked: page.d.showSeconds; defaultValue: false; onToggled: on => { page.d.showSeconds = on; Settings.touch("showSeconds"); } onReset: page.d.showSeconds = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Date beside the clock"); checked: page.d.barDate; defaultValue: false; onToggled: on => { page.d.barDate = on; Settings.touch("barDate"); } onReset: page.d.barDate = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Battery percentage"); checked: page.d.barBatteryPercent; defaultValue: false; onToggled: on => { page.d.barBatteryPercent = on; Settings.touch("barBatteryPercent"); } onReset: page.d.barBatteryPercent = false }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Dock"); checked: page.d.dock; onToggled: on => page.d.dock = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Rounded screen corners"); hint: Tr.t("not over fullscreen video"); checked: page.d.screenCorners; onToggled: on => page.d.screenCorners = on }
-                SwitchRow { Layout.fillWidth: true; visible: page.d.dock; text: Tr.t("Trash at the dock's end"); checked: page.d.dockTrash; onToggled: on => page.d.dockTrash = on }
+                SwitchRow { setting: "showNetSpeed"; Layout.fillWidth: true; text: Tr.t("Network speed"); checked: page.d.showNetSpeed; defaultValue: false; onToggled: on => { page.d.showNetSpeed = on; Settings.touch("showNetSpeed"); } onReset: page.d.showNetSpeed = false }
+                SwitchRow { setting: "showSysStats"; Layout.fillWidth: true; text: Tr.t("CPU and memory"); checked: page.d.showSysStats; defaultValue: false; onToggled: on => { page.d.showSysStats = on; Settings.touch("showSysStats"); } onReset: page.d.showSysStats = false }
+                SwitchRow { setting: "use24h"; Layout.fillWidth: true; text: Tr.t("24-hour clock"); checked: page.d.use24h; defaultValue: true; onToggled: on => { page.d.use24h = on; Settings.touch("use24h"); } onReset: page.d.use24h = true }
+                SwitchRow { setting: "showSeconds"; Layout.fillWidth: true; text: Tr.t("Seconds"); checked: page.d.showSeconds; defaultValue: false; onToggled: on => { page.d.showSeconds = on; Settings.touch("showSeconds"); } onReset: page.d.showSeconds = false }
+                SwitchRow { setting: "barDate"; Layout.fillWidth: true; text: Tr.t("Date beside the clock"); checked: page.d.barDate; defaultValue: false; onToggled: on => { page.d.barDate = on; Settings.touch("barDate"); } onReset: page.d.barDate = false }
+                SwitchRow { setting: "barBatteryPercent"; Layout.fillWidth: true; text: Tr.t("Battery percentage"); checked: page.d.barBatteryPercent; defaultValue: false; onToggled: on => { page.d.barBatteryPercent = on; Settings.touch("barBatteryPercent"); } onReset: page.d.barBatteryPercent = false }
+                SwitchRow { setting: "dock"; Layout.fillWidth: true; text: Tr.t("Dock"); checked: page.d.dock; onToggled: on => page.d.dock = on }
+                SwitchRow { setting: "screenCorners"; Layout.fillWidth: true; text: Tr.t("Rounded screen corners"); hint: Tr.t("not over fullscreen video"); checked: page.d.screenCorners; onToggled: on => page.d.screenCorners = on }
+                SwitchRow { setting: "dockTrash"; Layout.fillWidth: true; visible: page.d.dock; text: Tr.t("Trash at the dock's end"); checked: page.d.dockTrash; onToggled: on => page.d.dockTrash = on }
                 // buttons of your own: a command's output in the bar, a click that runs another
                 Text {
                     Layout.fillWidth: true
@@ -1138,6 +1146,7 @@ ColumnLayout {
                     onPicked: v => page.d.barApps = v
                 }
                 SwitchRow {
+                    setting: "barSearch"
                     Layout.fillWidth: true
                     visible: page.d.barApps !== "off"
                     text: Tr.t("A box to ask or search, before them")
@@ -1161,6 +1170,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ v: 40, label: Tr.t("Small") }, { v: 48, label: Tr.t("Medium") }, { v: 56, label: Tr.t("Large") }, { v: 64, label: Tr.t("Touch") }]
                         Choice {
+                            setting: "dockIconSize"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.dockIconSize === modelData.v
@@ -1175,14 +1185,15 @@ ColumnLayout {
                     current: page.d.dockZoom
                     onPicked: v => page.d.dockZoom = v
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Bar passes clicks through"); hint: Tr.t("empty bar space belongs to the window behind it"); checked: page.d.barClickThrough; onToggled: on => page.d.barClickThrough = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Hide the volume icon"); checked: page.d.hideVolumeGlyph; onToggled: on => page.d.hideVolumeGlyph = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Hide the brightness icon"); checked: page.d.hideBrightnessGlyph; onToggled: on => page.d.hideBrightnessGlyph = on }
+                SwitchRow { setting: "barClickThrough"; Layout.fillWidth: true; text: Tr.t("Bar passes clicks through"); hint: Tr.t("empty bar space belongs to the window behind it"); checked: page.d.barClickThrough; onToggled: on => page.d.barClickThrough = on }
+                SwitchRow { setting: "hideVolumeGlyph"; Layout.fillWidth: true; text: Tr.t("Hide the volume icon"); checked: page.d.hideVolumeGlyph; onToggled: on => page.d.hideVolumeGlyph = on }
+                SwitchRow { setting: "hideBrightnessGlyph"; Layout.fillWidth: true; text: Tr.t("Hide the brightness icon"); checked: page.d.hideBrightnessGlyph; onToggled: on => page.d.hideBrightnessGlyph = on }
                 // the presets also move the bar, dock and desktop widgets, so the
                 // switcher (which does all of that) is what opens - the raw key
                 // alone would not change the desktop
                 Button { Layout.fillWidth: true; text: Tr.t("Change the desktop layout…"); onClicked: Ui.toggleLayoutSwitcher() }
                 SwitchRow {
+                    setting: "layoutFollowsDock"
                     Layout.fillWidth: true
                     text: Tr.t("The layout follows the dock")
                     hint: Tr.t("docked and on its own, each keeps the layout you last used there")
@@ -1190,6 +1201,7 @@ ColumnLayout {
                     onToggled: on => page.d.layoutFollowsDock = on
                 }
                 SwitchRow {
+                    setting: "leftRail"
                     Layout.fillWidth: true
                     text: Tr.t("Left workspace rail")
                     hint: Tr.t("your workspaces down the left edge; off puts them in the dock")
@@ -1197,6 +1209,7 @@ ColumnLayout {
                     onToggled: on => page.d.leftRail = on
                 }
                 SwitchRow {
+                    setting: "edgeSwipes"
                     Layout.fillWidth: true
                     text: Tr.t("Edge swipes")
                     hint: Tr.t("swipe a screen's edges on a touch device")
@@ -1204,6 +1217,7 @@ ColumnLayout {
                     onToggled: on => page.d.edgeSwipes = on
                 }
                 SwitchRow {
+                    setting: "navButtons"
                     Layout.fillWidth: true
                     text: Tr.t("Back and keyboard buttons")
                     hint: Tr.t("in the dock on a touch screen, which has no keys")
@@ -1247,12 +1261,23 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Theme.px(6)
                             Repeater {
-                                model: ["none", "overview", "launcher", "sidebar", "chronoa", "lock"]
+                                // words, not the stored names ("sidebar" is Quick Settings)
+                                model: [
+                                    { value: "none", label: Tr.t("Nothing") },
+                                    { value: "overview", label: Tr.t("Overview") },
+                                    { value: "launcher", label: Tr.t("Apps") },
+                                    { value: "sidebar", label: Tr.t("Quick Settings") },
+                                    { value: "chronoa", label: Tr.t("Chronoa") },
+                                    { value: "lock", label: Tr.t("Lock") },
+                                    // held only while the pointer rests in the corner
+                                    { value: "awake", label: Tr.t("Keep awake while here") }
+                                ]
                                 Choice {
-                                    required property string modelData
-                                    text: modelData
-                                    selected: (page.d[cornerRow.modelData.key] || "none") === modelData
-                                    onClicked: page.d[cornerRow.modelData.key] = modelData
+                                    required property var modelData
+                                    setting: cornerRow.modelData.key
+                                    text: modelData.label
+                                    selected: (page.d[cornerRow.modelData.key] || "none") === modelData.value
+                                    onClicked: page.d[cornerRow.modelData.key] = modelData.value
                                 }
                             }
                         }
@@ -1260,6 +1285,7 @@ ColumnLayout {
                 }
 
                 SwitchRow {
+                    setting: "hotCornersInFullscreen"
                     Layout.fillWidth: true
                     text: Tr.t("Also over fullscreen apps")
                     checked: page.d.hotCornersInFullscreen
@@ -1267,7 +1293,7 @@ ColumnLayout {
                 }
 
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Weather") }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Use my location"); hint: Tr.t("GeoClue2 — fills the coordinates below; off: type a city"); checked: page.d.useLocation; onToggled: on => { page.d.useLocation = on; if (on && Location.refresh) Location.refresh(); } }
+                SwitchRow { setting: "useLocation"; Layout.fillWidth: true; text: Tr.t("Use my location"); hint: Tr.t("GeoClue2 — fills the coordinates below; off: type a city"); checked: page.d.useLocation; onToggled: on => { page.d.useLocation = on; if (on && Location.refresh) Location.refresh(); } }
                 Process {
                     running: page.visible
                     command: ["sh", "-c", "readlink /etc/localtime | sed 's,.*/zoneinfo/,,'"]
@@ -1282,6 +1308,7 @@ ColumnLayout {
                         model: [...new Set([page.myZone].concat(Array.from(page.d.worldClocks || []))
                             .map(z => String(z || "").split("/").pop().replace(/_/g, " ")).filter(c => c && c !== "UTC"))].slice(0, 6)
                         Choice {
+                            setting: "weatherCity"
                             required property string modelData
                             text: modelData
                             selected: page.d.weatherCity === modelData
@@ -1302,6 +1329,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "celsius", label: Tr.t("Celsius °C") }, { id: "fahrenheit", label: Tr.t("Fahrenheit °F") }]
                         Choice {
+                            setting: "weatherUnits"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.weatherUnits === modelData.id
@@ -1330,6 +1358,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "top-right", label: Tr.t("Top right") }, { id: "top-center", label: Tr.t("Top centre") }, { id: "bottom-right", label: Tr.t("Bottom right") }]
                         Choice {
+                            setting: "popupPosition"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.popupPosition === modelData.id
@@ -1337,9 +1366,9 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Tell me when an app crashes"); hint: Tr.t("its name, once - not a crash report"); checked: page.d.crashNotices; defaultValue: true; onToggled: on => { page.d.crashNotices = on; Settings.touch("crashNotices"); } onReset: page.d.crashNotices = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Sound"); hint: Tr.t("a chime for each notification that pops up"); checked: page.d.notifSound; onToggled: on => page.d.notifSound = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Greet devices when they are plugged in"); hint: Tr.t("a monitor, a drawing tablet, a controller, a security key or a scanner: what it is and what to do next"); checked: page.d.plugGreetings; onToggled: on => page.d.plugGreetings = on }
+                SwitchRow { setting: "crashNotices"; Layout.fillWidth: true; text: Tr.t("Tell me when an app crashes"); hint: Tr.t("its name, once - not a crash report"); checked: page.d.crashNotices; defaultValue: true; onToggled: on => { page.d.crashNotices = on; Settings.touch("crashNotices"); } onReset: page.d.crashNotices = true }
+                SwitchRow { setting: "notifSound"; Layout.fillWidth: true; text: Tr.t("Sound"); hint: Tr.t("a chime for each notification that pops up"); checked: page.d.notifSound; onToggled: on => page.d.notifSound = on }
+                SwitchRow { setting: "plugGreetings"; Layout.fillWidth: true; text: Tr.t("Greet devices when they are plugged in"); hint: Tr.t("a monitor, a drawing tablet, a controller, a security key or a scanner: what it is and what to do next"); checked: page.d.plugGreetings; onToggled: on => page.d.plugGreetings = on }
                 Picks {
                     label: Tr.t("Snooze holds it back for")
                     options: [{ label: Tr.t("15 minutes"), value: 15 }, { label: Tr.t("1 hour"), value: 60 }, { label: Tr.t("3 hours"), value: 180 }]
@@ -1445,6 +1474,7 @@ ColumnLayout {
                     Repeater {
                         model: [4, 6, 10, 20]
                         Choice {
+                            setting: "popupSeconds"
                             required property int modelData
                             text: modelData + " s"
                             selected: page.d.popupSeconds === modelData
@@ -1455,11 +1485,11 @@ ColumnLayout {
 
                 SettingsFocus { Layout.fillWidth: true }
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Quiet automatically") }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("While presenting"); hint: Tr.t("notifications wait while the screen is shared"); checked: page.d.quietWhileSharing; onToggled: on => page.d.quietWhileSharing = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("While something is fullscreen"); hint: Tr.t("films, slides, games — a game also gets the performance profile"); info: Tr.t("A fullscreen window (a film, a slide deck, a game) holds notifications back. A game additionally switches the power profile to performance."); checked: page.d.quietWhileFullscreen; onToggled: on => page.d.quietWhileFullscreen = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("While the screen is locked"); hint: Tr.t("no popups on the lock screen; critical still come through"); checked: page.d.dndWhileLocked; onToggled: on => page.d.dndWhileLocked = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Hide message content"); hint: Tr.t("the app is named, not the message — open to see it"); checked: page.d.notifHideContent; onToggled: on => page.d.notifHideContent = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Suggested replies"); hint: Tr.t("three short answers Chronoa writes for a message you can reply to; one click sends"); checked: page.d.smartReplies; defaultValue: true; onToggled: on => { page.d.smartReplies = on; Settings.touch("smartReplies"); } onReset: page.d.smartReplies = true }
+                SwitchRow { setting: "quietWhileSharing"; Layout.fillWidth: true; text: Tr.t("While presenting"); hint: Tr.t("notifications wait while the screen is shared"); checked: page.d.quietWhileSharing; onToggled: on => page.d.quietWhileSharing = on }
+                SwitchRow { setting: "quietWhileFullscreen"; Layout.fillWidth: true; text: Tr.t("While something is fullscreen"); hint: Tr.t("films, slides, games — a game also gets the performance profile"); info: Tr.t("A fullscreen window (a film, a slide deck, a game) holds notifications back. A game additionally switches the power profile to performance."); checked: page.d.quietWhileFullscreen; onToggled: on => page.d.quietWhileFullscreen = on }
+                SwitchRow { setting: "dndWhileLocked"; Layout.fillWidth: true; text: Tr.t("While the screen is locked"); hint: Tr.t("no popups on the lock screen; critical still come through"); checked: page.d.dndWhileLocked; onToggled: on => page.d.dndWhileLocked = on }
+                SwitchRow { setting: "notifHideContent"; Layout.fillWidth: true; text: Tr.t("Hide message content"); hint: Tr.t("the app is named, not the message — open to see it"); checked: page.d.notifHideContent; onToggled: on => page.d.notifHideContent = on }
+                SwitchRow { setting: "smartReplies"; Layout.fillWidth: true; text: Tr.t("Suggested replies"); hint: Tr.t("three short answers Chronoa writes for a message you can reply to; one click sends"); checked: page.d.smartReplies; defaultValue: true; onToggled: on => { page.d.smartReplies = on; Settings.touch("smartReplies"); } onReset: page.d.smartReplies = true }
 
             }
         }
@@ -1474,10 +1504,10 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Accessibility") }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Screen reader"); hint: Tr.t("Orca; the shell's own controls are labelled for it"); checked: page.d.screenReader; onToggled: on => page.d.screenReader = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Large text"); hint: Tr.t("the shell and apps, 125 %"); checked: page.d.largeText; onToggled: on => page.d.largeText = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("High contrast"); checked: page.d.highContrast; onToggled: on => page.d.highContrast = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Reduce motion"); hint: Tr.t("minimise animations"); checked: page.d.reduceMotion; onToggled: on => page.d.reduceMotion = on }
+                SwitchRow { setting: "screenReader"; Layout.fillWidth: true; text: Tr.t("Screen reader"); hint: Tr.t("Orca; the shell's own controls are labelled for it"); checked: page.d.screenReader; onToggled: on => page.d.screenReader = on }
+                SwitchRow { setting: "largeText"; Layout.fillWidth: true; text: Tr.t("Large text"); hint: Tr.t("the shell and apps, 125 %"); checked: page.d.largeText; onToggled: on => page.d.largeText = on }
+                SwitchRow { setting: "highContrast"; Layout.fillWidth: true; text: Tr.t("High contrast"); checked: page.d.highContrast; onToggled: on => page.d.highContrast = on }
+                SwitchRow { setting: "reduceMotion"; Layout.fillWidth: true; text: Tr.t("Reduce motion"); hint: Tr.t("minimise animations"); checked: page.d.reduceMotion; onToggled: on => page.d.reduceMotion = on }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
@@ -1493,12 +1523,12 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Reduce transparency"); hint: Tr.t("make cards opaque for readability"); checked: page.d.reduceTransparency; onToggled: on => page.d.reduceTransparency = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Opaque panels on battery"); hint: Tr.t("no blurs while unplugged — blurs cost watts"); checked: page.d.reduceTransparencyOnBattery; onToggled: on => page.d.reduceTransparencyOnBattery = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Mono audio"); checked: page.d.monoAudio; onToggled: on => page.d.monoAudio = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Flash for alerts"); hint: Tr.t("the screen edge flashes when a notification arrives"); checked: page.d.flashAlerts; onToggled: on => page.d.flashAlerts = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Speak notifications"); hint: Tr.t("the app and title, read aloud"); checked: page.d.speakNotifications; onToggled: on => page.d.speakNotifications = on }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Smart touch"); hint: Tr.t("a floating bubble that opens the Ring, for touchscreens"); checked: page.d.assistiveTouch; onToggled: on => page.d.assistiveTouch = on }
+                SwitchRow { setting: "reduceTransparency"; Layout.fillWidth: true; text: Tr.t("Reduce transparency"); hint: Tr.t("make cards opaque for readability"); checked: page.d.reduceTransparency; onToggled: on => page.d.reduceTransparency = on }
+                SwitchRow { setting: "reduceTransparencyOnBattery"; Layout.fillWidth: true; text: Tr.t("Opaque panels on battery"); hint: Tr.t("no blurs while unplugged — blurs cost watts"); checked: page.d.reduceTransparencyOnBattery; onToggled: on => page.d.reduceTransparencyOnBattery = on }
+                SwitchRow { setting: "monoAudio"; Layout.fillWidth: true; text: Tr.t("Mono audio"); checked: page.d.monoAudio; onToggled: on => page.d.monoAudio = on }
+                SwitchRow { setting: "flashAlerts"; Layout.fillWidth: true; text: Tr.t("Flash for alerts"); hint: Tr.t("the screen edge flashes when a notification arrives"); checked: page.d.flashAlerts; onToggled: on => page.d.flashAlerts = on }
+                SwitchRow { setting: "speakNotifications"; Layout.fillWidth: true; text: Tr.t("Speak notifications"); hint: Tr.t("the app and title, read aloud"); checked: page.d.speakNotifications; onToggled: on => page.d.speakNotifications = on }
+                SwitchRow { setting: "assistiveTouch"; Layout.fillWidth: true; text: Tr.t("Smart touch"); hint: Tr.t("a floating bubble that opens the Ring, for touchscreens"); checked: page.d.assistiveTouch; onToggled: on => page.d.assistiveTouch = on }
 
                 Text { text: Tr.t("Read aloud speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
                 Flow {
@@ -1507,6 +1537,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "slow", label: Tr.t("Slow") }, { id: "normal", label: Tr.t("Normal") }, { id: "fast", label: Tr.t("Fast") }]
                         Choice {
+                            setting: "speechRate"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.speechRate === modelData.id
@@ -1521,6 +1552,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "auto", label: Tr.t("Detect") }, { id: "en", label: Tr.t("English") }, { id: "mr", label: "मराठी" }, { id: "hi", label: "हिन्दी" }]
                         Choice {
+                            setting: "captionLanguage"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.captionLanguage === modelData.id
@@ -1536,6 +1568,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "chronoa", label: Tr.t("Chronoa") }, { id: "whisper-cli", label: Tr.t("Whisper alone") }]
                         Choice {
+                            setting: "sttBackend"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.sttBackend === modelData.id
@@ -1543,8 +1576,8 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Compass"); checked: page.d.compassEnabled; defaultValue: true; onToggled: on => { page.d.compassEnabled = on; Settings.touch("compassEnabled"); } onReset: page.d.compassEnabled = true }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("First-login tour"); checked: page.d.tourEnabled; defaultValue: true; onToggled: on => { page.d.tourEnabled = on; Settings.touch("tourEnabled"); } onReset: page.d.tourEnabled = true }
+                SwitchRow { setting: "compassEnabled"; Layout.fillWidth: true; text: Tr.t("Compass"); checked: page.d.compassEnabled; defaultValue: true; onToggled: on => { page.d.compassEnabled = on; Settings.touch("compassEnabled"); } onReset: page.d.compassEnabled = true }
+                SwitchRow { setting: "tourEnabled"; Layout.fillWidth: true; text: Tr.t("First-login tour"); checked: page.d.tourEnabled; defaultValue: true; onToggled: on => { page.d.tourEnabled = on; Settings.touch("tourEnabled"); } onReset: page.d.tourEnabled = true }
 
             }
         }
@@ -1686,6 +1719,7 @@ ColumnLayout {
                     onClicked: Quickshell.execDetached(["xdg-open", "appstream://com.mitchellh.ghostty"])
                 }
                 SwitchRow {
+                    setting: "terminalThemed"
                     Layout.fillWidth: true
                     text: Tr.t("Foot in the desktop's colours")
                     hint: Terminal.footState === "theirs" ? Tr.t("You have your own ~/.config/foot/foot.ini, so it is left as it is")
@@ -1742,6 +1776,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "png", label: "PNG" }, { id: "jpeg", label: "JPEG" }]
                         Choice {
+                            setting: "screenshotFormat"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.screenshotFormat === modelData.id
@@ -1756,6 +1791,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "png", label: "PNG" }, { id: "jpeg", label: "JPEG" }, { id: "webp", label: "WebP" }]
                         Choice {
+                            setting: "screenshotFormat"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.screenshotFormat === modelData.id
@@ -1778,6 +1814,7 @@ ColumnLayout {
                     Repeater {
                         model: [60, 75, 85, 90, 95, 100]
                         Choice {
+                            setting: "screenshotQuality"
                             required property int modelData
                             text: modelData + " %"
                             selected: page.d.screenshotQuality === modelData
@@ -1792,6 +1829,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "", label: Tr.t("Same as the file") }, { id: "png", label: "PNG" }, { id: "jpeg", label: "JPEG" }]
                         Choice {
+                            setting: "clipboardOutputFormat"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.clipboardOutputFormat === modelData.id
@@ -1799,7 +1837,7 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Copy the screenshot to the clipboard"); hint: Tr.t("a convenience on top of the saved file"); checked: page.d.screenshotCopyImage; onToggled: on => page.d.screenshotCopyImage = on }
+                SwitchRow { setting: "screenshotCopyImage"; Layout.fillWidth: true; text: Tr.t("Copy the screenshot to the clipboard"); hint: Tr.t("a convenience on top of the saved file"); checked: page.d.screenshotCopyImage; onToggled: on => page.d.screenshotCopyImage = on }
                 Text { text: Tr.t("Annotate screenshots with"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
                 Flow {
                     Layout.fillWidth: true
@@ -1807,6 +1845,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "", label: Tr.t("Satty") }, { id: "swappy", label: "Swappy" }]
                         Choice {
+                            setting: "screenshotAnnotationTool"
                             required property var modelData
                             text: modelData.label
                             selected: (page.d.screenshotAnnotationTool || "") === modelData.id
@@ -1821,6 +1860,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "", label: Tr.t("Auto") }, { id: "libx264", label: "H.264" }, { id: "libx265", label: "HEVC" }, { id: "libvpx-vp9", label: "VP9" }, { id: "libaom-av1", label: "AV1" }]
                         Choice {
+                            setting: "recordCodec"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.recordCodec === modelData.id
@@ -1835,6 +1875,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "screen", label: Tr.t("The whole screen") }, { id: "region", label: Tr.t("A region I choose each time") }]
                         Choice {
+                            setting: "recordArea"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.recordArea === modelData.id
@@ -1849,6 +1890,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "none", label: Tr.t("No sound") }, { id: "desktop", label: Tr.t("The computer's sound") }, { id: "mic", label: Tr.t("My microphone") }, { id: "both", label: Tr.t("Both, on two tracks") }]
                         Choice {
+                            setting: "recordSound"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.recordSound === modelData.id
@@ -1863,6 +1905,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: 0, label: Tr.t("What the screen does") }, { id: 30, label: "30 fps" }, { id: 60, label: "60 fps" }]
                         Choice {
+                            setting: "recordFps"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.recordFps === modelData.id
@@ -1873,6 +1916,7 @@ ColumnLayout {
 
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Screen saver") }
                 SwitchRow {
+                    setting: "screenSaverEnabled"
                     Layout.fillWidth: true
                     text: Tr.t("Show a clock when idle")
                     hint: Tr.t("Over the wallpaper, until a key or the mouse is touched - only if it comes before the dim and the lock")
@@ -1887,6 +1931,7 @@ ColumnLayout {
                     Repeater {
                         model: [1, 2, 3, 5, 10]
                         Choice {
+                            setting: "screenSaverMinutes"
                             required property int modelData
                             text: modelData + " min"
                             selected: page.d.screenSaverMinutes === modelData
@@ -1904,6 +1949,7 @@ ColumnLayout {
                     Repeater {
                         model: [{ id: "clock", label: Tr.t("A clock") }, { id: "photos", label: Tr.t("My photos") }]
                         Choice {
+                            setting: "screenSaverStyle"
                             required property var modelData
                             text: modelData.label
                             selected: page.d.screenSaverStyle === modelData.id
@@ -2144,18 +2190,18 @@ ColumnLayout {
                 SettingsBattery { Layout.fillWidth: true; active: page.cat === "power" }
                 SettingsUps { Layout.fillWidth: true; active: page.cat === "power" }
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Battery & wellbeing") }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Battery saver"); hint: Tr.t("power saver at the charge below, back when charging"); checked: page.d.autoPowerSaver; onToggled: on => page.d.autoPowerSaver = on }
+                SwitchRow { setting: "autoPowerSaver"; Layout.fillWidth: true; text: Tr.t("Battery saver"); hint: Tr.t("power saver at the charge below, back when charging"); checked: page.d.autoPowerSaver; onToggled: on => page.d.autoPowerSaver = on }
                 Flow {
                     visible: page.d.autoPowerSaver
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
                     Repeater {
                         model: [10, 15, 20, 30]
-                        Choice { required property int modelData; text: modelData + " %"; selected: page.d.powerSaverAt === modelData; onClicked: page.d.powerSaverAt = modelData }
+                        Choice { setting: "powerSaverAt"; required property int modelData; text: modelData + " %"; selected: page.d.powerSaverAt === modelData; onClicked: page.d.powerSaverAt = modelData }
                     }
                 }
                 // the profile follows the charger: picked from choices; Power.qml has the order
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Power mode follows the charger"); hint: Tr.t("set when you plug in or unplug; battery saver and games still come first"); checked: page.d.profileFollowsCharger; onToggled: on => page.d.profileFollowsCharger = on }
+                SwitchRow { setting: "profileFollowsCharger"; Layout.fillWidth: true; text: Tr.t("Power mode follows the charger"); hint: Tr.t("set when you plug in or unplug; battery saver and games still come first"); checked: page.d.profileFollowsCharger; onToggled: on => page.d.profileFollowsCharger = on }
                 Text { visible: page.d.profileFollowsCharger; text: Tr.t("On battery use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
                 Flow {
                     visible: page.d.profileFollowsCharger
@@ -2163,7 +2209,7 @@ ColumnLayout {
                     spacing: Theme.px(6)
                     Repeater {
                         model: [["power-saver", Tr.t("Power saver")], ["balanced", Tr.t("Balanced")]]
-                        Choice { required property var modelData; text: modelData[1]; selected: page.d.profileOnBattery === modelData[0]; onClicked: page.d.profileOnBattery = modelData[0] }
+                        Choice { setting: "profileOnBattery"; required property var modelData; text: modelData[1]; selected: page.d.profileOnBattery === modelData[0]; onClicked: page.d.profileOnBattery = modelData[0] }
                     }
                 }
                 Text { visible: page.d.profileFollowsCharger; text: Tr.t("Plugged in use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
@@ -2173,10 +2219,10 @@ ColumnLayout {
                     spacing: Theme.px(6)
                     Repeater {
                         model: [["balanced", Tr.t("Balanced")], ["performance", Tr.t("Performance")]]
-                        Choice { required property var modelData; text: modelData[1]; selected: page.d.profilePluggedIn === modelData[0]; onClicked: page.d.profilePluggedIn = modelData[0] }
+                        Choice { setting: "profilePluggedIn"; required property var modelData; text: modelData[1]; selected: page.d.profilePluggedIn === modelData[0]; onClicked: page.d.profilePluggedIn = modelData[0] }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; text: Tr.t("Lock when critically low"); hint: Tr.t("lock the screen at 7 % battery — plug in to unlock"); checked: page.d.autoLockOnLowBattery; onToggled: on => page.d.autoLockOnLowBattery = on }
+                SwitchRow { setting: "autoLockOnLowBattery"; Layout.fillWidth: true; text: Tr.t("Lock when critically low"); hint: Tr.t("lock the screen at 7 % battery — plug in to unlock"); checked: page.d.autoLockOnLowBattery; onToggled: on => page.d.autoLockOnLowBattery = on }
                 ListRow { Layout.fillWidth: true; icon: "preferences-desktop-screensaver"; title: Tr.t("Screen time and break reminders"); trailing: Tr.t("Open"); onClicked: Ui.settingsCat = "screentime" }
 
                 SettingsPowerKeys { Layout.fillWidth: true; active: page.cat === "power" }
@@ -2240,7 +2286,7 @@ ColumnLayout {
                         }
                     }
                 }
-                SwitchRow { Layout.fillWidth: true; visible: Power.hasBattery; text: Tr.t("Lock before suspend"); checked: page.d.lockBeforeSuspend; onToggled: on => page.d.lockBeforeSuspend = on }
+                SwitchRow { setting: "lockBeforeSuspend"; Layout.fillWidth: true; visible: Power.hasBattery; text: Tr.t("Lock before suspend"); checked: page.d.lockBeforeSuspend; onToggled: on => page.d.lockBeforeSuspend = on }
 
             }
         }

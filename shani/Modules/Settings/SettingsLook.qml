@@ -88,6 +88,7 @@ ColumnLayout {
             Repeater {
                 model: [8, 10, 12, 16, 20, 24, 28]
                 Choice {
+                    setting: "cornerRadius"
                     required property int modelData
                     text: String(modelData)
                     selected: (page.d.cornerRadius || 16) === modelData

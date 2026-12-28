@@ -45,7 +45,8 @@ in that nested session - not yet on an installed image - is listed in
 - **The Island** — the middle of the bar shows what's happening: a recording, a
   call, a timer, a print job — click to act on it.
 - **Overview** of every window, an **Alt+Tab** switcher, a **pie menu** at the
-  pointer, **hot corners**, **desktop layouts** to try on with one click.
+  pointer, **hot corners** (one can keep the screen awake while the pointer rests
+  in it), **desktop layouts** to try on with one click.
 - **The app's own menus, from the bar** — click the focused window's title: its
   File, Edit, View … with their shortcuts and submenus, read from the app's
   accessibility tree (niri has no app-menu protocol). GTK 3, Qt and XWayland apps
@@ -84,7 +85,8 @@ in that nested session - not yet on an installed image - is listed in
 - **A file manager of your own** — the **Files** surface: the places on the left
   (Home, Documents, Downloads, Pictures, Videos, the drives you plugged in), the
   folder on screen as a grid of tiles or a list of rows, a search box, and a
-  preview of what you chose. Click to choose, Ctrl-click for more, Shift-click
+  preview of what you chose. It opens where you left it, even after a restart
+  (home, when that folder is gone). Click to choose, Ctrl-click for more, Shift-click
   for a range, Enter to open, F2 to rename, Delete to move to the **trash**
   (the desktop trash, so it can be put back). The folder is **watched**: a file
   made or removed elsewhere shows up at once.
@@ -526,6 +528,10 @@ in that nested session - not yet on an installed image - is listed in
 - **Shani OS updates** shown in Quick Settings, with a reboot nudge when one is ready.
 - **Parental controls** — apps a child shouldn't use stay out of their launcher and
   dock.
+- **Settings an administrator can set or lock** — starting values the person can
+  still change, or a locked value shown with a lock and the reason, held however it
+  is changed ([docs/POLICY.md](docs/POLICY.md)). The login screen can show a notice
+  and hide who has an account, so everyone types their own name.
 - **Privacy tidying** — empty old trash automatically, clear or switch off recent
   files.
 - **A proxy for every app**, set once.

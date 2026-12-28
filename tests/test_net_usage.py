@@ -87,7 +87,8 @@ def test_usage_panel_is_accessible_and_not_an_opaque_card():
     # interface chips already carry a radio role, Toggle action and KeyFocus
     c = source(CHOICE)
     assert "Accessible.role: Accessible.RadioButton" in c
-    assert "Accessible.onToggleAction: root.clicked()" in c
+    # a radio button answers Toggle - unless its setting is locked (Common/Policy)
+    assert "Accessible.onToggleAction: if (!root.locked) root.clicked()" in c
     assert "KeyFocus {" in c
 
 

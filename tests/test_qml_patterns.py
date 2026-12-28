@@ -435,7 +435,7 @@ def test_round3_accessibility_and_harness_fixes_are_wired():
         "shani/Modules/Whiteboard/Whiteboard.qml": ["inkNames", "Line width %1 px"],
         "shani/Modules/Captions/CaptionBar.qml": ["Theme.text : Theme.dim"],
         "shani/Common/TextField.qml": ["top: input.bottom"],
-        "shani/Common/Choice.qml": ["opacity: root.enabled ? 1 : 0.45"],
+        "shani/Common/Choice.qml": ["opacity: root.enabled && !(root.locked && !root.selected) ? 1 : 0.45"],
         "shani/Modules/Switcher/Switcher.qml": ["color: Theme.text"],
     }
     for rel, needles in checks.items():

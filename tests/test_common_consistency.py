@@ -82,14 +82,16 @@ def test_label_and_accessible_name_are_both_honoured():
 DISABLED_CUE = {
     "Button.qml": "if (!enabled) return Theme.alpha",
     "IconButton.qml": "root.enabled ? 1 : 0.45",
-    "Choice.qml": "root.enabled ? 1 : 0.45",
+    # a chip locked by policy dims too, unless it is the value in force
+    "Choice.qml": "root.enabled && !(root.locked && !root.selected) ? 1 : 0.45",
     "SwitchRow.qml": "root.enabled ? 1 : 0.45",
 }
 DISABLED_GUARD = {
     "Button.qml": "if (root.enabled) root.clicked()",
     "IconButton.qml": "if (root.enabled) root.clicked()",
-    "Choice.qml": "KeyFocus { enabled: root.enabled === true && root.visible === true",
-    "SwitchRow.qml": "if (root.enabled) root.toggled(!root.checked)",
+    "Choice.qml": "KeyFocus { enabled: root.enabled === true && root.visible === true && !root.locked",
+    # `live` is enabled and not locked by the administrator (Common/Policy)
+    "SwitchRow.qml": "if (root.live) root.toggled(!root.checked)",
 }
 
 
@@ -102,8 +104,10 @@ def test_disabled_controls_look_and_act_disabled(name):
 
 def test_switch_row_disables_pointer_keys_and_reset():
     text = src("SwitchRow.qml")
-    assert "enabled: root.enabled\n                cursorShape: root.enabled ?" in text
-    assert "KeyFocus { enabled: root.enabled && root.visible" in text
+    assert "readonly property bool live: root.enabled && !root.locked" in text
+    assert "readonly property bool locked: Policy.isLocked(root.setting)" in text
+    assert "enabled: root.live\n                cursorShape: root.live ?" in text
+    assert "KeyFocus { enabled: root.live && root.visible" in text
     assert 'enabled: root.enabled\n            icon: "view-refresh"' in text
 
 

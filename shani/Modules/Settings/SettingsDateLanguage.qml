@@ -144,6 +144,7 @@ ColumnLayout {
             }
         }
         SwitchRow {
+            setting: "machineTranslate"
             Layout.fillWidth: true
             visible: Tr.lang !== "en"
             text: Tr.t("Translate the rest with Chronoa")
@@ -151,7 +152,7 @@ ColumnLayout {
             checked: page.d.machineTranslate
             onToggled: on => page.d.machineTranslate = on
         }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("24-hour clock"); hint: Tr.t("Use 00:00–23:59 instead of 12-hour time"); checked: page.d.use24h; onToggled: on => page.d.use24h = on }
+        SwitchRow { setting: "use24h"; Layout.fillWidth: true; text: Tr.t("24-hour clock"); hint: Tr.t("Use 00:00–23:59 instead of 12-hour time"); checked: page.d.use24h; onToggled: on => page.d.use24h = on }
         Text {
             text: Tr.t("Time zone: %1").arg(page.zone || Tr.t("unknown"))
             color: Theme.text
@@ -199,6 +200,7 @@ ColumnLayout {
 
         // ---- world clocks: more cities on the control centre's calendar ---------
         SwitchRow {
+            setting: "barWorldClock"
             Layout.fillWidth: true
             text: Tr.t("The first city's time in the bar")
             hint: Tr.t("Keep the clock on the bar in the first zone below")
@@ -407,6 +409,7 @@ ColumnLayout {
             Repeater {
                 model: [{ id: "monday", label: Tr.t("Monday") }, { id: "sunday", label: Tr.t("Sunday") }]
                 Choice {
+                    setting: "weekStartsOn"
                     required property var modelData
                     text: modelData.label
                     selected: page.d.weekStartsOn === modelData.id
@@ -415,6 +418,7 @@ ColumnLayout {
             }
         }
         SwitchRow {
+            setting: "weekNumbers"
             Layout.fillWidth: true
             text: Tr.t("Week numbers")
             hint: Tr.t("down the side of the calendar (ISO weeks)")
@@ -422,6 +426,7 @@ ColumnLayout {
             onToggled: on => page.d.weekNumbers = on
         }
         SwitchRow {
+            setting: "showCalendarEvents"
             Layout.fillWidth: true
             text: Tr.t("Show events in the sidebar calendar")
             hint: Tr.t("from the calendars Evolution Data Server knows about")

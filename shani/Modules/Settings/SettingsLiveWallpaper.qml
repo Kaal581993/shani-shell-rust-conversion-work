@@ -35,10 +35,11 @@ ColumnLayout {
         Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)
-        Choice { text: Tr.t("None"); selected: !page.d.wallpaperVideo; onClicked: page.d.wallpaperVideo = "" }
+        Choice { setting: "wallpaperVideo"; text: Tr.t("None"); selected: !page.d.wallpaperVideo; onClicked: page.d.wallpaperVideo = "" }
         Repeater {
             model: page.found
             Choice {
+                setting: "wallpaperVideo"
                 required property string modelData
                 text: modelData.split("/").pop()
                 selected: page.d.wallpaperVideo === modelData
@@ -52,6 +53,7 @@ ColumnLayout {
         }
     }
     SwitchRow {
+        setting: "wallpaperVideoOnBattery"
         Layout.fillWidth: true
         visible: page.d.wallpaperVideo !== ""
         text: Tr.t("Keep playing on battery")

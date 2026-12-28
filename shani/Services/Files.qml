@@ -30,6 +30,31 @@ Singleton {
 
     // ---- what is on screen ---------------------------------------------------
     property string path: ""                 // the folder being shown
+    // Where Files opens after a restart: the last local folder, if it is still
+    // there. Not a place that may be gone or private next time - a phone, a
+    // network share or an open vault (all under /run), and nothing in /proc.
+    function rememberFolder() {
+        const p = root.path;
+        if (p !== "" && p.startsWith("/") && !p.startsWith("/run/") && !p.startsWith("/proc")
+                && Settings.data.filesLastFolder !== p)
+            Settings.data.filesLastFolder = p;
+    }
+    function openStart() {
+        const last = Settings.data.filesLastFolder || "";
+        if (last === "" || last === root.home) {
+            root.open(root.home);
+            return;
+        }
+        startCheck.last = last;
+        startCheck.running = true;
+    }
+    Process {
+        id: startCheck
+        property string last: ""
+        command: ["test", "-d", startCheck.last]
+        // a folder deleted, renamed or on a drive no longer plugged in: home
+        onExited: code => { if (root.path === "") root.open(code === 0 ? startCheck.last : root.home); }
+    }
     property var selected: []                // the chosen paths
     property string current: ""              // the one the keyboard is on
     property var history: []                 // the folders visited, oldest first
@@ -216,7 +241,12 @@ Singleton {
     function show(at) {
         Ui.closeAll();
         Ui.files = true;
-        open(at || (path || home));
+        if (at)
+            open(at);
+        else if (path === "")
+            openStart();        // the last folder, still there, or home
+        else
+            open(path);
         loadPlaces();
     }
 
@@ -947,7 +977,10 @@ Singleton {
 
     // ---- free space on the drive of the folder on screen -----------------------------
     property real freeBytes: -1
-    onPathChanged: if (root.path.startsWith("/")) run(["free", root.path], r => { root.freeBytes = r.free !== undefined ? r.free : -1; }); else root.freeBytes = -1
+    onPathChanged: {
+        root.rememberFolder();      // where Files reopens after a restart
+        if (root.path.startsWith("/")) run(["free", root.path], r => { root.freeBytes = r.free !== undefined ? r.free : -1; }); else root.freeBytes = -1;
+    }
     // the home folder's drive, for the phone's Files home (Modules/Files/FilesHome.qml)
     property real homeFree: -1
     property real homeTotal: -1

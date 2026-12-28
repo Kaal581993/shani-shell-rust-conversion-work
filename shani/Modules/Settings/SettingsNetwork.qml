@@ -377,21 +377,25 @@ ColumnLayout {
         visible: Net.hasWifi
         spacing: Theme.px(6)
         Choice {
+            setting: "hotspotName"
             text: (Quickshell.env("HOSTNAME") || "shani") + "-hotspot"
             selected: page.d.hotspotName === (Quickshell.env("HOSTNAME") || "shani") + "-hotspot"
             onClicked: page.d.hotspotName = (Quickshell.env("HOSTNAME") || "shani") + "-hotspot"
         }
         Choice {
+            setting: "hotspotName"
             text: Tr.t("My phone")
             selected: page.d.hotspotName === Tr.t("My phone")
             onClicked: page.d.hotspotName = Tr.t("My phone")
         }
         Choice {
+            setting: "hotspotName"
             text: Tr.t("Guest Wi-Fi")
             selected: page.d.hotspotName === Tr.t("Guest Wi-Fi")
             onClicked: page.d.hotspotName = Tr.t("Guest Wi-Fi")
         }
         Choice {
+            setting: "hotspotName"
             text: Tr.t("Work")
             selected: page.d.hotspotName === Tr.t("Work")
             onClicked: page.d.hotspotName = Tr.t("Work")
@@ -404,6 +408,7 @@ ColumnLayout {
         Repeater {
             model: [{ id: "auto", label: Tr.t("Automatic band") }, { id: "bg", label: "2.4 GHz" }, { id: "a", label: "5 GHz" }]
             Choice {
+                setting: "hotspotBand"
                 required property var modelData
                 text: modelData.label
                 selected: page.d.hotspotBand === modelData.id
@@ -534,6 +539,7 @@ ColumnLayout {
     SettingsSection {
         title: Tr.t("Privacy & power")
         SwitchRow {
+            setting: "wifiMacRandom"
             Layout.fillWidth: true
             text: Tr.t("Random MAC addresses on Wi-Fi")
             hint: Tr.t("a different address for each saved network — harder to follow you between places")
@@ -541,6 +547,7 @@ ColumnLayout {
             onToggled: on => { page.d.wifiMacRandom = on; Net.setMacRandom(on); }
         }
         SwitchRow {
+            setting: "wakeOnLan"
             Layout.fillWidth: true
             text: Tr.t("Wake on LAN")
             hint: Tr.t("a network packet can wake a wired computer from sleep (magic packet)")
@@ -565,6 +572,7 @@ ColumnLayout {
         onAccepted: BtAgent.setAdapterName(text)
     }
     SwitchRow {
+        setting: "bluetoothAutoConnect"
         Layout.fillWidth: true
         visible: Bluetooth.defaultAdapter !== null
         text: Tr.t("Connect devices automatically")
@@ -573,6 +581,7 @@ ColumnLayout {
         onToggled: on => page.d.bluetoothAutoConnect = on
     }
     SwitchRow {
+        setting: "bluetoothOnBoot"
         Layout.fillWidth: true
         visible: Bluetooth.defaultAdapter !== null
         text: Tr.t("Bluetooth at sign-in")
@@ -610,6 +619,7 @@ ColumnLayout {
             Repeater {
                 model: [{ label: Tr.t("Off"), value: "none" }, { label: Tr.t("Manual"), value: "manual" }, { label: Tr.t("Automatic (PAC)"), value: "auto" }]
                 Choice {
+                    setting: "proxyMode"
                     required property var modelData
                     text: modelData.label
                     selected: page.d.proxyMode === modelData.value
@@ -627,8 +637,8 @@ ColumnLayout {
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Choice { text: Tr.t("Automatic (Tor)"); selected: page.d.proxyHttp === "127.0.0.1:9050"; onClicked: page.d.proxyHttp = "127.0.0.1:9050" }
-                Choice { text: Tr.t("Corporate (ask IT)"); selected: page.d.proxyHttp === "proxy.company.local:8080"; onClicked: page.d.proxyHttp = "proxy.company.local:8080" }
+                Choice { setting: "proxyHttp"; text: Tr.t("Automatic (Tor)"); selected: page.d.proxyHttp === "127.0.0.1:9050"; onClicked: page.d.proxyHttp = "127.0.0.1:9050" }
+                Choice { setting: "proxyHttp"; text: Tr.t("Corporate (ask IT)"); selected: page.d.proxyHttp === "proxy.company.local:8080"; onClicked: page.d.proxyHttp = "proxy.company.local:8080" }
                 Choice { text: Tr.t("Other…"); selected: proxySection.customProxy || !["127.0.0.1:9050", "proxy.company.local:8080", ""].includes(page.d.proxyHttp || ""); onClicked: proxySection.customProxy = true }
             }
             TextField {

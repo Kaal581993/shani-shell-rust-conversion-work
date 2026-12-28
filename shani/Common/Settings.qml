@@ -48,8 +48,47 @@ Singleton {
         }
         return out;
     }
-    Component.onCompleted: defaults = snapshot()
-    onLoadedChanged: if (loaded) Qt.callLater(() => { loadedValues = snapshot(); })
+    // the defaults this file declares, before any administrator's (Policy)
+    property var declared: ({})
+    Component.onCompleted: { declared = snapshot(); defaults = snapshot(); }
+    onLoadedChanged: if (loaded) { applyPolicy(); Qt.callLater(() => { loadedValues = snapshot(); }); }
+
+    // ---- the administrator's policy (Common/Policy) ----
+    // Defaults go under the person's choices: a key still at the old default
+    // follows the new one, a key they changed stays theirs. Locked keys go over
+    // everything and are put back whatever wrote them - see enforce().
+    function applyPolicy() {
+        const next = JSON.parse(JSON.stringify(declared));
+        for (const k of Object.keys(Policy.defaults))
+            if (k in declared)
+                next[k] = Policy.defaults[k];
+        for (const k of Object.keys(next)) {
+            const was = JSON.stringify(defaults[k]), now = JSON.stringify(next[k]);
+            if (was !== now && JSON.stringify(adapter[k]) === was)
+                adapter[k] = next[k];
+        }
+        defaults = next;
+        enforce();
+    }
+    // true when something had to be put back
+    function enforce() {
+        let changed = false;
+        for (const k of Object.keys(Policy.locked)) {
+            if (!(k in declared))
+                continue;
+            const v = Policy.locked[k];
+            if (JSON.stringify(adapter[k]) !== JSON.stringify(v)) {
+                adapter[k] = v;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+    Connections {
+        target: Policy
+        function onLockedChanged() { if (root.loaded) root.applyPolicy(); }
+        function onDefaultsChanged() { if (root.loaded) root.applyPolicy(); }
+    }
     // record a setting key as recently changed (called from SettingsPage toggles)
     function touch(key) {
         if (!key) return;
@@ -117,6 +156,7 @@ Singleton {
             if (JSON.stringify(adapter[k]) !== JSON.stringify(v))
                 adapter[k] = v;
         }
+        enforce();      // a hand edit cannot unlock what the administrator locked
     }
 
     // Write after a burst of changes settles, not once per slider tick.
@@ -180,7 +220,7 @@ Singleton {
         }
         // loading the file is not a change: saving here once at startup can
         // overwrite an edit made just after launch (measured in the shell suite)
-        onAdapterUpdated: if (root.loaded) root.save()
+        onAdapterUpdated: if (root.loaded) { root.enforce(); root.save(); }
 
         JsonAdapter {
             id: adapter
@@ -584,6 +624,7 @@ Singleton {
             property var mapsSaved: []                    // Maps: places saved, [{ name, desc, lat, lon }]
             property real filesZoom: 1                    // Files: how big the tiles and icons are (Ctrl+plus / minus / 0)
             property string filesSortKey: "name"
+            property string filesLastFolder: ""       // where Files reopens after a restart (Services/Files)
             property bool filesSortDesc: false
             property bool filesShowHidden: false
             property bool filesShowPreview: true

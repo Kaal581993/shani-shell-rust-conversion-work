@@ -33,10 +33,10 @@ ColumnLayout {
             current: page.d.winFocusRing
             onPicked: v => page.d.winFocusRing = v
         }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Focus follows the pointer"); hint: Tr.t("the window under the pointer takes the keyboard"); checked: page.d.winFocusFollowsMouse; onToggled: on => page.d.winFocusFollowsMouse = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("New windows open as tabs"); hint: Tr.t("a column shows one window at a time, with tabs at its side"); checked: page.d.winTabbed; onToggled: on => page.d.winTabbed = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("An empty workspace above the first"); hint: Tr.t("somewhere new is one step up, as well as down"); checked: page.d.winEmptyAbove; onToggled: on => page.d.winEmptyAbove = on }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("A workspace's key twice goes back"); hint: Tr.t("Mod+2 on workspace 2 returns to where you were"); checked: page.d.wsBackAndForth; onToggled: on => page.d.wsBackAndForth = on }
+        SwitchRow { setting: "winFocusFollowsMouse"; Layout.fillWidth: true; text: Tr.t("Focus follows the pointer"); hint: Tr.t("the window under the pointer takes the keyboard"); checked: page.d.winFocusFollowsMouse; onToggled: on => page.d.winFocusFollowsMouse = on }
+        SwitchRow { setting: "winTabbed"; Layout.fillWidth: true; text: Tr.t("New windows open as tabs"); hint: Tr.t("a column shows one window at a time, with tabs at its side"); checked: page.d.winTabbed; onToggled: on => page.d.winTabbed = on }
+        SwitchRow { setting: "winEmptyAbove"; Layout.fillWidth: true; text: Tr.t("An empty workspace above the first"); hint: Tr.t("somewhere new is one step up, as well as down"); checked: page.d.winEmptyAbove; onToggled: on => page.d.winEmptyAbove = on }
+        SwitchRow { setting: "wsBackAndForth"; Layout.fillWidth: true; text: Tr.t("A workspace's key twice goes back"); hint: Tr.t("Mod+2 on workspace 2 returns to where you were"); checked: page.d.wsBackAndForth; onToggled: on => page.d.wsBackAndForth = on }
         Picks {
             label: Tr.t("The overview shows workspaces")
             options: [{ label: Tr.t("Small"), value: 0.35 }, { label: Tr.t("Medium"), value: 0.5 }, { label: Tr.t("Large"), value: 0.7 }]
@@ -55,7 +55,7 @@ ColumnLayout {
                 onPicked: v => page.d[modelData.key] = v
             }
         }
-        SwitchRow { Layout.fillWidth: true; text: Tr.t("Window animations"); hint: Tr.t("opening, closing and scrolling (Reduce motion turns the shell's own off)"); checked: page.d.winAnimations; onToggled: on => page.d.winAnimations = on }
+        SwitchRow { setting: "winAnimations"; Layout.fillWidth: true; text: Tr.t("Window animations"); hint: Tr.t("opening, closing and scrolling (Reduce motion turns the shell's own off)"); checked: page.d.winAnimations; onToggled: on => page.d.winAnimations = on }
     }
 
     // ---- look and motion: Services/WindowLook writes niri's shani-look.kdl -------------
@@ -303,6 +303,7 @@ ColumnLayout {
         onPicked: v => page.d.wsLabelMode = v
     }
     SwitchRow {
+        setting: "wsShowPosition"
         Layout.fillWidth: true
         text: Tr.t("Show workspace position")
         hint: Tr.t("append the workspace's place among the visible ones")
@@ -310,6 +311,7 @@ ColumnLayout {
         onToggled: on => page.d.wsShowPosition = on
     }
     SwitchRow {
+        setting: "hideEmptyWorkspaces"
         Layout.fillWidth: true
         text: Tr.t("Hide empty workspaces")
         hint: Tr.t("empty workspaces are not shown in the bar; the one you are on always is")
@@ -326,6 +328,7 @@ ColumnLayout {
         }
     }
     SwitchRow {
+        setting: "showRibbon"
         Layout.fillWidth: true
         text: Tr.t("Scrollable view indicator")
         hint: Tr.t("a ribbon in the bar showing where the visible part of the workspace row is")
@@ -339,6 +342,7 @@ ColumnLayout {
         onPicked: v => page.d.ribbonAnchor = v
     }
     SwitchRow {
+        setting: "showWorkspaceMap"
         Layout.fillWidth: true
         text: Tr.t("Workspace window map")
         hint: Tr.t("show each tiled window as a small rectangle in the bar")
@@ -375,6 +379,7 @@ ColumnLayout {
         onPicked: v => page.d.wsMapViewportMode = v
     }
     SwitchRow {
+        setting: "wsMapFloating"
         Layout.fillWidth: true
         text: Tr.t("Show floating windows in the map")
         hint: Tr.t("Include windows that are not attached to a workspace")

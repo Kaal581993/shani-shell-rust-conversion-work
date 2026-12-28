@@ -224,6 +224,7 @@ ColumnLayout {
             Button { text: Tr.t("Try it"); enabled: /^\d{3,5}x\d{3,5}@\d{2,3}(\.\d+)?$/.test(customMode.text.trim()); onClicked: Displays.apply(page.selected, { customMode: customMode.text.trim() }) }
         }
         SwitchRow {
+            setting: "startupOutput"
             Layout.fillWidth: true
             visible: Displays.outputs.length > 1
             text: Tr.t("Start the session on this screen")
@@ -311,6 +312,7 @@ ColumnLayout {
         }
     }
     SwitchRow {
+        setting: "displayScalePresetsAuto"
         Layout.fillWidth: true
         text: Tr.t("Apply presets automatically")
         hint: Tr.t("when a display's resolution changes")
@@ -320,6 +322,7 @@ ColumnLayout {
     }
 
     SwitchRow {
+        setting: "batteryRefresh60"
         Layout.fillWidth: true
         visible: Power.hasBattery
         text: Tr.t("60 Hz on battery")
@@ -346,6 +349,7 @@ ColumnLayout {
     Repeater {
         model: Gpu.renderDevices
         delegate: Choice {
+            setting: "niriRenderDevice"
             required property var modelData
             text: modelData.name + "  (" + modelData.path.split("/").pop() + ")"
             selected: Settings.data.niriRenderDevice === modelData.path
@@ -362,6 +366,7 @@ ColumnLayout {
     }
 
     SwitchRow {
+        setting: "autoRotate"
         Layout.fillWidth: true
         visible: AutoRotate.available
         text: Tr.t("Rotate the screen automatically")

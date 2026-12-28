@@ -33,8 +33,13 @@ Singleton {
         }).filter(n => n))];
         return names.length < 2 ? (names[0] || "") : names.slice(0, -1).join(", ") + " " + Tr.t("and") + " " + names[names.length - 1];
     }
-    // dim, lock, screen off and sleep wait while either holds
-    readonly property bool awake: caffeine || keptAwake
+    // a hot corner set to "keep awake" (Modules/HotCorners), while the pointer
+    // rests in it: reading, a slideshow, a call with nothing to type - the screen
+    // stays on only as long as the pointer stays there, and the count starts
+    // afresh when it leaves
+    property bool cornerHold: false
+    // dim, lock, screen off and sleep wait while any of them holds
+    readonly property bool awake: caffeine || keptAwake || cornerHold
     signal activity()
     Connections {
         target: Bridge
