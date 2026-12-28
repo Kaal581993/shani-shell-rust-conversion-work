@@ -107,3 +107,7 @@ RUN pacman -Syu --noconfirm --needed flatpak nix && pacman -Scc --noconfirm \
 # player (libtorrent-rasterbar comes with qBittorrent on the niri image); pytest
 # runs tests/test_fetch.py and test_torrent_stream.py here, where those exist
 RUN pacman -Sy --noconfirm --needed aria2 yt-dlp libtorrent-rasterbar python-pytest && pacman -Scc --noconfirm
+# Remote Hosts (Services/TerminalApp): an SSH or serial connection opens in the
+# desktop's terminal through xdg-terminal-exec, and an RDP one in freerdp's SDL
+# viewer - shell=remote-hosts launches both for real
+RUN pacman -Syu --noconfirm --needed xdg-terminal-exec freerdp picocom && pacman -Scc --noconfirm

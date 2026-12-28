@@ -185,14 +185,17 @@ Singleton {
 
     // syntax check: qmllint on the app's main.qml
     property var lastLint: ({ ok: true, errors: "" })
+    // Arch puts qmllint (qt6-declarative, which Quickshell already needs) in
+    // /usr/lib/qt6/bin, off PATH; its findings go to stderr, the verdict is
+    // the exit code (Process has no exitCode property: onExited has it)
     Process {
         id: lintProc
         property string qmlPath
-        command: ["qmllint", lintProc.qmlPath]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.lastLint = { ok: lintProc.exitCode === 0, errors: text };
-            }
+        command: ["sh", "-c", 'q=$(command -v qmllint6 || command -v qmllint || echo /usr/lib/qt6/bin/qmllint); exec "$q" "$1"', "qmllint", lintProc.qmlPath]
+        stderr: StdioCollector { id: lintErr }
+        stdout: StdioCollector { id: lintOut }
+        onExited: code => {
+            root.lastLint = { ok: code === 0, errors: (lintErr.text + lintOut.text).trim() };
         }
     }
     function lintApp(app) {

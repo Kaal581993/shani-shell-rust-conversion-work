@@ -37,7 +37,10 @@ def test_advanced_per_host_ssh_options_reach_argv():
         '"-A"',
     ):
         assert token in s
-    assert "Quickshell.execDetached(sshArgs(host))" in s
+    # ssh needs a terminal: it runs inside the desktop's own (xdg-terminal-exec),
+    # never detached on its own, where it showed nothing
+    assert 'return ["xdg-terminal-exec"].concat(sshArgs(h));' in s
+    assert "Quickshell.execDetached(sshArgs(host))" not in s
     w = read("shani/Modules/Terminal/TerminalAppWindow.qml")
     assert "function hostOpts()" in w and 'Tr.t("ProxyJump' in w
 

@@ -44,6 +44,8 @@ AppWindow {
     // ---- remote-workstation state (window-local; the service is untouched) ----
     property string groupFilter: ""          // "" means every group
     property string newHostGroup: ""         // a host's group/tag in the form
+    property string newHostType: "ssh"       // ssh | rdp | vnc (serial hosts come from Devices)
+    readonly property bool newIsDesktop: newHostType === "rdp" || newHostType === "vnc"
     property string sortMode: "name"         // name | recent | status
     property string healthFilter: ""         // "" | ok | failed | untested
     property bool splitView: false
@@ -67,10 +69,11 @@ AppWindow {
     function editHost(h) {
         win.tab = "add";
         win.newHostName = h.name; win.newHostAddr = h.host; win.newHostUser = h.user || "";
-        win.newHostPort = String(h.port || 22); win.newHostKey = h.key || "";
+        win.newHostPort = String(h.port || TerminalApp.defaultPort(h.type)); win.newHostKey = h.key || "";
         win.newHostProxyJump = h.proxyJump || ""; win.newHostExtraOpts = (h.extraOpts || []).join(", ");
         win.newHostForwardAgent = !!h.forwardAgent; win.newHostX11 = !!h.x11; win.newHostCompression = !!h.compression;
         win.newHostGroup = h.group || "";
+        win.newHostType = h.type === "rdp" || h.type === "vnc" ? h.type : "ssh";
         win.editId = h.id;
     }
     // groups are a field on the host record, written through the service's
@@ -280,7 +283,7 @@ AppWindow {
                 text: Tr.t("Add host"); kind: "primary"; flat: true
                 onClicked: {
                     win.editId = "";
-                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = "";
+                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = ""; win.newHostType = "ssh";
                     win.newHostProxyJump = ""; win.newHostExtraOpts = ""; win.newHostGroup = "";
                     win.newHostForwardAgent = false; win.newHostX11 = false; win.newHostCompression = false;
                     win.tab = "add";
@@ -380,12 +383,12 @@ AppWindow {
                             Layout.fillWidth: true
                             spacing: 0
                             Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-                            Text { text: modelData.user + "@" + modelData.host + (modelData.port !== 22 ? ":" + modelData.port : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
                         }
                         Button { text: Tr.t("Connect"); kind: "primary"; onClicked: { win.noteLaunch(modelData); TerminalApp.connect(modelData) } }
                         Button { text: Tr.t("Test"); enabled: !TerminalApp.busy && modelData.type !== "serial"; onClicked: TerminalApp.testConnection(modelData, (ok, msg) => win.hostNote = (ok === "ok" ? Tr.t("Connected to %1", modelData.name) : Tr.t("Test failed: %1", msg))) }
                         Button { text: Tr.t("Ping / DNS"); flat: true; onClicked: win.openNetTools(modelData.host) }
-                        IconButton { icon: "folder-remote"; size: Theme.px(26); tip: Tr.t("Browse files on this host"); onClicked: Files.connectServer("ssh://" + modelData.user + "@" + modelData.host + ":" + modelData.port + "/", "", "", "") }
+                        IconButton { visible: !TerminalApp.isDesktop(modelData); icon: "folder-remote"; size: Theme.px(26); tip: Tr.t("Browse files on this host"); onClicked: Files.connectServer("ssh://" + modelData.user + "@" + modelData.host + ":" + modelData.port + "/", "", "", "") }
                         IconButton { icon: "go-previous"; tip: Tr.t("Edit"); onClicked: win.editHost(modelData) }
                     }
                     MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
@@ -552,12 +555,12 @@ AppWindow {
                                 Layout.fillWidth: true
                                 spacing: 0
                                 Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                                Text { text: modelData.user + "@" + modelData.host + (modelData.port !== 22 ? ":" + modelData.port : "") + (modelData.key ? " · " + Tr.t("key") : "") + (modelData.group ? " · " + modelData.group : "") + (modelData.lastConnected ? " · " + Tr.t("Used %1", win.relativeTime(modelData.lastConnected)) : "") + (modelData.status === "failed" ? " · " + Tr.t("Unreachable") : modelData.status === "ok" ? " · " + Tr.t("Reachable") : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true }
+                                Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : "") + (modelData.key ? " · " + Tr.t("key") : "") + (modelData.group ? " · " + modelData.group : "") + (modelData.lastConnected ? " · " + Tr.t("Used %1", win.relativeTime(modelData.lastConnected)) : "") + (modelData.status === "failed" ? " · " + Tr.t("Unreachable") : modelData.status === "ok" ? " · " + Tr.t("Reachable") : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true }
                             }
                             Button { text: Tr.t("Connect"); kind: "outline"; onClicked: { win.noteLaunch(modelData); TerminalApp.connect(modelData) } }
                             Button { text: Tr.t("Test"); enabled: !TerminalApp.busy && modelData.type !== "serial"; onClicked: TerminalApp.testConnection(modelData, (ok, msg) => win.hostNote = (ok === "ok" ? Tr.t("Connected to %1", modelData.name) : Tr.t("Test failed: %1", msg))) }
                             IconButton { icon: "network-transmit-receive"; size: Theme.px(26); tip: Tr.t("Ping / DNS"); accessibleName: Tr.t("Ping / DNS for %1", modelData.name); onClicked: win.openNetTools(modelData.host) }
-                            IconButton { icon: "folder-remote"; size: Theme.px(26); tip: Tr.t("Browse files on this host"); onClicked: Files.connectServer("ssh://" + modelData.user + "@" + modelData.host + ":" + modelData.port + "/", "", "", "") }
+                            IconButton { visible: !TerminalApp.isDesktop(modelData); icon: "folder-remote"; size: Theme.px(26); tip: Tr.t("Browse files on this host"); onClicked: Files.connectServer("ssh://" + modelData.user + "@" + modelData.host + ":" + modelData.port + "/", "", "", "") }
                             IconButton { icon: "edit-copy"; size: Theme.px(26); tip: Tr.t("Copy address"); onClicked: { const addr = modelData.user + "@" + modelData.host; Quickshell.clipboardText = addr; win.hostNote = Tr.t("Copied %1", addr) } }
                             IconButton { icon: "edit-copy"; size: Theme.px(26); tip: Tr.t("Copy SSH command"); onClicked: { Quickshell.clipboardText = win.sshCommand(modelData); win.hostNote = Tr.t("Copied SSH command for %1", modelData.name) } }
                             IconButton { icon: "object-select"; size: Theme.px(26); tip: modelData.pinned ? Tr.t("Unpin") : Tr.t("Pin"); onClicked: TerminalApp.togglePin(modelData.id) }
@@ -635,6 +638,24 @@ AppWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
+                // what kind of connection: a terminal over SSH, or another computer's desktop
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.px(6)
+                    Repeater {
+                        model: [
+                            { type: "ssh", label: Tr.t("Terminal (SSH)") },
+                            { type: "rdp", label: Tr.t("Remote desktop (RDP)") },
+                            { type: "vnc", label: Tr.t("Remote desktop (VNC)") }
+                        ]
+                        Choice {
+                            required property var modelData
+                            text: modelData.label
+                            selected: win.newHostType === modelData.type
+                            onClicked: win.newHostType = modelData.type
+                        }
+                    }
+                }
                 TextField {
                     id: nameF
                     Layout.fillWidth: true
@@ -653,19 +674,21 @@ AppWindow {
                     spacing: Theme.px(6)
                     TextField {
                         Layout.preferredWidth: Theme.px(60)
-                        placeholder: Tr.t("Port")
+                        placeholder: String(TerminalApp.defaultPort(win.newHostType))
+                        label: Tr.t("Port")
                         text: win.newHostPort
                         onTextChanged: win.newHostPort = text
                     }
                     TextField {
                         Layout.fillWidth: true
-                        placeholder: Tr.t("User")
+                        placeholder: win.newIsDesktop ? Tr.t("User (optional: the viewer asks)") : Tr.t("User")
                         text: win.newHostUser
                         onTextChanged: win.newHostUser = text
                     }
                 }
                 TextField {
                     id: keyF
+                    visible: !win.newIsDesktop
                     Layout.fillWidth: true
                     placeholder: Tr.t("SSH key (optional)")
                     text: win.newHostKey
@@ -680,18 +703,21 @@ AppWindow {
                 }
                 // advanced ssh options (ProxyJump, forwarding, X11, …)
                 TextField {
+                    visible: !win.newIsDesktop
                     Layout.fillWidth: true
                     placeholder: Tr.t("ProxyJump (e.g. bastion.example.com)")
                     text: win.newHostProxyJump
                     onTextChanged: win.newHostProxyJump = text
                 }
                 TextField {
+                    visible: !win.newIsDesktop
                     Layout.fillWidth: true
                     placeholder: Tr.t("Extra -o options, comma separated (e.g. ServerAliveInterval=15)")
                     text: win.newHostExtraOpts
                     onTextChanged: win.newHostExtraOpts = text
                 }
                 Flow {
+                    visible: !win.newIsDesktop
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
                     Choice { text: Tr.t("Forward agent"); selected: win.newHostForwardAgent; onClicked: win.newHostForwardAgent = !win.newHostForwardAgent }
@@ -707,16 +733,16 @@ AppWindow {
                     if (win.newHostName === "") win.newHostName = win.newHostAddr;
                     const o = win.hostOpts();
                     if (win.editId) {
-                        TerminalApp.updateHost(win.editId, { name: win.newHostName, host: win.newHostAddr, port: parseInt(win.newHostPort) || 22, user: win.newHostUser, key: win.newHostKey,
+                        TerminalApp.updateHost(win.editId, { name: win.newHostName, host: win.newHostAddr, port: parseInt(win.newHostPort) || TerminalApp.defaultPort(win.newHostType), user: win.newHostUser, key: win.newHostKey, type: win.newHostType,
                             proxyJump: o.proxyJump, forwardAgent: o.forwardAgent, x11: o.x11, compression: o.compression, extraOpts: o.extraOpts, group: win.newHostGroup.trim() });
                         win.editId = "";
                     } else {
-                        TerminalApp.addHost(win.newHostName, win.newHostAddr, parseInt(win.newHostPort) || 22, win.newHostUser, win.newHostKey, "ssh", o);
+                        TerminalApp.addHost(win.newHostName, win.newHostAddr, parseInt(win.newHostPort) || 0, win.newHostUser, win.newHostKey, win.newHostType, o);
                         // addHost knows only its fixed fields; attach the group to the new record through updateHost
                         if (win.newHostGroup.trim())
                             TerminalApp.updateHost(TerminalApp.hosts[TerminalApp.hosts.length - 1].id, { group: win.newHostGroup.trim() });
                     }
-                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = "";
+                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = ""; win.newHostType = "ssh";
                     win.newHostProxyJump = ""; win.newHostExtraOpts = ""; win.newHostForwardAgent = false; win.newHostX11 = false; win.newHostCompression = false;
                     win.newHostGroup = "";
                     win.tab = "hosts";
@@ -727,7 +753,7 @@ AppWindow {
                 onClicked: {
                     win.tab = "hosts"; win.editId = "";
                     // a cancelled edit must not seed the next "Add host" with the old host's data
-                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = "";
+                    win.newHostName = ""; win.newHostAddr = ""; win.newHostUser = ""; win.newHostPort = ""; win.newHostKey = ""; win.newHostType = "ssh";
                     win.newHostProxyJump = ""; win.newHostExtraOpts = ""; win.newHostForwardAgent = false; win.newHostX11 = false; win.newHostCompression = false;
                     win.newHostGroup = "";
                 }

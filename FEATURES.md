@@ -194,7 +194,9 @@ in that nested session - not yet on an installed image - is listed in
   **Disks** erases, formats, encrypts, checks health and writes an install stick;
   **Models** finds and downloads models that fit in RAM and connects cloud
   providers (keys kept in Passwords); **Studio** builds a QML app from your
-  description; **Terminal** keeps SSH hosts, keys, tunnels and snippets;
+  description; **Remote Hosts** keeps SSH hosts, keys, tunnels and snippets, opens each
+  connection in your terminal, and connects to another computer's desktop over
+  RDP or VNC;
   **Backup** shows a timeline of snapshots to restore all or just files from;
   **Mail** reads by folder and sends messages; **Feeds** follows RSS and Atom;
   **Firewall** settings drive firewalld.
