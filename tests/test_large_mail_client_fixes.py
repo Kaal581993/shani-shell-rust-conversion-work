@@ -129,7 +129,9 @@ def test_multi_select_bulk_actions_and_undo():
     assert "function undoAvailable() {" in MAIL
     assert '["read", "star", "unstar"].indexOf(' in MAIL
     assert 'text: Tr.t("Undo");' in MAIL
-    assert 'Tr.t("Archived or deleted — no undo")' in MAIL
+    assert 'Tr.t("Archived — no undo")' in MAIL
+    # a delete went to the Trash, so the bulk Undo moves it back
+    assert 'else if (a.kind === "delete") Mail.restoreDeleted();' in MAIL
     assert "if (win.selecting) win.toggleSelect(modelData.uid);" in MAIL
 
 

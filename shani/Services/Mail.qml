@@ -32,6 +32,11 @@ Singleton {
     property string note: ""
     property bool error: false         // a server failure: drives the offline/error banner
     property var draft: null           // { to, cc, bcc, subject, body } kept across window closes
+    // Delete moves to the Trash (bridge/mail.py); what the last deletes moved, so
+    // Undo can bring them back: [{ trash, folder, uid, messageId }]
+    property var undoable: []
+    // the folder open is the server's Trash: deleting there is for good
+    readonly property bool inTrash: root.folders.some(f => f.name === root.folder && f.trash)
 
     // an IMAP date string -> "10:00" today, "21 Nov" otherwise
     function when(value) {
@@ -60,6 +65,11 @@ Singleton {
         run("markread", [uid, root.folder], false);
     }
     function remove(uid) { if (uid) run("delete", [uid, root.folder]) }
+    function restoreDeleted() {
+        const l = root.undoable;
+        root.undoable = [];
+        l.forEach(d => run("restore", [d.trash, d.folder, d.uid || "", d.messageId || ""]));
+    }
     function markUnread(uid) { if (uid) run("markunread", [uid, root.folder]) }
     function flag(uid, name, on) { if (uid) run("flag", [uid, name, on ? "1" : "0", root.folder]) }
     function archive(uid) { if (uid) run("move", [uid, "Archive", root.folder]) }
@@ -149,6 +159,18 @@ Singleton {
             if (root.messages.length) root.read(root.messages[0].uid);
             else { root.openUid = ""; root.subject = ""; root.from = ""; root.body = ""; }
         } else if (what === "delete") {
+            if (data && data.error) { root.error = true; root.note = data.error; return; }
+            if (data && data.trash) {
+                root.undoable = root.undoable.concat([data]);
+                root.note = root.undoable.length > 1 ? Tr.t("%1 messages moved to Trash", root.undoable.length)
+                                                    : Tr.t("Moved to Trash");
+            } else {
+                root.note = data && data.permanent ? Tr.t("Deleted for good") : Tr.t("Message deleted");
+            }
+            root.refresh();
+        } else if (what === "restore") {
+            if (data && data.error) { root.error = true; root.note = data.error; return; }
+            root.note = Tr.t("Message restored");
             root.refresh();
         } else if (what === "markunread" || what === "flag" || what === "move") {
             root.note = what === "move" ? Tr.t("Message moved to Archive") : Tr.t("Message updated");

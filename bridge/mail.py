@@ -430,10 +430,10 @@ def imap_connect(c):
     else:
         box = imaplib.IMAP4(host, port, timeout=TIMEOUT)
         if not local:
-            box.ehlo()
-            if box.has_capability("STARTTLS"):
+            # IMAP has no EHLO (that is SMTP): the greeting's capabilities say
+            # whether the server can upgrade, and starttls() asks again after
+            if "STARTTLS" in box.capabilities:
                 box.starttls(ssl_context=ssl.create_default_context())
-                box.ehlo()
             else:
                 box.logout()
                 raise ValueError(
@@ -446,25 +446,167 @@ def imap_connect(c):
     return box
 
 
+# ---- IMAP: messages are named by UID, never by sequence number --------------
+# A sequence number is a message's position in the folder now: it shifts the
+# moment anything before it is expunged, by this reader or any other client,
+# and a search answers in UIDs. Every command here takes and gives UIDs (UID
+# SEARCH / FETCH / STORE / MOVE), so the message the person picked is the one
+# acted on - a delete once erased the next message instead (2026-12-28,
+# against a real Dovecot: dev/shell-parts/mail-imap.sh).
+
+_LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\) (?P<delim>"(?:[^"\\]|\\.)*"|NIL) (?P<name>.*)$')
+
+
+def _quote(folder):
+    """A mailbox name as an IMAP quoted string (spaces, dots, quotes)."""
+    name = folder or "INBOX"
+    return '"%s"' % name.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _select(box, folder, readonly=False):
+    typ, data = box.select(_quote(folder), readonly=readonly)
+    if typ != "OK":
+        raise ValueError("no such folder: %s" % (folder or "INBOX"))
+
+
+def _uid(uid):
+    uid = str(uid or "").strip()
+    if not uid.isdigit():
+        raise ValueError("not a message id: %r" % uid)
+    return uid
+
+
+def _list_folders(box):
+    """[(name, flags)] from LIST, whatever the server's hierarchy separator."""
+    typ, rows = box.list()
+    out = []
+    items = list(rows or [])
+    i = 0
+    while i < len(items):
+        row = items[i]
+        literal = None
+        if isinstance(row, tuple):  # a name sent as a literal: ({n} line, name)
+            row, literal = row[0], row[1]
+        i += 1
+        if not isinstance(row, bytes):
+            continue
+        m = _LIST_LINE.match(row.strip())
+        if not m:
+            continue
+        flags = m.group("flags").decode(errors="replace")
+        if literal is not None:
+            name = literal.decode("utf-8", "replace")
+        else:
+            raw = m.group("name").strip()
+            if raw.startswith(b'"') and raw.endswith(b'"'):
+                raw = re.sub(rb"\\(.)", rb"\1", raw[1:-1])
+            name = raw.decode("utf-8", "replace")
+        if name and "\\Noselect" not in flags and "\\NonExistent" not in flags:
+            out.append((name, flags))
+    return out
+
+
+_TRASH_NAMES = ("Trash", "Deleted Items", "Deleted Messages", "Bin", "[Gmail]/Trash", "INBOX.Trash")
+
+
+def _trash_of(folders):
+    """The server's Trash: the special-use \\Trash flag, else a usual name."""
+    for name, flags in folders:
+        if "\\Trash" in flags:
+            return name
+    names = {n.lower(): n for n, _ in folders}
+    for n in _TRASH_NAMES:
+        if n.lower() in names:
+            return names[n.lower()]
+    return ""
+
+
+def _fetched(data):
+    """UID FETCH's answer -> [(uid, flags, body bytes)], whichever order the
+    server put FLAGS and the literal in."""
+    out = []
+    cur = None
+    for part in data or []:
+        if isinstance(part, tuple):
+            if cur:
+                out.append(cur)
+            meta, body = part[0], part[1]
+            cur = [meta, body]
+        elif isinstance(part, bytes) and cur is not None:
+            cur[0] += b" " + part  # the rest of the line after the literal
+    if cur:
+        out.append(cur)
+    rows = []
+    for meta, body in out:
+        m = re.search(rb"UID (\d+)", meta)
+        if not m:
+            continue
+        rows.append((m.group(1).decode(), b" ".join(imaplib.ParseFlags(meta) or ()), body or b""))
+    return rows
+
+
+def _fetch_one(box, uid, what):
+    typ, data = box.uid("FETCH", _uid(uid), what)
+    rows = _fetched(data)
+    if not rows:
+        raise ValueError("that message is no longer in this folder")
+    return rows[0]
+
+
+def _gone(box, uid):
+    """Erase exactly this message: \\Deleted, then UID EXPUNGE (UIDPLUS). A bare
+    EXPUNGE would also erase whatever another client had marked deleted, so
+    without UIDPLUS the flag stays and that client - or the next purge - removes it."""
+    box.uid("STORE", uid, "+FLAGS.SILENT", "(\\Deleted)")
+    if "UIDPLUS" in box.capabilities:
+        box.uid("EXPUNGE", uid)
+
+
+def _move(box, uid, target):
+    """Move one message; the UID it got in the target, when the server says."""
+    box.untagged_responses.pop("COPYUID", None)
+    if "MOVE" in box.capabilities:
+        typ, data = box.uid("MOVE", uid, _quote(target))
+    else:
+        typ, data = box.uid("COPY", uid, _quote(target))
+        if typ == "OK":
+            _gone(box, uid)
+    if typ != "OK":
+        raise ValueError("could not move the message to %s" % target)
+    # COPYUID <validity> <old uids> <new uids> (UIDPLUS): untagged for MOVE,
+    # in the tagged answer for COPY
+    codes = [d for d in box.untagged_responses.pop("COPYUID", []) if isinstance(d, bytes)]
+    for d in data or []:
+        if isinstance(d, bytes):
+            m = re.search(rb"\[COPYUID ([^\]]+)\]", d)
+            if m:
+                codes.append(m.group(1))
+    for code in codes:
+        parts = code.split()
+        if len(parts) == 3 and parts[2].isdigit():
+            return parts[2].decode()
+    return ""
+
+
+
 def imap_folders(c):
     box = imap_connect(c)
     try:
-        status, rows = box.list()
+        folders = _list_folders(box)
+        trash = _trash_of(folders)
         out = []
-        for line in rows or []:
-            # (\\HasNoChildren) "/" "INBOX"
-            name = line.decode(errors="replace").split(' "/" ')[-1].strip().strip('"')
-            if not name:
-                continue
+        for name, flags in folders:
             try:
-                box.select('"%s"' % name, readonly=True)
-                typ, data = box.search(None, "UNSEEN")
-                unread = len((data[0] or b"").split())
-                typ, data = box.search(None, "ALL")
-                total = len((data[0] or b"").split())
+                typ, data = box.status(_quote(name), "(MESSAGES UNSEEN)")
+                line = (data[0] or b"").decode(errors="replace") if data else ""
+                total = int((re.search(r"MESSAGES (\d+)", line) or [0, 0])[1])
+                unread = int((re.search(r"UNSEEN (\d+)", line) or [0, 0])[1])
             except Exception:
                 unread = total = 0
-            out.append({"name": name, "unread": unread, "total": total})
+            row = {"name": name, "unread": unread, "total": total}
+            if name == trash:
+                row["trash"] = True
+            out.append(row)
         return out
     finally:
         try:
@@ -476,27 +618,34 @@ def imap_folders(c):
 def imap_list(c, folder):
     box = imap_connect(c)
     try:
-        box.select('"%s"' % folder)
-        typ, data = box.search(None, "ALL")
-        ids = (data[0] or b"").split()
+        _select(box, folder, readonly=True)
+        typ, data = box.uid("SEARCH", None, "UNDELETED")
+        uids = (data[0] or b"").split() if data else []
+        uids = uids[-100:]
+        if not uids:
+            return []
+        # one round trip for all of them, and only the start of each message:
+        # enough for the headers and the first lines a snippet needs, not every
+        # attachment of the newest hundred messages
+        typ, data = box.uid("FETCH", b",".join(uids).decode(), "(UID FLAGS BODY.PEEK[]<0.32768>)")
+        by_uid = {u: (f, b) for u, f, b in _fetched(data)}
         out = []
-        for uid in reversed(ids[-100:]):
-            typ, msg = box.fetch(uid, "(BODY.PEEK[])")
-            raw = msg[0][1] if msg and isinstance(msg[0], tuple) else b""
+        for uid in reversed([u.decode() for u in uids]):
+            if uid not in by_uid:
+                continue
+            flags, raw = by_uid[uid]
             m = email.message_from_bytes(raw, policy=email.policy.default)
-            flags = b"\\Seen"
             try:
-                typ, fdata = box.fetch(uid, "(FLAGS)")
-                flags = fdata[0] or b""
+                snippet = body_of(m)[:200].replace("\n", " ")
             except Exception:
-                pass
+                snippet = ""
             out.append(
                 {
-                    "uid": uid.decode(),
+                    "uid": uid,
                     "from": sender(m.get("From", "")),
                     "subject": decoded(m.get("Subject", "")) or "(no subject)",
                     "date": m.get("Date", ""),
-                    "snippet": body_of(m)[:200].replace("\n", " "),
+                    "snippet": snippet,
                     "unread": b"\\Seen" not in flags,
                     "starred": b"\\Flagged" in flags,
                 }
@@ -517,8 +666,8 @@ def imap_search(c, query, folder="INBOX"):
         return imap_list(c, folder)
     box = imap_connect(c)
     try:
-        box.select(folder)
-        typ, data = box.uid("SEARCH", "CHARSET", "UTF-8", "TEXT", q)
+        _select(box, folder, readonly=True)
+        typ, data = box.uid("SEARCH", "CHARSET", "UTF-8", "UNDELETED", "TEXT", q)
         uids = (data[0] or b"").split() if data else []
         out = []
         for uid in uids[-100:]:
@@ -550,17 +699,10 @@ def imap_search(c, query, folder="INBOX"):
 def imap_read(c, uid, folder="INBOX"):
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX")
-        typ, msg = box.fetch(uid.encode(), "(BODY.PEEK[])")
-        raw = msg[0][1] if msg and isinstance(msg[0], tuple) else b""
+        _select(box, folder, readonly=True)
+        _, flags, raw = _fetch_one(box, uid, "(UID FLAGS BODY.PEEK[])")
         m = email.message_from_bytes(raw, policy=email.policy.default)
         text, html = bodies_of(m)
-        flags = b""
-        try:
-            typ, fdata = box.fetch(uid.encode(), "(FLAGS)")
-            flags = fdata[0] or b""
-        except Exception:
-            pass
         return {
             "from": sender(m.get("From", "")),
             "to": address(decoded(m.get("To", ""))),
@@ -581,8 +723,8 @@ def imap_read(c, uid, folder="INBOX"):
 def imap_flag(c, uid, flag, on, folder="INBOX"):
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX")
-        box.store(uid.encode(), "+FLAGS" if on else "-FLAGS", flag)
+        _select(box, folder)
+        box.uid("STORE", _uid(uid), "+FLAGS" if on else "-FLAGS", "(%s)" % flag)
         return {"ok": True}
     finally:
         try:
@@ -592,13 +734,11 @@ def imap_flag(c, uid, flag, on, folder="INBOX"):
 
 
 def imap_move(c, uid, target, folder="INBOX"):
-    """Copy to the target folder, then delete the original (an archive)."""
+    """Move one message to another folder (an archive)."""
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX", readonly=False)
-        box.copy(uid.encode(), '"%s"' % target)
-        box.store(uid.encode(), "+FLAGS", "\\Deleted")
-        box.expunge()
+        _select(box, folder)
+        _move(box, _uid(uid), target)
         return {"ok": True}
     finally:
         try:
@@ -610,9 +750,8 @@ def imap_move(c, uid, target, folder="INBOX"):
 def imap_source(c, uid, folder="INBOX"):
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX", readonly=True)
-        typ, msg = box.fetch(uid.encode(), "(BODY.PEEK[])")
-        raw = msg[0][1] if msg and isinstance(msg[0], tuple) else b""
+        _select(box, folder, readonly=True)
+        _, _, raw = _fetch_one(box, uid, "(UID BODY.PEEK[])")
         return {"source": raw.decode("utf-8", "replace")}
     finally:
         try:
@@ -624,9 +763,8 @@ def imap_source(c, uid, folder="INBOX"):
 def imap_attachment_data(c, uid, index, folder="INBOX"):
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX", readonly=True)
-        typ, msg = box.fetch(uid.encode(), "(BODY.PEEK[])")
-        raw = msg[0][1] if msg and isinstance(msg[0], tuple) else b""
+        _select(box, folder, readonly=True)
+        _, _, raw = _fetch_one(box, uid, "(UID BODY.PEEK[])")
         return attachment_data(
             email.message_from_bytes(raw, policy=email.policy.default), index
         )
@@ -669,11 +807,53 @@ def save_attachment(c, uid, index, path, folder="INBOX"):
 
 
 def imap_delete(c, uid, folder="INBOX"):
+    """Delete = move to the Trash, as every mail client does; Undo moves it back
+    (restore). Only a message already in the Trash is erased for good, and then
+    only that one (UID EXPUNGE). No Trash on the server: one is made."""
     box = imap_connect(c)
     try:
-        box.select(folder or "INBOX")
-        box.store(uid.encode(), "+FLAGS", "\\Deleted")
-        box.expunge()
+        uid = _uid(uid)
+        folders = _list_folders(box)
+        trash = _trash_of(folders)
+        _select(box, folder)
+        if trash and (folder or "INBOX") == trash:
+            _gone(box, uid)
+            return {"ok": True, "permanent": True}
+        if not trash:
+            trash = "Trash"
+            box.create(_quote(trash))
+            box.subscribe(_quote(trash))
+        mid = ""
+        try:
+            _, _, head = _fetch_one(box, uid, "(UID BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+            mid = (email.message_from_bytes(head).get("Message-ID") or "").strip()
+        except Exception:
+            pass
+        new_uid = _move(box, uid, trash)
+        return {"ok": True, "trash": trash, "folder": folder or "INBOX", "uid": new_uid, "messageId": mid}
+    finally:
+        try:
+            box.logout()
+        except Exception:
+            pass
+
+
+def imap_restore(c, trash, folder, uid="", message_id=""):
+    """Undo a delete: the message back from the Trash to where it was. Found by
+    the UID the move reported, else by its Message-ID."""
+    box = imap_connect(c)
+    try:
+        _select(box, trash)
+        found = []
+        if uid and uid.isdigit():
+            typ, data = box.uid("SEARCH", None, "UID", uid)
+            found = (data[0] or b"").split() if data else []
+        if not found and message_id:
+            typ, data = box.uid("SEARCH", None, "HEADER", "Message-ID", '"%s"' % message_id.replace('"', ""))
+            found = (data[0] or b"").split() if data else []
+        if not found:
+            return {"error": "that message is no longer in the Trash"}
+        _move(box, found[-1].decode(), folder or "INBOX")
         return {"ok": True}
     finally:
         try:
@@ -782,7 +962,7 @@ def main():
                 json.dumps(mh_search(url, args[0] if args else ""), ensure_ascii=False)
             )
             return 0
-        if cmd in ("markread", "markunread", "flag", "move", "delete"):
+        if cmd in ("markread", "markunread", "flag", "move", "delete", "restore"):
             # MailHog is a development sink: it has no flags or folders.
             print(json.dumps({"ok": True}))
             return 0
@@ -933,6 +1113,22 @@ def main():
     if cmd == "delete":
         print(
             json.dumps(imap_delete(c, args[0], args[1] if len(args) > 1 else "INBOX"))
+        )
+        return 0
+    if cmd == "restore":
+        if len(args) < 2:
+            print(json.dumps({"error": "restore needs the trash and the folder"}))
+            return 2
+        print(
+            json.dumps(
+                imap_restore(
+                    c,
+                    args[0],
+                    args[1],
+                    args[2] if len(args) > 2 else "",
+                    args[3] if len(args) > 3 else "",
+                )
+            )
         )
         return 0
     if cmd == "send":

@@ -21,69 +21,69 @@ RUN n=0; until pacman -Syu --noconfirm --needed --disable-download-timeout \
     ; do n=$((n+1)); [ "$n" -ge 4 ] && exit 1; echo "pacman attempt $n failed, retrying"; sleep 10; done \
     && pacman -Scc --noconfirm
 # Lens (OCR, codes, region select) and the clipboard tools the session starts
-RUN pacman -Sy --noconfirm --needed tesseract tesseract-data-eng slurp zbar wl-clip-persist \
+RUN pacman -Syu --noconfirm --needed tesseract tesseract-data-eng slurp zbar wl-clip-persist \
     && pacman -Scc --noconfirm
 # the launcher's emoji mode and removable drives
-RUN pacman -Sy --noconfirm --needed unicode-emoji noto-fonts-emoji hunspell-en_us udisks2 && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed unicode-emoji noto-fonts-emoji hunspell-en_us udisks2 && pacman -Scc --noconfirm
 # input methods: fcitx5 + m17n (Devanagari phonetic/inscript and other Indic tables)
-RUN pacman -Sy --noconfirm --needed fcitx5 fcitx5-m17n fcitx5-gtk fcitx5-qt && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed fcitx5 fcitx5-m17n fcitx5-gtk fcitx5-qt && pacman -Scc --noconfirm
 # voice typing, end to end: espeak-ng speaks, whisper.cpp (tiny model) hears
-RUN pacman -Sy --noconfirm --needed whisper-cpp espeak-ng poppler fd ripgrep && pacman -Scc --noconfirm \
+RUN pacman -Syu --noconfirm --needed whisper-cpp espeak-ng poppler fd ripgrep && pacman -Scc --noconfirm \
     && mkdir -p /opt/whisper && curl -sSL -o /opt/whisper/ggml-tiny.en.bin \
        https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
 # the shell's UI font
-RUN pacman -Sy --noconfirm --needed inter-font && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed inter-font && pacman -Scc --noconfirm
 # accessibility: the AT-SPI bus and its bindings (what Orca reads), Orca itself
-RUN pacman -Sy --noconfirm --needed at-spi2-core python-atspi orca && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed at-spi2-core python-atspi orca && pacman -Scc --noconfirm
 # every language, precompiled — what the ShaniOS images ship (glibc-locales), so
 # Settings > Date & language and first-boot setup offer what a real machine does.
 # archlinux:base keeps no locale sources (NoExtract) and generates none but C.
-RUN pacman -Sy --noconfirm --needed glibc-locales && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed glibc-locales && pacman -Scc --noconfirm
 # greetd itself: dev/admin-test.sh checks that systemd takes the automatic-login drop-in
-RUN pacman -Sy --noconfirm --needed greetd && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed greetd && pacman -Scc --noconfirm
 # the notification sound (freedesktop theme), as shani-desktop-niri ships it
-RUN pacman -Sy --noconfirm --needed sound-theme-freedesktop && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed sound-theme-freedesktop && pacman -Scc --noconfirm
 # microphone noise suppression (RNNoise LADSPA), as shani-desktop-niri ships it
-RUN pacman -Sy --noconfirm --needed noise-suppression-for-voice && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed noise-suppression-for-voice && pacman -Scc --noconfirm
 # the default look shani-desktop-niri ships: adw-gtk3, Papirus, JetBrains Mono
-RUN pacman -Sy --noconfirm --needed adw-gtk-theme papirus-icon-theme ttf-jetbrains-mono && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed adw-gtk-theme papirus-icon-theme ttf-jetbrains-mono && pacman -Scc --noconfirm
 # QR codes (Wi-Fi sharing, the clipboard) and the GPU name in About
-RUN pacman -Sy --noconfirm --needed qrencode mesa-utils && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed qrencode mesa-utils && pacman -Scc --noconfirm
 # the agenda (Evolution Data Server), plocate's index, vnstat
-RUN pacman -Sy --noconfirm --needed evolution-data-server plocate vnstat && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed evolution-data-server plocate vnstat && pacman -Scc --noconfirm
 # the idle-cost check names every process the shell starts (strace -e execve)
-RUN pacman -Sy --noconfirm --needed strace && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed strace && pacman -Scc --noconfirm
 # printing: Settings > Printers against a real cupsd (a file-backed printer)
-RUN pacman -Sy --noconfirm --needed cups && pacman -Scc --noconfirm && printf "FileDevice Yes\n" >> /etc/cups/cups-files.conf
+RUN pacman -Syu --noconfirm --needed cups && pacman -Scc --noconfirm && printf "FileDevice Yes\n" >> /etc/cups/cups-files.conf
 # the sound chain's compressor (swh-plugins SC4) - Settings > Sound
-RUN pacman -Sy --noconfirm --needed swh-plugins && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed swh-plugins && pacman -Scc --noconfirm
 # input emulation (drive the shell with real clicks/keys): ydotool injects
 # through uinput, which the container only gets with --device /dev/uinput —
 # session.sh then starts ydotoold (client+daemon both default to /tmp/.ydotool_socket).
 # wlrctl does similar jobs but is AUR-only: it has zero entries in the official
 # Arch repos, so wtype (Wayland virtual keyboard) stays the text-injection path.
-RUN pacman -Sy --noconfirm --needed ydotool && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed ydotool && pacman -Scc --noconfirm
 
 # the Media Player (Modules/MediaPlayer): QtMultimedia's MediaPlayer/VideoOutput
 # with its FFmpeg backend. ffmpeg makes the suite's test clips; desktop-file-utils
 # validates the apps' desktop entries (dev/shell-parts/apps.sh).
-RUN pacman -Sy --noconfirm --needed qt6-multimedia qt6-multimedia-ffmpeg ffmpeg desktop-file-utils && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed qt6-multimedia qt6-multimedia-ffmpeg ffmpeg desktop-file-utils && pacman -Scc --noconfirm
 
 # Authenticator (bridge/otp.py) keeps its secrets in the Secret Service: the
 # keyring daemon the image has (oo7, shani-desktop-niri's), started unlocked by the suite
-RUN pacman -Sy --noconfirm --needed oo7 libsecret && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed oo7 libsecret && pacman -Scc --noconfirm
 
 # the Image Viewer's formats beyond Qt's own (shani-shell depends on these two)
-RUN pacman -Sy --noconfirm --needed qt6-imageformats kimageformats libheif libjxl libraw openexr libavif ghostscript && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed qt6-imageformats kimageformats libheif libjxl libraw openexr libavif ghostscript && pacman -Scc --noconfirm
 # Files' locks and mounts: gpg (sealed files), gocryptfs (encrypted folders; needs
 # /dev/fuse to open one), sshfs, xz (packed disk images in the USB checks)
-RUN pacman -Sy --noconfirm --needed gnupg gocryptfs sshfs fuse3 xz && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed gnupg gocryptfs sshfs fuse3 xz && pacman -Scc --noconfirm
 # a CalDAV server, for Calendar > Accounts (dev/shell-parts/calendar-accounts.sh)
-RUN pacman -Sy --noconfirm --needed radicale && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed radicale && pacman -Scc --noconfirm
 
 # the icons the image uses (shani-desktop-niri's gschema override: Papirus-Dark),
 # so the suite's screenshots show what a person sees, not Adwaita's gaps
-RUN pacman -Sy --noconfirm --needed papirus-icon-theme && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed papirus-icon-theme && pacman -Scc --noconfirm
 # the real Chronoa app, for CHRONOA=real sessions (last, so the layers above stay cached; -Syu, as a partial upgrade breaks; its runtime from shani-chronoa's
 # PKGBUILD; the shani-* ones and the speech models are not in Arch)
 RUN pacman -Syu --noconfirm --needed gtk4 libadwaita gtk4-layer-shell python-gobject python-httpx \
@@ -106,7 +106,7 @@ RUN pacman -Syu --noconfirm --needed flatpak nix && pacman -Scc --noconfirm \
 # video pages, and libtorrent's Python bindings stream a torrent into the
 # player (libtorrent-rasterbar comes with qBittorrent on the niri image); pytest
 # runs tests/test_fetch.py and test_torrent_stream.py here, where those exist
-RUN pacman -Sy --noconfirm --needed aria2 yt-dlp libtorrent-rasterbar python-pytest && pacman -Scc --noconfirm
+RUN pacman -Syu --noconfirm --needed aria2 yt-dlp libtorrent-rasterbar python-pytest && pacman -Scc --noconfirm
 # Remote Hosts (Services/TerminalApp): an SSH or serial connection opens in the
 # desktop's terminal through xdg-terminal-exec, and an RDP one in freerdp's SDL
 # viewer - shell=remote-hosts launches both for real
@@ -115,3 +115,7 @@ RUN pacman -Syu --noconfirm --needed xdg-terminal-exec freerdp picocom && pacman
 # and dev/vnc-client.py connects as a remote viewer would -
 # shell=screen-share grabs frames and clicks through it
 RUN pacman -Syu --noconfirm --needed wayvnc && pacman -Scc --noconfirm
+# Mail against a real IMAP server: shell=mail-imap runs Dovecot in the session
+# (the bridge is otherwise only met by a stand-in that cannot tell UIDs from
+# positions - a delete once erased the wrong message, 2026-12-28)
+RUN pacman -Syu --noconfirm --needed dovecot && pacman -Scc --noconfirm

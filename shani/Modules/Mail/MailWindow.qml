@@ -162,10 +162,11 @@ AppWindow {
         });
         win.clearSelection();
     }
-    // Move and delete cannot be reversed by the bridge (there is no undelete),
-    // so only flag/read changes offer undo; the bar says so for the others.
+    // Delete moves to the Trash, so it is undone by moving back (Mail.undoable);
+    // deleting inside the Trash and archiving are not undone, and the bar says so.
     function undoAvailable() {
-        return ["read", "star", "unstar"].indexOf(String(win.lastBulk.kind || "")) >= 0;
+        const k = String(win.lastBulk.kind || "");
+        return ["read", "star", "unstar"].indexOf(k) >= 0 || (k === "delete" && Mail.undoable.length > 0);
     }
     function undoBulk() {
         const a = win.lastBulk;
@@ -173,6 +174,7 @@ AppWindow {
         if (a.kind === "read") a.uids.forEach(uid => Mail.markUnread(uid));
         else if (a.kind === "star") a.uids.forEach(uid => Mail.flag(uid, "\\Flagged", false));
         else if (a.kind === "unstar") a.uids.forEach(uid => Mail.flag(uid, "\\Flagged", true));
+        else if (a.kind === "delete") Mail.restoreDeleted();
         win.lastBulk = {};
     }
 
@@ -319,15 +321,31 @@ AppWindow {
     }
 
     // ---- status note and offline/error banner -------------------------------
-    Text {
+    Row {
         anchors { top: parent.top; right: parent.right; margins: Theme.px(12) }
         z: 20
+        spacing: Theme.px(8)
         visible: Mail.note !== "" && !Mail.error
-        text: Mail.note
-        color: Theme.text
-        font.family: Theme.font
-        font.pixelSize: Theme.type("small")
-        Timer { interval: 5000; onTriggered: Mail.note = ""; running: parent.visible }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Mail.note
+            color: Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.type("small")
+        }
+        // a delete went to the Trash: bring it back (a bulk delete has the bar's Undo)
+        Button {
+            text: Tr.t("Undo")
+            flat: true
+            visible: Mail.undoable.length > 0 && !win.lastBulk.kind
+            onClicked: { Mail.restoreDeleted(); Mail.note = ""; }
+        }
+        // longer than a plain note: there is something to undo
+        Timer {
+            interval: Mail.undoable.length ? 8000 : 5000
+            running: parent.visible
+            onTriggered: { Mail.note = ""; Mail.undoable = []; }
+        }
     }
     // the shared banner: it has a height of its own (the hand-made Rectangle
     // here had none, so its text was painted over the folder list and INBOX)
@@ -505,7 +523,9 @@ AppWindow {
                         width: Math.min(bar.width, implicitWidth)
                         elide: Text.ElideRight
                         text: win.selecting ? Tr.t("%1 selected", win.selectedUids.length)
-                            : (win.undoAvailable() ? Tr.t("Undo last bulk action") : Tr.t("Archived or deleted — no undo"))
+                            : (win.undoAvailable() ? Tr.t("Undo last bulk action")
+                               : (win.lastBulk.kind !== "delete" ? Tr.t("Archived — no undo")
+                                  : (Mail.inTrash ? Tr.t("Deleted for good — no undo") : Tr.t("Moved to Trash"))))
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
@@ -514,7 +534,14 @@ AppWindow {
                     Button { text: Tr.t("Read"); flat: true; visible: win.selecting; enabled: win.selectedUids.length > 0; onClicked: win.bulk("read") }
                     Button { text: Tr.t("Star"); flat: true; visible: win.selecting; enabled: win.selectedUids.length > 0; onClicked: win.bulk("star") }
                     Button { text: Tr.t("Archive"); flat: true; visible: win.selecting; enabled: win.selectedUids.length > 0; onClicked: win.bulk("archive") }
-                    Button { text: Tr.t("Delete"); flat: true; kind: "danger"; visible: win.selecting; enabled: win.selectedUids.length > 0; onClicked: win.bulk("delete") }
+                    Button { text: Tr.t("Delete"); flat: true; kind: "danger"; visible: win.selecting && !Mail.inTrash; enabled: win.selectedUids.length > 0; onClicked: win.bulk("delete") }
+                    // in the Trash a delete is for good: a second tap to mean it
+                    ConfirmButton {
+                        text: Tr.t("Delete for good"); kind: "danger"
+                        visible: win.selecting && Mail.inTrash; enabled: win.selectedUids.length > 0
+                        implicitWidth: Theme.px(150); implicitHeight: Theme.px(32)
+                        onConfirmed: win.bulk("delete")
+                    }
                     Button { text: Tr.t("Undo"); flat: true; visible: !win.selecting && win.undoAvailable(); onClicked: win.undoBulk() }
                     Button { text: Tr.t("Done"); flat: true; visible: win.selecting; onClicked: { win.selecting = false; win.clearSelection(); } }
                 }
@@ -736,7 +763,16 @@ AppWindow {
                         text: Tr.t("Delete")
                         kind: "danger"
                         flat: true
+                        visible: !Mail.inTrash
                         onClicked: Mail.remove(Mail.openUid)
+                    }
+                    // in the Trash a delete is for good: a second tap to mean it
+                    ConfirmButton {
+                        text: Tr.t("Delete for good")
+                        kind: "danger"
+                        visible: Mail.inTrash
+                        implicitWidth: Theme.px(150); implicitHeight: Theme.px(32)
+                        onConfirmed: Mail.remove(Mail.openUid)
                     }
                 }
                 Item { Layout.preferredHeight: Theme.px(20) }

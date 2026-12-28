@@ -23,7 +23,8 @@ def test_mail_folder_aware():
     assert "def imap_read(c, uid, folder" in b
     assert "def imap_flag(c, uid, flag, on, folder" in b
     assert "def imap_delete(c, uid, folder" in b
-    assert b.count('box.select(folder or "INBOX")') == 3
+    # every command opens the folder it was given (quoted, by UID)
+    assert b.count("_select(box, folder") >= 6
     q = (ROOT / "shani/Services/Mail.qml").read_text()
     assert 'run("read", [uid, root.folder])' in q
     assert 'run("delete", [uid, root.folder])' in q

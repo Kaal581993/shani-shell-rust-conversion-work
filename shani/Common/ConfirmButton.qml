@@ -39,7 +39,9 @@ Item {
         // a caller's name ("Forget Wi-Fi") must reach AT, not the bare label; armed,
         // also what it now asks ("Forget Wi-Fi, Tap again"), or a screen reader
         // never hears that a second press is wanted
-        Accessible.name: root.armed ? (root.Accessible.name !== "" ? root.Accessible.name + ", " + root.armedText : root.armedText)
+        // armed with no name of its own: the label itself ("Delete for good, Tap
+        // again"), never a bare "Tap again" that says nothing of what it confirms
+        Accessible.name: root.armed ? (root.Accessible.name !== "" ? root.Accessible.name : root.text) + ", " + root.armedText
                                     : (root.Accessible.name !== "" ? root.Accessible.name : root.text)
         onClicked: root.trigger()
     }
@@ -55,7 +57,7 @@ Item {
         tip: root.armed ? root.armedText : (root.tip !== "" ? root.tip : root.text)
         iconColor: root.danger && root.armed ? Theme.danger : Theme.text
         // a caller's name must reach AT, not the bare label/tip
-        accessibleName: root.armed ? (root.Accessible.name !== "" ? root.Accessible.name + ", " + root.armedText : root.armedText)
+        accessibleName: root.armed ? (root.Accessible.name !== "" ? root.Accessible.name : (root.tip !== "" ? root.tip : root.text)) + ", " + root.armedText
                                    : (root.Accessible.name !== "" ? root.Accessible.name : (root.tip !== "" ? root.tip : root.text))
         onClicked: root.trigger()
     }

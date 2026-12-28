@@ -70,29 +70,65 @@ def raw_html_mail():
 
 
 class FakeBox:
-    def __init__(self, raw=b"", flags=b"\\Seen"):
+    """An IMAP account as imaplib answers for it. Its one message has UID 7 but
+    sequence number 1 - as on any real account once something was deleted - so
+    a command that names the message by position finds nothing, as it would
+    against a server (the bridge once deleted the wrong message that way)."""
+
+    UID = "7"
+
+    def __init__(self, raw=b"", flags=b"\\Seen", caps=("IMAP4REV1", "UIDPLUS", "MOVE"), folder_list=None):
         self.raw, self.flags, self.calls = raw, flags, []
+        self.capabilities = caps
+        self.untagged_responses = {}
+        self.folder_list = folder_list or [
+            b'(\\HasNoChildren) "." INBOX',
+            b'(\\HasNoChildren \\Trash) "." Trash',
+            b'(\\HasNoChildren) "." Archive',
+        ]
 
     def select(self, *a, **k):
         self.calls.append(("select",) + a)
-
-    def fetch(self, uid, what):
-        self.calls.append(("fetch", uid, what))
-        if what == "(FLAGS)":
-            return ("OK", [self.flags])
-        return ("OK", [(b"1", self.raw)])
-
-    def search(self, *a):
         return ("OK", [b"1"])
 
+    def list(self):
+        return ("OK", list(self.folder_list))
+
+    def status(self, name, what):
+        return ("OK", [name.encode() + b" (MESSAGES 1 UNSEEN 0)"])
+
+    def create(self, *a):
+        self.calls.append(("create",) + a)
+        return ("OK", [b"Created"])
+
+    def subscribe(self, *a):
+        return ("OK", [b"Subscribed"])
+
+    def uid(self, cmd, *args):
+        self.calls.append(("uid", cmd) + args)
+        if cmd == "SEARCH":
+            return ("OK", [self.UID.encode()])
+        if cmd == "FETCH":
+            if self.UID not in str(args[0]).split(","):
+                return ("OK", [None])
+            meta = b"1 (UID 7 FLAGS (" + self.flags + b") BODY[] {%d}" % len(self.raw)
+            return ("OK", [(meta, self.raw), b")"])
+        if cmd == "MOVE":
+            self.untagged_responses["COPYUID"] = [b"1 7 12"]
+        return ("OK", [b"Done"])
+
+    # the commands that name messages by sequence number: never to be used
+    def fetch(self, *a):
+        raise AssertionError("FETCH by sequence number: %r" % (a,))
+
     def store(self, *a):
-        self.calls.append(("store",) + a)
+        raise AssertionError("STORE by sequence number: %r" % (a,))
 
     def copy(self, *a):
-        self.calls.append(("copy",) + a)
+        raise AssertionError("COPY by sequence number: %r" % (a,))
 
     def expunge(self):
-        self.calls.append(("expunge",))
+        raise AssertionError("a bare EXPUNGE also erases what other clients marked deleted")
 
     def logout(self):
         pass
@@ -139,7 +175,7 @@ def test_save_attachment_command_writes_the_decoded_bytes(tmp_path, monkeypatch)
     m = load(tmp_path)
     monkeypatch.setattr(m, "imap_connect", lambda c: FakeBox(raw=raw_mail()))
     out = tmp_path / "saved.bin"
-    rc, answer = run(m, "saveattachment", "1", "0", str(out))
+    rc, answer = run(m, "saveattachment", "7", "0", str(out))
     assert rc == 0 and answer["ok"] is True
     assert out.read_bytes() == b"ATTACH-BYTES"
     assert answer["name"] == "note.bin" and answer["size"] == len(b"ATTACH-BYTES")
@@ -164,14 +200,13 @@ def test_flag_mark_unread_and_archive_reach_imap(monkeypatch):
     m = load()
     box = FakeBox()
     monkeypatch.setattr(m, "imap_connect", lambda c: box)
-    rc, answer = run(m, "flag", "1", "\\Flagged", "1")
+    rc, answer = run(m, "flag", "7", "\\Flagged", "1")
     assert rc == 0 and answer["ok"]
-    assert ("store", b"1", "+FLAGS", "\\Flagged") in box.calls
-    run(m, "markunread", "1")
-    assert ("store", b"1", "-FLAGS", "\\Seen") in box.calls
-    run(m, "move", "1", "Archive")
-    assert ("copy", b"1", '"Archive"') in box.calls
-    assert ("expunge",) in box.calls
+    assert ("uid", "STORE", "7", "+FLAGS", "(\\Flagged)") in box.calls
+    run(m, "markunread", "7")
+    assert ("uid", "STORE", "7", "-FLAGS", "(\\Seen)") in box.calls
+    run(m, "move", "7", "Archive")
+    assert ("uid", "MOVE", "7", '"Archive"') in box.calls
 
 
 def test_list_and_read_report_the_starred_flag(monkeypatch):
@@ -180,15 +215,15 @@ def test_list_and_read_report_the_starred_flag(monkeypatch):
         m, "imap_connect", lambda c: FakeBox(raw=raw_mail(), flags=b"\\Flagged")
     )
     rc, rows = run(m, "list", "INBOX")
-    assert rc == 0 and rows[0]["starred"] is True
-    rc, message = run(m, "read", "1")
+    assert rc == 0 and rows[0]["starred"] is True and rows[0]["uid"] == "7"
+    rc, message = run(m, "read", "7")
     assert rc == 0 and message["starred"] is True
 
 
 def test_source_returns_the_message_as_it_arrived(monkeypatch):
     m = load()
     monkeypatch.setattr(m, "imap_connect", lambda c: FakeBox(raw=raw_mail()))
-    rc, answer = run(m, "source", "1")
+    rc, answer = run(m, "source", "7")
     assert rc == 0 and "Subject: Hi" in answer["source"]
 
 
@@ -202,7 +237,7 @@ def test_remote_images_are_opt_in_and_scripts_stay_stripped(tmp_path, monkeypatc
     rc, answer = run(m, "setremote", "1")
     assert rc == 0 and answer["remote"] is True and m.conf()["remoteImages"] is True
     monkeypatch.setattr(m, "imap_connect", lambda c: FakeBox(raw=raw_html_mail()))
-    rc, message = run(m, "read", "1")
+    rc, message = run(m, "read", "7")
     assert rc == 0 and "tracker" in message["html"]
 
 
@@ -249,3 +284,106 @@ def test_ui_wires_the_new_mail_commands():
     assert "ccBox" in window and "bccBox" in window
     assert "Save attachment" in window and "View source" in window
     assert "Load images" in window and "Archive" in window
+
+
+# ---- delete goes to the Trash; only the Trash erases, and only that message --
+
+
+def test_delete_moves_to_the_trash_and_says_where(monkeypatch):
+    m = load()
+    box = FakeBox(raw=b"Message-ID: <a@b>\r\nSubject: x\r\n\r\nbody")
+    monkeypatch.setattr(m, "imap_connect", lambda c: box)
+    rc, answer = run(m, "delete", "7", "INBOX")
+    assert rc == 0 and answer["ok"] and answer["trash"] == "Trash"
+    assert answer["uid"] == "12" and answer["messageId"] == "<a@b>"
+    assert ("uid", "MOVE", "7", '"Trash"') in box.calls
+    assert not any(c[:2] == ("uid", "STORE") for c in box.calls), "a delete outside the Trash erases nothing"
+
+
+def test_deleting_in_the_trash_erases_only_that_message(monkeypatch):
+    m = load()
+    box = FakeBox()
+    monkeypatch.setattr(m, "imap_connect", lambda c: box)
+    rc, answer = run(m, "delete", "7", "Trash")
+    assert rc == 0 and answer["permanent"] is True
+    assert ("uid", "STORE", "7", "+FLAGS.SILENT", "(\\Deleted)") in box.calls
+    assert ("uid", "EXPUNGE", "7") in box.calls
+
+
+def test_without_uidplus_nothing_else_is_expunged(monkeypatch):
+    m = load()
+    box = FakeBox(caps=("IMAP4REV1",))
+    monkeypatch.setattr(m, "imap_connect", lambda c: box)
+    rc, answer = run(m, "delete", "7", "INBOX")
+    assert rc == 0 and answer["trash"] == "Trash"
+    assert ("uid", "COPY", "7", '"Trash"') in box.calls
+    assert ("uid", "STORE", "7", "+FLAGS.SILENT", "(\\Deleted)") in box.calls
+    assert not any(c[:2] == ("uid", "EXPUNGE") for c in box.calls)
+
+
+def test_no_trash_folder_makes_one(monkeypatch):
+    m = load()
+    box = FakeBox(folder_list=[b'(\\HasNoChildren) "/" "INBOX"'])
+    monkeypatch.setattr(m, "imap_connect", lambda c: box)
+    rc, answer = run(m, "delete", "7", "INBOX")
+    assert rc == 0 and answer["trash"] == "Trash"
+    assert ("create", '"Trash"') in box.calls
+
+
+def test_restore_moves_it_back(monkeypatch):
+    m = load()
+    box = FakeBox()
+    monkeypatch.setattr(m, "imap_connect", lambda c: box)
+    rc, answer = run(m, "restore", "Trash", "INBOX", "7", "<a@b>")
+    assert rc == 0 and answer["ok"]
+    assert ("select", '"Trash"') in box.calls
+    assert ("uid", "MOVE", "7", '"INBOX"') in box.calls
+
+
+def test_a_message_id_that_is_not_a_number_is_refused(monkeypatch):
+    import pytest
+
+    m = load()
+    monkeypatch.setattr(m, "imap_connect", lambda c: FakeBox())
+    with pytest.raises(ValueError):
+        m.imap_delete({}, "1:*", "INBOX")
+
+
+def test_folders_mark_the_trash_whatever_the_separator(monkeypatch):
+    m = load()
+    monkeypatch.setattr(m, "imap_connect", lambda c: FakeBox())
+    rc, rows = run(m, "folders")
+    assert rc == 0 and [r["name"] for r in rows] == ["INBOX", "Trash", "Archive"]
+    assert [r.get("trash", False) for r in rows] == [False, True, False]
+
+
+def test_starttls_uses_the_imap_capabilities_not_smtp_ehlo(monkeypatch):
+    """IMAP has no EHLO: the port-143 path crashed before it could log in."""
+    m = load()
+    seen = []
+
+    class Plain:
+        capabilities = ("IMAP4REV1", "STARTTLS")
+
+        def __init__(self, host, port, timeout=None):
+            seen.append(("connect", host, port))
+
+        def starttls(self, ssl_context=None):
+            seen.append(("starttls",))
+
+        def login(self, user, pw):
+            seen.append(("login", user))
+
+    monkeypatch.setattr(m.imaplib, "IMAP4", Plain)
+    monkeypatch.setattr(m, "password", lambda: "pw")
+    m.imap_connect({"imap": {"host": "mail.example.com", "port": 143, "ssl": False, "user": "me"}})
+    assert seen == [("connect", "mail.example.com", 143), ("starttls",), ("login", "me")]
+
+
+def test_the_window_offers_undo_and_confirms_in_the_trash():
+    w = WINDOW.read_text()
+    q = SERVICE.read_text()
+    assert "function restoreDeleted()" in q and 'run("restore", [d.trash, d.folder' in q
+    assert "readonly property bool inTrash:" in q
+    assert 'onClicked: { Mail.restoreDeleted(); Mail.note = ""; }' in w
+    assert w.count('text: Tr.t("Delete for good")') == 2 and "visible: Mail.inTrash" in w
