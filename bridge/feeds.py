@@ -149,9 +149,24 @@ def fetch(url):
         return resp.read()
 
 
+XML_BASE = "{http://www.w3.org/XML/1998/namespace}base"
+
+
+def absolute(href, base):
+    """A feed's link as an address a browser opens: relative links ("/2026/post",
+    "audio/ep1.mp3") are common, and xdg-open read them as missing files.
+    Only http(s) survives - a feed is anybody's text."""
+    href = (href or "").strip()
+    if not href:
+        return ""
+    full = urllib.parse.urljoin(base or "", href)
+    return full if urllib.parse.urlsplit(full).scheme in ("http", "https") else ""
+
+
 def parse_feed(data, url):
     """RSS 2.0 / RSS 1.0 / Atom into a title and a list of items."""
     root = ET.fromstring(data)
+    feed_base = urllib.parse.urljoin(url, root.get(XML_BASE) or "")
     title = ""
     items = []
 
@@ -164,6 +179,7 @@ def parse_feed(data, url):
         tag = it.tag.split("}")[-1]
         if tag != "item" and tag != "entry":
             continue
+        base = urllib.parse.urljoin(feed_base, it.get(XML_BASE) or "")
         link = ""
         for cand in it.findall("link") + it.findall(ATOM + "link"):
             rel = cand.get("rel") or "alternate"
@@ -173,9 +189,9 @@ def parse_feed(data, url):
                 break
             if not href and cand.text:
                 link = cand.text.strip()
+        link = absolute(link, base)
         if not link:
-            guid = it.find("guid")
-            link = text_of(guid) or url
+            link = absolute(text_of(it.find("guid")), base) or url
         summary = ""
         for name in ("description", "summary", "encoded", "content"):
             el = it.find(name)
@@ -218,6 +234,7 @@ def parse_feed(data, url):
                 enc_len = el.get("length") or ""
             else:
                 continue
+            enc_url = absolute(enc_url, base)
             if enc_url:
                 enclosure = {"url": enc_url, "type": enc_type, "length": enc_len}
                 break

@@ -104,6 +104,18 @@ def bind(text: str, obj: str, *names: str) -> str:
     return "\n".join(out)
 
 
+
+def ui_links_js():
+    """the real Ui.linkFor / Ui.openLink (shani/Common/Ui.qml) as a JS `Ui`"""
+    ui = (ROOT / "shani/Common/Ui.qml").read_text()
+    out = []
+    for name in ("linkFor", "openLink"):
+        m = re.search(r"    function " + name + r"\(url, bare\) \{.*?\n    \}\n", ui, re.S)
+        out.append("Ui.%s = %s;" % (name, m.group(0).strip().replace("function " + name, "function", 1)
+                                    .replace("const u = linkFor(", "const u = Ui.linkFor(")))
+    return "var Ui = {};\n" + "\n".join(out) + "\n"
+
+
 def node(prog: str):
     assert NODE, "node is required"
     out = subprocess.run(
@@ -292,7 +304,7 @@ process.stdout.write(JSON.stringify({
             win.openMarkdownLink("javascript:alert(1)"),
             win.openMarkdownLink("file:///etc/passwd"), opened)
 }));
-""" % bind(s, "win", "markdownInline", "openMarkdownLink")
+""" % (ui_links_js() + bind(s, "win", "markdownInline", "openMarkdownLink"))
     out = node(prog)
     assert "<script>" not in out["raw"] and "&lt;script&gt;" in out["raw"], out
     assert out["amp"] == "a &amp; b &lt; c", out
@@ -497,7 +509,7 @@ process.stdout.write(JSON.stringify({
   open: (root.openLink("https://ok.example"), root.openLink("mailto:a@b.c"),
          root.openLink("javascript:alert(1)"), root.openLink("/etc/passwd"), opened)
 }));
-""" % bind(s, "root", "safeBody", "openLink")
+""" % (ui_links_js() + bind(s, "root", "safeBody", "openLink"))
     out = node(prog)
     assert out["body"] == "<img src=x onerror=alert(1)>", out
     assert out["open"] == ["https://ok.example", "mailto:a@b.c"], out

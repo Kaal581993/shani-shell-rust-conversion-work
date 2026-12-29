@@ -545,7 +545,7 @@ AppWindow {
                     textFormat: Text.PlainText
                 }
                 Button { visible: win.placePhone !== ""; flat: true; text: win.placePhone; onClicked: Quickshell.execDetached(["xdg-open", "tel:" + win.placePhone.replace(/\s/g, "")]) }
-                Button { visible: win.placeWebsite !== ""; flat: true; text: Tr.t("Website"); onClicked: Quickshell.execDetached(["xdg-open", win.placeWebsite]) }
+                Button { visible: Ui.linkFor(win.placeWebsite, true) !== ""; flat: true; text: Tr.t("Website"); onClicked: Ui.openLink(win.placeWebsite, true) }
                 Button { visible: win.checkHostTarget() !== ""; flat: true; text: Tr.t("Check host"); Accessible.name: Tr.t("Check host in Network Tools"); onClicked: win.checkHost() }
             }
 

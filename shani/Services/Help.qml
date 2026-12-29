@@ -71,7 +71,7 @@ Singleton {
             }
             if (root.open(target)) return;
         }
-        if (/^https?:/i.test(h)) Qt.openUrlExternally(h);
+        if (/^https?:/i.test(h)) Ui.openLink(h);   // the web only: a mailto in the guide opens nothing
     }
     function search(q) {
         root.query = String(q || "").trim();

@@ -67,7 +67,7 @@ def test_reading_view_uses_the_plain_text_parser():
     assert "textFormat: Text.RichText" not in prev
     assert "markdownHtml(" not in prev
     assert "onWikiLink: name => Services.QuickNotes.jumpTo(name)" in prev
-    assert 'onWebLink: url => Quickshell.execDetached(["xdg-open", url])' in prev
+    assert 'onWebLink: url => Ui.openLink(url)' in prev
     assert "Accessible.role: Accessible.Document" in prev
     assert 'Tr.t("Preview of %1")' in prev
     assert (

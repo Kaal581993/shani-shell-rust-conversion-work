@@ -24,6 +24,18 @@ NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node runs the verbatim QML JS")
 
 
+
+def ui_links_js():
+    """the real Ui.linkFor / Ui.openLink (shani/Common/Ui.qml) as a JS `Ui`"""
+    ui = (ROOT / "shani/Common/Ui.qml").read_text()
+    out = []
+    for name in ("linkFor", "openLink"):
+        m = re.search(r"    function " + name + r"\(url, bare\) \{.*?\n    \}\n", ui, re.S)
+        out.append("Ui.%s = %s;" % (name, m.group(0).strip().replace("function " + name, "function", 1)
+                                    .replace("const u = linkFor(", "const u = Ui.linkFor(")))
+    return "var Ui = {};\n" + "\n".join(out) + "\n"
+
+
 def fn(source, name):
     m = re.search(r"function\s+" + re.escape(name) + r"\s*\([^)]*\)\s*\{", source)
     assert m, name
@@ -42,7 +54,7 @@ def js(code):
 HELP_STUB = """
 var external = [];
 var Qt = {{ openUrlExternally: u => external.push(u) }};
-var root = {{
+{ui}var root = {{
   slug: "{current}", base: "https://docs.shani.dev/docs",
   pages: [{{slug: "updates/channels"}}, {{slug: "security/keyring"}}, {{slug: "overview"}}, {{slug: "faq"}}],
   fetch: () => 0, cached: n => n
@@ -67,7 +79,7 @@ function go(h) {{ external = []; var before = root.slug; follow(h); return [root
     ("overview", "mailto:someone@example.org", "", []),
 ])
 def test_a_link_in_the_guide_lands_somewhere(current, href, lands, browser):
-    code = HELP_STUB.format(current=current, clean=fn(HELP, "clean"), open=fn(HELP, "open"), follow=fn(HELP, "follow"))
+    code = HELP_STUB.format(ui=ui_links_js(), current=current, clean=fn(HELP, "clean"), open=fn(HELP, "open"), follow=fn(HELP, "follow"))
     code += f"console.log(JSON.stringify(go({json.dumps(href)})));"
     assert js(code) == [lands, browser], href
 

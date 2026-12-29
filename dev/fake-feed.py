@@ -5,7 +5,9 @@ document, served on 127.0.0.1 so a test needs no network and no proxy.
     python3 dev/fake-feed.py [port]
 
 The title is "Example feed" (RSS) and "Example atom" (Atom), so a test can tell
-that the reader really parsed the feed and did not just keep the address.
+that the reader really parsed the feed and did not just keep the address. The
+Atom entry's links are relative, as many real feeds' are: the reader makes
+them whole against the feed's address.
 """
 
 import sys
@@ -43,7 +45,8 @@ ATOM = """<?xml version="1.0" encoding="UTF-8"?>
   <entry>
     <title>An atom entry</title>
     <id>urn:uuid:atom-1</id>
-    <link href="http://127.0.0.1/atom-entry"/>
+    <link href="atom-entry"/>
+    <link rel="enclosure" href="audio/ep1.mp3" type="audio/mpeg" length="1"/>
     <updated>2026-11-03T10:00:00Z</updated>
     <summary>Atom, not RSS.</summary>
   </entry>

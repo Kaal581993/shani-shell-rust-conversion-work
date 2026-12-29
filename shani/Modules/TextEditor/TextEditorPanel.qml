@@ -258,7 +258,7 @@ AppWindow {
     readonly property var previewRows: win.markdownPreview ? win.markdownRows(edit.text) : []
     // only local navigation targets: never hand a document's javascript: to the shell
     function openMarkdownLink(url) {
-        if (/^(https?:\/\/|mailto:)/i.test(url)) Qt.openUrlExternally(url);
+        Ui.openLink(url);
     }
     function toggleMarkdownPreview() {
         win.markdownPreview = !win.markdownPreview;

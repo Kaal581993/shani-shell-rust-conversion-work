@@ -792,7 +792,7 @@ AppWindow {
                     visible: !!appCol.a.homepage
                     text: Tr.t("Website: %1", appCol.a.homepage || "")
                     color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body")
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["xdg-open", appCol.a.homepage]) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.openLink(appCol.a.homepage) }
                     textFormat: Text.PlainText
                 }
                 // ---- permissions (Flatpak apps) ----

@@ -68,7 +68,7 @@ def test_markdown_renderer_needs_no_dependency_and_uses_theme():
     assert "function markdownInline(s)" in PANEL
     assert "function mdRow(kind, html, extra)" in PANEL
     assert "function openMarkdownLink(url)" in PANEL
-    assert "https?:\\/\\/" in PANEL  # only safe link schemes open
+    assert "Ui.openLink(" in PANEL  # only safe link schemes open (Ui.linkFor: http, https, mailto)
     assert "Theme.mono" in PANEL and "Theme.hover" in PANEL
     assert "import" not in [
         line.strip()

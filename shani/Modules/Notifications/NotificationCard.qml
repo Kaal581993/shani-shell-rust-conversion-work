@@ -37,7 +37,7 @@ Glass {
     // Qt shows tags literally; HTML-escaping here would display "&amp;" to the user.
     function safeBody(body) { return String(body || ""); }
     function openLink(link) {
-        if (/^(https?:\/\/|mailto:)/i.test(link)) Qt.openUrlExternally(link);
+        Ui.openLink(link);
     }
     readonly property string appIcon: notification ? Notifs.iconFor(notification.appIcon, notification.desktopEntry) : ""
     // a theme with only the symbolic one (Adwaita's battery-level-10): drawn tinted

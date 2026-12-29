@@ -295,6 +295,24 @@ Singleton {
         ecosia: ["Ecosia", "https://www.ecosia.org/search?q="]
     })
     function webSearchName() { return (webSearches[Settings.data.webSearch] || webSearches.duckduckgo)[0]; }
+    // A link from somebody else's data - a PDF, a feed, a map, an app's
+    // metadata, a message - opens only as the web or mail: xdg-open takes any
+    // scheme (file:, smb:, an app's own handler). `bare`: a field that holds
+    // a web address, often written "www.example.com" (a map's website, which
+    // xdg-open read as a missing file), gets https:// - never a document's
+    // link, where "notes.md" is a file and .md a real domain. True when opened.
+    function linkFor(url, bare) {
+        let u = String(url || "").trim();
+        if (bare && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i.test(u))
+            u = "https://" + u;
+        return /^(https?:\/\/[^\s/]|mailto:[^\s])/i.test(u) ? u : "";
+    }
+    function openLink(url, bare) {
+        const u = linkFor(url, bare);
+        if (u)
+            Qt.openUrlExternally(u);
+        return u !== "";
+    }
     function webSearchUrl(q) { return (webSearches[Settings.data.webSearch] || webSearches.duckduckgo)[1] + encodeURIComponent(q); }
     property int flashes: 0                        // flash alerts shown, for the tests
     property string lastFlash: ""                  // the notification that flashed last (its summary)

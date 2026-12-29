@@ -603,7 +603,7 @@ AppWindow {
                         Accessible.role: Accessible.Document
                         Accessible.name: Tr.t("Preview of %1").arg(Services.QuickNotes.current)
                         onWikiLink: name => Services.QuickNotes.jumpTo(name)
-                        onWebLink: url => Quickshell.execDetached(["xdg-open", url])
+                        onWebLink: url => Ui.openLink(url)
                     }
                 }
 

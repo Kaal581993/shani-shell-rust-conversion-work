@@ -536,7 +536,7 @@ AppWindow {
                             visible: Feeds.articleLink !== ""
                             text: Tr.t("Open in a browser")
                             kind: "outline"
-                            onClicked: Qt.openUrlExternally(Feeds.articleLink)
+                            onClicked: Ui.openLink(Feeds.articleLink)
                         }
                         Button {
                             text: Feeds.articleSaved ? Tr.t("Saved") : Tr.t("Save for later")
@@ -553,7 +553,7 @@ AppWindow {
                             visible: Feeds.articleEnclosure !== ""
                             text: Tr.t("Open episode")
                             kind: "outline"
-                            onClicked: Qt.openUrlExternally(Feeds.articleEnclosure)
+                            onClicked: Ui.openLink(Feeds.articleEnclosure)
                         }
                     }
                     Item { Layout.preferredHeight: Theme.px(20) }

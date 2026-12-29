@@ -511,7 +511,7 @@ Singleton {
             const i = outline.findIndex(o => o.title === l.name);
             if (i >= 0) goToOutline(i);
         } else if (l.kind === "uri" && l.uri)
-            Qt.openUrlExternally(l.uri);
+            Ui.openLink(l.uri);
     }
     // jump-to-page box (1-based, as printed on the page)
     function jumpTo(n) { goTo((parseInt(n) || 1) - 1); }

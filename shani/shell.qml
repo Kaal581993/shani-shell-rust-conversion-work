@@ -495,6 +495,8 @@ ShellRoot {
         function feedsSetTags(feed: string, tags: string) { Feeds.setTags(feed, tags); }
         function feedsNextUnread() { Feeds.nextUnread(); }
         function mailOpen() { Ui.closeAll(); Ui.mail = true; Mail.state(); Mail.refresh(); }
+        // one article, as a click in the list shows it (its Open and episode links)
+        function feedsShow(url: string, id: string) { Feeds.show(url, id); }
         function mailSearch(q: string) { Mail.search(q); }
         function mailFolder(name: string) { Mail.open(name); }
         function mailClose() { Ui.mail = false; }
@@ -1433,7 +1435,7 @@ ShellRoot {
                 playerSeekable: Media.current ? Media.current.canSeek : false,
                 callRecording: CallRecorder.recording,
                 callFile: CallRecorder.file,
-                cameraShown: Camera.open, notes: Ui.notes, feedsShown: Ui.feeds, feedsOpenId: Feeds.openId, feedsTags: Feeds.tags, feedsRows: Feeds.feeds.map(f => f.title + ":" + (f.tags || []).join("/")), feedsNote: Feeds.note, mailShown: Ui.mail, textEditor: Ui.textEditor,
+                cameraShown: Camera.open, notes: Ui.notes, feedsShown: Ui.feeds, feedsOpenId: Feeds.openId, feedsArticleLink: Feeds.articleLink, feedsEnclosure: Feeds.articleEnclosure, feedsTags: Feeds.tags, feedsRows: Feeds.feeds.map(f => f.title + ":" + (f.tags || []).join("/")), feedsNote: Feeds.note, mailShown: Ui.mail, textEditor: Ui.textEditor,
                 servicesShown: Ui.servicesApp, servicesTab: SysServices.tab,
                 servicesCount: SysServices.services.length, timersCount: SysServices.timers.length,
                 cronCount: SysServices.cron.length, servicesNote: SysServices.note,

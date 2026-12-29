@@ -90,6 +90,13 @@ waitfor "d.get('feedsOpenId') not in (None, '', '$before')" 10 \
     && result feeds-next-unread PASS "$(q "['feedsOpenId']") (was $before)" \
     || result feeds-next-unread FAIL "$(q "['feedsOpenId'], d['feedsNote']") (was $before)"
 
+# relative links ("atom-entry", "audio/ep1.mp3") come out whole: kept as they
+# were, xdg-open read them as missing files and Open did nothing
+ipc feedsShow http://127.0.0.1:8731/atom urn:uuid:atom-1
+waitfor "d.get('feedsArticleLink') == 'http://127.0.0.1:8731/atom-entry' and d.get('feedsEnclosure') == 'http://127.0.0.1:8731/audio/ep1.mp3'" 10 \
+    && result feeds-relative-links-made-whole PASS \
+    || result feeds-relative-links-made-whole FAIL "$(q "['feedsArticleLink'], d['feedsEnclosure']")"
+
 # ---- refreshing on its own -------------------------------------------------
 ipc feedsInterval 30
 i=0; until [ "$(python3 -c 'import json; print(json.load(open("/root/.config/shani-shell/feeds.json")).get("interval"))' 2>/dev/null)" = 30 ] || [ $i -ge 20 ]; do sleep 0.25; i=$((i+1)); done

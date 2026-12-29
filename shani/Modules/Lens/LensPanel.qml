@@ -97,7 +97,7 @@ PanelWindow {
                     icon: /^https?:\/\//.test(modelData) ? "web-browser" : "edit-paste"
                     title: modelData
                     subtitle: /^https?:\/\//.test(modelData) ? Tr.t("QR code · open link") : Tr.t("Code · copy")
-                    onClicked: /^https?:\/\//.test(modelData) ? Qt.openUrlExternally(modelData) : (Quickshell.clipboardText = modelData)
+                    onClicked: Ui.openLink(modelData) || (Quickshell.clipboardText = modelData)
                 }
             }
 
