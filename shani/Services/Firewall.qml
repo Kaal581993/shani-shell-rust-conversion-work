@@ -143,10 +143,10 @@ Singleton {
     // firewalld's own presets, in its own words: enough to reach for without
     // remembering the syntax
     readonly property var richPresets: [
-        { label: "Reject ping", rule: 'rule protocol value="icmp" reject' },
-        { label: "Allow this network to reach SSH", rule: 'rule family="ipv4" source address="192.168.1.0/24" service name="ssh" accept' },
-        { label: "Limit new SSH connections", rule: 'rule service name="ssh" limit value="3/m" accept' },
-        { label: "Log and reject", rule: 'rule service name="telnet" log prefix="telnet" level="info" limit value="2/m" reject' },
+        { label: Tr.t("Reject ping"), rule: 'rule protocol value="icmp" reject' },
+        { label: Tr.t("Allow this network to reach SSH"), rule: 'rule family="ipv4" source address="192.168.1.0/24" service name="ssh" accept' },
+        { label: Tr.t("Limit new SSH connections"), rule: 'rule service name="ssh" limit value="3/m" accept' },
+        { label: Tr.t("Log and reject"), rule: 'rule service name="telnet" log prefix="telnet" level="info" limit value="2/m" reject' },
     ];
 
     // ---- zones --------------------------------------------------------------

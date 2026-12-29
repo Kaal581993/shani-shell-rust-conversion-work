@@ -348,7 +348,7 @@ AppWindow {
                     spacing: Theme.px(3)
                     Text {
                         width: parent.width
-                        text: Tr.t("System — up %1 · threads %2 · %3 · handles %4").arg(SysStats.uptimeStr).arg(SysStats.threads).arg(SysStats.clockSpeed || "clock unknown").arg(SysStats.fileHandles)
+                        text: Tr.t("System — up %1 · threads %2 · %3 · handles %4").arg(SysStats.uptimeStr).arg(SysStats.threads).arg(SysStats.clockSpeed || Tr.t("clock unknown")).arg(SysStats.fileHandles)
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
@@ -447,7 +447,7 @@ AppWindow {
                     }
                     Text {
                         width: parent.width
-                        text: Tr.t("Per-process network: needs nethogs (root) — %1").arg(TopProcesses.nethogsAvailable ? "available" : "not installed, omitted")
+                        text: Tr.t("Per-process network: needs nethogs (root) — %1").arg(TopProcesses.nethogsAvailable ? "available" : Tr.t("not installed, omitted"))
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
@@ -995,7 +995,7 @@ AppWindow {
                     Text { text: modelData.user; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Text { text: modelData.count + " " + Tr.t("processes"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(90); textFormat: Text.PlainText }
                     Text { text: modelData.cpu.toFixed(0) + "% CPU"; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
-                    Text { text: modelData.mem.toFixed(1) + "% mem"; color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
+                    Text { text: Tr.t("%1% mem", modelData.mem.toFixed(1)); color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
                     Text { text: win.diskText(modelData.disk); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
                 }
             }

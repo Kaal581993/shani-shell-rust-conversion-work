@@ -288,10 +288,10 @@ AppWindow {
             }
             Button {
                 visible: win.mode === "list" && !win.showDuplicates
-                text: "Export all…"
+                text: Tr.t("Export all…")
                 flat: true
                 enabled: Contacts.contacts.length > 0
-                onClicked: FilePicker.open({ mode: "save", title: "Export contacts", defaultName: "contacts.vcf",
+                onClicked: FilePicker.open({ mode: "save", title: Tr.t("Export contacts"), defaultName: "contacts.vcf",
                     filters: ["vcf"], onPicked: paths => { if (paths.length) Contacts.exportAll(paths[0]); } })
             }
             Button {
@@ -369,7 +369,7 @@ AppWindow {
                                 required property var modelData
                                 text: modelData[1]
                                 selected: win.phoneType(phone.type) === modelData[0]
-                                Accessible.name: "Phone " + (row + 1) + ", type " + modelData[1]
+                                Accessible.name: Tr.t("Phone %1, type %2", (row + 1), modelData[1])
                                 onClicked: win.setPhone(row, "type", modelData[0])
                             }
                         }
@@ -412,7 +412,7 @@ AppWindow {
                                 required property var modelData
                                 text: modelData[1]
                                 selected: win.emailType(email.type) === modelData[0]
-                                Accessible.name: "Email " + (row + 1) + ", type " + modelData[1]
+                                Accessible.name: Tr.t("Email %1, type %2", (row + 1), modelData[1])
                                 onClicked: win.setEmail(row, "type", modelData[0])
                             }
                         }
@@ -421,11 +421,11 @@ AppWindow {
                         Layout.fillWidth: true
                         text: modelData.address || ""
                         placeholder: Tr.t("Email address")
-                        label: "Email address " + (index + 1)
+                        label: Tr.t("Email address %1", (index + 1))
                         onTextChanged: win.setEmail(index, "address", text)
                     }
                     IconButton {
-                        size: Theme.px(24); icon: "list-remove"; tip: "Remove email " + (index + 1)
+                        size: Theme.px(24); icon: "list-remove"; tip: Tr.t("Remove email %1", (index + 1))
                         accessibleName: tip
                         onClicked: { const rows = win.editEmails.slice(); rows.splice(index, 1); win.editEmails = rows; }
                     }
@@ -433,13 +433,13 @@ AppWindow {
             }
             Button {
                 text: Tr.t("Add email"); flat: true
-                Accessible.name: "Add another email address"
+                Accessible.name: Tr.t("Add another email address")
                 onClicked: win.editEmails = win.editEmails.concat([{ type: "home", address: "" }])
             }
             Button {
-                text: "Set photo…"
+                text: Tr.t("Set photo…")
                 flat: true
-                onClicked: FilePicker.open({ mode: "open", title: "Contact photo", filters: ["png", "jpg", "jpeg", "webp"],
+                onClicked: FilePicker.open({ mode: "open", title: Tr.t("Contact photo"), filters: ["png", "jpg", "jpeg", "webp"],
                     onPicked: paths => { if (paths.length) win.avatarPath = paths[0]; } })
             }
             Text {
@@ -808,7 +808,7 @@ AppWindow {
                         visible: win.source === "local"
                         size: Theme.px(28)
                         icon: modelData.favorite ? "starred" : "non-starred"
-                        tip: modelData.favorite ? "Remove from favourites" : "Add to favourites"
+                        tip: modelData.favorite ? Tr.t("Remove from favourites") : Tr.t("Add to favourites")
                         onClicked: Contacts.toggleFavorite(modelData.uid)
                     }
                     IconButton {
@@ -1007,14 +1007,14 @@ AppWindow {
                     onClicked: win.copyText(detailCol.c.name)
                 }
                 Button {
-                    text: "Open in Maps"
+                    text: Tr.t("Open in Maps")
                     flat: true
                     enabled: !!((detailCol.c.name || ""))
                     onClicked: win.openExternal("https://www.openstreetmap.org/search?query=" + encodeURIComponent(detailCol.c.name || ""))
                 }
                 Text {
                     visible: !!((detailCol.c.favorite))
-                    text: "★ Favourite"
+                    text: Tr.t("★ Favourite")
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")

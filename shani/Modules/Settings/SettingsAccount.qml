@@ -369,7 +369,7 @@ ColumnLayout {
         id: act
         stderr: StdioCollector { id: actErr }
         onExited: code => {
-            page.note = code === 0 ? "" : (actErr.text.trim().split("\n").pop() || "not changed");
+            page.note = code === 0 ? "" : (actErr.text.trim().split("\n").pop() || Tr.t("not changed"));
             Ui.faceRev++;
             who.running = true;
         }
@@ -421,7 +421,7 @@ ColumnLayout {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Use " + modelData.split("/").pop()
+                    Accessible.name: Tr.t("Use %1", modelData.split("/").pop())
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.setPicture(parent.modelData) }
                     KeyFocus { onActivated: page.setPicture(parent.modelData) }
                 }
@@ -439,7 +439,7 @@ ColumnLayout {
 
         TextField {
             Layout.fillWidth: true
-            placeholder: "Your name, as others see it — " + (page.realName || page.user)
+            placeholder: Tr.t("Your name, as others see it — %1", (page.realName || page.user))
             onAccepted: {
                 const n = text.trim();
                 if (n !== "" && n.indexOf(":") < 0 && n.indexOf(",") < 0)

@@ -219,7 +219,7 @@ Variants {
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                             }
-                            Accessible.name: "Album art"
+                            Accessible.name: Tr.t("Album art")
                         }
                         Column {
                             width: parent.width - 56 - 10 - 30 - 4

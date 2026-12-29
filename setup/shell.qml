@@ -188,16 +188,16 @@ ShellRoot {
     }
     // layouts most people start from — a click adds or removes one
     readonly property var quickLayouts: [
-        { id: "us", label: "English (US)" },
-        { id: "gb", label: "English (UK)" },
+        { id: "us", label: Tr.t("English (US)") },
+        { id: "gb", label: Tr.t("English (UK)") },
         { id: "in+marathi", label: "मराठी" },
         { id: "in+bolnagri", label: "हिन्दी" },
-        { id: "de", label: "Deutsch" },
+        { id: "de", label: Tr.t("Deutsch") },
         { id: "fr", label: "Français" },
         { id: "es", label: "Español" },
         { id: "ru", label: "Русский" },
         { id: "jp", label: "日本語" },
-        { id: "us+dvorak", label: "Dvorak" }
+        { id: "us+dvorak", label: Tr.t("Dvorak") }
     ]
     // places people look for first on the time page
     readonly property var quickZones: {
@@ -297,7 +297,7 @@ ShellRoot {
         stdout: StdioCollector {
             onStreamFinished: {
                 let r;
-                try { r = JSON.parse(text); } catch (e) { r = { ok: false, error: text.trim() || "setup could not run" }; }
+                try { r = JSON.parse(text); } catch (e) { r = { ok: false, error: text.trim() || Tr.t("setup could not run") }; }
                 if (!r.ok) {
                     root.status = "error: " + r.error;
                     return;
@@ -332,7 +332,7 @@ ShellRoot {
             if (responseRequired)
                 Greetd.respond(echoResponse ? root.username : root.password);
         }
-        function onAuthFailure(message) { root.status = "error: signing in: " + message; }
+        function onAuthFailure(message) { root.status = "error: signing in: " + message; }   // i18n: as is - read back as a state
         function onError(message) { Greetd.cancelSession(); root.status = "error: " + message; }
         function onReadyToLaunch() {
             root.password = "";
@@ -414,7 +414,7 @@ ShellRoot {
                     Choice { text: root.t("larger"); selected: Settings.data.largeText; onClicked: Settings.data.largeText = !Settings.data.largeText }
                     Choice { text: root.t("contrast"); selected: Settings.data.highContrast; onClicked: Settings.data.highContrast = !Settings.data.highContrast }
                     Choice { text: root.t("reader"); selected: root.screenReader; onClicked: root.screenReader = !root.screenReader }
-                    IconButton { icon: "input-keyboard"; size: 28; on: root.kb; Accessible.name: "Screen keyboard"; onClicked: root.kb = !root.kb }
+                    IconButton { icon: "input-keyboard"; size: 28; on: root.kb; Accessible.name: Tr.t("Screen keyboard"); onClicked: root.kb = !root.kb }
                 }
             }
 
@@ -477,7 +477,7 @@ ShellRoot {
                                 }
                                 ColumnLayout {
                                     spacing: 0
-                                    Text { text: "Shani OS"; color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.fontScale; font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                                    Text { text: Tr.t("Shani OS"); color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.fontScale; font.weight: Font.DemiBold; textFormat: Text.PlainText }
                                     Text { text: root.t("firstSetup"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 * Theme.fontScale; textFormat: Text.PlainText }
                                 }
                                 Item { Layout.fillWidth: true }
@@ -1449,7 +1449,7 @@ ShellRoot {
                                         IconButton {
                                             icon: powerKey.modelData.icon
                                             on: powerKey.armed
-                                            Accessible.name: powerKey.armed ? Tr.t(powerKey.modelData.name) + ", press again to confirm" : Tr.t(powerKey.modelData.name)
+                                            Accessible.name: powerKey.armed ? Tr.t("%1, press again to confirm", Tr.t(powerKey.modelData.name)) : Tr.t(powerKey.modelData.name)
                                             onClicked: powerKey.armed ? Quickshell.execDetached(["systemctl", powerKey.modelData.cmd]) : (powerKey.armed = true)
                                         }
                                     }

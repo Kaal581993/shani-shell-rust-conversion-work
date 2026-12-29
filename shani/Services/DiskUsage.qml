@@ -126,7 +126,7 @@ Singleton {
         Proc.run("disktree-scan", ["python3", "-c", scanScript, dir], (out, code) => {
             root.scanning = false;
             if (code === 124) {
-                root.error = "the scan took too long";
+                root.error = Tr.t("the scan took too long");
                 root.entries = [];
                 return;
             }
@@ -134,7 +134,7 @@ Singleton {
             try {
                 r = JSON.parse(out);
             } catch (e) {
-                r = { error: (out || "").trim() || "bad output" };
+                r = { error: (out || "").trim() || Tr.t("bad output") };
             }
             if (r.error) {
                 root.error = String(r.error);
@@ -165,7 +165,7 @@ Singleton {
         Proc.run("disktree-" + v, ["python3", dupesTool, v, current || scanRoot || homeDir()], (out, code) => {
             root.scanning = false;
             let r = [];
-            try { r = JSON.parse(out); } catch (e) { root.error = code === 124 ? "the scan took too long" : "bad output"; }
+            try { r = JSON.parse(out); } catch (e) { root.error = code === 124 ? Tr.t("the scan took too long") : Tr.t("bad output"); }
             if (v === "big") root.big = r; else if (v === "caches") root.caches = r; else root.dupes = r;
         }, 0, 300000);
     }
@@ -223,7 +223,7 @@ Singleton {
                 root.marked = [];
                 root.refresh();
             } else {
-                root.error = "gio trash exited " + code;
+                root.error = Tr.t("gio trash exited %1", code);
             }
         }
     }

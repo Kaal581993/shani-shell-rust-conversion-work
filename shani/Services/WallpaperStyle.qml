@@ -111,7 +111,7 @@ Singleton {
         themes.push({ name: n, image: src, palette: JSON.parse(JSON.stringify(pal)), savedAt: new Date().toISOString() });
         Settings.data.wallpaperStyleThemes = themes;
         root.lastSaved = n;
-        root.note = Tr.t("Saved “" + n + "” to Settings");
+        root.note = Tr.t(Tr.t("Saved “%1” to Settings", n));
     }
 
     // Re-apply a saved theme from its stored palette snapshot: the picture may
@@ -126,7 +126,7 @@ Singleton {
         if (Object.keys(pal).length) {
             Settings.data.adaptivePalette = true;
             Theme.savedPalette = JSON.parse(JSON.stringify(pal));
-            root.note = Tr.t("Restored “" + (t.name || "theme") + "” from its saved palette");
+            root.note = Tr.t(Tr.t("Restored “%1” from its saved palette", (t.name || "theme")));
         } else {
             Theme.savedPalette = {};
             root.note = Tr.t("This saved theme has no palette snapshot");

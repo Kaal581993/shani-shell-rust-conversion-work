@@ -40,7 +40,7 @@ AppWindow {
     // jump from the document to its folder in Files, with the file chosen
     function reveal(path) { return FilesReveal.show(path, Files); }
     function pick() {
-        FilePicker.open({ mode: "open", filters: ["pdf"], title: "Open a PDF",
+        FilePicker.open({ mode: "open", filters: ["pdf"], title: Tr.t("Open a PDF"),
                           onPicked: paths => { if (paths && paths.length) PdfViewer.open(paths[0]); } });
     }
     function saveAttachment(index, name) {
@@ -737,7 +737,7 @@ AppWindow {
                             rotation: PdfViewer.rotation
                             transformOrigin: Item.Center
                             Accessible.role: Accessible.Graphic
-                            Accessible.name: "PDF page " + PdfViewer.label + ": " + PdfViewer.name
+                            Accessible.name: Tr.t("PDF page %1: %2", PdfViewer.label, PdfViewer.name)
                         }
                         // the pdftotext -bbox word that find-next is sitting on
                         Rectangle {

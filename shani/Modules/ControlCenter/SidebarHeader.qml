@@ -233,7 +233,7 @@ ColumnLayout {
             Button {
                 required property var modelData
                 Layout.fillWidth: true
-                text: sidebar.confirm === modelData.id ? "Sure?" : modelData.label
+                text: sidebar.confirm === modelData.id ? Tr.t("Sure?") : modelData.label
                 kind: sidebar.confirm === modelData.id ? "danger" : "plain"
                 onClicked: {
                     // suspend and hibernate resume where they were; the others ask once more

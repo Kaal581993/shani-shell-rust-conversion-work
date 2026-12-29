@@ -73,9 +73,9 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: modelData.signalStrength > 0.75 ? "network-wireless-signal-excellent" : modelData.signalStrength > 0.5 ? "network-wireless-signal-good" : modelData.signalStrength > 0.25 ? "network-wireless-signal-ok" : "network-wireless-signal-weak"
                     title: modelData.name
-                    subtitle: modelData.connected ? "Connected" : modelData.stateChanging ? "Connecting…"
+                    subtitle: modelData.connected ? Tr.t("Connected") : modelData.stateChanging ? Tr.t("Connecting…")
                         : wifiList.failed === modelData.name ? (wifiList.failedReason || Tr.t("Couldn't connect — try again"))
-                        : (modelData.known ? "Saved" : netRow.secured ? "" : "Open network")
+                        : (modelData.known ? Tr.t("Saved") : netRow.secured ? "" : Tr.t("Open network"))
                     selected: modelData.connected
                     onClicked: {
                         wifiList.failed = "";
@@ -111,7 +111,7 @@ ColumnLayout {
                 TextField {
                     Layout.fillWidth: true
                     visible: wifiList.pending === netRow.modelData.name
-                    placeholder: "Password for " + netRow.modelData.name
+                    placeholder: Tr.t("Password for %1", netRow.modelData.name)
                     secret: true
                     onAccepted: {
                         netRow.modelData.connectWithPsk(text);
@@ -126,7 +126,7 @@ ColumnLayout {
             Layout.fillWidth: true
             icon: "view-conceal"
             title: Tr.t("Hidden network…")
-            subtitle: Net.hiddenStatus === "connecting" ? "Connecting…" : Net.hiddenStatus.startsWith("failed") ? Net.hiddenStatus.slice(8) : ""
+            subtitle: Net.hiddenStatus === "connecting" ? Tr.t("Connecting…") : Net.hiddenStatus.startsWith("failed") ? Net.hiddenStatus.slice(8) : ""
             onClicked: wifiList.hiddenOpen = !wifiList.hiddenOpen
         }
         // the raw nmcli line is useful for bug reports, but not as a status line
@@ -199,7 +199,7 @@ ColumnLayout {
             }
         }
         SectionTitle {
-            text: sidebar.bt && sidebar.bt.discovering ? "Bluetooth · searching" : "Bluetooth"
+            text: sidebar.bt && sidebar.bt.discovering ? Tr.t("Bluetooth · searching") : Tr.t("Bluetooth")
         }
         SwitchRow {
             Layout.fillWidth: true
@@ -254,7 +254,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: modelData.icon || "bluetooth-active"
                     title: modelData.name || modelData.address
-                    subtitle: modelData.blocked ? Tr.t("Blocked") : modelData.connected ? "Connected" : modelData.pairing ? "Pairing…" : modelData.paired ? "Paired" : "Available"
+                    subtitle: modelData.blocked ? Tr.t("Blocked") : modelData.connected ? Tr.t("Connected") : modelData.pairing ? Tr.t("Pairing…") : modelData.paired ? Tr.t("Paired") : Tr.t("Available")
                     trailing: modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "%" : ""
                     selected: modelData.connected
                     onClicked: {
@@ -373,7 +373,7 @@ ColumnLayout {
             visible: Net.hasTailscale
             icon: "network-vpn"
             title: Tr.t("Tailscale")
-            subtitle: Net.tailscaleNote || (Net.tailscaleUp ? "Connected" : "")
+            subtitle: Net.tailscaleNote || (Net.tailscaleUp ? Tr.t("Connected") : "")
             selected: Net.tailscaleUp
             onClicked: Net.setTailscale(!Net.tailscaleUp)
         }
@@ -416,7 +416,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 icon: "network-vpn"
                 title: modelData.name
-                subtitle: modelData.active ? "Connected" : ""
+                subtitle: modelData.active ? Tr.t("Connected") : ""
                 selected: modelData.active
                 onClicked: Net.setVpn(modelData.name, !modelData.active)
             }
@@ -451,7 +451,7 @@ ColumnLayout {
                     }
                     Choice {
                         visible: Displays.canMirror && Displays.outputs.length > 1
-                        text: Displays.mirroring ? "Stop mirroring" : "Mirror this screen"
+                        text: Displays.mirroring ? Tr.t("Stop mirroring") : Tr.t("Mirror this screen")
                         selected: Displays.mirroring
                         onClicked: Displays.toggleMirror(out.modelData.name)
                     }
@@ -480,7 +480,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 icon: modelData.icon || "bluetooth-active"
                 title: modelData.name || modelData.address
-                subtitle: BtSend.busy && BtSend.target === (modelData.name || modelData.address) ? "Sending…" : (modelData.connected ? "Connected" : "Paired")
+                subtitle: BtSend.busy && BtSend.target === (modelData.name || modelData.address) ? Tr.t("Sending…") : (modelData.connected ? Tr.t("Connected") : Tr.t("Paired"))
                 onClicked: BtSend.sendTo(modelData)
             }
         }

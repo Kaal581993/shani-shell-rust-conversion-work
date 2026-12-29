@@ -52,12 +52,12 @@ ColumnLayout {
             Layout.fillWidth: true
             icon: "input-keyboard"
             title: page.nameOf(modelData)
-            subtitle: index === 0 ? "First" : ""
+            subtitle: index === 0 ? Tr.t("First") : ""
             IconButton {
                 visible: kbRow.index > 0
                 icon: "go-up"
                 size: Theme.px(24)
-                Accessible.name: "Make " + kbRow.title + " first"
+                Accessible.name: Tr.t("Make %1 first", kbRow.title)
                 onClicked: {
                     const l = Array.from(page.d.kbLayouts);
                     l.splice(kbRow.index, 1);
@@ -68,7 +68,7 @@ ColumnLayout {
             IconButton {
                 icon: "edit-delete"
                 size: Theme.px(24)
-                Accessible.name: "Remove " + kbRow.title
+                Accessible.name: Tr.t("Remove %1", kbRow.title)
                 onClicked: page.d.kbLayouts = Array.from(page.d.kbLayouts).filter(x => x !== kbRow.modelData)
             }
         }

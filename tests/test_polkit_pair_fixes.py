@@ -71,9 +71,9 @@ def test_pair_refuses_empty_and_non_numeric_codes_with_inline_feedback():
     src = PAIR.read_text()
     body = block(src, "function submitCode()")
     assert "if (!ask)" in body
-    assert 'code.error = "Enter the code first"' in body
+    assert 'code.error = Tr.t("Enter the code first")' in body
     assert r"/^\d+$/.test(v)" in body
-    assert 'code.error = "Use digits only"' in body
+    assert 'code.error = Tr.t("Use digits only")' in body
     assert "BtAgent.answer(true, v);" in body
 
     # both ways of confirming use the validator; no raw answer is left behind

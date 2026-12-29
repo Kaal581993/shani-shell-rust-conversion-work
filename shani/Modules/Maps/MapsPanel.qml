@@ -713,7 +713,7 @@ AppWindow {
                 }
                 Text {
                     anchors { right: parent.right; bottom: parent.bottom; margins: Theme.px(6) }
-                    text: "© OpenStreetMap contributors"
+                    text: Tr.t("© OpenStreetMap contributors")
                     color: Theme.text
                     style: Text.Outline
                     styleColor: Theme.bg

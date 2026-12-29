@@ -38,7 +38,7 @@ PanelWindow {
                 // stderr routinely, so an error only outranks the status before
                 // a caption has actually arrived (the service clears it on start)
                 width: blurCard.width - 36
-                text: (Captions.error && !Captions.text) ? Captions.error : (Captions.source === "mic" ? "Live transcribe · saved to Documents/Transcripts" : "Live captions")
+                text: (Captions.error && !Captions.text) ? Captions.error : (Captions.source === "mic" ? "Live transcribe · saved to Documents/Transcripts" : Tr.t("Live captions"))
                 color: (Captions.error && !Captions.text) ? Theme.red : Theme.dim
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -56,7 +56,7 @@ PanelWindow {
             // the service buffers three chunks but this card shows two lines;
             // ElideLeft is ignored with wrapped text, so extra lines were clipped
             // from the bottom (the newest caption) - bind only the two newest
-            text: (Captions.lines.length ? Captions.lines.slice(-2).join(" ") : "") || (Captions.source === "mic" ? "Listening to the room…" : "Listening to what is playing…")
+            text: (Captions.lines.length ? Captions.lines.slice(-2).join(" ") : "") || (Captions.source === "mic" ? Tr.t("Listening to the room…") : Tr.t("Listening to what is playing…"))
             color: Captions.text ? Theme.text : Theme.dim
             wrapMode: Text.Wrap
             maximumLineCount: 2

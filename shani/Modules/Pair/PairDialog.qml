@@ -22,8 +22,8 @@ PanelWindow {
             return;
         const v = code.text.trim();
         if (typed) {
-            if (v === "") { code.error = "Enter the code first"; return; }
-            if (ask.ask === "passkey" && !/^\d+$/.test(v)) { code.error = "Use digits only"; return; }
+            if (v === "") { code.error = Tr.t("Enter the code first"); return; }
+            if (ask.ask === "passkey" && !/^\d+$/.test(v)) { code.error = Tr.t("Use digits only"); return; }
         }
         code.error = "";
         BtAgent.answer(true, v);
@@ -98,8 +98,8 @@ PanelWindow {
                 Icon { name: "bluetooth-active"; size: Theme.px(22); color: Theme.accent }
                 Text {
                     Layout.fillWidth: true
-                    text: win.show ? "Pairing with " + win.show.device
-                        : win.ask ? (win.ask.ask === "authorize" ? win.ask.device + " wants to connect" : "Pair with " + win.ask.device + "?") : ""
+                    text: win.show ? Tr.t("Pairing with %1", win.show.device)
+                        : win.ask ? (win.ask.ask === "authorize" ? Tr.t("%1 wants to connect", win.ask.device) : Tr.t("Pair with %1?", win.ask.device)) : ""
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
@@ -111,9 +111,9 @@ PanelWindow {
             Text {
                 Layout.fillWidth: true
                 visible: text !== ""
-                text: win.show ? (win.show.show === "passkey" ? "Type this on it, then press Enter:" : "Enter this PIN on it:")
-                    : win.ask && win.ask.ask === "confirm" ? "Pair only if it shows the same code:"
-                    : win.typed ? "Type the " + (win.ask.ask === "pin" ? "PIN" : "code") + " it shows (often 0000 or 1234):" : ""
+                text: win.show ? (win.show.show === "passkey" ? Tr.t("Type this on it, then press Enter:") : Tr.t("Enter this PIN on it:"))
+                    : win.ask && win.ask.ask === "confirm" ? Tr.t("Pair only if it shows the same code:")
+                    : win.typed ? (win.ask.ask === "pin" ? Tr.t("Type the PIN it shows (often 0000 or 1234):") : Tr.t("Type the code it shows (often 0000 or 1234):")) : ""
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")

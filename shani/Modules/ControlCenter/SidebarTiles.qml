@@ -167,7 +167,7 @@ ColumnLayout {
             can: Net.vpns.length > 0 || Net.hasTailscale
             icon: "network-vpn"
             title: Tr.t("VPN")
-            subtitle: (Net.vpns.find(v => v.active) || { name: Net.tailscaleUp ? "Tailscale" : Tr.t("Off") }).name
+            subtitle: (Net.vpns.find(v => v.active) || { name: Net.tailscaleUp ? Tr.t("Tailscale") : Tr.t("Off") }).name
             on: Net.vpnActive || Net.tailscaleUp
             hasDetail: true
             expanded: Ui.expanded === "vpn"
@@ -205,7 +205,7 @@ ColumnLayout {
             tid: "phone"
             can: Phone.available
             icon: "phone"
-            title: Phone.name || "Phone"
+            title: Phone.name || Tr.t("Phone")
             subtitle: !Phone.reachable ? Tr.t("Pair a phone") : Phone.battery >= 0 ? Tr.t("%1% battery", Phone.battery) : Tr.t("Connected")
             hasDetail: true
             expanded: Ui.expanded === "phone"
@@ -216,7 +216,7 @@ ColumnLayout {
             tid: "timer"
             icon: "alarm"
             title: Tr.t("Focus timer")
-            subtitle: FocusTimer.running ? FocusTimer.label + " left" : "25 min of Work focus"
+            subtitle: FocusTimer.running ? FocusTimer.label + " left" : Tr.t("25 min of Work focus")
             on: FocusTimer.running
             hasDetail: true
             expanded: Ui.expanded === "timer"
@@ -550,7 +550,7 @@ ColumnLayout {
             tid: "backup"
             can: Backup.available
             icon: "drive-harddisk"
-            title: Backup.running ? "Backing up…" : "Backup"
+            title: Backup.running ? Tr.t("Backing up…") : Tr.t("Backup")
             subtitle: Backup.summary
             on: Backup.running
             onToggled: if (!Backup.running) Backup.backupNow()

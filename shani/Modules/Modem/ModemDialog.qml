@@ -46,7 +46,7 @@ PanelWindow {
                 Icon { name: win.mode === "pin" ? "network-cellular-offline" : "mail-send"; size: Theme.px(22); color: Theme.accent }
                 Text {
                     Layout.fillWidth: true
-                    text: col.puk ? Tr.t("The SIM is blocked") : win.mode === "pin" ? "Unlock the SIM card" : "New text message"
+                    text: col.puk ? Tr.t("The SIM is blocked") : win.mode === "pin" ? Tr.t("Unlock the SIM card") : Tr.t("New text message")
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
@@ -138,7 +138,7 @@ PanelWindow {
                 Button {
                     id: send
                     kind: "primary"
-                    text: win.mode === "pin" ? "Unlock" : "Send"
+                    text: win.mode === "pin" ? Tr.t("Unlock") : Tr.t("Send")
                     enabled: col.puk ? (puk.text.trim() !== "" && pin.text.trim() !== "")
                            : win.mode === "pin" ? pin.text.trim() !== ""
                                                 : (Modem.canText && to.text.trim() !== "" && body.text.trim() !== "")

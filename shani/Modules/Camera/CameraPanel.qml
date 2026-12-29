@@ -73,8 +73,8 @@ AppWindow {
                     id: statusText
                     Layout.fillWidth: true
                     // what is happening; the window's header names the app
-                    text: Camera.phase === "recording" ? "Recording · " + Camera.elapsed
-                        : Camera.phase === "counting" ? "Photo in " + Camera.countdown + "…"
+                    text: Camera.phase === "recording" ? Tr.t("Recording · %1", Camera.elapsed)
+                        : Camera.phase === "counting" ? Tr.t("Photo in %1…", Camera.countdown)
                         : Camera.phase === "capturing" ? Tr.t("Saving photo…")
                         : ""
                     Accessible.name: text
@@ -297,7 +297,7 @@ AppWindow {
                             }
                             Text {
                                 anchors.centerIn: parent
-                                text: Camera.available ? "No capture yet" : "No camera found"
+                                text: Camera.available ? Tr.t("No capture yet") : Tr.t("No camera found")
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")

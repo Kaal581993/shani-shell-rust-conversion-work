@@ -478,7 +478,7 @@ AppWindow {
                         Text {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignCenter
-                            text: Services.Calculator.progBin === "" ? "—" : ("bin " + Services.Calculator.progBin + " · oct " + Services.Calculator.progOct + " · dec " + Services.Calculator.progDec + " · hex " + Services.Calculator.progHex)
+                            text: Services.Calculator.progBin === "" ? "—" : (Tr.t("bin %1 · oct %2 · dec %3 · hex %4", Services.Calculator.progBin, Services.Calculator.progOct, Services.Calculator.progDec, Services.Calculator.progHex))
                             color: Services.Calculator.progBin === "" ? Theme.dim : Theme.text
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("small")

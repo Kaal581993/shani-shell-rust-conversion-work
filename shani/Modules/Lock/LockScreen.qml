@@ -77,7 +77,7 @@ Scope {
         if (!pam.start()) {
             busy = false;
             error = true;
-            message = "Could not start authentication";
+            message = Tr.t("Could not start authentication");
         }
     }
 
@@ -176,7 +176,7 @@ Scope {
         onError: e => {
             root.busy = false;
             root.error = true;
-            root.message = "Authentication error";
+            root.message = Tr.t("Authentication error");
         }
     }
 
@@ -493,7 +493,7 @@ Scope {
                         TextField {
                             id: pass
                             Layout.fillWidth: true
-                            placeholder: root.busy ? "Checking…" : "Password"
+                            placeholder: root.busy ? Tr.t("Checking…") : Tr.t("Password")
                             secret: true
                             onAccepted: {
                                 root.submit(text);

@@ -765,7 +765,7 @@ PanelWindow {
                                         visible: row.decided
                                         // A closed card is not an answer; do not put a
                                         // tick beside words the person never chose.
-                                        text: (row.decision.indexOf("no answer") === 0 ? "· " : "✓ ")
+                                        text: (row.decision.indexOf(Tr.t("no answer")) === 0 ? "· " : "✓ ")
                                         + row.decision
                                         color: panel.accent
                                         font.family: Theme.font

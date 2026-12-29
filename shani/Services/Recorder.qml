@@ -55,7 +55,7 @@ Singleton {
             wait $wp; wait $wp 2>/dev/null
             kill -TERM $mp 2>/dev/null; wait $mp 2>/dev/null
             if [ -s "$f" ] && [ -s "$m" ] && ffmpeg -y -loglevel error -i "$f" -i "$m" -map 0 -map 1:a -c:v copy -c:a aac \
-                    -metadata:s:a:0 title="Computer sound" -metadata:s:a:1 title=Microphone "$f.both.mp4"; then
+                    -metadata:s:a:0 title=Tr.t("Computer sound") -metadata:s:a:1 title=Microphone "$f.both.mp4"; then
                 mv "$f.both.mp4" "$f"
             fi
             rm -f "$m" "$f.both.mp4"

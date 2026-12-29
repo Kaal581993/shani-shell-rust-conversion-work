@@ -98,7 +98,7 @@ ColumnLayout {
         SwitchRow {
             Layout.fillWidth: true
             text: Tr.t("Set the time automatically")
-            hint: page.canNtp ? "from the network (systemd-timesyncd)" : "no network time service on this system"
+            hint: page.canNtp ? Tr.t("from the network (systemd-timesyncd)") : Tr.t("no network time service on this system")
             checked: page.ntp
             enabled: page.canNtp
             onToggled: on => page.timedatectl(["set-ntp", String(on)])

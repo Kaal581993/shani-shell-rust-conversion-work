@@ -248,7 +248,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { text: "Brightness — " + ddcRow.modelData.model; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                Text { text: Tr.t("Brightness — %1", ddcRow.modelData.model); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 SliderRow {
                     Layout.fillWidth: true
                     icon: "display-brightness"
@@ -259,7 +259,7 @@ ColumnLayout {
         }
         Button {
             visible: Displays.canMirror && Displays.outputs.length > 1
-            text: Displays.mirroring ? "Stop mirroring" : "Mirror this screen on another"
+            text: Displays.mirroring ? Tr.t("Stop mirroring") : Tr.t("Mirror this screen on another")
             onClicked: Displays.toggleMirror(page.selected)
         }
     }

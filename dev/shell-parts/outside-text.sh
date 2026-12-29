@@ -18,9 +18,25 @@ ipc switcher; sleep 1.5; shot markup-switcher 0.2; ipc closeAll
 ipc launcher "Page"; sleep 1.5; shot markup-launcher 0.2; ipc closeAll
 notify-send -a "Messages" "Asha $(img notification-summary)" "Lunch? $(img notification-body)"
 sleep 2; shot markup-popup 0.2
+# a notification names its own icon and picture: a URL is not drawn (an Image
+# fetches it), a path or a theme name is
+# (one each: with both, the picture is drawn and the icon is not)
+notify-send -a "Relay" -i "http://127.0.0.1:8099/notification-icon.png" "Message from Ravi" "hi"
+sleep 2; shot markup-popup-icon 0.2
+notify-send -a "Relay" -h "string:image-path:http://127.0.0.1:8099/notification-picture.png" "Photo from Ravi" "look"
+sleep 2; shot markup-popup-picture 0.2
+# the server is up and recording: a request it must see (else nothing fetched
+# would pass by default)
+python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/control.png', timeout=3)" 2>/dev/null
 sleep 1
 kill $MP_HTTP 2>/dev/null
-GOT=$(grep -oE 'GET /[a-z-]+\.png' /tmp/markup-probe.log | sed 's|GET /||; s|\.png||' | sort -u | tr '\n' ' ')
+GOT=$(grep -oE 'GET /[a-z-]+\.png' /tmp/markup-probe.log | sed 's|GET /||; s|\.png||' | grep -vx control | sort -u | tr '\n' ' ')
 echo "  fetched: ${GOT:-nothing}"
-[ -z "$GOT" ] && result outside-text-never-fetches PASS || result outside-text-never-fetches FAIL "fetched: $GOT"
+if ! grep -q 'GET /control.png' /tmp/markup-probe.log; then
+    result outside-text-never-fetches FAIL "the recording server saw nothing, not even the control"
+else
+    [ -z "$GOT" ] && result outside-text-never-fetches PASS || result outside-text-never-fetches FAIL "fetched: $GOT"
+fi
 pkill -f "markup-probe" 2>/dev/null
+# leave no popups behind: the next part counts and presses its own
+ipc dismissAll 2>/dev/null; ipc closeAll

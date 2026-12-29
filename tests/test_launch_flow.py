@@ -165,7 +165,9 @@ def settings_categories():
 def settings_links():
     block = re.search(r"settingsLinks: \[(.*?)\n    \]", read(ENTRIES), re.S).group(1)
     return re.findall(
-        r'\{\s*id: "([a-z]+)",\s*label: "([^"]+)",\s*words: "([^"]+)",\s*icon: "([^"]+)"\s*\}',
+        # a label is marked Tr.n("…") (in the catalog) and translated where the
+        # launcher shows it (Tr.t(link.label)) - not twice
+        r'\{\s*id: "([a-z]+)",\s*label: Tr\.n\("([^"]+)"\),\s*words: "([^"]+)",\s*icon: "([^"]+)"\s*\}',
         block,
     )
 

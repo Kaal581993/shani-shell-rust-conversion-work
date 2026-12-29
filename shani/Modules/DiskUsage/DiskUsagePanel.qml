@@ -202,7 +202,7 @@ AppWindow {
                         border.color: Theme.red
                         Behavior on color { ColorAnimation { duration: Theme.anim } }
                         Accessible.role: Accessible.Button
-                        Accessible.name: modelData.name + ", " + DiskUsage.humanSize(modelData.size) + (modelData.isDir ? ", folder" : "")
+                        Accessible.name: modelData.name + ", " + DiskUsage.humanSize(modelData.size) + (modelData.isDir ? Tr.t(", folder") : "")
                         Accessible.onPressAction: modelData.isDir ? DiskUsage.enter(modelData.path) : DiskUsage.toggleMark(modelData.path)
 
                         Column {

@@ -46,7 +46,8 @@ def qml_function(text, name):
     raise AssertionError("unclosed function " + name)
 
 
-ROUTES_SRC = "\n".join(
+TR_STUB = '// Tr from Common/Tr.qml: English, %1.. filled in\nvar Tr = { t: function (s) { var a = Array.prototype.slice.call(arguments, 1); a.forEach(function (v, i) { s = s.replace("%" + (i + 1), function () { return String(v); }); }); return s; }, n: function (s) { return s; } };\n'
+ROUTES_SRC = TR_STUB + "\n".join(
     qml_function(read(SERVICE), n)
     for n in ("routeForPath", "routeForPaths", "routeInfo")
 )

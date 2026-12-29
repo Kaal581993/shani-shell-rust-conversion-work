@@ -563,7 +563,7 @@ Singleton {
     // screen and the media keys read - they see this player as they see any other
     readonly property string mprisTool: ToolPath.of(Quickshell.env("SHANI_MPRIS_TOOL"), "mpris-player.py")
     function mprisState() {
-        return JSON.stringify({ status: current === "" ? "Stopped" : playing ? "Playing" : "Paused", title: name,
+        return JSON.stringify({ status: current === "" ? Tr.t("Stopped") : playing ? Tr.t("Playing") : Tr.t("Paused"), title: name,
             url: current !== "" ? (isStream ? current : "file://" + current.split("/").map(encodeURIComponent).join("/")) : "",
             length: duration, position: position, volume: muted ? 0 : volume, rate: rate,
             canNext: queue.length > 1, canPrevious: queue.length > 1,

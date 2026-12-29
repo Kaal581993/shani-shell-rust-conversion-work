@@ -17,12 +17,14 @@ DESKTOP = ROOT / "shani/Modules/Background/DesktopWidgets.qml"
 
 ENTRY = re.compile(
     r'\{\s*id:\s*"(?P<id>[^"]+)",\s*'
-    r'label:\s*"(?P<label>[^"]+)",\s*'
-    r'desc:\s*"(?P<desc>[^"]+)",\s*'
+    # label, desc and note are marked Tr.n("…") - in the catalog, translated
+    # where shown (Tr.t(WidgetRegistry.labelFor(id))), not twice
+    r'label:\s*Tr\.n\("(?P<label>[^"]+)"\),\s*'
+    r'desc:\s*Tr\.n\("(?P<desc>[^"]+)"\),\s*'
     r"size:\s*\{\s*w:\s*(?P<w>\d+),\s*h:\s*(?P<h>\d+)\s*\},\s*"
     r'service:\s*"(?P<service>[^"]+)",\s*'
     r'need:\s*"(?P<need>[^"]+)",\s*'
-    r'note:\s*"(?P<note>[^"]*)"\s*\}'
+    r'note:\s*(?:Tr\.n\("(?P<note>[^"]+)"\)|"(?P<nonote>)")\s*\}'
 )
 
 # the eight toggles in Settings, as their cards name them in the two surfaces

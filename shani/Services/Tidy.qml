@@ -107,7 +107,7 @@ Singleton {
                 Bridge.send({ op: "write", id: "n" + root.seq,
                               instruction: "Suggest a short, descriptive file name for this file: three to six words, in the language "
                                   + "of its text, no extension, no punctuation other than hyphens. Reply with the name only.",
-                              text: "Current name: " + name + "\n" + words });
+                              text: Tr.t("Current name: %1\n%2", name, words) });
             }
         }
     }

@@ -129,7 +129,7 @@ ColumnLayout {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: fontRow.modelData.id === "mono" ? "fn main() { println!(\"0O 1lI\"); }" : "The quick brown fox — शनि ओएस"
+                text: fontRow.modelData.id === "mono" ? "fn main() { println!(\"0O 1lI\"); }" : "The quick brown fox — शनि ओएस"   // i18n: as is - a type sample
                 color: Theme.text
                 font.family: page.d[fontRow.modelData.key]
                 font.pointSize: page.d[fontRow.modelData.size]

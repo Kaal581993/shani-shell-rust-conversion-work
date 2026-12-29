@@ -115,7 +115,7 @@ AppWindow {
                         smooth: true
                         cache: false
                         Accessible.role: Accessible.Graphic
-                        Accessible.name: "PDF page: " + PdfSigner.name
+                        Accessible.name: Tr.t("PDF page: %1", PdfSigner.name)
                     }
                     // the signature, where it will land on the saved copy
                     Image {

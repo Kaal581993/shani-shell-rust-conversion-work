@@ -91,7 +91,7 @@ Singleton {
             // ---- people and devices -----------------------------------------
             ...(Phone.reachable ? [{
                 icon: root.iconFor("phone"),
-                label: "Send to " + Phone.name,
+                label: Tr.t("Send to %1", Phone.name),
                 state: "ready",
                 run: () => Phone.send(root.files[0])
             }] : []),

@@ -11,6 +11,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Services.Polkit
 import QtQuick
+import qs.Common
 
 Singleton {
     id: root
@@ -51,7 +52,7 @@ Singleton {
         ignoreUnknownSignals: true
         function onAuthenticationFailed() {
             if (!root.switching)
-                root.error = "Wrong password — try again";
+                root.error = Tr.t("Wrong password — try again");
         }
     }
 }

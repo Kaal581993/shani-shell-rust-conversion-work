@@ -63,7 +63,7 @@ Singleton {
         return s > 0.75 ? "network-wireless-signal-excellent" : s > 0.5 ? "network-wireless-signal-good"
              : s > 0.25 ? "network-wireless-signal-ok" : "network-wireless-signal-weak";
     }
-    readonly property string label: airplane ? "Airplane mode" : portal ? "Sign-in needed" : wiredConnected ? "Wired"
+    readonly property string label: airplane ? Tr.t("Airplane mode") : portal ? Tr.t("Sign-in needed") : wiredConnected ? Tr.t("Wired")
         : activeWifi && !online ? Tr.t("No internet") : activeWifi ? activeWifi.name : (wifiEnabled ? "Not connected" : "Wi-Fi off")
 
     function setWifi(on) {
@@ -204,7 +204,7 @@ Singleton {
         stderr: StdioCollector { id: tsErr }
         onExited: code => {
             root.tailscaleNote = code === 0 ? "" : /access denied|operator|permission/i.test(tsErr.text)
-                ? "Make this account Tailscale's operator once: sudo tailscale set --operator=$USER" : (tsErr.text.trim().split("\n").pop() || "");
+                ? Tr.t("Make this account Tailscale's operator once: sudo tailscale set --operator=$USER") : (tsErr.text.trim().split("\n").pop() || "");
             tsStatus.running = true;
         }
     }

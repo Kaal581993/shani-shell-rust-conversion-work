@@ -185,10 +185,7 @@ PanelWindow {
                     const n = stack.modelData.items[0];
                     if (!n)
                         return "";
-                    if (n.appIcon)
-                        return n.appIcon.startsWith("/") || n.appIcon.indexOf("://") > 0 ? n.appIcon : Quickshell.iconPath(n.appIcon, true);
-                    const e = stack.modelData.desktopEntry ? DesktopEntries.byId(stack.modelData.desktopEntry) : null;
-                    return e && e.icon ? Quickshell.iconPath(e.icon, true) : "";
+                    return Notifs.iconFor(n.appIcon, stack.modelData.desktopEntry);
                 }
 
                 Glass {

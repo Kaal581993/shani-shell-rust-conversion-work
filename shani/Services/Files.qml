@@ -552,14 +552,14 @@ Singleton {
 
     function routeInfo(app) {
         const info = {
-            viewer: { label: "Image Viewer", icon: "applications-graphics" },
-            pdf: { label: "Document Viewer", icon: "document-open" },
-            text: { label: "Text Editor", icon: "accessories-text-editor" },
-            archive: { label: "Archive Manager", icon: "package-x-generic" },
-            media: { label: "Media Player", icon: "media-playback-start" },
-            calendar: { label: "Calendar", icon: "entry-calendar" },
-            contacts: { label: "Contacts", icon: "x-office-address-book" },
-            notes: { label: "Notes", icon: "document-edit" }
+            viewer: { label: Tr.t("Image Viewer"), icon: "applications-graphics" },
+            pdf: { label: Tr.t("Document Viewer"), icon: "document-open" },
+            text: { label: Tr.t("Text Editor"), icon: "accessories-text-editor" },
+            archive: { label: Tr.t("Archive Manager"), icon: "package-x-generic" },
+            media: { label: Tr.t("Media Player"), icon: "media-playback-start" },
+            calendar: { label: Tr.t("Calendar"), icon: "entry-calendar" },
+            contacts: { label: Tr.t("Contacts"), icon: "x-office-address-book" },
+            notes: { label: Tr.t("Notes"), icon: "document-edit" }
         };
         return info[app] || { label: "", icon: "" };
     }

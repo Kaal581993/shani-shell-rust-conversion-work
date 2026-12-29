@@ -846,7 +846,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
                     Repeater {
-                        model: [{ id: "gtk", label: "GTK apps" }]
+                        model: [{ id: "gtk", label: Tr.t("GTK apps") }]
                         Choice {
                             setting: "matugenApps"
                             required property var modelData
@@ -885,7 +885,7 @@ ColumnLayout {
                     }
                 }
                 // Theme info
-                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("Active: " + page.d.matugenScheme + " · Contrast: " + String(Math.round(page.d.matugenContrast * 10) / 10) + " · Source: " + String(page.d.matugenSourceColor)); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.WordWrap; Layout.fillWidth: true; textFormat: Text.PlainText }
+                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("Active: %1 · Contrast: %2 · Source: %3", page.d.matugenScheme, Math.round(page.d.matugenContrast * 10) / 10, page.d.matugenSourceColor); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.WordWrap; Layout.fillWidth: true; textFormat: Text.PlainText }
 
                 // matugen scheme options
                 ColumnLayout {
@@ -1449,7 +1449,7 @@ ColumnLayout {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: page.d.notifApps.length ? "Each app that has sent a notification:" : "Apps appear here once they send a notification."
+                    text: page.d.notifApps.length ? Tr.t("Each app that has sent a notification:") : Tr.t("Apps appear here once they send a notification.")
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
@@ -1920,7 +1920,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
                     Repeater {
-                        model: [{ id: 0, label: Tr.t("What the screen does") }, { id: 30, label: "30 fps" }, { id: 60, label: "60 fps" }]
+                        model: [{ id: 0, label: Tr.t("What the screen does") }, { id: 30, label: Tr.t("30 fps") }, { id: 60, label: Tr.t("60 fps") }]
                         Choice {
                             setting: "recordFps"
                             required property var modelData

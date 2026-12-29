@@ -5,6 +5,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.Common
 
 Singleton {
     id: root
@@ -113,9 +114,9 @@ Singleton {
                             if (p.fstype === "crypto_LUKS") {
                                 // unlocked: its filesystem is a child; locked: the partition itself
                                 const open = (p.children || []).find(c => c.fstype);
-                                out.push(open ? { dev: open.name, disk: disk.name, label: open.label || p.label || "Encrypted drive", size: p.size,
+                                out.push(open ? { dev: open.name, disk: disk.name, label: open.label || p.label || Tr.t("Encrypted drive"), size: p.size,
                                                   mount: open.mountpoint || "", luks: p.name, locked: false }
-                                              : { dev: p.name, disk: disk.name, label: p.label || "Encrypted drive", size: p.size,
+                                              : { dev: p.name, disk: disk.name, label: p.label || Tr.t("Encrypted drive"), size: p.size,
                                                   mount: "", luks: p.name, locked: true });
                                 continue;
                             }

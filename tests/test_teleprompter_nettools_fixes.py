@@ -42,7 +42,7 @@ def test_tp_paste_is_bounded_and_has_empty_error_states():
     assert "That is too much text (500,000 characters max)" in TP
     assert "function dismissError()" in TP
     assert "EmptyState {" in TP
-    assert 'title: "No script yet"' in TP
+    assert 'title: Tr.t("No script yet")' in TP
     assert 'visible: win.text.trim() === ""' in TP
 
 
@@ -60,7 +60,7 @@ def test_tp_speed_font_and_direction_controls_are_clamped():
         'Button { text: Tr.t("Reverse"); flat: true; checked: win.reverse; onClicked: win.reverse = !win.reverse }'
         in TP
     )
-    assert 'tip: "Slower (-)"' in TP and 'tip: "Faster (+)"' in TP
+    assert 'tip: Tr.t("Slower (-)")' in TP and 'tip: Tr.t("Faster (+)")' in TP
 
 
 def test_tp_play_pause_and_jumps_have_accessible_names():
@@ -78,7 +78,7 @@ def test_tp_word_and_char_counts():
     assert r"trim().match(/\S+/g)" in TP
     assert "readonly property int charCount: win.text.length" in TP
     assert "readonly property int wordCount: win.countWords(win.text)" in TP
-    assert 'win.wordCount + " words · " + win.charCount + " characters"' in TP
+    assert 'Tr.t("%1 words · %2 characters", win.wordCount, win.charCount)' in TP
 
 
 @pytest.mark.parametrize(
@@ -198,7 +198,7 @@ def test_net_results_history_copy_and_export():
     assert "win.results = rows.concat(win.results).slice(0, 200);" in NET
     assert "Quickshell.clipboardText = win.results.map" in NET
     assert "function copyOne(r)" in NET
-    assert 'mode: "save", title: "Export network results"' in NET
+    assert 'mode: "save", title: Tr.t("Export network results")' in NET
     assert "FileView {" in NET
     assert "exportView.setText(win.exportText())" in NET
     assert "function exportText()" in NET
@@ -206,13 +206,13 @@ def test_net_results_history_copy_and_export():
 
 def test_net_states_names_and_keyboard():
     assert "EmptyState {" in NET
-    assert 'title: "No results yet"' in NET
+    assert 'title: Tr.t("No results yet")' in NET
     assert "BusyNote {" in NET
     assert "visible: win.loading" in NET
     assert 'visible: win.error !== ""' in NET
     assert 'accessibleName: "Copy all results"' in NET
     assert 'accessibleName: "Export results"' in NET
-    assert 'label: "Host name or IPv4 address"' in NET
+    assert 'label: Tr.t("Host name or IPv4 address")' in NET
     assert "AppWindow {" in NET
     assert "e.key === Qt.Key_L" in NET
     assert "onAccepted: win.run(win.tool)" in NET

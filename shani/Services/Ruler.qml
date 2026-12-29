@@ -136,7 +136,7 @@ Singleton {
         onExited: function(code) {
             if (code !== 0) {
                 root.phase = "failed";
-                root.error = "Could not capture the screen";
+                root.error = Tr.t("Could not capture the screen");
                 return;
             }
             root.phase = "ready";

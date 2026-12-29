@@ -806,15 +806,15 @@ PanelWindow {
                                 ...(cell.modelData.entry ? Array.from(cell.modelData.entry.actions).slice(0, 6).map((act, i) => ({ label: act.name, show: true, sep: i === 0 && cell.modelData.windows.length > 0,
                                     run: () => { Launch.app(cell.modelData.entry.id, { action: act.id }); bounce.restart(); } })) : []),
                                 { label: Tr.t("New window"), sep: true, show: !!cell.modelData.entry, run: () => { Launch.app(cell.modelData.entry.id); bounce.restart(); } },
-                                { label: "Open on " + (Gpu.other ? Gpu.other.name.split(" ").slice(0, 3).join(" ") : "the other GPU"), show: !!cell.modelData.entry && Gpu.hasChoice,
+                                { label: Tr.t("Open on %1", (Gpu.other ? Gpu.other.name.split(" ").slice(0, 3).join(" ") : Tr.t("the other GPU"))), show: !!cell.modelData.entry && Gpu.hasChoice,
                                   run: () => { Gpu.launchOnOther(cell.modelData.entry.id); bounce.restart(); } },
-                                { label: cell.modelData.pinned ? "Unpin from dock" : "Pin to dock", show: !!cell.modelData.entry, run: () => win.togglePin(cell.modelData) },
+                                { label: cell.modelData.pinned ? Tr.t("Unpin from dock") : Tr.t("Pin to dock"), show: !!cell.modelData.entry, run: () => win.togglePin(cell.modelData) },
                                 { label: Tr.t("Move left"), show: cell.modelData.pinned && cell.pinIndex > 0, run: () => win.movePin(cell.modelData, -1) },
                                 { label: Tr.t("Move right"), show: cell.modelData.pinned && cell.pinIndex < Settings.data.dockPinned.length - 1, run: () => win.movePin(cell.modelData, 1) },
                                 // Android's lock: "Close all" (the overview's) leaves a kept app open
                                 { label: cell.locked ? Tr.t("Let Close all close it") : Tr.t("Keep open when closing all"), show: cell.modelData.windows.length > 0,
                                   run: () => AppLocks.toggle(cell.modelData.windows[0].app_id) },
-                                { label: cell.modelData.windows.length > 1 ? "Close " + cell.modelData.windows.length + " windows" : "Close window", sep: true, danger: true, show: cell.modelData.windows.length > 0, run: () => win.closeAll(cell.modelData) }
+                                { label: cell.modelData.windows.length > 1 ? Tr.t("Close %1 windows", cell.modelData.windows.length) : Tr.t("Close window"), sep: true, danger: true, show: cell.modelData.windows.length > 0, run: () => win.closeAll(cell.modelData) }
                             ].filter(x => x.show)
                             Rectangle {
                                 required property var modelData

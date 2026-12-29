@@ -71,7 +71,7 @@ PanelWindow {
                 { label: Tr.t("Play / Pause"), icon: "media-playback-start", act: () => win.player && win.player.togglePlaying() },
                 { label: Tr.t("Next"), icon: "media-skip-forward", act: () => win.player && win.player.next() },
                 { label: Tr.t("Previous"), icon: "media-skip-backward", act: () => win.player && win.player.previous() },
-                { label: Audio.muted ? "Unmute" : "Mute", icon: Audio.muted ? "audio-volume-high" : "audio-volume-muted", act: () => Audio.toggleMute() }
+                { label: Audio.muted ? Tr.t("Unmute") : Tr.t("Mute"), icon: Audio.muted ? "audio-volume-high" : "audio-volume-muted", act: () => Audio.toggleMute() }
             ] },
             { label: Tr.t("Window"), icon: "focus-windows", children: [
                 { label: Tr.t("Close"), icon: "window-close", act: () => Niri.action("close-window") },
@@ -81,7 +81,7 @@ PanelWindow {
                 { label: Tr.t("Center"), icon: "zoom-fit-best", act: () => Niri.action("center-column") }
             ] },
             { label: Tr.t("Workspaces"), icon: "view-grid", children: ws.map(w => (
-                { label: w.name || ("Workspace " + w.idx), icon: w.is_active ? "object-select" : "view-grid", act: () => Niri.focusWorkspace(w) })) },
+                { label: w.name || (Tr.t("Workspace %1", w.idx)), icon: w.is_active ? "object-select" : "view-grid", act: () => Niri.focusWorkspace(w) })) },
             { label: Tr.t("Apps"), icon: "view-app-grid", children: [
                 { label: Tr.t("Tools"), icon: "tools", children: [
                     { label: Tr.t("Dictionary"), icon: "accessories-dictionary", act: () => { Ui.closeAll(); Ui.dictionary = true; } },

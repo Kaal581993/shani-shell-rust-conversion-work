@@ -49,31 +49,31 @@ PanelWindow {
     readonly property var activity: !Settings.data.islandActivities ? null : liveActivity
     readonly property var liveActivity: {
         if (Camera.phase === "counting")
-            return { icon: "camera-photo", text: "Photo in " + Camera.countdown + "…", color: Theme.accent, run: () => { Ui.closeAll(); Ui.photos = true; } };
+            return { icon: "camera-photo", text: Tr.t("Photo in %1…", Camera.countdown), color: Theme.accent, run: () => { Ui.closeAll(); Ui.photos = true; } };
         if (Camera.phase === "recording")
-            return { icon: "camera-video", text: "Recording video · " + Camera.elapsed, color: Theme.red, run: () => Camera.video() };
+            return { icon: "camera-video", text: Tr.t("Recording video · %1", Camera.elapsed), color: Theme.red, run: () => Camera.video() };
         if (Modem.call && Modem.call.state !== "ringing-in")
-            return { icon: "call-start", text: (Modem.call.state === "active" ? "On a call · " + Modem.callTime : "Calling " + Modem.call.number + "…") + " — tap for the call",
+            return { icon: "call-start", text: Modem.call.state === "active" ? Tr.t("On a call · %1 — tap for the call", Modem.callTime) : Tr.t("Calling %1… — tap for the call", Modem.call.number),
                      color: Theme.red, run: () => Ui.openCalls() };
         // a ringing line opens the shell's own call card; no notification path
         if (Link.incoming && Link.incoming.id)
             return { icon: "call-start", text: Tr.t("%1 — tap to answer", Link.incoming.name || Link.incoming.number || Tr.t("A call")), color: Theme.accent, run: () => Ui.openCalls() };
         if (Printing.jobs > 0)
-            return { icon: "printer", text: "Printing " + Printing.jobs + (Printing.jobs === 1 ? " document" : " documents"), color: Theme.accent, run: () => Printing.openQueue() };
+            return { icon: "printer", text: (Printing.jobs === 1 ? Tr.t("Printing 1 document") : Tr.t("Printing %1 documents", Printing.jobs)), color: Theme.accent, run: () => Printing.openQueue() };
         if (CallRecorder.recording)
-            return { icon: "call-start", text: "Recording call · " + CallRecorder.elapsed, color: Theme.red, run: () => CallRecorder.stop() };
+            return { icon: "call-start", text: Tr.t("Recording call · %1", CallRecorder.elapsed), color: Theme.red, run: () => CallRecorder.stop() };
         if (Smart.suggestion)
             return { icon: Smart.suggestion.icon, text: Smart.suggestion.text, color: Smart.suggestion.color || Theme.accent, run: () => { const s = Smart.suggestion; Smart.suggestion = null; s.run(); } };
         if (Recorder.recording && Recorder.selecting)
             return { icon: "media-record", text: Tr.t("Choose an area to record — Esc cancels"), color: Theme.accent, run: () => Recorder.stop() };
         if (Recorder.recording)
-            return { icon: "media-record", text: "Recording · " + Recorder.elapsed, color: Theme.red, run: () => Recorder.stop() };
+            return { icon: "media-record", text: Tr.t("Recording · %1", Recorder.elapsed), color: Theme.red, run: () => Recorder.stop() };
         if (Dictation.phase === "recording")
             return { icon: "audio-input-microphone", text: Tr.t("Listening — tap to stop"), color: Theme.red, run: () => Dictation.toggle() };
         if (Dictation.phase === "transcribing")
             return { icon: "audio-input-microphone", text: Tr.t("Writing it down…"), color: Theme.accent, run: () => Ui.openNotes() };
         if (FocusTimer.running)
-            return { icon: "alarm", text: "Focus · " + FocusTimer.label, color: Theme.accent, run: () => Ui.openClocks("timer") };
+            return { icon: "alarm", text: Tr.t("Focus · %1", FocusTimer.label), color: Theme.accent, run: () => Ui.openClocks("timer") };
         if (Audio.screenShared)
             return { icon: "screen-shared", text: Tr.t("Sharing your screen — tap to stop"), color: Theme.red, run: () => Niri.stopCasts() };
         if (Backup.running)

@@ -35,7 +35,7 @@ Singleton {
             onStreamFinished: {
                 root.running = false;
                 let r = {};
-                try { r = JSON.parse(text); } catch (e) { r = { error: text.trim() || "bad output" }; }
+                try { r = JSON.parse(text); } catch (e) { r = { error: text.trim() || Tr.t("bad output") }; }
                 if (r.error) {
                     root.error = r.error;
                     return;
@@ -53,7 +53,7 @@ Singleton {
         onExited: code => {
             if (code !== 0 && root.running) {
                 root.running = false;
-                root.error = "helper exited " + code;
+                root.error = Tr.t("helper exited %1", code);
             }
         }
     }

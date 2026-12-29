@@ -5,6 +5,9 @@
                           (text, title, label, hint, placeholder, subtitle, tip,
                           Accessible.name) through Tr.t(); idempotent
   tools/i18n.py extract   every Tr.t("...") string -> shani/i18n/template.json
+  tools/i18n.py literals  shown prose that never reaches Tr.t: a choice
+                          (c ? "A" : "B"), a join ("Calling " + n), a state
+                          (message = "…"), a key built by joining; exit 1
   tools/i18n.py check     per catalog: how many are translated, missing, stale
                           (exit 1 if a catalog has a key no QML uses any more)
 
@@ -20,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "shani"
 I18N = ROOT / "i18n"
-PROPS = r"(?:text|title|label|hint|placeholder|subtitle|tip|Accessible\.name)"
+PROPS = r"(?:text|title|label|hint|placeholder|placeholderText|subtitle|tip|Accessible\.name|Accessible\.description|ToolTip\.text)"
 LITERAL = re.compile(r"(\b" + PROPS + r'\s*:\s*)"((?:[^"\\]|\\.){2,}?)"(?=\s*[,;}\n])')
 # Tr.t("…") translates; Tr.n("…") only marks text kept as a value and translated
 # where it is shown (a status line: Tr.t(root.info))
@@ -35,16 +38,158 @@ def qml_files():
     return sorted(own)
 
 
+# names: the same in every language (and a machine translation mangles them)
+NAMES = {"Chronoa", "Opus", "Satty", "Swappy", "Shani", "Shani OS", "Deutsch",
+         "Français", "Español", "Dvorak", "Flatpak", "Snap", "Niri", "Steam"}
+
+
+def is_prose(text: str) -> bool:
+    """Words for a person, not a value: a sentence, or one capitalised word.
+    Not `sin`/`log` (calculator keys), `NOPASSWD`, `Asia/Kolkata`,
+    `action:dark`, `*.pdf`, `PNG` - a translation of those breaks something,
+    or there is nothing to translate."""
+    if text in NAMES or text.startswith(("file:", "/", "http")) or re.search(r"[/=_*|\\]|:(?=\S)|\.\w", text):
+        return False
+    words = re.findall(r"[A-Za-z]+", text)
+    if not words:
+        return False
+    if " " in text.strip():
+        return any(len(w) > 1 and not w.isupper() for w in words)
+    w = text.strip()
+    return bool(re.fullmatch(r"[A-Z][a-z]{2,}[a-z…]*[.!?…]?", w))
+
+
+def compared_literals() -> set:
+    """A literal also compared somewhere (`x === "Ping"`) is a value: wrapped,
+    the comparison would see the translation."""
+    out = set()
+    for p in qml_files():
+        for m in re.finditer(r'(?:[!=]==?)\s*"((?:[^"\\]|\\.)*)"|"((?:[^"\\]|\\.)*)"\s*(?:[!=]==?)|case\s+"((?:[^"\\]|\\.)*)"', p.read_text()):
+            out.add(next(g for g in m.groups() if g is not None))
+    return out
+
+
+SHOWN = r"(?:text|title|label|hint|placeholder|placeholderText|subtitle|tip|summary|status|error|note|message|detail|Accessible\.name|Accessible\.description|ToolTip\.text)"
+STR = r'"((?:[^"\\]|\\.)*)"'
+
+
+def _strings(expr):
+    """(start, end, text) of each double-quoted literal outside Tr.t()/Tr.n()."""
+    out, i = [], 0
+    while i < len(expr):
+        c = expr[i]
+        if c in "'`":
+            j = expr.find(c, i + 1)
+            i = len(expr) if j < 0 else j + 1
+            continue
+        if expr.startswith("//", i):
+            break
+        if c == '"':
+            m = re.match(STR, expr[i:])
+            if not m:
+                break
+            before = expr[:i].rstrip()
+            if not re.search(r"Tr\.[tn]\($|\.arg\($|qsTr\($", before):
+                out.append((i, i + m.end(), m.group(1)))
+            i += m.end()
+            continue
+        i += 1
+    return out
+
+
+def _own_value(expr):
+    """The property's own expression: up to the next `, name:` / `; name:` /
+    `}` at its own depth (object literals keep several on one line)."""
+    depth, i, q = 0, 0, ""
+    while i < len(expr):
+        c = expr[i]
+        if q:
+            if c == "\\":
+                i += 2
+                continue
+            if c == q:
+                q = ""
+        elif c in "\"'`":
+            q = c
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                return expr[:i]
+            depth -= 1
+        elif c in ",;" and depth == 0:
+            return expr[:i]
+        i += 1
+    return expr
+
+
+def shown_literals():
+    """Prose in a shown value that never reaches Tr.t: as a choice
+    (`c ? "A" : "B"`), a join (`"Calling " + n`) or an assignment
+    (`message = "..."`). Yields (path, line_no, kind, text, line)."""
+    compared = compared_literals()
+    prop = re.compile(r"(?:^\s*|[{;,]\s*|property\s+\w+\s+)(" + SHOWN + r")\s*:\s*(.*)")
+    assign = re.compile(r"\b(?:root\.|\w+\.)?(" + SHOWN + r")\s*=(?!=)\s*(.*)")
+    # a value a person reads on an item; one in a service's state property
+    # (status, error...) may be compared later, so a compared string stays
+    looks = {"text", "title", "label", "hint", "placeholder", "placeholderText",
+             "subtitle", "tip", "Accessible.name", "Accessible.description", "ToolTip.text"}
+    for p in qml_files():
+        for n, line in enumerate(p.read_text().split("\n"), 1):
+            st = line.strip()
+            if st.startswith("//") or "console." in st or "i18n: as is" in line:
+                continue
+            for rx, kind in ((prop, "prop"), (assign, "assign")):
+                for m in rx.finditer(line):
+                    head = line[:m.start()]
+                    if head.count("'") % 2 or head.count('"') % 2:
+                        continue        # inside a string (code kept in QML)
+                    name, expr = m.group(1), _own_value(m.group(2))
+                    for a, b, text in _strings(expr):
+                        if not is_prose(text) or (text in compared and (kind == "assign" or name not in looks)):
+                            continue
+                        pre = expr[:a].rstrip()
+                        post = expr[b:].lstrip()
+                        if pre.endswith("+") or post.startswith("+"):
+                            k = "join"
+                        elif kind == "assign" and not pre:
+                            k = "assign"
+                        elif pre.endswith(("?", ":", "(", "||", "&&")) or not pre:
+                            k = "choice" if pre else "plain"
+                        else:
+                            continue
+                        yield p, n, k, text, line
+
+
+def dynamic_keys():
+    """Tr.t("Active: " + x): the key is built from a value, so it is never in a
+    catalog (and each value goes to the machine translator). Tr.t("…%1", x)."""
+    rx = re.compile(r'Tr\.t\(\s*"(?:[^"\\]|\\.)*"\s*\+')
+    for p in qml_files():
+        for n, line in enumerate(p.read_text().split("\n"), 1):
+            if rx.search(line):
+                yield p, n, "dynamic key", line.strip()[:80], line
+
+
+def literals() -> int:
+    """tools/i18n.py literals: shown prose that never reaches Tr.t, and keys
+    built by joining (a line meant to stay English says `// i18n: as is`)."""
+    rows = list(shown_literals()) + list(dynamic_keys())
+    for p, n, k, text, _ in rows:
+        print(f"{p.relative_to(ROOT.parent)}:{n}: {k}: {text}")
+    print(f"{len(rows)} shown strings never reach Tr.t", file=sys.stderr)
+    return 1 if rows else 0
+
+
 def wrap() -> int:
+    compared = compared_literals()
     changed = 0
     for p in qml_files():
         s = p.read_text()
 
         def sub(m):
             text = m.group(2)
-            if not re.search(r"[A-Za-z]{2}", text) or text.startswith(
-                ("file:", "/", "http")
-            ):
+            if not is_prose(text) or text in compared:
                 return m.group(0)
             return f'{m.group(1)}Tr.t("{text}")'
 
@@ -120,7 +265,7 @@ def check() -> int:
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     sys.exit(
-        {"wrap": wrap, "extract": extract, "check": check}.get(
+        {"wrap": wrap, "extract": extract, "check": check, "literals": literals}.get(
             cmd, lambda: print(__doc__) or 2
         )()
     )

@@ -241,8 +241,8 @@ Singleton {
     readonly property string updatedText: lastUpdated !== "" ? Tr.t("Updated %1", lastUpdated) : ""
     // WMO weather codes, as Open-Meteo reports them
     function describe(c) {
-        return c === 0 ? "Clear" : c <= 2 ? "Partly cloudy" : c === 3 ? "Overcast" : c <= 48 ? "Fog"
-             : c <= 57 ? "Drizzle" : c <= 67 ? "Rain" : c <= 77 ? "Snow" : c <= 82 ? "Showers" : c <= 86 ? "Snow showers" : "Thunderstorm";
+        return c === 0 ? Tr.t("Clear") : c <= 2 ? Tr.t("Partly cloudy") : c === 3 ? Tr.t("Overcast") : c <= 48 ? Tr.t("Fog")
+             : c <= 57 ? Tr.t("Drizzle") : c <= 67 ? Tr.t("Rain") : c <= 77 ? Tr.t("Snow") : c <= 82 ? Tr.t("Showers") : c <= 86 ? Tr.t("Snow showers") : Tr.t("Thunderstorm");
     }
     function uvLevel(v) {
         return v < 3 ? Tr.t("Low") : v < 6 ? Tr.t("Moderate") : v < 8 ? Tr.t("High") : v < 11 ? Tr.t("Very high") : Tr.t("Extreme");

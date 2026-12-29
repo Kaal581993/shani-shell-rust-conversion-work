@@ -1716,7 +1716,7 @@ AppWindow {
                         id: bannerText
                         anchors { fill: parent; margins: Theme.px(5) }
                         wrapMode: Text.Wrap
-                        text: "This calendar is read-only — this event cannot be changed here."
+                        text: Tr.t("This calendar is read-only — this event cannot be changed here.")
                         color: Theme.danger
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
@@ -1740,7 +1740,7 @@ AppWindow {
                     id: fDescription
                     Layout.fillWidth: true
                     placeholder: "Description / notes"
-                    label: "Description"
+                    label: Tr.t("Description")
                     Accessible.name: Tr.t("Event description")
                 }
                 TextField {
@@ -1825,8 +1825,8 @@ AppWindow {
                     spacing: Theme.px(6)
                     TextField {
                         Layout.preferredWidth: Theme.px(150)
-                        placeholder: "End repeat yyyy-MM-dd"
-                        label: "End repeat"
+                        placeholder: Tr.t("End repeat yyyy-MM-dd")
+                        label: Tr.t("End repeat")
                         text: win.fRepeatUntil
                         enabled: win.fRepeat !== "NONE"
                         onTextChanged: { win.fRepeatUntil = text; win.repeatTouched = true; }
@@ -1834,7 +1834,7 @@ AppWindow {
                     TextField {
                         Layout.preferredWidth: Theme.px(90)
                         placeholder: "minutes"
-                        label: "Reminder (minutes before)"
+                        label: Tr.t("Reminder (minutes before)")
                         text: String(win.fAlarm)
                         input.validator: IntValidator { bottom: 0; top: 1440 }
                         onTextChanged: { const n = parseInt(text, 10); win.fAlarm = isNaN(n) ? 0 : n; }
@@ -2018,7 +2018,7 @@ AppWindow {
                             id: roText
                             anchors { fill: parent; margins: Theme.px(4) }
                             wrapMode: Text.Wrap
-                            text: "This calendar is read-only."
+                            text: Tr.t("This calendar is read-only.")
                             color: Theme.danger
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")

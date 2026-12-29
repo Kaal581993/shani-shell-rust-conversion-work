@@ -212,7 +212,7 @@ ColumnLayout {
                 spacing: Theme.px(8)
                 Text {
                     Layout.fillWidth: true
-                    text: (modelData.name || "Untitled theme") + (modelData.image ? "  ·  " + modelData.image : "")
+                    text: (modelData.name || Tr.t("Untitled theme")) + (modelData.image ? "  ·  " + modelData.image : "")
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")

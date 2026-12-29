@@ -60,7 +60,7 @@ def test_search_uses_settings_sections_and_setting_row():
     assert "page.d.launcherIgnoreMouse = on" in s
     assert "page.d.launcherHideNavLabels = on" in s
     assert 'Tr.t("Add a folder to search")' in s
-    assert 'Accessible.name: "Stop searching " + folderRow.modelData' in s
+    assert 'Accessible.name: Tr.t("Stop searching %1", folderRow.modelData)' in s
     assert "Ui.webSearches" in s
 
 

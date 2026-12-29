@@ -102,7 +102,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: "avatar-default"
                     title: (urow.modelData.fullname || urow.modelData.name) + (urow.modelData.name === page.me ? "  (you)" : "")
-                    subtitle: urow.modelData.name + " · " + (urow.modelData.admin ? "Administrator" : "Standard")
+                    subtitle: urow.modelData.name + " · " + (urow.modelData.admin ? Tr.t("Administrator") : Tr.t("Standard"))
                         + (page.autologin === urow.modelData.name ? " · signs in automatically" : "")
                     trailing: page.iAmAdmin ? "›" : ""
                     onClicked: if (page.iAmAdmin) page.open = page.open === urow.modelData.name ? "" : urow.modelData.name
@@ -135,7 +135,7 @@ ColumnLayout {
                         TextField {
                             id: pw1
                             Layout.fillWidth: true
-                            placeholder: "New password for " + urow.modelData.name
+                            placeholder: Tr.t("New password for %1", urow.modelData.name)
                             secret: true
                             onAccepted: pwSet.clicked()
                         }

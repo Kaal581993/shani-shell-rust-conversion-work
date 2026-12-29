@@ -49,7 +49,7 @@ AppWindow {
     function setSpeed(delta) { win.speed = Math.max(10, Math.min(400, win.speed + delta)); }
     function setFontSize(delta) { win.fontSize = Math.max(10, Math.min(72, win.fontSize + delta)); }
     function togglePlay() {
-        if (win.text.trim() === "") { win.error = "Paste a script first"; return; }
+        if (win.text.trim() === "") { win.error = Tr.t("Paste a script first"); return; }
         win.error = "";
         win.playing = !win.playing;
     }
@@ -66,8 +66,8 @@ AppWindow {
     }
     function paste() {
         const s = String(Quickshell.clipboardText || "");
-        if (s.trim() === "") { win.error = "The clipboard is empty"; return; }
-        if (s.length > win.maxChars) { win.error = "That is too much text (500,000 characters max)"; return; }
+        if (s.trim() === "") { win.error = Tr.t("The clipboard is empty"); return; }
+        if (s.length > win.maxChars) { win.error = Tr.t("That is too much text (500,000 characters max)"); return; }
         win.error = "";
         win.playing = false;
         win.text = s;
@@ -101,25 +101,25 @@ AppWindow {
     tools: [
         IconButton {
             icon: win.playing ? "media-playback-pause" : "media-playback-start"
-            tip: (win.playing ? "Pause" : "Play") + " (Space)"
+            tip: (win.playing ? Tr.t("Pause") : Tr.t("Play")) + " (Space)"
             accessibleName: win.playing ? "Pause scrolling" : "Play scrolling"
             size: Theme.px(30)
             on: win.playing
             onClicked: win.togglePlay()
         },
-        IconButton { icon: "go-first"; tip: "Jump to start (Home)"; accessibleName: "Jump to start"; size: Theme.px(30); onClicked: win.jumpStart() },
-        IconButton { icon: "go-last"; tip: "Jump to end (End)"; accessibleName: "Jump to end"; size: Theme.px(30); onClicked: win.jumpEnd() },
+        IconButton { icon: "go-first"; tip: Tr.t("Jump to start (Home)"); accessibleName: "Jump to start"; size: Theme.px(30); onClicked: win.jumpStart() },
+        IconButton { icon: "go-last"; tip: Tr.t("Jump to end (End)"); accessibleName: "Jump to end"; size: Theme.px(30); onClicked: win.jumpEnd() },
         Button { text: Tr.t("Reverse"); flat: true; checked: win.reverse; onClicked: win.reverse = !win.reverse },
         Button { text: Tr.t("Paste"); flat: true; onClicked: win.paste() },
         Button {
             text: Tr.t("Copy first line for translation")
-            Accessible.description: "Copies the first line to the clipboard for translation"
+            Accessible.description: Tr.t("Copies the first line to the clipboard for translation")
             flat: true
             enabled: win.text.trim() !== ""
             onClicked: win.copyFirstLineForTranslation()
         },
-        IconButton { icon: "zoom-out"; tip: "Smaller text"; accessibleName: "Smaller text"; size: Theme.px(30); onClicked: win.setFontSize(-2) },
-        IconButton { icon: "zoom-in"; tip: "Larger text"; accessibleName: "Larger text"; size: Theme.px(30); onClicked: win.setFontSize(2) }
+        IconButton { icon: "zoom-out"; tip: Tr.t("Smaller text"); accessibleName: "Smaller text"; size: Theme.px(30); onClicked: win.setFontSize(-2) },
+        IconButton { icon: "zoom-in"; tip: Tr.t("Larger text"); accessibleName: "Larger text"; size: Theme.px(30); onClicked: win.setFontSize(2) }
     ]
 
     Timer {
@@ -156,8 +156,8 @@ AppWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 icon: "edit-paste"
-                title: "No script yet"
-                subtitle: "Paste text from the clipboard, or type it below, then press Play"
+                title: Tr.t("No script yet")
+                subtitle: Tr.t("Paste text from the clipboard, or type it below, then press Play")
                 actionText: "Paste from clipboard"
                 onAction: win.paste()
             }
@@ -191,7 +191,7 @@ AppWindow {
                         selectionColor: Theme.accent
                         font.family: Theme.font
                         font.pixelSize: Theme.px(win.fontSize) * Theme.fontScale
-                        Accessible.name: "Teleprompter script"
+                        Accessible.name: Tr.t("Teleprompter script")
                         Accessible.role: Accessible.EditableText
                         onTextChanged: { if (win.text !== text) win.text = text; }
                         textFormat: TextEdit.PlainText
@@ -203,7 +203,7 @@ AppWindow {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 Text {
-                    text: win.wordCount + " words · " + win.charCount + " characters"
+                    text: Tr.t("%1 words · %2 characters", win.wordCount, win.charCount)
                           + (win.reverse ? " · scrolling up" : " · scrolling down")
                     color: Theme.dim
                     font.family: Theme.font
@@ -211,7 +211,7 @@ AppWindow {
                     textFormat: Text.PlainText
                 }
                 IconButton {
-                    icon: "zoom-out"; tip: "Slower (-)"; accessibleName: "Slower"
+                    icon: "zoom-out"; tip: Tr.t("Slower (-)"); accessibleName: "Slower"
                     size: Theme.px(26); onClicked: win.setSpeed(-10)
                 }
                 Text {
@@ -222,7 +222,7 @@ AppWindow {
                     textFormat: Text.PlainText
                 }
                 IconButton {
-                    icon: "zoom-in"; tip: "Faster (+)"; accessibleName: "Faster"
+                    icon: "zoom-in"; tip: Tr.t("Faster (+)"); accessibleName: "Faster"
                     size: Theme.px(26); onClicked: win.setSpeed(10)
                 }
                 Text {

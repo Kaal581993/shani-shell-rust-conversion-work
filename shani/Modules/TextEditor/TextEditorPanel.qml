@@ -35,21 +35,21 @@ AppWindow {
         IconButton { size: Theme.px(30); icon: "edit-undo"; tip: Tr.t("Undo") + " (Ctrl+Z)"; enabled: TextDocs.canUndo; onClicked: win.undo() },
         IconButton { size: Theme.px(30); icon: "edit-redo"; tip: Tr.t("Redo") + " (Ctrl+Shift+Z)"; enabled: TextDocs.canRedo; onClicked: win.redo() },
         IconButton { size: Theme.px(30); icon: "document-open"; tip: Tr.t("Open") + " (Ctrl+O)"; onClicked: win.pick() },
-        IconButton { size: Theme.px(30); icon: "document-open-recent"; tip: "Open recent (Ctrl+Shift+R)"; onClicked: recentDialog.open() },
-        IconButton { size: Theme.px(30); icon: "folder-open"; tip: "Project folder (Ctrl+K, O)"; on: filesPane.open; onClicked: { if (TextDocs.folder === "") win.pickFolder(); else filesPane.open = !filesPane.open; } },
-        IconButton { size: Theme.px(30); icon: "edit-find-in"; tip: "Find in files (Ctrl+Shift+F)"; on: win.findFilesOpen; onClicked: win.openFindFiles() },
-        IconButton { size: Theme.px(30); icon: "view-split-left-right"; tip: "Split view (Ctrl+K, D)"; on: win.splitView; visible: !win.compact; onClicked: win.splitView = !win.splitView },
-        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: "Syntax language"; onClicked: syntaxDialog.open() },
+        IconButton { size: Theme.px(30); icon: "document-open-recent"; tip: Tr.t("Open recent (Ctrl+Shift+R)"); onClicked: recentDialog.open() },
+        IconButton { size: Theme.px(30); icon: "folder-open"; tip: Tr.t("Project folder (Ctrl+K, O)"); on: filesPane.open; onClicked: { if (TextDocs.folder === "") win.pickFolder(); else filesPane.open = !filesPane.open; } },
+        IconButton { size: Theme.px(30); icon: "edit-find-in"; tip: Tr.t("Find in files (Ctrl+Shift+F)"); on: win.findFilesOpen; onClicked: win.openFindFiles() },
+        IconButton { size: Theme.px(30); icon: "view-split-left-right"; tip: Tr.t("Split view (Ctrl+K, D)"); on: win.splitView; visible: !win.compact; onClicked: win.splitView = !win.splitView },
+        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("Syntax language"); onClicked: syntaxDialog.open() },
         Button { text: Tr.t("Save"); kind: TextDocs.current && TextDocs.current.modified ? "primary" : "plain"; enabled: TextDocs.current !== null && !TextDocs.saving; onClicked: win.save() },
         Button { text: Tr.t("Save as…"); flat: true; onClicked: win.saveAs() },
-        IconButton { size: Theme.px(30); icon: "view-fullscreen"; tip: "Present (Ctrl+Shift+P)"; onClicked: win.present() },
+        IconButton { size: Theme.px(30); icon: "view-fullscreen"; tip: Tr.t("Present (Ctrl+Shift+P)"); onClicked: win.present() },
         IconButton { size: Theme.px(30); icon: "edit-find"; tip: Tr.t("Find") + " (Ctrl+F)"; on: win.finding; onClicked: { win.finding = !win.finding; if (win.finding) findField.input.forceActiveFocus(); } },
         IconButton { size: Theme.px(30); icon: "accessories-dictionary"; tip: Tr.t("Look up word"); enabled: win.canDefine; onClicked: win.lookUpWord() },
-        IconButton { size: Theme.px(30); icon: "bookmark-new"; tip: "Toggle bookmark (Ctrl+B)"; onClicked: win.toggleBookmark() },
-        IconButton { size: Theme.px(30); icon: "go-jump"; tip: "Go to line (Ctrl+G)"; onClicked: win.openGoto() },
+        IconButton { size: Theme.px(30); icon: "bookmark-new"; tip: Tr.t("Toggle bookmark (Ctrl+B)"); onClicked: win.toggleBookmark() },
+        IconButton { size: Theme.px(30); icon: "go-jump"; tip: Tr.t("Go to line (Ctrl+G)"); onClicked: win.openGoto() },
         IconButton { size: Theme.px(30); icon: "entry-calendar"; tip: Tr.t("Insert date and time"); onClicked: win.insertDateTime() },
-        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: "TextMate theme"; onClicked: themeDialog.open() },
-        IconButton { size: Theme.px(30); icon: "preferences-desktop-theme"; tip: "TextMate colours"; on: TextMate.enabled; onClicked: { TextMate.enabled = !TextMate.enabled; Settings.data.textmateEnabled = TextMate.enabled; Settings.save(); win.recolour(); } },
+        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("TextMate theme"); onClicked: themeDialog.open() },
+        IconButton { size: Theme.px(30); icon: "preferences-desktop-theme"; tip: Tr.t("TextMate colours"); on: TextMate.enabled; onClicked: { TextMate.enabled = !TextMate.enabled; Settings.data.textmateEnabled = TextMate.enabled; Settings.save(); win.recolour(); } },
         IconButton { size: Theme.px(30); icon: "format-justify-left"; tip: Tr.t("Wrap long lines"); on: win.wordWrap; onClicked: win.wordWrap = !win.wordWrap },
         IconButton { size: Theme.px(30); icon: "view-list"; tip: Tr.t("Line numbers"); on: win.lineNumbers; onClicked: win.lineNumbers = !win.lineNumbers },
         IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("Syntax colours"); on: win.colours; onClicked: { win.colours = !win.colours; Settings.data.textEditorColours = win.colours; } },
@@ -710,7 +710,7 @@ AppWindow {
     FileDirectory { id: dirModel; path: TextDocs.folder }
 
     function pickFolder() {
-        FilePicker.open({ mode: "folder", title: "Open a project folder",
+        FilePicker.open({ mode: "folder", title: Tr.t("Open a project folder"),
                           startPath: TextDocs.folder || "",
                           onPicked: paths => { if (paths.length) win.openFolder(paths[0]); } });
     }
@@ -905,7 +905,7 @@ AppWindow {
                     model: TextDocs.groups()
                     Choice {
                         required property var modelData
-                        text: modelData === "Scratch" ? "Unsaved" : modelData.split("/").pop()
+                        text: modelData === "Scratch" ? Tr.t("Unsaved") : modelData.split("/").pop()
                         selected: win.activeGroup === modelData
                                   || (win.activeGroup === "" && modelData === TextDocs.groupOf(TextDocs.current))
                         onClicked: { win.activeGroup = modelData; TextDocs.showGroup(modelData); }
@@ -964,9 +964,9 @@ AppWindow {
                     Layout.fillWidth: win.compact
                     Layout.preferredWidth: win.compact ? 0 : win.oneLine(findRowTools)
                     spacing: Theme.px(6)
-                    CheckBox { text: "Aa"; checked: win.caseSensitive; onCheckedChanged: win.caseSensitive = checked; ToolTip.text: "Match case"; Accessible.name: "Match case" }
-                    CheckBox { text: "W"; checked: win.wholeWord; onCheckedChanged: win.wholeWord = checked; ToolTip.text: "Whole word"; Accessible.name: "Whole word" }
-                    CheckBox { text: ".*"; checked: win.useRegex; onCheckedChanged: win.useRegex = checked; ToolTip.text: "Regular expression"; Accessible.name: "Regular expression" }
+                    CheckBox { text: "Aa"; checked: win.caseSensitive; onCheckedChanged: win.caseSensitive = checked; ToolTip.text: Tr.t("Match case"); Accessible.name: Tr.t("Match case") }
+                    CheckBox { text: "W"; checked: win.wholeWord; onCheckedChanged: win.wholeWord = checked; ToolTip.text: Tr.t("Whole word"); Accessible.name: Tr.t("Whole word") }
+                    CheckBox { text: ".*"; checked: win.useRegex; onCheckedChanged: win.useRegex = checked; ToolTip.text: Tr.t("Regular expression"); Accessible.name: Tr.t("Regular expression") }
                     Text {
                         width: implicitWidth
                         text: findField.text === "" ? "" : win.matches === 0 ? Tr.t("Not found") : (win.matchIndex >= 0 ? (win.matchIndex + 1) + "/" : "") + win.matches + " " + Tr.t("found")
@@ -1013,7 +1013,7 @@ AppWindow {
                 TextField {
                     id: gotoField
                     Layout.fillWidth: true
-                    placeholder: "Line number"
+                    placeholder: Tr.t("Line number")
                     input.validator: IntValidator { bottom: 1; top: 1000000 }
                     onAccepted: win.submitGoto()
                     input.Keys.onEscapePressed: { win.gotoOpen = false; edit.forceActiveFocus(); }
@@ -1086,14 +1086,14 @@ AppWindow {
                                 font.pixelSize: Theme.type("small")
                                 textFormat: Text.PlainText
                             }
-                            IconButton { size: Theme.px(24); icon: "folder-open"; tip: "Open another folder"; onClicked: win.pickFolder() }
-                            IconButton { size: Theme.px(24); icon: "window-close"; tip: "Hide sidebar"; onClicked: filesPane.open = false }
+                            IconButton { size: Theme.px(24); icon: "folder-open"; tip: Tr.t("Open another folder"); onClicked: win.pickFolder() }
+                            IconButton { size: Theme.px(24); icon: "window-close"; tip: Tr.t("Hide sidebar"); onClicked: filesPane.open = false }
                         }
                         TextField {
                             id: sidebarFilter
                             Layout.fillWidth: true
-                            placeholder: "Filter files"
-                            label: "Filter files"
+                            placeholder: Tr.t("Filter files")
+                            label: Tr.t("Filter files")
                             onTextChanged: dirModel.query = text
                         }
                         Text {
@@ -1117,7 +1117,7 @@ AppWindow {
                                 width: ListView.view.width
                                 height: win.compact ? Math.max(Theme.px(26), Theme.touchTarget) : Theme.px(26)
                                 Accessible.role: Accessible.ListItem
-                                Accessible.name: modelData.name + (modelData.isDir ? ", folder" : ", file")
+                                Accessible.name: modelData.name + (modelData.isDir ? Tr.t(", folder") : Tr.t(", file"))
                                 Accessible.onPressAction: win.openSidebarEntry(modelData)
                                 Rectangle { anchors.fill: parent; color: fileArea.containsMouse ? Theme.hover : "transparent" }
                                 Text {
@@ -1143,8 +1143,8 @@ AppWindow {
                             visible: TextDocs.folder === "" && dirModel.error === ""
                             Layout.fillWidth: true
                             icon: "folder-open"
-                            title: "No folder open"
-                            subtitle: "Open a project folder to browse its files"
+                            title: Tr.t("No folder open")
+                            subtitle: Tr.t("Open a project folder to browse its files")
                             actionText: "Open folder"
                             onAction: win.pickFolder()
                         }
@@ -1355,8 +1355,8 @@ AppWindow {
                                 border.color: Theme.border
                                 clip: true
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "Split view"
-                                Accessible.description: "A mirrored reading pane of this document"
+                                Accessible.name: Tr.t("Split view")
+                                Accessible.description: Tr.t("A mirrored reading pane of this document")
                                 Flickable {
                                     id: mirrorFlick
                                     anchors.fill: parent
@@ -1395,8 +1395,8 @@ AppWindow {
                                 width: visible ? Theme.px(48) : 0
                                 anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
                                 Accessible.role: Accessible.List
-                                Accessible.name: "Line overview"
-                                Accessible.description: "Click a line to jump there"
+                                Accessible.name: Tr.t("Line overview")
+                                Accessible.description: Tr.t("Click a line to jump there")
                                 Rectangle { anchors.fill: parent; color: Theme.surface1; border.width: 1; border.color: Theme.border }
                                 Repeater {
                                     model: Math.min(edit.lineCount, 120)
@@ -1561,7 +1561,7 @@ AppWindow {
         anchors.centerIn: parent
         width: Math.min(win.width - Theme.px(24), Theme.px(460))
         height: Math.min(win.height * 0.7, Theme.px(420))
-        title: "Open recent"
+        title: Tr.t("Open recent")
         modal: false
         standardButtons: Dialog.Close
         ColumnLayout {
@@ -1570,8 +1570,8 @@ AppWindow {
             TextField {
                 id: recentFilter
                 Layout.fillWidth: true
-                placeholder: "Filter recent files"
-                label: "Filter recent files"
+                placeholder: Tr.t("Filter recent files")
+                label: Tr.t("Filter recent files")
             }
             ListView {
                 Layout.fillWidth: true
@@ -1606,8 +1606,8 @@ AppWindow {
                 visible: TextDocs.recentFiles.length === 0
                 Layout.fillWidth: true
                 icon: "document-open-recent"
-                title: "No recent files"
-                subtitle: "Files you open show up here"
+                title: Tr.t("No recent files")
+                subtitle: Tr.t("Files you open show up here")
             }
         }
     }
@@ -1618,7 +1618,7 @@ AppWindow {
         anchors.centerIn: parent
         width: Math.min(win.width - Theme.px(24), Theme.px(560))
         height: Math.min(win.height * 0.75, Theme.px(460))
-        title: "Find in files"
+        title: Tr.t("Find in files")
         modal: false
         standardButtons: Dialog.Close
         onOpened: findFilesField.input.forceActiveFocus()
@@ -1631,8 +1631,8 @@ AppWindow {
                 TextField {
                     id: findFilesField
                     Layout.fillWidth: true
-                    placeholder: "Search the project folder"
-                    label: "Find in files"
+                    placeholder: Tr.t("Search the project folder")
+                    label: Tr.t("Find in files")
                     onAccepted: win.findInFiles(text)
                 }
                 Button { text: Tr.t("Search"); onClicked: win.findInFiles(findFilesField.text) }
@@ -1640,7 +1640,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 visible: TextDocs.folder === ""
-                text: "Open a project folder first (Ctrl+K, O)"
+                text: Tr.t("Open a project folder first (Ctrl+K, O)")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
@@ -1649,7 +1649,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 visible: win.findingFiles
-                text: "Searching…"
+                text: Tr.t("Searching…")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
@@ -1666,7 +1666,7 @@ AppWindow {
                     width: ListView.view.width
                     height: win.compact ? Math.max(Theme.px(40), Theme.touchTarget) : Theme.px(40)
                     Accessible.role: Accessible.ListItem
-                    Accessible.name: modelData.text + ", " + modelData.path + ", line " + modelData.line
+                    Accessible.name: Tr.t("%1, %2, line %3", modelData.text, modelData.path, modelData.line)
                     Accessible.onPressAction: win.openResult(modelData)
                     Column {
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: Theme.px(8) }
@@ -1696,8 +1696,8 @@ AppWindow {
                 visible: TextDocs.folder !== "" && !win.findingFiles && win.findFilesQuery !== "" && win.findFilesResults.length === 0
                 Layout.fillWidth: true
                 icon: "edit-find"
-                title: "Not found"
-                subtitle: "No matches in this folder"
+                title: Tr.t("Not found")
+                subtitle: Tr.t("No matches in this folder")
             }
         }
     }
@@ -1707,7 +1707,7 @@ AppWindow {
         id: syntaxDialog
         anchors.centerIn: parent
         width: Math.min(win.width - Theme.px(24), Theme.px(340))
-        title: "Syntax language"
+        title: Tr.t("Syntax language")
         modal: true
         standardButtons: Dialog.Close
         onOpened: syntaxCombo.currentIndex = Math.max(0, win.syntaxes.indexOf(win.lang))
@@ -1726,11 +1726,11 @@ AppWindow {
                 id: syntaxCombo
                 Layout.fillWidth: true
                 model: win.syntaxes
-                Accessible.name: "Syntax language"
+                Accessible.name: Tr.t("Syntax language")
                 onActivated: i => win.setSyntax(win.syntaxes[i])
             }
             Button {
-                text: "Automatic (from file type)"
+                text: Tr.t("Automatic (from file type)")
                 flat: true
                 onClicked: { win.setSyntax(""); syntaxDialog.close(); }
             }
@@ -1780,14 +1780,14 @@ AppWindow {
         id: themeDialog
         anchors.centerIn: parent
         width: Math.min(win.width - Theme.px(24), Theme.px(420))
-        title: "TextMate theme"
+        title: Tr.t("TextMate theme")
         modal: true
         standardButtons: Dialog.Close
         ColumnLayout {
             anchors.fill: parent
             spacing: Theme.px(6)
             Choice {
-                text: "Built-in highlighter"
+                text: Tr.t("Built-in highlighter")
                 selected: !TextMate.enabled
                 onClicked: { TextMate.enabled = false; Settings.data.textmateEnabled = false; Settings.save(); themeDialog.close(); win.recolour(); }
             }
@@ -1795,7 +1795,7 @@ AppWindow {
                 model: TextMate.themes
                 Choice {
                     required property var modelData
-                    text: modelData.name || "Theme"
+                    text: modelData.name || Tr.t("Theme")
                     selected: TextMate.enabled && TextMate.themePath === modelData.path
                     onClicked: {
                         TextMate.enabled = true;

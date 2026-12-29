@@ -94,8 +94,8 @@ AppWindow {
             let title = raw.trim(), subtitle = kind;
             if (kind === "LAN scan") {
                 const f = raw.split(":");
-                title = f[0] || "(hidden network)";
-                subtitle = "signal " + (f[1] || "?") + " · " + (f[2] || "unknown") + (f[3] ? " · ch " + f[3] : "");
+                title = f[0] || Tr.t("(hidden network)");
+                subtitle = "signal " + (f[1] || "?") + " · " + (f[2] || "unknown") + (f[3] ? Tr.t(" · ch %1", f[3]) : "");
             }
             rows.push({ tool: kind, target: target, title: title, subtitle: subtitle, detail: raw.trim(), when: when });
         }
@@ -109,7 +109,7 @@ AppWindow {
         win.activeTool = kind;
         if (kind === "LAN scan") { win.runScan(); return; }
         const target = String(win.host || "").trim();
-        if (!win.validHost(target)) { win.error = "Enter a hostname or IPv4 address (letters, digits, dots and hyphens only)"; return; }
+        if (!win.validHost(target)) { win.error = Tr.t("Enter a hostname or IPv4 address (letters, digits, dots and hyphens only)"); return; }
         win.addHistory(target);
         win.addToolHistory(kind, target);
         win.loading = true;
@@ -133,7 +133,7 @@ AppWindow {
     function finished(code) {
         win.loading = false;
         if (code !== 0 && win.results.length === 0 && win.note === "")
-            win.error = win.activeTool + " failed (exit " + code + ")";
+            win.error = Tr.t("%1 failed (exit %2)", win.activeTool, code);
     }
     function exportText() {
         const lines = ["Shani Network Tools — " + Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm:ss"), ""];
@@ -156,7 +156,7 @@ AppWindow {
     function copyOne(r) { if (r) Quickshell.clipboardText = r.detail; }
     function exportResults() {
         if (win.results.length === 0) return;
-        FilePicker.open({ mode: "save", title: "Export network results", defaultName: "shani-nettools.txt",
+        FilePicker.open({ mode: "save", title: Tr.t("Export network results"), defaultName: "shani-nettools.txt",
                           onPicked: paths => { if (paths.length) { exportView.path = paths[0]; exportView.setText(win.exportText()); } } });
     }
     function focusHost() { hostField.input.forceActiveFocus(); }
@@ -200,8 +200,8 @@ AppWindow {
     }
 
     tools: [
-        IconButton { size: Theme.px(30); icon: "edit-copy"; tip: "Copy all"; accessibleName: "Copy all results"; enabled: win.results.length > 0 || win.host !== ""; onClicked: win.copyAll() },
-        IconButton { size: Theme.px(30); icon: "document-save"; tip: "Export results"; accessibleName: "Export results"; enabled: win.results.length > 0; onClicked: win.exportResults() }
+        IconButton { size: Theme.px(30); icon: "edit-copy"; tip: Tr.t("Copy all"); accessibleName: "Copy all results"; enabled: win.results.length > 0 || win.host !== ""; onClicked: win.copyAll() },
+        IconButton { size: Theme.px(30); icon: "document-save"; tip: Tr.t("Export results"); accessibleName: "Export results"; enabled: win.results.length > 0; onClicked: win.exportResults() }
     ]
 
     Item {
@@ -258,10 +258,10 @@ AppWindow {
                 TextField {
                     id: hostField
                     Layout.fillWidth: true
-                    placeholder: "hostname or IPv4 address"
-                    label: "Host name or IPv4 address"
+                    placeholder: Tr.t("hostname or IPv4 address")
+                    label: Tr.t("Host name or IPv4 address")
                     text: win.host
-                    error: win.error !== "" && !win.validHost(win.host) ? "Use letters, digits, dots and hyphens" : ""
+                    error: win.error !== "" && !win.validHost(win.host) ? Tr.t("Use letters, digits, dots and hyphens") : ""
                     onTextChanged: win.host = text
                     onAccepted: win.run(win.tool)
                 }
@@ -269,7 +269,7 @@ AppWindow {
                     visible: win.tool === "Ping"
                     Layout.preferredWidth: Theme.px(80)
                     placeholder: "count"
-                    label: "Ping count, 1 to 10"
+                    label: Tr.t("Ping count, 1 to 10")
                     mode: "digits"
                     text: String(win.count)
                     input.validator: IntValidator { bottom: 1; top: 10 }
@@ -277,7 +277,7 @@ AppWindow {
                     onAccepted: win.run("Ping")
                 }
                 Button {
-                    text: "Run " + win.tool
+                    text: Tr.t("Run %1", win.tool)
                     kind: "primary"
                     enabled: !win.loading
                     busy: win.loading
@@ -324,7 +324,7 @@ AppWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 icon: "network-workgroup"
-                title: "No results yet"
+                title: Tr.t("No results yet")
                 subtitle: Tr.t("See the Wi-Fi networks in range, or run a ping, DNS or whois lookup")
                 actionText: "Run " + win.tool
                 onAction: win.run(win.tool)

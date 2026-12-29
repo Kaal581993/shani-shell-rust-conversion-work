@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import QtQuick
+import qs.Common
 
 Singleton {
     id: root
@@ -40,7 +41,7 @@ Singleton {
         stderr: StdioCollector { id: err }
         onExited: code => {
             const name = root.sentFile.split("/").pop();
-            const detail = code === 2 ? "File no longer exists" : err.text.trim().slice(0, 160);
+            const detail = code === 2 ? Tr.t("File no longer exists") : err.text.trim().slice(0, 160);
             Quickshell.execDetached(["notify-send", "-a", "Bluetooth", "-i", "bluetooth-active",
                 code === 0 ? "Sent to " + root.target : "Could not send to " + root.target,
                 name + (code === 0 ? "" : " — " + (detail || "is it paired, on and accepting files?"))]);

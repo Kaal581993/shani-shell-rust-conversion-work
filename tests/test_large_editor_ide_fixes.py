@@ -61,7 +61,7 @@ def test_open_recent_dialog_filters_and_has_an_empty_state():
     recent = block(PANEL, "id: recentDialog")
     assert "TextDocs.recentFiles.filter(p =>" in recent
     assert "win.openRecent(modelData)" in recent
-    assert 'title: "No recent files"' in recent
+    assert 'title: Tr.t("No recent files")' in recent
 
 
 # ---- 2. project / folder sidebar --------------------------------------------
@@ -69,7 +69,7 @@ def test_open_recent_dialog_filters_and_has_an_empty_state():
 
 def test_folder_sidebar_reuses_the_watched_directory_model():
     assert "FileDirectory { id: dirModel; path: TextDocs.folder }" in PANEL
-    assert 'mode: "folder", title: "Open a project folder"' in PANEL
+    assert 'mode: "folder", title: Tr.t("Open a project folder")' in PANEL
     assert "onTextChanged: dirModel.query = text" in PANEL  # filter box
     assert "model: dirModel.entries" in PANEL
     assert "win.openSidebarEntry(modelData)" in PANEL
@@ -81,12 +81,12 @@ def test_folder_sidebar_reuses_the_watched_directory_model():
 
 def test_sidebar_has_accessible_rows_and_empty_error_states():
     assert (
-        'Accessible.name: modelData.name + (modelData.isDir ? ", folder" : ", file")'
+        'Accessible.name: modelData.name + (modelData.isDir ? Tr.t(", folder") : Tr.t(", file"))'
         in PANEL
     )
     assert "Accessible.role: Accessible.ListItem" in PANEL
     assert 'visible: dirModel.error !== ""' in PANEL
-    assert 'title: "No folder open"' in PANEL
+    assert 'title: Tr.t("No folder open")' in PANEL
     assert 'text: Tr.t("No files here")' in PANEL
 
 
@@ -158,7 +158,7 @@ def test_language_can_be_chosen_per_document():
     )
     dlg = block(PANEL, "id: syntaxDialog")
     assert "onActivated: i => win.setSyntax(win.syntaxes[i])" in dlg
-    assert 'text: "Automatic (from file type)"' in dlg
+    assert 'text: Tr.t("Automatic (from file type)")' in dlg
     assert 'win.setSyntax("")' in dlg
 
 
@@ -181,8 +181,8 @@ def test_search_results_open_the_file_at_the_reported_line():
     dlg = block(PANEL, "id: findFilesDialog")
     assert "onAccepted: win.findInFiles(text)" in dlg
     assert "win.openResult(modelData)" in dlg
-    assert 'text: "Searching…"' in dlg
-    assert 'title: "Not found"' in dlg
+    assert 'text: Tr.t("Searching…")' in dlg
+    assert 'title: Tr.t("Not found")' in dlg
     assert "e.key === Qt.Key_F && shift) win.openFindFiles()" in PANEL
 
 
@@ -195,7 +195,7 @@ def test_split_view_mirrors_the_document_and_follows_its_scroll():
     assert "contentY: flick.contentY" in PANEL
     assert "win.goToLine(line);" in PANEL
     assert "win.splitView && TextDocs.docs.length > 0" in PANEL
-    assert 'Accessible.name: "Split view"' in PANEL
+    assert 'Accessible.name: Tr.t("Split view")' in PANEL
 
 
 # ---- 10. keyboard chords -----------------------------------------------------
@@ -220,10 +220,10 @@ def test_ctrl_k_chords_are_armed_and_dispatched():
 
 def test_new_controls_carry_accessible_names():
     names = [
-        'Accessible.name: "Line overview"',
-        'Accessible.name: "Split view"',
-        'Accessible.name: "Syntax language"',
-        'Accessible.name: modelData.text + ", " + modelData.path',
+        'Accessible.name: Tr.t("Line overview")',
+        'Accessible.name: Tr.t("Split view")',
+        'Accessible.name: Tr.t("Syntax language")',
+        'Accessible.name: Tr.t("%1, %2, line %3", modelData.text, modelData.path',
         "Accessible.name: modelData",
     ]
     for needle in names:

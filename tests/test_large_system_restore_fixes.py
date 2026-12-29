@@ -63,7 +63,7 @@ def _parser_js():
 
 
 def _parse(text):
-    js = _parser_js() + (
+    js = '// Tr from Common/Tr.qml: English, %1.. filled in\nvar Tr = { t: function (s) { var a = Array.prototype.slice.call(arguments, 1); a.forEach(function (v, i) { s = s.replace("%" + (i + 1), function () { return String(v); }); }); return s; }, n: function (s) { return s; } };\n' + _parser_js() + (
         "\nvar out = parseStatus(" + json.dumps(text) + ");"
         "process.stdout.write(JSON.stringify(out));"
     )

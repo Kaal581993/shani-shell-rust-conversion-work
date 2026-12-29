@@ -62,7 +62,7 @@ PanelWindow {
                     smooth: false
                     fillMode: Image.PreserveAspectFit
                     Accessible.role: Accessible.Graphic
-                    Accessible.name: "QR code: " + Qr.title
+                    Accessible.name: Tr.t("QR code: %1", Qr.title)
                 }
                 Text {
                     anchors.centerIn: parent

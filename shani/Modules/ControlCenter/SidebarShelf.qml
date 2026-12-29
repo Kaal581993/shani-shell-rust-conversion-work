@@ -114,7 +114,7 @@ ColumnLayout {
                 IconButton {
                     icon: "folder-publicshare"
                     size: Theme.px(24)
-                    Accessible.name: "Share " + shelfFile.modelData.name
+                    Accessible.name: Tr.t("Share %1", shelfFile.modelData.name)
                     onClicked: { Ui.closeAll(); Share.open(shelfFile.modelData.path); }
                 }
             }

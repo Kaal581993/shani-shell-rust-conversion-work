@@ -34,21 +34,21 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: driveRow.modelData.luks ? (driveRow.modelData.locked ? "changes-prevent" : "changes-allow") : "drive-removable-media"
                     title: driveRow.modelData.label
-                    subtitle: driveRow.modelData.size + (driveRow.modelData.locked ? " · locked — click to unlock"
+                    subtitle: driveRow.modelData.size + (driveRow.modelData.locked ? Tr.t(" · locked — click to unlock")
                         : driveRow.modelData.mount ? " · " + driveRow.modelData.mount : " · not mounted")
                     onClicked: driveRow.modelData.locked ? drivesList.asking = driveRow.modelData.dev
                         : driveRow.modelData.mount ? Drives.open(driveRow.modelData) : Drives.mount(driveRow.modelData)
                     IconButton {
                         icon: "media-eject"
                         size: Theme.px(26)
-                        Accessible.name: "Eject " + driveRow.modelData.label
+                        Accessible.name: Tr.t("Eject %1", driveRow.modelData.label)
                         onClicked: Drives.eject(driveRow.modelData)
                     }
                 }
                 TextField {
                     Layout.fillWidth: true
                     visible: driveRow.modelData.locked && drivesList.asking === driveRow.modelData.dev
-                    placeholder: Drives.unlockError || "Passphrase for " + driveRow.modelData.label
+                    placeholder: Drives.unlockError || Tr.t("Passphrase for %1", driveRow.modelData.label)
                     secret: true
                     onAccepted: { Drives.unlock(driveRow.modelData, text); text = ""; }
                 }

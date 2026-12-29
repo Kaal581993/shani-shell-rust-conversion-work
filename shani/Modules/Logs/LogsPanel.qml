@@ -153,7 +153,7 @@ AppWindow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
                 Repeater {
-                    model: [{ id: "all", label: "All" }, { id: "kernel", label: "Kernel" }, { id: "user", label: "User" }, { id: "app", label: "App" }, { id: "hardware", label: "Hardware" }]
+                    model: [{ id: "all", label: Tr.t("All") }, { id: "kernel", label: Tr.t("Kernel") }, { id: "user", label: Tr.t("User") }, { id: "app", label: Tr.t("App") }, { id: "hardware", label: Tr.t("Hardware") }]
                     Choice {
                         required property var modelData
                         text: modelData.label
@@ -287,7 +287,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: Tr.t("%1 shown · Esc closes").arg(win.shown.length) + (win.shown.length > 100 ? " · newest 100" : "")
+                text: Tr.t("%1 shown · Esc closes").arg(win.shown.length) + (win.shown.length > 100 ? Tr.t(" · newest 100") : "")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")

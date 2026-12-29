@@ -97,7 +97,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: kindRow.modelData.icon
                     title: kindRow.modelData.label
-                    subtitle: kindRow.info.current ? page.nameOf(kindRow.info.current) : (kindRow.info.candidates.length ? "Not set — choose one" : "No app installed for this")
+                    subtitle: kindRow.info.current ? page.nameOf(kindRow.info.current) : (kindRow.info.candidates.length ? Tr.t("Not set — choose one") : Tr.t("No app installed for this"))
                     trailing: kindRow.info.candidates.length > 1 ? "›" : ""
                     onClicked: page.open = page.open === kindRow.modelData.id ? "" : kindRow.modelData.id
                 }
@@ -135,7 +135,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     icon: mediaRow.modelData.icon
                     title: mediaRow.modelData.label
-                    subtitle: mediaRow.info.current ? page.nameOf(mediaRow.info.current) : (mediaRow.info.candidates.length ? "Not set — choose one" : "No app installed for this")
+                    subtitle: mediaRow.info.current ? page.nameOf(mediaRow.info.current) : (mediaRow.info.candidates.length ? Tr.t("Not set — choose one") : Tr.t("No app installed for this"))
                     trailing: mediaRow.info.candidates.length > 1 ? "›" : ""
                     onClicked: page.open = page.open === mediaRow.modelData.id ? "" : mediaRow.modelData.id
                 }

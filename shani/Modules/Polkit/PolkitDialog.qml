@@ -132,7 +132,7 @@ PanelWindow {
                 id: pass
                 Layout.fillWidth: true
                 visible: win.flow && win.flow.isResponseRequired
-                placeholder: win.flow ? (win.flow.inputPrompt || "Password").replace(/:\s*$/, "") : "Password"
+                placeholder: win.flow ? (win.flow.inputPrompt || Tr.t("Password")).replace(/:\s*$/, "") : Tr.t("Password")
                 secret: win.flow ? !win.flow.responseVisible : true
                 onAccepted: win.submitPass()
             }

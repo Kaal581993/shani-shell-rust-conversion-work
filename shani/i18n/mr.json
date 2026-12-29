@@ -94,7 +94,7 @@
  "Accessibility": "सुलभता",
  "Accessibility settings": "सुगमता सेटिंग्ज",
  "Actions": "कृती",
- "Active: ": "सक्रिय: ",
+ "Active: %1 · Contrast: %2 · Source: %3": "सक्रिय: %1 · कंट्रास्ट: %2 · स्रोत: %3",
  "AdGuard - ads and trackers stopped for every app, not only the browser": "AdGuard — प्रत्येक अ‍ॅपसाठी जाहिराती आणि ट्रॅकर थांबतात, फक्त ब्राउझरसाठी नाही",
  "Adaptive": "अनुकूलनशील",
  "Adaptive brightness": "अनुकूलनशील उजळवा",

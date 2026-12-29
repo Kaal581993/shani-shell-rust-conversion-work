@@ -224,7 +224,7 @@ context.modules = [
         id: fx
         command: ["pipewire", "-c", root.path]
         stderr: StdioCollector { id: fxErr }
-        onExited: code => { if (root.on && code !== 0) root.error = fxErr.text.trim().split("\n").pop() || "the effects stopped"; }
+        onExited: code => { if (root.on && code !== 0) root.error = fxErr.text.trim().split("\n").pop() || Tr.t("the effects stopped"); }
     }
     property string error: ""
     onRunningChanged: if (running) error = ""

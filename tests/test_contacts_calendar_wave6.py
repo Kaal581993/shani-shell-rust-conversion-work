@@ -141,12 +141,12 @@ def test_form_uses_type_choices_not_free_text():
 
 
 def test_form_rows_and_actions_have_names():
-    assert 'Accessible.name: "Phone " + (row + 1) + ", type "' in WINDOW
-    assert 'Accessible.name: "Email " + (row + 1) + ", type "' in WINDOW
+    assert 'Accessible.name: Tr.t("Phone %1, type %2", (row + 1), modelData[1])' in WINDOW
+    assert 'Accessible.name: Tr.t("Email %1, type %2", (row + 1), modelData[1])' in WINDOW
     assert 'label: Tr.t("Phone number %1", index + 1)' in WINDOW
-    assert 'label: "Email address " + (index + 1)' in WINDOW
+    assert 'label: Tr.t("Email address %1", (index + 1))' in WINDOW
     assert 'Accessible.name: Tr.t("Add another phone number")' in WINDOW
-    assert 'Accessible.name: "Add another email address"' in WINDOW
+    assert 'Accessible.name: Tr.t("Add another email address")' in WINDOW
     assert "Accessible.ignored" not in WINDOW  # no hidden/unlabelled cards
 
 
@@ -325,7 +325,7 @@ def test_agenda_readback_ignores_the_alarms_own_description():
 def test_form_has_a_description_field_and_writes_it():
     assert "id: fDescription" in PANEL
     assert 'placeholder: "Description / notes"' in PANEL
-    assert 'label: "Description"' in PANEL
+    assert 'label: Tr.t("Description")' in PANEL
     assert 'fDescription.text = e.description || ""' in PANEL
     assert 'fDescription.text = ""' in PANEL  # a new event starts empty
     assert "description: fDescription.text.trim()" in PANEL

@@ -107,7 +107,7 @@ Singleton {
                 : x.id === out.previousSlot ? "passive" : "inactive";
             x.pending = x.id === out.currentSlot && out.currentSlot !== out.activeSlot;
         });
-        if (!out.parsed) out.note = "shani-deploy did not report any installed slots.";
+        if (!out.parsed) out.note = Tr.t("shani-deploy did not report any installed slots.");
         return out;
     }
     // ---- parser:end ---------------------------------------------------------

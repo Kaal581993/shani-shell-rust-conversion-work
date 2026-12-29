@@ -110,7 +110,7 @@ ColumnLayout {
         setting: "fxEnabled"
         Layout.fillWidth: true
         text: Tr.t("Sound effects")
-        hint: SoundFx.error ? SoundFx.error : SoundFx.on ? (SoundFx.running ? "playing through them into " + (SoundFx.target || "the output") : "starting…") : "equaliser, bass, width, crossfeed, headphone correction"
+        hint: SoundFx.error ? SoundFx.error : SoundFx.on ? (SoundFx.running ? Tr.t("playing through them into %1", (SoundFx.target || Tr.t("the output"))) : "starting…") : Tr.t("equaliser, bass, width, crossfeed, headphone correction")
         checked: page.d.fxEnabled
         onToggled: on => page.d.fxEnabled = on
     }
@@ -288,7 +288,7 @@ ColumnLayout {
         setting: "micNoise"
         Layout.fillWidth: true
         text: Tr.t("Noise suppression")
-        hint: SoundFx.micError ? SoundFx.micError : "keyboard, fan and traffic out of calls and recordings (RNNoise)"
+        hint: SoundFx.micError ? SoundFx.micError : Tr.t("keyboard, fan and traffic out of calls and recordings (RNNoise)")
         checked: page.d.micNoise
         onToggled: on => page.d.micNoise = on
     }
@@ -333,7 +333,7 @@ ColumnLayout {
         SectionTitle { Layout.fillWidth: true; text: Tr.t("Headphone correction") }
         Text {
             Layout.fillWidth: true
-            text: page.d.fxAutoEq ? SoundFx.parseAutoEq(page.d.fxAutoEq).length + " correction filters in use." : "AutoEq has a correction for most headphones: download its “ParametricEQ.txt” for yours and pick it below."
+            text: page.d.fxAutoEq ? Tr.t("%1 correction filters in use.", SoundFx.parseAutoEq(page.d.fxAutoEq).length) : "AutoEq has a correction for most headphones: download its “ParametricEQ.txt” for yours and pick it below."
             color: Theme.dim
             wrapMode: Text.Wrap
             font.family: Theme.font

@@ -21,7 +21,7 @@ ColumnLayout {
 
     SectionTitle {
         Layout.fillWidth: true
-        text: Notifs.count > 0 ? "Notifications · " + Notifs.count : "Notifications"
+        text: Notifs.count > 0 ? Tr.t("Notifications · %1", Notifs.count) : Tr.t("Notifications")
         IconButton {
             icon: Notifs.dnd ? "notifications-disabled" : "preferences-system-notifications"
             tip: Notifs.dnd ? Tr.t("Do not disturb") : Tr.t("Notification settings")

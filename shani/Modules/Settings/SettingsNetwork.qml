@@ -408,7 +408,7 @@ ColumnLayout {
         visible: Net.hasWifi
         spacing: Theme.px(6)
         Repeater {
-            model: [{ id: "auto", label: Tr.t("Automatic band") }, { id: "bg", label: "2.4 GHz" }, { id: "a", label: "5 GHz" }]
+            model: [{ id: "auto", label: Tr.t("Automatic band") }, { id: "bg", label: "2.4 GHz" }, { id: "a", label: Tr.t("5 GHz") }]
             Choice {
                 setting: "hotspotBand"
                 required property var modelData
@@ -685,7 +685,7 @@ ColumnLayout {
         SectionTitle { Layout.fillWidth: true; text: Tr.t("DNS") }
         Text {
             Layout.fillWidth: true
-            text: page.conn ? "For " + page.connName + ": " + (page.dns || "from the network") : "Not connected."
+            text: page.conn ? Tr.t("For %1: %2", page.connName, (page.dns || Tr.t("from the network"))) : Tr.t("Not connected.")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")

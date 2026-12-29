@@ -197,7 +197,7 @@ Singleton {
                     // cliphist lists a picture as "[[ binary data 81 KiB png 1920x1080 ]]"
                     const m = t.match(/^\[\[ binary data .* (png|jpe?g|webp|gif|bmp) (\d+x\d+) \]\]$/);
                     const id = l.slice(0, i);
-                    return m ? { id: id, text: "Image " + m[2].replace("x", "×"), image: true, preview: root.cache + "/" + id + "." + m[1] }
+                    return m ? { id: id, text: Tr.t("Image %1", m[2].replace("x", "×")), image: true, preview: root.cache + "/" + id + "." + m[1] }
                              : { id: id, text: t, image: false, preview: "" };
                 });
                 // decode the newest pictures once, for their thumbnails

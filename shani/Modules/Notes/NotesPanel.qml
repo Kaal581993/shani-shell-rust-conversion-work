@@ -645,7 +645,7 @@ AppWindow {
                     TextField {
                         id: dueField
                         Layout.fillWidth: true
-                        placeholder: "Due date YYYY-MM-DD on this task"
+                        placeholder: Tr.t("Due date YYYY-MM-DD on this task")
                         onAccepted: win.addDue(text)
                     }
                     Button { text: Tr.t("Set due"); enabled: dueField.text !== ""; onClicked: win.addDue(dueField.text) }

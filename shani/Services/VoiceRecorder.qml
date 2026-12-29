@@ -157,7 +157,7 @@ Singleton {
                 root.last = root.file;
                 Quickshell.execDetached(["notify-send", "-a", "Voice Recorder", "-i", "media-record", "Recording saved", root.file.split("/").pop()]);
             } else if (code !== 0) {
-                root.error = "recording failed";
+                root.error = Tr.t("recording failed");
                 Quickshell.execDetached(["notify-send", "-a", "Voice Recorder", "-i", "media-record", "Recording failed", root.file]);
             }
         }

@@ -35,7 +35,7 @@ def test_island_activates_the_three_no_op_live_activities():
     # each placeholder now acts on the thing it reports, without touching the
     # rest state (the final `return null` is still there)
     assert (
-        'text: "Photo in " + Camera.countdown + "…", color: Theme.accent, run: () => { Ui.closeAll(); Ui.photos = true; }'
+        'text: Tr.t("Photo in %1…", Camera.countdown), color: Theme.accent, run: () => { Ui.closeAll(); Ui.photos = true; }'
         in live
     )
     assert (

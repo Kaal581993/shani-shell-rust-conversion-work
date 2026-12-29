@@ -169,9 +169,9 @@ Singleton {
     }
     Timer { interval: 6 * 3600 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: fw.running = true }
     readonly property string summary: availability === "unknown" ? Tr.t("The check did not finish")
-        : rebootNeeded ? "Restart to finish updating"
-        : available ? "An update is ready" : firmware.length ? "Firmware update ready"
-        : "Up to date" + (slot ? " · slot " + slot : "")
+        : rebootNeeded ? Tr.t("Restart to finish updating")
+        : available ? Tr.t("An update is ready") : firmware.length ? Tr.t("Firmware update ready")
+        : slot ? Tr.t("Up to date · slot %1", slot) : Tr.t("Up to date")
 
     function check() {
         if (!proc.running)

@@ -842,8 +842,8 @@ PanelWindow {
                 spacing: Theme.px(win.narrowBoard ? 3 : 6)
                 Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 45 : 130); Layout.fillHeight: true; label: Osk.page !== "letters" ? "abc" : (Osk.lang === "mr" ? "?१२३" : "?123"); accessibleName: Osk.page === "letters" ? Tr.t("Numbers and symbols") : Tr.t("Letters"); onTapped: win.openPage(Osk.page === "letters" ? "symbols" : Osk.page) }
                 // Ctrl and Alt, sticky (one tap: the next key; two: held); the tools are in the top bar
-                Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 34 : 80); Layout.fillHeight: true; label: Osk.ctrl === 2 ? "Ctrl ●" : "Ctrl"; accent: Osk.ctrl > 0; onTapped: Osk.tapMod("ctrl") }
-                Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 34 : 80); Layout.fillHeight: true; label: Osk.alt === 2 ? "Alt ●" : "Alt"; accent: Osk.alt > 0; onTapped: Osk.tapMod("alt") }
+                Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 34 : 80); Layout.fillHeight: true; label: Osk.ctrl === 2 ? Tr.t("Ctrl ●") : Tr.t("Ctrl"); accent: Osk.ctrl > 0; onTapped: Osk.tapMod("ctrl") }
+                Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 34 : 80); Layout.fillHeight: true; label: Osk.alt === 2 ? Tr.t("Alt ●") : Tr.t("Alt"); accent: Osk.alt > 0; onTapped: Osk.tapMod("alt") }
                 Key { Layout.preferredWidth: Theme.px(win.narrowBoard ? 34 : 90); Layout.fillHeight: true; label: Osk.capsLock ? "⇪" : "⇧"; visible: Osk.isXkb; accent: Osk.shift; onTapped: Osk.tapShift() }
                 Key {
                     id: globe

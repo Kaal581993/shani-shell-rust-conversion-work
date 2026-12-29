@@ -83,7 +83,7 @@ Singleton {
             if (code !== 0) {
                 // 3: selection cancelled (Escape) — not an error worth showing
                 root.phase = code === 3 ? "idle" : "failed";
-                root.error = code === 3 ? "" : "Could not capture the screen";
+                root.error = code === 3 ? "" : Tr.t("Could not capture the screen");
                 return;
             }
             root.phase = "reading";
@@ -104,7 +104,7 @@ Singleton {
         onExited: code => {
             if (code !== 0 && root.phase === "reading") {
                 root.phase = "ready";
-                root.error = "Text recognition failed";
+                root.error = Tr.t("Text recognition failed");
             }
         }
     }

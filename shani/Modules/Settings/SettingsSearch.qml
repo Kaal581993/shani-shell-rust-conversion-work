@@ -41,7 +41,7 @@ ColumnLayout {
                     visible: page.d.searchFolders.length > 1
                     icon: "edit-delete"
                     size: Theme.px(24)
-                    Accessible.name: "Stop searching " + folderRow.modelData
+                    Accessible.name: Tr.t("Stop searching %1", folderRow.modelData)
                     onClicked: page.d.searchFolders = Array.from(page.d.searchFolders).filter(x => x !== folderRow.modelData)
                 }
             }

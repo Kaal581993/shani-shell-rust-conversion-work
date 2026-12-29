@@ -43,7 +43,7 @@ ColumnLayout {
             SwitchRow {
                 Layout.fillWidth: true
                 text: Tr.t("On a schedule")
-                hint: mode.sc.on ? mode.sc.from + " to " + mode.sc.to : "only when chosen"
+                hint: mode.sc.on ? mode.sc.from + " to " + mode.sc.to : Tr.t("only when chosen")
                 checked: mode.sc.on
                 onToggled: on => page.updateSchedule(mode.index, { on: on, from: mode.sc.from || "09:00", to: mode.sc.to || "17:00",
                                                                     days: mode.sc.days.length ? mode.sc.days : [1, 2, 3, 4, 5] })

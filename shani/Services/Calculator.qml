@@ -22,6 +22,7 @@ pragma Singleton
 // char <-> code conversion (charCode/codeToChar).
 import Quickshell
 import QtQuick
+import qs.Common
 import "../Common/Calc.js" as Calc
 
 Singleton {
@@ -487,7 +488,7 @@ Singleton {
         const before = display;
         const v = calc(display);
         if (v === null) {
-            error = "Error";
+            error = Tr.t("Error");
             preview = "";
             justEvaluated = false;
             return;

@@ -39,19 +39,11 @@ Glass {
     function openLink(link) {
         if (/^(https?:\/\/|mailto:)/i.test(link)) Qt.openUrlExternally(link);
     }
-    readonly property string appIcon: {
-        const n = notification;
-        if (!n)
-            return "";
-        if (n.appIcon)
-            return n.appIcon.startsWith("/") || n.appIcon.indexOf("://") > 0 ? n.appIcon : Quickshell.iconPath(n.appIcon, true);
-        const e = n.desktopEntry ? DesktopEntries.byId(n.desktopEntry) : null;
-        return e && e.icon ? Quickshell.iconPath(e.icon, true) : "";
-    }
+    readonly property string appIcon: notification ? Notifs.iconFor(notification.appIcon, notification.desktopEntry) : ""
     // a theme with only the symbolic one (Adwaita's battery-level-10): drawn tinted
-    readonly property string appSymbolic: notification && notification.appIcon && appIcon === ""
+    readonly property string appSymbolic: notification && notification.appIcon && appIcon === "" && notification.appIcon.indexOf("/") < 0
         && Quickshell.iconPath(notification.appIcon + "-symbolic", true) !== "" ? notification.appIcon : ""
-    readonly property string picture: notification && notification.image && !hideContent ? notification.image : ""
+    readonly property string picture: notification && !hideContent ? Notifs.localImage(notification.image) : ""
     // Missed calls and texts arrive with their buttons already on them and
     // are rendered generically below. Ringing calls use the shell's own card
     // (Modules/Calls/IncomingCall.qml), not a notification.
@@ -389,7 +381,7 @@ Glass {
             id: replyField
             Layout.fillWidth: true
             visible: !root.hideContent && root.notification && root.notification.hasInlineReply
-            placeholder: root.notification && root.notification.inlineReplyPlaceholder ? root.notification.inlineReplyPlaceholder : "Reply…"
+            placeholder: root.notification && root.notification.inlineReplyPlaceholder ? root.notification.inlineReplyPlaceholder : Tr.t("Reply…")
             onAccepted: {
                 if (text.trim() === "")
                     return;

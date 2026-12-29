@@ -50,7 +50,7 @@ def test_send_validates_file_and_reports_real_error():
     send = source("shani/Services/BtSend.qml")
 
     assert '[ -f "$f" ] || { echo "not a file: $f" >&2; exit 2; }' in send
-    assert 'code === 2 ? "File no longer exists"' in send
+    assert 'code === 2 ? Tr.t("File no longer exists")' in send
     assert "err.text.trim().slice(0, 160)" in send
     assert 'name + (code === 0 ? "" : " — "' in send
 

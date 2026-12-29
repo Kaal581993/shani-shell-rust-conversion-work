@@ -457,9 +457,9 @@ PanelWindow {
         if (q.startsWith(">")) {
             const cmd = q.slice(1).trim();
             return [{ title: Tr.t("Run"), group: "run", items: [
-                { kind: "run", icon: "utilities-terminal", title: cmd ? "Run: " + cmd : "Run a command…", subtitle: "Shift+Enter: in " + Settings.data.terminal,
+                { kind: "run", icon: "utilities-terminal", title: cmd ? "Run: " + cmd : Tr.t("Run a command…"), subtitle: "Shift+Enter: in " + Settings.data.terminal,
                   run: shift => cmd && Quickshell.execDetached(shift ? [Settings.data.terminal, "-e", "sh", "-c", cmd + "; exec $SHELL"] : ["sh", "-c", cmd]) },
-                { kind: "run", icon: "dialog-password", title: cmd ? "Run as administrator: " + cmd : "Run as administrator…",
+                { kind: "run", icon: "dialog-password", title: cmd ? Tr.t("Run as administrator: %1", cmd) : Tr.t("Run as administrator…"),
                   subtitle: Tr.t("pkexec · your password is asked in the shell"),
                   run: () => cmd && win.runAdmin(cmd) }
             ] }];
@@ -502,7 +502,7 @@ PanelWindow {
                              title: e.text.replace(/\s+/g, " ").slice(0, 140), subtitle: (!e.image && Clipboard.originOf(e.text) ? Tr.t("From %1", Clipboard.originOf(e.text)) + " · " : "") + (e.image ? Tr.t("Picture · Enter pastes it · Shift+Enter copies") : Tr.t("Enter pastes it · Shift+Enter copies · Ctrl+P pins")) + " · " + Tr.t("Shift+Delete removes it"),
                              run: shift => shift ? Clipboard.copy(e) : Clipboard.copyAndPaste(e), remove: () => Clipboard.remove(e), pin: e.image ? null : () => Clipboard.pin(e) }));
             const clipItems = items.length ? items
-                : [{ kind: "none", icon: "edit-paste", title: Clipboard.available ? "Clipboard history is empty" : "cliphist is not installed", subtitle: "", run: () => {} }];
+                : [{ kind: "none", icon: "edit-paste", title: Clipboard.available ? Tr.t("Clipboard history is empty") : Tr.t("cliphist is not installed"), subtitle: "", run: () => {} }];
             if (items.length && Clipboard.available)
                 clipItems.push({ kind: "clipclear", icon: "edit-clear", title: Tr.t("Clear clipboard history"), subtitle: Tr.t("Shift+Delete clears all"), run: () => Clipboard.wipe() });
             const out = (pins.length ? [{ title: Tr.t("Pinned"), group: "clip", items: pins }] : []).concat([{ title: Tr.t("Clipboard"), group: "clip", items: clipItems }]);
@@ -650,7 +650,7 @@ PanelWindow {
         acts = acts.slice(0, (op === "tool" || q.trim().toLowerCase() === "tool") ? 9 : 6);
         if (acts.length)
             out.push({ title: Tr.t("Actions"), group: op === "tool" ? "tool" : "action", items: acts.map(a => ({ kind: "action", icon: a.icon, title: a.title,
-                subtitle: a.state ? (a.state() ? "On — Enter turns off" : "Off — Enter turns on") : "", run: a.run })) });
+                subtitle: a.state ? (a.state() ? Tr.t("On — Enter turns off") : Tr.t("Off — Enter turns on")) : "", run: a.run })) });
         const files = win.recent.filter(r => r.name.toLowerCase().indexOf(ql) >= 0).map(r => r.path);
         const allFiles = files.concat(win.found.filter(p => files.indexOf(p) < 0)).slice(0, 10);
         const byContent = win.inside.filter(p => allFiles.indexOf(p) < 0).slice(0, 6);
@@ -666,7 +666,7 @@ PanelWindow {
         // a sum the launcher already answered is not answered again by Calculator's own provider
         const answered = out.some(s => s.items.some(i => i.kind === "calc"));
         for (const app of [...new Set(win.provided.filter(r => !(answered && /calculator/i.test(String(r.bus) + " " + r.app))).map(r => r.app))].slice(0, 4))
-            out.push({ title: "From " + app, group: "provided", items: win.provided.filter(r => r.app === app).slice(0, 4).map(r => ({
+            out.push({ title: Tr.t("From %1", app), group: "provided", items: win.provided.filter(r => r.app === app).slice(0, 4).map(r => ({
                 kind: "provided", app: r.icon, title: r.name, subtitle: r.description,
                 run: () => Quickshell.execDetached(["python3", win.providersTool, "activate", r.bus, r.path, r.id].concat(q.split(/\s+/))) })) });
         // "Ask Chronoa" takes over only what nothing else could answer: it lands
@@ -693,10 +693,10 @@ PanelWindow {
         const calcAnswered = out.some(s => s.items.some(i => i.kind === "calc"));
         if (q !== "" && Settings.data.searchMeaning !== false && !calcAnswered)
             out.push({ title: Tr.t("Ask Chronoa"), group: "meta", items: [
-                { kind: "ask", icon: "chat-message-new", title: "Ask Chronoa: " + q, subtitle: Tr.t("Enter to ask in your own words"), run: () => Chronoa.ask(q) }
+                { kind: "ask", icon: "chat-message-new", title: Tr.t("Ask Chronoa: %1", q), subtitle: Tr.t("Enter to ask in your own words"), run: () => Chronoa.ask(q) }
             ] });
         out.push({ title: Tr.t("More"), group: "meta", items: [
-            { kind: "web", icon: "web-browser", title: "Search the web for “" + q + "”", subtitle: Ui.webSearchName(), run: () => Qt.openUrlExternally(Ui.webSearchUrl(q)) },
+            { kind: "web", icon: "web-browser", title: Tr.t("Search the web for “%1”", q), subtitle: Ui.webSearchName(), run: () => Qt.openUrlExternally(Ui.webSearchUrl(q)) },
             // discoverability for the engine picker without leaving the field
             { kind: "web", icon: "web-search", title: Tr.t("Choose a search engine…"), subtitle: Tr.t("Or type web: then your query"),
               run: () => { search.text = "web:"; search.forceActiveFocus(); } }

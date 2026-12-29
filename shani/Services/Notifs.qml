@@ -19,6 +19,22 @@ Singleton {
     // Notification filtering rules (noctalia-inspired): applied before showing popups
     readonly property var rules: NotifsRules ? NotifsRules.rules : []
 
+    // A notification names its own icon and picture. A theme name, a path, a
+    // file:// or the daemon's image:// (raw image data) are drawn; any other
+    // URL is not - an Image fetches an http:// source, so a relayed message
+    // could learn when it was seen (dev/shell-parts/outside-text.sh).
+    function localImage(u) {
+        const s = String(u || "");
+        return /^(\/|file:\/\/|image:\/\/)/i.test(s) ? s : "";
+    }
+    function iconFor(appIcon, desktopEntry) {
+        const a = String(appIcon || "");
+        if (a)
+            return a.startsWith("/") || a.indexOf("://") > 0 ? localImage(a) : Quickshell.iconPath(a, true);
+        const e = desktopEntry ? DesktopEntries.byId(desktopEntry) : null;
+        return e && e.icon ? Quickshell.iconPath(e.icon, true) : "";
+    }
+
     function _filterNotification(appName, summary, body) {
         return NotifsRules ? NotifsRules.evaluate(appName, summary, body) : "";
     }

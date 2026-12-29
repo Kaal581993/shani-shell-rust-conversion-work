@@ -20,16 +20,16 @@ Singleton {
         const one = t.split("\n")[0].slice(0, 60);
         if (/^https?:\/\/\S+$/.test(t))
             // hide any user:password@ in the chip; the URL itself still opens unchanged
-            return { icon: "web-browser", text: "Open " + t.replace(/^https?:\/\//, "").replace(/^[^@/]+@/, "***@").slice(0, 40), run: () => Qt.openUrlExternally(t) };
+            return { icon: "web-browser", text: Tr.t("Open %1", t.replace(/^https?:\/\//, "").replace(/^[^@/]+@/, "***@").slice(0, 40)), run: () => Qt.openUrlExternally(t) };
         if (/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(t))
-            return { icon: "mail-unread", text: "Email " + t, run: () => Qt.openUrlExternally("mailto:" + t) };
+            return { icon: "mail-unread", text: Tr.t("Email %1", t), run: () => Qt.openUrlExternally("mailto:" + t) };
         // a number: Call lands on the Phone dial pad (Modem.callNumber
         // opens Phone first when a phone link is available, else tel:).
         // a date or a card number fits the phone shape too — never offer to dial one
         if (/^\+?[\d][\d\s-]{7,15}\d$/.test(t) && !/^(\d{1,4}[-/.]){2}\d{1,4}$|^\d{16}$/.test(t))
-            return { icon: "call-start", text: "Call " + t, run: () => Modem.callNumber(t.replace(/[\s-]/g, "")) };
+            return { icon: "call-start", text: Tr.t("Call %1", t), run: () => Modem.callNumber(t.replace(/[\s-]/g, "")) };
         if (/^#?[0-9a-f]{6}$/i.test(t))
-            return { icon: "color-select", text: "Colour #" + t.replace("#", ""), color: "#" + t.replace("#", ""), run: () => {} };
+            return { icon: "color-select", text: Tr.t("Colour #%1", t.replace("#", "")), color: "#" + t.replace("#", ""), run: () => {} };
         if (/(Traceback|Exception|Error:|error\[|FAILED|panicked at|Segmentation fault)/.test(t))
             return { icon: "dialog-question", text: Tr.t("Ask Chronoa to explain this error"), run: () => Chronoa.ask("Explain this error and how to fix it:\n" + t) };
         // mostly a non-Latin script: offer a translation

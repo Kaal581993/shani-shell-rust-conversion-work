@@ -76,7 +76,7 @@ Singleton {
                 ask.restart();
             }
         }
-        args.forEach((a, i) => out = out.replace("%" + (i + 1), a));
+        args.forEach((a, i) => out = out.replace("%" + (i + 1), () => String(a)));   // a name with $& stays as it is
         return out;
     }
     // a date with day and month names in the shell's language (Qt.formatDateTime

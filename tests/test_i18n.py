@@ -175,7 +175,7 @@ def test_every_qml_that_translates_imports_common():
             continue
         text = p.read_text(encoding="utf-8")
         if (
-            "Tr.t(" in text
+            ("Tr.t(" in text or "Tr.n(" in text)
             and "import qs.Common" not in text
             and p.parent.name != "Common"
         ):
