@@ -19,6 +19,11 @@ Singleton {
     // Use a property binding instead of readonly to ensure reactivity
     // when Settings.data.darkMode changes via IPC or file sync
     property bool dark: Settings.data.darkMode
+    // code and diff colours, the editor's and Quick Look's alike (they kept a
+    // copy each): readable on the dark and the light surface
+    readonly property var syntax: dark
+        ? ({ comment: "#8a93a0", string: "#8fd18a", number: "#f2a65a", keyword: "#6cb6ff", heading: "#ffd166", added: "#8fd18a", removed: "#ff8f8f" })
+        : ({ comment: "#6a737d", string: "#1b7f3b", number: "#b35900", keyword: "#0550ae", heading: "#8a4b00", added: "#1b7f3b", removed: "#b3261e" })
 
     // ---- the light/dark fade ------------------------------------------------
     // `dark` is the target; every token below blends between its light and

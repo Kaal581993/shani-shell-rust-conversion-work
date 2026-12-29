@@ -374,9 +374,7 @@ AppWindow {
     // not for plain text (nothing to colour), nor for a very long file (each
     // change colours the whole text again)
     readonly property bool coloured: colours && lang !== "text" && edit.length <= 200000
-    readonly property var tints: Settings.data.darkMode
-        ? ({ comment: "#8a93a0", string: "#8fd18a", number: "#f2a65a", keyword: "#6cb6ff", heading: "#ffd166", added: "#8fd18a", removed: "#ff8f8f" })
-        : ({ comment: "#6a737d", string: "#1b7f3b", number: "#b35900", keyword: "#0550ae", heading: "#8a4b00", added: "#1b7f3b", removed: "#b3261e" })
+    readonly property var tints: Theme.syntax
     function recolour() {
         if (!win.coloured) return;
         const ext = TextDocs.current ? (TextDocs.current.path || "").split(".").pop() : "";

@@ -1948,7 +1948,7 @@ AppWindow {
             visible: win.viewing
             anchors.fill: parent
             z: 10
-            color: Qt.rgba(0, 0, 0, 0.5)
+            color: Theme.scrim
             MouseArea { anchors.fill: parent; onClicked: { win.viewing = false; win.viewingEvent = null; } }
             Rectangle {
                 anchors.centerIn: parent

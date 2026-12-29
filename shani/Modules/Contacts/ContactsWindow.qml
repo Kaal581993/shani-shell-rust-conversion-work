@@ -906,7 +906,7 @@ AppWindow {
         visible: win.showDetail
         anchors.fill: parent
         z: 10
-        color: Qt.rgba(0, 0, 0, 0.5)
+        color: Theme.scrim
         MouseArea { anchors.fill: parent; onClicked: win.showDetail = false }
         Rectangle {
             anchors.centerIn: parent
