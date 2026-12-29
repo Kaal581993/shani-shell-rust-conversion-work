@@ -14,6 +14,8 @@
                                        $XDG_RUNTIME_DIR/vaults/<name> - {"saved": that};
                                        closed as any FUSE mount (files.py unmount)
     lock.py vault-close-all            unmount every shell vault (on lock/suspend)
+    lock.py protect-pdf <path> <out>   password on stdin: a password-protected
+                                       copy (AES-256) written to <out>; {"saved"}
     lock.py open-pdf <path> <out>      password on stdin: a locked PDF's unlocked
                                        copy written to <out> (the Document Viewer's,
                                        in its private cache) - {"saved": out}
@@ -145,6 +147,33 @@ def _zip():
     return zipcrypt
 
 
+def protect_pdf(path: str, out: str, password: str) -> dict:
+    """The Document Signer's "Protect with password": a copy at `out`."""
+    if not password:
+        return {"error": "no password given"}
+    with fitz.open(path) as doc:
+        if doc.needs_pass:
+            return {"error": "it has a password already"}
+        _save_locked(doc, out, password)
+    return {"saved": out}
+
+
+def _save_locked(doc, out: str, password: str) -> None:
+    doc.save(
+        out,
+        encryption=fitz.PDF_ENCRYPT_AES_256,
+        user_pw=password,
+        owner_pw=password,
+        permissions=int(
+            fitz.PDF_PERM_ACCESSIBILITY
+            | fitz.PDF_PERM_PRINT
+            | fitz.PDF_PERM_COPY
+            | fitz.PDF_PERM_ANNOTATE
+        ),
+        garbage=1,
+    )
+
+
 def lock(path: str, password: str, trash: bool = False, as_zip: bool = False) -> dict:
     path = os.path.abspath(path.rstrip("/"))
     if not password:
@@ -167,19 +196,7 @@ def lock(path: str, password: str, trash: bool = False, as_zip: bool = False) ->
                 return {"error": "it has a password already"}
             stem = os.path.splitext(path)[0]
             out = _free(stem + " (locked).pdf")
-            doc.save(
-                out,
-                encryption=fitz.PDF_ENCRYPT_AES_256,
-                user_pw=password,
-                owner_pw=password,
-                permissions=int(
-                    fitz.PDF_PERM_ACCESSIBILITY
-                    | fitz.PDF_PERM_PRINT
-                    | fitz.PDF_PERM_COPY
-                    | fitz.PDF_PERM_ANNOTATE
-                ),
-                garbage=1,
-            )
+            _save_locked(doc, out, password)
     elif os.path.isdir(path):
         out = _free(path + ".tar.gpg")
         tar = subprocess.Popen(
@@ -378,8 +395,8 @@ def main(argv: list[str]) -> int:
     if cmd == "vault-close-all" and not args:
         print(json.dumps(vault_close_all()))
         return 0
-    if cmd in ("lock", "unlock", "open-pdf", "vault-new", "vault-open") and args:
-        if fitz is None and cmd == "open-pdf":
+    if cmd in ("lock", "unlock", "open-pdf", "protect-pdf", "vault-new", "vault-open") and args:
+        if fitz is None and cmd in ("open-pdf", "protect-pdf"):
             print(json.dumps({"error": "PyMuPDF (python-pymupdf) is not installed"}))
             return 3
         password = sys.stdin.readline().rstrip("\n")
@@ -397,6 +414,8 @@ def main(argv: list[str]) -> int:
                 r = vault_new(args[0], password)
             elif cmd == "vault-open" and len(args) == 1:
                 r = vault_open(args[0], password)
+            elif cmd == "protect-pdf" and len(args) == 2:
+                r = protect_pdf(args[0], args[1], password)
             elif cmd == "open-pdf" and len(args) == 2:
                 r = unlock(args[0], password, out=args[1])
             else:

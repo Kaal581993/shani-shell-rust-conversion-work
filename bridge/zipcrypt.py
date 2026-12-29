@@ -8,10 +8,17 @@ into the library and never onto a command line (where any user reads it in
     zipcrypt.py extract <archive> <folder> [member...]
                                            password on stdin; {"saved"} or
                                            {"wrongPassword": true}
+    zipcrypt.py list <archive>             password on stdin; one line per entry,
+                                           as `bsdtar -tv` prints them
+    zipcrypt.py test <archive>             password on stdin; reads every entry,
+                                           libarchive's error on stderr
+    zipcrypt.py make <out.zip> <path...>   password on stdin; an AES-256 ZIP;
+                                           {"saved"} or {"error"}
 
-Making and encrypted-detection are the Archives app's own Compress and Locked
-badge (bsdtar with a password, checked in Services/Archive.qml); lock.py calls
-make() and encrypted() here as library functions, not as commands.
+The Archives app lists, tests and makes protected archives through these
+commands, so a password never sits on a command line (bsdtar only takes one
+as an argument). Its Locked badge is its own; lock.py calls make() and
+encrypted() here as library functions.
 
 Extracting writes only inside <folder>: a name that climbs out (../, /) or a link
 is not written. Every format libarchive can read is accepted; with member names,
@@ -60,6 +67,7 @@ def lib():
             "archive_entry_filetype": (ctypes.c_uint, [vp]),
             "archive_entry_is_encrypted": (ctypes.c_int, [vp]),
             "archive_entry_perm": (ctypes.c_uint, [vp]),
+            "archive_entry_size": (i64, [vp]),
             "archive_read_new": (vp, []),
             "archive_read_support_format_zip": (ctypes.c_int, [vp]),
             "archive_read_support_format_all": (ctypes.c_int, [vp]),
@@ -260,9 +268,76 @@ def _take_back(dest: str, made: list[str]) -> None:
             pass
 
 
+def listing(path: str, password: str) -> list[str]:
+    """`bsdtar -tv` lines (the Archives app parses those): mode, links, owner,
+    group, size, a date, the name. Raises OSError with libarchive's words."""
+    L = lib()
+    a = _entries(path, password)
+    out = []
+    try:
+        e = ctypes.c_void_p()
+        while True:
+            r = L.archive_read_next_header(a, ctypes.byref(e))
+            if r == 1:
+                return out
+            if r < -20:
+                raise OSError(_err(a))
+            name = (L.archive_entry_pathname_utf8(e) or b"").decode(errors="replace")
+            kind = L.archive_entry_filetype(e)
+            mode = stat.filemode(kind | L.archive_entry_perm(e))
+            if not kind:
+                mode = "?" + mode[1:]  # no type: not shown as a file
+            out.append(f"{mode}  0 0      0 {L.archive_entry_size(e):>8} Jan  1  1970 {name}")
+            L.archive_read_data_skip(a)
+    finally:
+        L.archive_read_free(a)
+
+
+def test(path: str, password: str) -> None:
+    """Read every entry through; OSError with libarchive's words if one fails."""
+    L = lib()
+    a = _entries(path, password)
+    try:
+        e = ctypes.c_void_p()
+        buf = ctypes.create_string_buffer(1 << 20)
+        while True:
+            r = L.archive_read_next_header(a, ctypes.byref(e))
+            if r == 1:
+                return
+            if r < -20:
+                raise OSError(_err(a))
+            while (n := L.archive_read_data(a, buf, len(buf))) > 0:
+                pass
+            if n < 0:
+                raise OSError(_err(a))
+    finally:
+        L.archive_read_free(a)
+
+
 def main(argv: list[str]) -> int:
     cmd, args = (argv[1], argv[2:]) if len(argv) > 1 else ("", [])
+    # the password comes on stdin, never as an argument: every account on the
+    # machine can read a program's arguments in /proc
+    if cmd in ("list", "test") and len(args) == 1:
+        pw = sys.stdin.readline().rstrip("\n")
+        try:
+            if cmd == "list":
+                print("\n".join(listing(args[0], pw)))
+            else:
+                test(args[0], pw)
+        except OSError as e:
+            print(f"zipcrypt: {e}", file=sys.stderr)
+            return 1
+        return 0
     try:
+        if cmd == "make" and len(args) >= 2:
+            pw = sys.stdin.readline().rstrip("\n")
+            if not pw:
+                print(json.dumps({"error": "no password given"}))
+                return 1
+            r = make(args[0], args[1:], pw)
+            print(json.dumps(r))
+            return 0 if "saved" in r else 1
         if cmd == "extract" and len(args) >= 2:
             pw = sys.stdin.readline().rstrip("\n")
             r = extract(args[0], args[1], pw, args[2:] or None)

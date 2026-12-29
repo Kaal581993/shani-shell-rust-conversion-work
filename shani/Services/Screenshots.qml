@@ -129,13 +129,19 @@ Singleton {
         Keyring.get("screenshot-passphrase", pass => {
             if (!pass) return;
             const tool = Quickshell.env("SHANI_ENCRYPT_CAPTURE_TOOL") || "/usr/lib/shani-shell/encrypt-capture.py";
-            encProc.command = ["python3", tool, "encrypt", path, pass];
+            // the passphrase on stdin: an argument is readable by every account
+            encProc.payload = pass + "\n";
+            encProc.command = ["python3", tool, "encrypt", path];
+            encProc.stdinEnabled = true;
             encProc.running = true;
             root.lastCapture = "";
         });
     }
     Process {
         id: encProc
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stdout: StdioCollector { onStreamFinished: { if (text.trim() !== "") root.last = text.trim(); } }
     }
     function later(seconds) {

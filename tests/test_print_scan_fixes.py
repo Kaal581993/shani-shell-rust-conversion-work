@@ -4,7 +4,7 @@
    repo's pdfform.py topdf (PyMuPDF).
 2. A scan must be cancellable and bounded by a watchdog timer.
 3. Printing.printFile must refuse non pdf/image/text paths before lp.
-4. Add-printer can pass optional username/password through lpadmin/lpoptions.
+4. Add-printer can pass optional username/password (lpadmin, then bridge/printauth.py).
 """
 
 from pathlib import Path
@@ -65,7 +65,9 @@ def test_add_printer_passes_credentials():
     t = read("shani/Modules/Settings/SettingsPrinters.qml")
     assert "function add(name, uri, user, password)" in t
     assert '"auth-info-required=username,password"' in t
-    assert '"auth-info=" + a.user + ":" + a.password' in t
+    # the sign-in is saved by printauth.py, password on stdin (CUPS sent the
+    # old "user:password" form as an empty sign-in; test_secrets_off_the_command_line.py)
+    assert '"set", a.name, a.user]' in t and "authStore.payload = a.password" in t
     assert "id: userField" in t and "id: passField" in t
     # Common/TextField wraps a TextInput and re-exports it as `secret`, not
     # Qt's echoMode; both spellings are fine as long as the password is hidden

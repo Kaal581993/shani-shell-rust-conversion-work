@@ -64,9 +64,10 @@ def test_create_password_needs_confirmation_and_a_minimum():
 def test_password_for_a_tar_format_is_refused():
     qml = ARCHIVE.read_text()
     create = body(qml, "function create(given, ext, name, pass) {")
-    refusal = create.split('if (pw && ext !== "zip" && ext !== "7z")', 1)[1]
-    assert 'Tr.t("A password cannot protect a tar archive' in refusal
+    # only a ZIP is encrypted: libarchive writes a "protected" 7z unencrypted
+    refusal = create.split('if (pw && ext !== "zip")', 1)[1]
+    assert 'Tr.t("Only a ZIP can be protected with a password' in refusal
     assert "return;" in refusal
     # the refusal happens before the archive is started or its options built
-    assert create.index('ext !== "7z"') < create.index("root.creating = true")
-    assert create.index('ext !== "7z"') < create.index("const opts =")
+    assert create.index('if (pw && ext !== "zip")') < create.index("root.creating = true")
+    assert create.index('if (pw && ext !== "zip")') < create.index("const opts =")

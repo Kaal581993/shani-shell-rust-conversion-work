@@ -155,17 +155,13 @@ def run_cli(*args, password=""):
     )
 
 
-def test_make_and_encrypted_are_not_second_commands():
-    """Archives makes protected archives and shows the Locked badge itself;
-    lock.py keeps these as library functions, not as CLI verbs."""
-    for verb, args in (
-        ("make", ["/tmp/e.zip", "/tmp/one.txt"]),
-        ("encrypted", ["/tmp/e.zip"]),
-    ):
-        out = run_cli(verb, *args, password="pw")
-        assert out.returncode == 2, (verb, out.stdout, out.stderr)
-        assert "zipcrypt.py extract" in out.stderr
-        assert f"zipcrypt.py {verb}" not in out.stderr
+def test_encrypted_is_not_a_second_command():
+    """The Locked badge is the Archives app's own; lock.py keeps encrypted()
+    as a library function. make IS a command now: Compress with a password
+    calls it so the password goes in on stdin, not on bsdtar's command line."""
+    out = run_cli("encrypted", "/tmp/e.zip", password="pw")
+    assert out.returncode == 2, (out.stdout, out.stderr)
+    assert "zipcrypt.py extract" in out.stderr and "zipcrypt.py encrypted" not in out.stderr
     lock = (ROOT / "bridge/lock.py").read_text()
     assert "_zip().make(" in lock and "_zip().encrypted(" in lock
 
@@ -191,7 +187,9 @@ def test_the_archives_app_owns_both_encrypted_answers():
     window = (ROOT / "shani/Modules/Archives/ArchivesWindow.qml").read_text()
     shell = (ROOT / "shani/shell.qml").read_text()
     part = (ROOT / "dev/shell-parts/archives.sh").read_text()
-    assert "zip:encryption=aes256" in service and "--passphrase" in service
+    # a password ZIP is zipcrypt.py's (AES-256), the password on its stdin
+    assert '"--zipcrypt", root.extractTool' in service and "maker.payload" in service
+    assert "zip:encryption=aes256" in (ROOT / "bridge/zipcrypt.py").read_text()
     assert "root.wasProtected = true;" in service and 'Tr.t("Locked")' in window
     assert "archiveProtected: !!Archive.wasProtected" in shell
     assert "archive-compress-with-password-made" in part

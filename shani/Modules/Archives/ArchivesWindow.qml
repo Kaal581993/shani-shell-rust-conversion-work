@@ -20,7 +20,8 @@ AppWindow {
 
     // A password you mistype locks you out of your own archive for good, so
     // make it be entered twice and have a floor before Create is even enabled.
-    readonly property bool passVisible: Archive.format === "zip" || Archive.format === "7z"
+    // only a ZIP is encrypted here (a 7z would be written unencrypted)
+    readonly property bool passVisible: Archive.format === "zip"
     readonly property bool passOk: !win.passVisible || archPass.text === ""
         || (archPass.text.length >= 4 && archPass.text === archPassConfirm.text)
     readonly property string passHint: !win.passVisible || archPass.text === "" ? ""

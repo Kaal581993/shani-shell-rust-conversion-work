@@ -13,11 +13,21 @@ waitfor "d['archivePassword'] and not d['archiveExtracting']" 8 \
     && result archive-reports-protected PASS || result archive-reports-protected FAIL "$(q "['archiveProtected']")"
 [ -z "$(ls -d $R/locked* 2>/dev/null | grep -v 'locked.zip$')" ] && result archive-no-half-made-folder PASS || result archive-no-half-made-folder FAIL "$(ls $R)"
 shot archive-password 0.2
+# from here the password is typed: it must never be on a command line, where
+# every account reads it (/proc). The watcher first proves it sees a leak.
+argv_watch_start hunter2 "open sesame"
+sh -c 'sleep 0.5' sh hunter2
 ipc archiveUnlock "wrong"
 waitfor "d['archivePassword'] and 'not right' in d['archiveError']" 8 && result archive-wrong-password-said PASS || result archive-wrong-password-said FAIL "$(q "['archiveError']")"
 ipc archiveUnlock "hunter2"
 waitfor "d['archiveExtractedTo'] != ''" 8 && [ "$(cat "$(q "['archiveExtractedTo']")/s.txt" 2>/dev/null)" = secret-content ] \
     && result archive-right-password-extracts PASS || result archive-right-password-extracts FAIL "to '$(q "['archiveExtractedTo']")' error '$(q "['archiveError']")'"
+LEAKS=$(argv_watch_stop)
+grep -q '^sh -c sleep 0.5 sh hunter2$' <<<"$LEAKS" && result archive-argv-watcher-sees-a-leak PASS \
+    || result archive-argv-watcher-sees-a-leak FAIL "the control was not seen: $LEAKS"
+LEAKS=$(grep -v '^sh -c sleep 0.5 sh hunter2$' <<<"$LEAKS")
+[ -z "$LEAKS" ] && result archive-password-never-on-a-command-line PASS \
+    || result archive-password-never-on-a-command-line FAIL "$(head -3 <<<"$LEAKS" | tr '\n' ';')"
 
 # one item, beside the archive, never over a file of the same name
 printf 'already here\n' > $R/s.txt
@@ -81,9 +91,13 @@ ipc archiveOpen "$R/plain.tar.gz"; waitfor "d['archiveEntries'] > 0" 6
 [ "$(q "['archiveCanAppend']")" = False ] && result archive-compressed-tar-refused PASS || result archive-compressed-tar-refused FAIL "$(q "['archiveCanAppend']")"
 
 # a password on Compress: the archive it makes opens with that password and not without
+argv_watch_start "open sesame"
 ipc archiveCompressWith "$R/src/s.txt" zip "open sesame"
 waitfor "d['archiveMade'].endswith('.zip') and not d['archiveCreating']" 10 \
     && result archive-compress-with-password-made PASS "$(q "['archiveMade']")" || result archive-compress-with-password-made FAIL "made '$(q "['archiveMade']")' error '$(q "['archiveError']")'"
+LEAKS=$(argv_watch_stop)
+[ -z "$LEAKS" ] && result archive-compress-password-never-on-a-command-line PASS \
+    || result archive-compress-password-never-on-a-command-line FAIL "$(head -3 <<<"$LEAKS" | tr '\n' ';')"
 PZW=$(q "['archiveMade']")
 # the names are readable in a zip without the password (only the contents are
 # encrypted), so what proves it is the content: the wrong one gives nothing
@@ -91,6 +105,12 @@ wrong=$(bsdtar --passphrase "wrong-one" -xOf "$PZW" s.txt 2>/dev/null | head -c 
 [ "$wrong" = "secret-content" ] && result archive-password-is-needed FAIL "the wrong password gave the content" \
     || result archive-password-is-needed PASS
 bsdtar --passphrase "open sesame" -xOf "$PZW" s.txt 2>/dev/null | grep -q 'secret-content' \
-    && result archive-password-opens-it PASS || result archive-password-opens-it FAIL "$(bsdtar --passphrase 'open sesame' -tf "$PZW" 2>&1 | tr '\n' ';')"
+    && result archive-password-opens-it PASS || result archive-password-opens-it FAIL "PZW='$PZW': $(bsdtar --passphrase 'open sesame' -tvf "$PZW" 2>&1 | tr '\n' ';') in src: $(ls $R/src | tr '\n' ' ')"
 
+# a 7z is not encrypted by libarchive (it wrote one readable without the
+# password): asked for one with a password, it refuses and makes nothing
+before=$(ls $R/src | wc -l)
+ipc archiveCompressWith "$R/src/s.txt" 7z "open sesame"
+waitfor "'Only a ZIP' in d['archiveError']" 6 && [ "$(ls $R/src | wc -l)" = "$before" ] \
+    && result archive-7z-password-refused PASS || result archive-7z-password-refused FAIL "error '$(q "['archiveError']")'; $(ls $R/src | tr '\n' ' ')"
 ipc archiveClose; ipc closeAll

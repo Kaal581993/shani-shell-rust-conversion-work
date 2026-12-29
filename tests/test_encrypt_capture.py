@@ -21,13 +21,23 @@ gpg = pytest.mark.skipif(
 )
 
 
-def run(*args):
-    """Bytes both ways: a decrypted screenshot is not text."""
+def run(cmd, path, passphrase):
+    """Bytes both ways: a decrypted screenshot is not text. The passphrase
+    goes on stdin, as the shell sends it - never as an argument."""
     return subprocess.run(
-        [sys.executable, str(BRIDGE), *args],
+        [sys.executable, str(BRIDGE), cmd, path],
+        input=(passphrase + "\n").encode(),
         capture_output=True,
         timeout=120,
     )
+
+
+def test_a_passphrase_argument_is_refused(tmp_path):
+    src = tmp_path / "shot.png"
+    src.write_bytes(b"png")
+    r = subprocess.run([sys.executable, str(BRIDGE), "encrypt", str(src), "pw"],
+                       capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+    assert r.returncode == 2 and src.read_bytes() == b"png"
 
 
 def text(out):
@@ -83,7 +93,7 @@ def test_decrypting_a_file_that_is_not_there_fails(tmp_path):
 
 
 def test_a_missing_command_says_how(tmp_path):
-    out = run("encrypt", str(tmp_path / "x"))
+    out = subprocess.run([sys.executable, str(BRIDGE), "encrypt"], capture_output=True, timeout=60)
     assert out.returncode == 2
     assert "usage" in out.stderr.decode().lower()
 

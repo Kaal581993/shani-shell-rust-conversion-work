@@ -43,12 +43,19 @@ Singleton {
     property string unlockError: ""
     function unlock(d, passphrase) {
         unlockError = "";
-        unlocker.command = ["sh", "-c", 'out=$(printf "%s" "$2" | udisksctl unlock -b "$1" --key-file /dev/stdin 2>&1) || { echo "$out" >&2; exit 1; }
-            dev=$(echo "$out" | grep -o "/dev/dm-[0-9]*" | head -1); [ -n "$dev" ] && udisksctl mount -b "$dev"', "sh", d.dev, passphrase];
+        // written to the script's stdin by the Process: as "$2" it sat in /proc
+        // for every account to read. No newline: a key file is every byte.
+        unlocker.payload = passphrase;
+        unlocker.command = ["sh", "-c", 'out=$(udisksctl unlock -b "$1" --key-file /dev/stdin 2>&1) || { echo "$out" >&2; exit 1; }
+            dev=$(echo "$out" | grep -o "/dev/dm-[0-9]*" | head -1); [ -n "$dev" ] && udisksctl mount -b "$dev" < /dev/null', "sh", d.dev];
+        unlocker.stdinEnabled = true;
         unlocker.running = true;
     }
     Process {
         id: unlocker
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stderr: StdioCollector { id: unlockErr }
         onExited: code => {
             root.unlockError = code === 0 ? "" : /passphrase|key/i.test(unlockErr.text) ? "Wrong passphrase" : (unlockErr.text.trim().split("\n").pop() || "Could not unlock");

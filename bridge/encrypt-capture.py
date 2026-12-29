@@ -80,17 +80,16 @@ def decrypt(path_str: str, passphrase: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 4:
-        print(
-            "usage: encrypt-capture.py encrypt|decrypt FILE PASSPHRASE", file=sys.stderr
-        )
+    # the passphrase comes on stdin, never as an argument: every account on
+    # the machine can read a program's arguments in /proc
+    if len(argv) != 3 or argv[1] not in ("encrypt", "decrypt"):
+        print("usage: encrypt-capture.py encrypt|decrypt FILE  (passphrase on stdin)", file=sys.stderr)
         return 2
-    cmd = argv[1]
-    if cmd == "encrypt":
-        return encrypt(argv[2], argv[3])
-    if cmd == "decrypt":
-        return decrypt(argv[2], argv[3])
-    return 2
+    passphrase = sys.stdin.readline().rstrip("\n")
+    if not passphrase:
+        print("no passphrase given", file=sys.stderr)
+        return 2
+    return (encrypt if argv[1] == "encrypt" else decrypt)(argv[2], passphrase)
 
 
 if __name__ == "__main__":

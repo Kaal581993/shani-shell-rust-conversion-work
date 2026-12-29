@@ -30,6 +30,32 @@ ipc() { qs $QS_ARGS ipc call "$QS_TARGET" "$@" >/dev/null 2>&1; }
 # `ipc_line dockMenu foot` sends both words (with $1 only "dockMenu" went out).
 ipc_line() { eval "qs $QS_ARGS ipc call $QS_TARGET $*" >/dev/null 2>&1 || true; LAST_IPC="$*"; }
 st() { timeout 5 qs $QS_ARGS ipc call "$QS_TARGET" state 2>/dev/null; }
+# Is a secret ever on a command line? Every account on the machine reads every
+# program's arguments in /proc/<pid>/cmdline. argv_watch_start <secret>...
+# scans all of them, without forking, until argv_watch_stop prints each hit
+# (the harness's own `ipc call`, which carries the test's input, excluded).
+# The secrets reach the watcher in its environment, not its arguments.
+argv_watch_start() {
+    ARGV_WATCH_OUT=$(mktemp)
+    ARGV_SECRETS=$(printf '%s\n' "$@") python3 -c '
+import os, sys
+sec = [s for s in os.environ.pop("ARGV_SECRETS").split("\n") if s]
+out, me = open(sys.argv[1], "a"), str(os.getpid())
+while True:
+    for p in os.listdir("/proc"):
+        if not p.isdigit() or p == me:
+            continue
+        try:
+            c = open("/proc/" + p + "/cmdline", "rb").read().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            continue
+        if "ipc call" not in c and any(s in c for s in sec):
+            out.write(c.strip() + "\n"); out.flush()
+' "$ARGV_WATCH_OUT" &
+    ARGV_WATCH_PID=$!
+    sleep 0.3
+}
+argv_watch_stop() { kill "$ARGV_WATCH_PID" 2>/dev/null; wait "$ARGV_WATCH_PID" 2>/dev/null; sort -u "$ARGV_WATCH_OUT"; rm -f "$ARGV_WATCH_OUT"; }
 q() { st | python3 -c "import json,sys; d=json.load(sys.stdin); print(d$1)"; }
 # qq EXPR: any expression over the state d (q takes a suffix: q "['key']")
 qq() { st | python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }

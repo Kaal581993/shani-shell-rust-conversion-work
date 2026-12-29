@@ -15,6 +15,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.Common
+import "../Common/ToolPath.js" as ToolPath
 
 Singleton {
     id: root
@@ -39,6 +40,7 @@ Singleton {
     property bool stampDate: false
     property bool stampPageNumber: false
     property string password: ""             // for "Protect with password"
+    readonly property string lockTool: ToolPath.of(Quickshell.env("SHANI_LOCK_TOOL"), "lock.py")
     property string protectOut: ""           // the protected copy (defaults to file + " - protected.pdf")
     property string bookmarksOut: ""         // the exported bookmarks file (defaults next to the file)
 
@@ -161,10 +163,12 @@ Singleton {
         if (!password) { error = Tr.t("Set a password first"); return; }
         if (protectOut === "")
             protectOut = file + " - protected.pdf";
-        // pdftk: encrypt in.pdf to out with the same user/owner password
-        protectProc.command = ["sh", "-c",
-            'pdftk "$1" output "$2" encrypt "$3" "$3" 2>&1 || exit 1',
-            "sh", file, protectOut, password];
+        // lock.py (PyMuPDF, AES-256) with the password on stdin: pdftk took it
+        // as an argument every account can read in /proc - and refused the
+        // "encrypt" it was given, so this never worked
+        protectProc.payload = password + "\n";
+        protectProc.command = ["python3", root.lockTool, "protect-pdf", file, protectOut];
+        protectProc.stdinEnabled = true;
         protectProc.running = true;
     }
 
@@ -312,12 +316,17 @@ Singleton {
 
     Process {
         id: protectProc
-        stdout: SplitParser { onRead: l => { if (l.trim()) root.status = l.trim(); } }
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
+        stdout: StdioCollector { id: protectOutText }
         onExited: code => {
             if (code === 0) {
                 root.status = Tr.t("Protected copy written: ") + root.protectOut;
             } else {
-                root.error = Tr.t("Password protection failed");
+                let why = "";
+                try { why = JSON.parse(protectOutText.text).error || ""; } catch (e) {}
+                root.error = Tr.t("Password protection failed") + (why ? ": " + why : "");
                 root.status = "";
             }
         }

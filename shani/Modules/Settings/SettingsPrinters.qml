@@ -12,6 +12,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import "../../Common/ToolPath.js" as ToolPath
 
 ColumnLayout {
     id: page
@@ -19,6 +20,7 @@ ColumnLayout {
     property bool active: false
     property var printers: []            // [{ name, state, enabled, jobs }]
     property string defaultName: ""
+    readonly property string authTool: ToolPath.of(Quickshell.env("SHANI_PRINTAUTH_TOOL"), "printauth.py")
     property bool cups: true
     property string note: ""
     property bool noteOk: false
@@ -105,15 +107,27 @@ ColumnLayout {
             const a = page.pendingAuth;
             page.pendingAuth = null;
             if (code === 0 && a) {
-                authStore.command = ["lpoptions", "-p", a.name, "-o", "auth-info=" + a.user + ":" + a.password];
+                // printauth.py writes the queue's auth-info to ~/.cups/lpoptions
+                // itself (0600), the password on stdin: lpoptions took it as an
+                // argument and left the file world-readable - and joined the two
+                // with ":", which CUPS sent as an empty sign-in (measured)
+                authStore.payload = a.password + "\n";
+                authStore.command = ["python3", page.authTool, "set", a.name, a.user];
+                authStore.stdinEnabled = true;
                 authStore.running = true;
             }
         }
     }
     Process {
         id: authStore
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
+        stdout: StdioCollector { id: authOut }
         onExited: code => {
-            if (code !== 0) { page.note = Tr.t("Printer added, but the credentials could not be saved"); page.noteOk = false; }
+            let why = "";
+            try { why = JSON.parse(authOut.text).error || ""; } catch (e) {}
+            if (code !== 0) { page.note = Tr.t("Printer added, but the credentials could not be saved") + (why ? ": " + why : ""); page.noteOk = false; }
         }
     }
 

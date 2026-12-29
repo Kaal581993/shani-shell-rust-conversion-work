@@ -1,6 +1,6 @@
 """Pds/merge fixes for the PDF signer (Services/PdfSigner.qml +
 Modules/PdfSigner/PdfSignerPanel.qml): the page-range editor, add-stamps
-(date/page numbers + stamp text), password protect (pdftk), bookmarks
+(date/page numbers + stamp text), password protect (lock.py protect-pdf), bookmarks
 export/import and the PAdES signatures review (pdfsig).
 
 Static checks read the QML; the two runtime checks extract the embedded JS
@@ -121,10 +121,13 @@ def test_service_has_stamp_properties():
 # ---- password protect ----------------------------------------------------------
 
 
-def test_service_protects_with_pdftk():
+def test_service_protects_through_lock_py():
+    # pdftk refused the "encrypt" it was given, and took the password as an
+    # argument; tests/test_secrets_off_the_command_line.py runs the real path
     t = read(SIGNER)
     assert "function protect(" in t
-    assert "pdftk" in t and "encrypt" in t
+    assert "pdftk" not in t.replace("pdftk took it", "")
+    assert '"protect-pdf"' in t and "protectProc.payload" in t
     assert 'protectOut = file + " - protected.pdf"' in t
     assert "function setPassword(" in t
     assert "protectProc" in t and "Process {" in t

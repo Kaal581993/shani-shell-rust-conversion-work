@@ -186,7 +186,16 @@ Singleton {
     function list() {
         root.run("list", [root.file]);
         root.reading = true;
-        lister.command = ["bsdtar", "--passphrase", root.pass, "-tvf", root.file];
+        // a real password goes in on stdin (zipcrypt.py): bsdtar only takes it
+        // as an argument, which every account on the machine can read in /proc
+        if (root.passphrase) {
+            lister.payload = root.passphrase + "\n";
+            lister.command = ["python3", root.extractTool, "list", root.file];
+        } else {
+            // no password: a placeholder, so bsdtar fails rather than asking a terminal
+            lister.command = ["bsdtar", "--passphrase", "\u0001no-password", "-tvf", root.file];
+        }
+        lister.stdinEnabled = true;
         lister.running = true;
     }
     // a window can go away while a job is still running; stop it here, not in
@@ -272,6 +281,9 @@ Singleton {
     // "-rw-r--r--  0 user group  1234 Nov 11 18:00 dir/file" - the name is what follows the eighth field
     Process {
         id: lister
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = [];
@@ -603,25 +615,22 @@ Singleton {
         const parent = paths[0].substring(0, paths[0].lastIndexOf("/")) || "/";
         const stem = (name || defaultName(paths)).replace(/\//g, "-");
         const pw = pass !== undefined ? pass : root.newPass;
-        // A tar is a container with no encryption of its own. Silently dropping
-        // a requested password would hand back an archive anyone can read, so
-        // refuse instead of writing one that only looks protected.
-        if (pw && ext !== "zip" && ext !== "7z") {
-            root.error = Tr.t("A password cannot protect a tar archive — use ZIP or 7z");
+        // Only a ZIP is encrypted here. A tar has no encryption of its own, and
+        // libarchive writes a 7z given a password unencrypted (measured: read
+        // back with no password, the text plain in the file) - an archive that
+        // only looks protected is worse than a refusal.
+        if (pw && ext !== "zip") {
+            root.error = Tr.t("Only a ZIP can be protected with a password — choose ZIP");
             return;
         }
         root.error = "";
         root.made = "";
         root.creating = true;
-        // a password is a real one for zip and 7z: zip encrypts the contents
-        // (AES, for a reader that can; ZipCrypto for one that cannot) and 7z
-        // encrypts by default. A tar is a container with no encryption of its
-        // own, so it gets none. The options go through the command line as
-        // separate arguments, so a passphrase with spaces or quotes survives.
-        const opts = pw
-            ? (ext === "zip" ? ["--options", "zip:encryption=aes256", "--passphrase", pw]
-                              : ext === "7z" ? ["--passphrase", pw] : [])
-            : ["--passphrase", "\u0001no-password"];
+        // A password ZIP is written by zipcrypt.py (AES-256) with the password
+        // on stdin: bsdtar only takes it as an argument, which every account
+        // on the machine can read in /proc.
+        const opts = pw ? ["--zipcrypt", root.extractTool] : ["--passphrase", "\u0001no-password"];
+        maker.payload = pw ? pw + "\n" : "";
         // Inputs may come from different folders: stage each full path under a
         // unique name in the temp dir, then archive from there. Copying (rather
         // than symlinking) keeps bsdtar from storing the link itself.
@@ -640,14 +649,23 @@ Singleton {
                 names+=("$n")
             done
             cd "$stage" || { rm -rf "$t"; exit 1; }
-            bsdtar -acf "$t/$s.$x" "${opts[@]}" -- "${names[@]}" || { r=$?; rm -rf "$t"; exit $r; }
+            if [ "${opts[0]}" = "--zipcrypt" ]; then
+                python3 "${opts[1]}" make "$t/$s.$x" "${names[@]}" > "$t/made.json" \
+                    || { r=$?; cat "$t/made.json" >&2; rm -rf "$t"; exit $r; }
+            else
+                bsdtar -acf "$t/$s.$x" "${opts[@]}" -- "${names[@]}" || { r=$?; rm -rf "$t"; exit $r; }
+            fi
             d="$p/$s.$x"; i=2; while [ -e "$d" ]; do d="$p/$s ($i).$x"; i=$((i+1)); done
             mv -- "$t/$s.$x" "$d" && rm -rf "$t" && printf "%s" "$d"',
             "bash", parent, stem, ext || "zip"].concat(opts, ["--"], paths);
+        maker.stdinEnabled = true;
         maker.running = true;
     }
     Process {
         id: maker
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stdout: StdioCollector { id: madeOut }
         stderr: StdioCollector { id: makeErr }
         onExited: code => {
@@ -690,9 +708,10 @@ Singleton {
         if (["zip", "jar", "apk"].indexOf(root.appendExt) >= 0)
             appender.command = ["python3", root.zipTool, "add", root.file].concat(list);
         else
-            appender.command = ["sh", "-c", 'f=$1; p=$2; pp=$3; shift 3; cd "$p" || exit 1
-                bsdtar --passphrase "$pp" -rf "$f" -- "$@" || exit $?',
-                "sh", root.file, root.file.substring(0, root.file.lastIndexOf("/")) || "/", root.pass]
+            // a tar or cpio has no encryption, so no password goes with it
+            appender.command = ["sh", "-c", 'f=$1; p=$2; shift 2; cd "$p" || exit 1
+                bsdtar -rf "$f" -- "$@" || exit $?',
+                "sh", root.file, root.file.substring(0, root.file.lastIndexOf("/")) || "/"]
                 .concat(list);
         appender.running = true;
     }
@@ -820,12 +839,21 @@ exec python3 "$3" extract "$4" "$d"',
         root.error = "";
         root.testResult = "";
         root.testing = true;
-        tester.command = ["sh", "-c", 'exec bsdtar --passphrase "$1" -xOf "$2" > /dev/null',
-                          "sh", root.pass, root.file];
+        if (root.passphrase) {
+            tester.payload = root.passphrase + "\n";
+            tester.command = ["python3", root.extractTool, "test", root.file];
+        } else {
+            tester.command = ["sh", "-c", 'exec bsdtar --passphrase "$1" -xOf "$2" > /dev/null',
+                              "sh", "\u0001no-password", root.file];
+        }
+        tester.stdinEnabled = true;
         tester.running = true;
     }
     Process {
         id: tester
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stderr: StdioCollector { id: testErr }
         onExited: code => {
             root.testing = false;

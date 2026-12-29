@@ -107,7 +107,11 @@ Singleton {
     function connectHidden(ssid, psk) {
         hiddenStatus = "connecting";
         hiddenRaw = "";
-        hidden.command = ["sh", "-c", 'printf "%s\n" "$2" | nmcli --ask device wifi connect "$1" hidden yes', "sh", ssid, psk];
+        // written to nmcli's stdin by the Process: an argument (even to sh,
+        // even for a builtin printf) sits in /proc for every account to read
+        hidden.payload = psk + "\n";
+        hidden.command = ["nmcli", "--ask", "device", "wifi", "connect", ssid, "hidden", "yes"];
+        hidden.stdinEnabled = true;
         hidden.running = true;
     }
     // nmcli's last stderr line belongs in a bug report, not on the status line
@@ -125,6 +129,9 @@ Singleton {
     }
     Process {
         id: hidden
+        property string payload: ""
+        stdinEnabled: true
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
         stderr: StdioCollector { id: hiddenErr }
         onExited: code => {
             const raw = hiddenErr.text.trim().split("\n").pop() || "";
