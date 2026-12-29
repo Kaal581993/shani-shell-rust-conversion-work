@@ -357,6 +357,17 @@ PanelWindow {
         ] };
     }
 
+    // an app kept on the dock (Settings.data.dockPinned, the list the dock reads):
+    // the tile's pin, Ctrl+P on a highlighted app - dragging was the only way
+    function togglePinApp(id) {
+        const list = Array.from(Settings.data.dockPinned);
+        const i = list.indexOf(id);
+        if (i >= 0)
+            list.splice(i, 1);
+        else if (id && AppFilter.allowed(id))
+            list.push(id);
+        Settings.data.dockPinned = list;
+    }
     // parental controls' blocked apps are left out (AppFilter). Only while the
     // launcher is open: hidden, every service finishing its start (the desktop
     // entries, the usage counts, recent files) rebuilt the whole answer and all
@@ -391,7 +402,9 @@ PanelWindow {
         // two apps can share a display name: show the desktop id to tell them apart
         const nameCount = {};
         win.apps.forEach(a => { nameCount[a.name] = (nameCount[a.name] || 0) + 1; });
+        const pinnedIds = Array.from(Settings.data.dockPinned);
         const appItem = a => ({ kind: "app", app: a.icon, did: a.id, title: a.name,
+            pinned: pinnedIds.indexOf(a.id) >= 0, pin: () => win.togglePinApp(a.id),
             builtInDuplicate: nameCount[a.name] > 1 && a.id.startsWith("dev.shani."),
             subtitle: (a.genericName || a.comment || "") + (nameCount[a.name] > 1 ? " · " + a.id : ""),
             run: () => win.launch(a) });
@@ -874,7 +887,7 @@ PanelWindow {
                         // answer list is reachable with the pad only
                         if (e.key === Qt.Key_PageUp && win.flat.length) { win.sel = Math.max(0, win.sel - win.pageRows); e.accepted = true; return; }
                         if (e.key === Qt.Key_PageDown && win.flat.length) { win.sel = Math.min(win.flat.length - 1, win.sel + win.pageRows); e.accepted = true; return; }
-                        // Ctrl+P: pin or unpin a clipboard entry
+                        // Ctrl+P: pin or unpin a clipboard entry, or keep an app on the dock
                         if (e.key === Qt.Key_P && (e.modifiers & Qt.ControlModifier) && win.flat[win.sel] && win.flat[win.sel].pin) {
                             win.flat[win.sel].pin();
                             e.accepted = true;
@@ -1089,6 +1102,21 @@ PanelWindow {
                                                 Drag.active: tileArea.drag.active
                                                 Drag.dragType: Drag.Automatic
                                                 Drag.mimeData: ({ "text/plain": "shani-app:" + (tile.modelData.did || "") })
+                                                HoverHandler { id: tileHover }     // passive: still hovered over the pin itself
+                                                // keep it on the dock: shown on hover or highlight, and stays on a kept app
+                                                IconButton {
+                                                    z: 2
+                                                    visible: tile.modelData.kind === "app" && !!tile.modelData.pin
+                                                             && (tile.modelData.pinned || tile.isSel || tileHover.hovered)
+                                                    anchors.top: parent.top
+                                                    anchors.right: parent.right
+                                                    anchors.margins: Theme.space(1)
+                                                    size: Theme.px(26)
+                                                    icon: "view-pin"
+                                                    on: !!tile.modelData.pinned
+                                                    tip: tile.modelData.pinned ? Tr.t("Remove %1 from the dock", tile.modelData.title) : Tr.t("Keep %1 on the dock", tile.modelData.title)
+                                                    onClicked: tile.modelData.pin()
+                                                }
                                                 ColumnLayout {
                                                     id: tileContent
                                                     anchors.top: parent.top
@@ -1157,8 +1185,10 @@ PanelWindow {
                                             color: isSel ? Theme.accentSoft : (win.hoverArmed && rowArea.containsMouse ? Theme.hover : "transparent")
                                             border.width: isSel ? (Theme.contrast ? 2 : 1) : 0
                                             border.color: Theme.contrast ? Theme.accent : Theme.accentLine
+                                            HoverHandler { id: rowHover }     // passive: still hovered over the pin
                                             RowLayout {
                                                 id: rowContent
+                                                z: 1                                // the pin above rowArea; the rest takes no clicks
                                                 anchors.fill: parent
                                                 anchors.leftMargin: Theme.space(3)
                                                 anchors.rightMargin: Theme.space(3)
@@ -1225,6 +1255,16 @@ PanelWindow {
                                                         font.family: Theme.font
                                                         font.pixelSize: Theme.type("small")
                                                     }
+                                                }
+                                                // keep it on the dock (as the tiles' pin)
+                                                IconButton {
+                                                    visible: row.modelData.kind === "app" && !!row.modelData.pin
+                                                             && (row.modelData.pinned || row.isSel || rowHover.hovered)
+                                                    size: Theme.px(26)
+                                                    icon: "view-pin"
+                                                    on: !!row.modelData.pinned
+                                                    tip: row.modelData.pinned ? Tr.t("Remove %1 from the dock", row.modelData.title) : Tr.t("Keep %1 on the dock", row.modelData.title)
+                                                    onClicked: row.modelData.pin()
                                                 }
                                             }
                                             MouseArea {

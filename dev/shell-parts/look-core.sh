@@ -14,6 +14,21 @@ ipc closeAll; ipc launcher ""
 waitfor "d['launcher']" 5 && result look-launcher PASS || result look-launcher FAIL "$(q "['launcher']")"
 shot look-launcher 1.0
 ipc closeAll; sleep 0.4
+# an app kept on the dock from the launcher: Ctrl+P on the highlighted app
+# (dragging onto the dock was the only way), and again to take it off
+ipc launcher "Calculator"; sleep 1.2
+did=$(q "['launcherSelected']" 2>/dev/null)
+wtype -M ctrl -k p -m ctrl; sleep 0.6
+pinned=$(q "['dockPinnedIds']")
+shot look-launcher-pinned 0.4
+ipc launcher ""; sleep 1.0
+shot look-launcher-pinned-grid 0.4
+ipc launcher "Calculator"; sleep 1.0
+wtype -M ctrl -k p -m ctrl; sleep 0.6
+after=$(q "['dockPinnedIds']")
+case "$pinned" in *calculator*|*Calculator*) case "$after" in *alculator*) result look-launcher-pins-apps FAIL "still pinned: $after" ;; *) result look-launcher-pins-apps PASS ;; esac ;;
+    *) result look-launcher-pins-apps FAIL "selected $did; pinned $pinned" ;; esac
+ipc closeAll; sleep 0.4
 
 niri msg action open-overview; sleep 1.2
 waitfor "d['overview']" 5 && result look-overview PASS || result look-overview FAIL "$(q "['overview']")"
