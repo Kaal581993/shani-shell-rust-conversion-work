@@ -2,7 +2,9 @@
 """scroll-capture — take a scrolling screenshot and stitch it into one image.
 
 Uses grim (Wayland screenshot), slop (region select), ydotool (send scroll
-events) and PIL (stitch overlapping parts). Falls back to manual mode where
+events) and PyMuPDF (already the shell's) to read and write the PNGs; the
+stitch itself is plain Python. It used PIL, which no package declared and no
+Shani OS image has, so the import failed before anything was captured. Falls back to manual mode where
 the person scrolls themselves and presses Enter between captures.
 
     scroll-capture.py select              select a region, print "X Y W H"
@@ -22,7 +24,38 @@ import tempfile
 import time
 from pathlib import Path
 
-from PIL import Image, ImageChops
+
+class Img:
+    """An RGB image as rows of bytes (3 per pixel): all the stitch needs."""
+
+    def __init__(self, width: int, height: int, rows: list[bytes]):
+        self.width, self.height, self.rows = width, height, rows
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.width, self.height
+
+    def pixel(self, x: int, y: int) -> tuple[int, int, int]:
+        r = self.rows[y]
+        return r[3 * x], r[3 * x + 1], r[3 * x + 2]
+
+
+def load(path) -> Img:
+    import pymupdf
+
+    pix = pymupdf.Pixmap(str(path))
+    if pix.alpha:
+        pix = pymupdf.Pixmap(pix, 0)  # drop alpha
+    if pix.n != 3:
+        pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+    data, stride, w = pix.samples, pix.stride, pix.width
+    return Img(w, pix.height, [data[y * stride : y * stride + 3 * w] for y in range(pix.height)])
+
+
+def save(img: Img, path) -> None:
+    import pymupdf
+
+    pymupdf.Pixmap(pymupdf.csRGB, img.width, img.height, b"".join(img.rows), 0).save(str(path))
 
 
 def sh(cmd: list[str], **kw) -> subprocess.CompletedProcess:
@@ -59,7 +92,7 @@ def scroll_down(lines: int = 12) -> None:
         time.sleep(0.02)
 
 
-def find_overlap(a: Image.Image, b: Image.Image, max_overlap: int | None = None) -> int:
+def find_overlap(a: Img, b: Img, max_overlap: int | None = None) -> int:
     """Find how many top rows of `b` duplicate the bottom rows of `a`.
 
     Compares the top rows of b against the bottom rows of a, returning the
@@ -74,17 +107,14 @@ def find_overlap(a: Image.Image, b: Image.Image, max_overlap: int | None = None)
     # sample a few columns to keep it fast
     cols = [min(w - 1, int(w * f)) for f in (0.1, 0.3, 0.5, 0.7, 0.9)]
     for n in range(8, limit + 1):  # at least 8 rows; a whole capture can be a duplicate
-        strip_a = a.crop((0, ah - n, w, ah))
-        strip_b = b.crop((0, 0, w, n))
-        diff = ImageChops.difference(strip_a, strip_b)
-        # average difference across sampled columns
+        # average difference across sampled columns: row y of b against row
+        # ah - n + y of a
         total = 0
         count = 0
         for c in cols:
-            px = diff.load()
             for y in range(0, n, max(1, n // 12)):
-                r, g, b_ = px[c, y][:3]
-                total += r + g + b_
+                pa, pb = a.pixel(c, ah - n + y), b.pixel(c, y)
+                total += abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) + abs(pa[2] - pb[2])
                 count += 3
         avg = total / max(1, count)
         if avg < 12:  # close enough → these rows overlap
@@ -96,17 +126,16 @@ def stitch(parts: list[Path], out: Path) -> bool:
     """Stitch part images by overlapping their duplicate rows."""
     if not parts:
         return False
-    acc = Image.open(parts[0]).convert("RGB")
+    acc = load(parts[0])
     for p in parts[1:]:
-        nxt = Image.open(p).convert("RGB")
+        nxt = load(p)
+        if nxt.width != acc.width:
+            return False  # one region throughout; a different width is not a part
         ov = find_overlap(acc, nxt)
-        crop = ov if ov > 0 else 0
-        merged = Image.new("RGB", (acc.width, acc.height + nxt.height - crop))
-        merged.paste(acc, (0, 0))
-        merged.paste(nxt, (0, acc.height - crop))
-        acc = merged
+        # the shared rows come out once: acc, then what of nxt is new
+        acc = Img(acc.width, acc.height + nxt.height - ov, acc.rows + nxt.rows[ov:])
     out.parent.mkdir(parents=True, exist_ok=True)
-    acc.save(out)
+    save(acc, out)
     return True
 
 

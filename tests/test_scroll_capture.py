@@ -7,17 +7,15 @@ like. Getting this wrong is a screenshot with a band repeated or lost - it does
 not fail loudly, it just looks wrong.
 """
 
+import importlib.util
 import random
 import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bridge"))
-
-import importlib.util
 
 _spec = importlib.util.spec_from_file_location(
     "scroll_capture", ROOT / "bridge/scroll-capture.py"
@@ -30,24 +28,23 @@ def document(width, height, seed=7):
     """A page where every row is its own colour. Random, not a pattern: a
     repeating colour would match rows that are not duplicates."""
     rnd = random.Random(seed)
-    rows = [(rnd.randrange(256), rnd.randrange(256), 8) for _ in range(height)]
-    img = Image.new("RGB", (width, height))
-    px = img.load()
-    for y, c in enumerate(rows):
-        for x in range(width):
-            px[x, y] = c
-    return img
+    rows = [bytes((rnd.randrange(256), rnd.randrange(256), 8)) * width for _ in range(height)]
+    return sc.Img(width, height, rows)
 
 
 def capture(doc, top, height):
     """What a screenshot of the document from row `top` looks like."""
-    out = Image.new("RGB", (doc.width, height))
-    out.paste(doc.crop((0, top, doc.width, top + height)), (0, 0))
-    return out
+    rows = doc.rows[top:top + height]
+    # past the end of the page: black, as a screenshot of empty space
+    return sc.Img(doc.width, height, rows + [bytes(3 * doc.width)] * (height - len(rows)))
+
+
+# reading and writing the PNGs is PyMuPDF's (the overlap tests need none)
+needs_pymupdf = pytest.mark.skipif(importlib.util.find_spec("pymupdf") is None, reason="needs PyMuPDF")
 
 
 def save(img, path):
-    img.save(path)
+    sc.save(img, path)
     return path
 
 
@@ -98,27 +95,28 @@ def test_the_overlap_never_exceeds_the_shorter_capture():
 # ---- stitching -------------------------------------------------------------
 
 
+@needs_pymupdf
 def test_one_part_is_copied_through(tmp_path):
     p = save(document(30, 60), tmp_path / "a.png")
     out = tmp_path / "out.png"
     assert sc.stitch([p], out) is True
-    with Image.open(out) as img:
-        assert img.size == (30, 60)
+    assert sc.load(out).size == (30, 60)
 
 
 def test_nothing_to_stitch_is_refused(tmp_path):
     assert sc.stitch([], tmp_path / "out.png") is False
 
 
+@needs_pymupdf
 def test_two_parts_with_no_overlap_are_stacked(tmp_path):
     a = save(document(30, 60, seed=4), tmp_path / "a.png")
     b = save(document(30, 40, seed=5), tmp_path / "b.png")
     out = tmp_path / "out.png"
     sc.stitch([a, b], out)
-    with Image.open(out) as img:
-        assert img.size == (30, 100)  # no rows shared, none removed
+    assert sc.load(out).size == (30, 100)  # no rows shared, none removed
 
 
+@needs_pymupdf
 def test_a_stitched_pair_has_no_repeated_band(tmp_path):
     """The point of the whole thing: 180 shared rows come out once."""
     doc = document(30, 600)
@@ -126,12 +124,15 @@ def test_a_stitched_pair_has_no_repeated_band(tmp_path):
     b = save(capture(doc, 20, 200), tmp_path / "b.png")
     out = tmp_path / "out.png"
     sc.stitch([a, b], out)
-    with Image.open(out) as img:
-        assert img.size == (30, 220)  # 200 + 200 - 180 shared
-        # row 200 of the result is document row 200 (the first new one)
-        assert img.getpixel((0, 200))[:3] == tuple(doc.getpixel((0, 200))[:3])
+    img = sc.load(out)
+    assert img.size == (30, 220)  # 200 + 200 - 180 shared
+    # row 200 of the result is document row 200 (the first new one), and
+    # the whole result is the document's first 220 rows
+    assert img.pixel(0, 200) == doc.pixel(0, 200)
+    assert img.rows == doc.rows[:220]
 
 
+@needs_pymupdf
 def test_the_output_folder_is_made_if_it_is_missing(tmp_path):
     p = save(document(30, 40), tmp_path / "a.png")
     out = tmp_path / "deep" / "out.png"
