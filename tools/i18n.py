@@ -209,6 +209,41 @@ def wrap() -> int:
     return 0
 
 
+LIT = r'"((?:[^"\\]|\\.)*)"'
+PLURAL = re.compile(r"Tr\.p\(")
+
+
+def plural_forms(text: str) -> list:
+    """the (one, other) literals of every Tr.p(count, "one", "other", ...)
+    - the count can hold commas and quotes of its own, so walk to the first
+    comma at the call's own depth"""
+    out = []
+    for m in PLURAL.finditer(text):
+        i, depth, q = m.end(), 0, ""
+        while i < len(text):
+            c = text[i]
+            if q:
+                if c == "\\":
+                    i += 1
+                elif c == q:
+                    q = ""
+            elif c in "\"'`":
+                q = c
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif c == "," and depth == 0:
+                pair = re.match(r"\s*" + LIT + r"\s*,\s*" + LIT, text[i + 1:])
+                if pair:
+                    out.append((pair.group(1), pair.group(2)))
+                break
+            i += 1
+    return out
+
+
 def strings() -> list:
     out = set()
     for p in qml_files():
@@ -218,6 +253,9 @@ def strings() -> list:
         out.update(
             json.loads('"' + m.group(1) + '"') for m in CALL.finditer(p.read_text())
         )
+    # Tr.p(count, "one", "other", ...): both forms
+    for p in qml_files():
+        out.update(json.loads('"' + lit + '"') for pair in plural_forms(p.read_text()) for lit in pair)
     # Tools.list labels reach Tr.t() dynamically (Tr.t(t.label)) in four
     # surfaces; the literals live in the JS catalog, not in a QML call.
     tools = ROOT / "Common/Tools.js"

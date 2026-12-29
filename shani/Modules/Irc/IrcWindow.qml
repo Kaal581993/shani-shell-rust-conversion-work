@@ -198,14 +198,14 @@ AppWindow {
                                 width: channelsView.width
                                 icon: "group"
                                 title: modelData
-                                subtitle: (Irc.mentions[modelData] || 0) > 0 ? Tr.t("%1 mentions", Irc.mentions[modelData]) : ""
+                                subtitle: (Irc.mentions[modelData] || 0) > 0 ? Tr.p(Irc.mentions[modelData], "%1 mention", "%1 mentions") : ""
                                 trailing: (Irc.unread[modelData] || 0) > 0 ? String(Irc.unread[modelData]) : ""
                                 selected: modelData === Irc.activeChannel
                                 color: modelData === Irc.activeChannel ? Theme.alpha(Theme.accent, 0.2) : "transparent"
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: modelData
                                     + ((Irc.unread[modelData] || 0) > 0 ? ", " + Tr.t("%1 unread", Irc.unread[modelData]) : "")
-                                    + ((Irc.mentions[modelData] || 0) > 0 ? ", " + Tr.t("%1 mentions", Irc.mentions[modelData]) : "")
+                                    + ((Irc.mentions[modelData] || 0) > 0 ? ", " + Tr.p(Irc.mentions[modelData], "%1 mention", "%1 mentions") : "")
                                 onClicked: Irc.markRead(modelData)
                             }
                             EmptyState {

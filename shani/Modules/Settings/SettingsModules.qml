@@ -132,7 +132,7 @@ ColumnLayout {
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Loaded modules")
-        Text { Layout.fillWidth: true; text: Tr.t("%1 modules loaded. Read from /proc/modules; nothing here loads or unloads a running module.").arg(KernelModules.count); color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+        Text { Layout.fillWidth: true; text: Tr.p(KernelModules.count, "%1 module loaded. Read from /proc/modules; nothing here loads or unloads a running module.", "%1 modules loaded. Read from /proc/modules; nothing here loads or unloads a running module."); color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
         TextField { Layout.fillWidth: true; placeholder: Tr.t("Filter modules…"); onTextChanged: page.query = text }
         ColumnLayout {
             Layout.fillWidth: true; spacing: Theme.px(2)

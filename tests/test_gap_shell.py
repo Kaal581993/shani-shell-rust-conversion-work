@@ -47,7 +47,7 @@ def test_grouped_notification_stacks():
     assert "function toggleGroup(key)" in s
     assert "stack.modelData.items.length" in s
     assert 'stack.open ? "▾" : "▸"' in s
-    assert 'Tr.t("%1 notifications from %2"' in s
+    assert '"%1 notifications from %2", stack.modelData.items.length' in s
     # cards inside a stack do not repeat the app name; each keeps its timeout
     assert "component PopupCard: NotificationCard" in s
     assert "showApp: !pc.inGroup" in s

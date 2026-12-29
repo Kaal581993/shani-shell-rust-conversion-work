@@ -1645,7 +1645,7 @@ AppWindow {
             Text {
                 visible: !win.editor && win.searchActive
                 Layout.fillWidth: true
-                text: Tr.t("%1 matches across all calendars").arg(win.searchResults.length)
+                text: Tr.p(win.searchResults.length, "%1 match across all calendars", "%1 matches across all calendars")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")

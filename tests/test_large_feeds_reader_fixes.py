@@ -306,7 +306,7 @@ def test_opening_an_article_refreshes_the_unread_count_and_other_views():
 
 def test_search_reports_its_result_count_and_is_a_steppable_scope():
     w = win()
-    assert 'text: Tr.t("%1 results", itemList.count)' in w
+    assert 'text: Tr.p(itemList.count, "%1 result", "%1 results")' in w
     assert 'visible: Feeds.query !== "" && !Feeds.busy' in w
     # the old busy wording is kept while a search is in flight
     assert 'Feeds.busy ? Tr.t("Searching…") : Tr.t("Search results")' in w

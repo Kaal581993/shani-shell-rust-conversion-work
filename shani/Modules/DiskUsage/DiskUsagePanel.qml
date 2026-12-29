@@ -106,7 +106,7 @@ AppWindow {
                     Text {
                         Layout.fillWidth: true
                         text: DiskUsage.scanning ? Tr.t("Looking…")
-                            : DiskUsage.view === "dupes" ? (DiskUsage.dupes.length ? Tr.t("%1 sets of identical files · %2 could be freed", DiskUsage.dupes.length, DiskUsage.humanSize(DiskUsage.wasted)) : Tr.t("No duplicates here"))
+                            : DiskUsage.view === "dupes" ? (DiskUsage.dupes.length ? Tr.p(DiskUsage.dupes.length, "%1 set of identical files · %2 could be freed", "%1 sets of identical files · %2 could be freed", DiskUsage.dupes.length, DiskUsage.humanSize(DiskUsage.wasted)) : Tr.t("No duplicates here"))
                             : DiskUsage.view === "caches" ? (DiskUsage.caches.length ? Tr.t("%1 cache folders · %2 in all", DiskUsage.caches.length, DiskUsage.humanSize(DiskUsage.cacheTotal)) : Tr.t("No caches here"))
                             : Tr.t("The biggest files in this folder and the ones in it")
                         color: Theme.dim

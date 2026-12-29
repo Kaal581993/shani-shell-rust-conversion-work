@@ -98,7 +98,7 @@ def test_mode_switch_has_visible_state():
 def test_timer_and_recording_overlays_are_seen_and_named():
     assert 'visible: Camera.phase === "counting"' in PANEL
     assert "text: String(Camera.countdown)" in PANEL
-    assert 'Accessible.name: Tr.t("Photo in %1 seconds", Camera.countdown)' in PANEL
+    assert 'Accessible.name: Tr.p(Camera.countdown, "Photo in %1 second", "Photo in %1 seconds")' in PANEL
     assert 'visible: Camera.phase === "recording"' in PANEL
     assert 'Accessible.name: Tr.t("Recording") + " " + Camera.elapsed' in PANEL
     assert (

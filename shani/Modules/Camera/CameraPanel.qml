@@ -141,7 +141,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.px(72) * Theme.fontScale
                     font.weight: Font.Bold
-                    Accessible.name: Tr.t("Photo in %1 seconds", Camera.countdown)
+                    Accessible.name: Tr.p(Camera.countdown, "Photo in %1 second", "Photo in %1 seconds")
                     textFormat: Text.PlainText
                 }
                 Rectangle {
@@ -352,7 +352,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
-                    Accessible.name: Tr.t("Showing %1 of %2 captures", Camera.galleryView.length, Camera.gallery.length)
+                    Accessible.name: Tr.p(Camera.gallery.length, "Showing %1 of %2 capture", "Showing %1 of %2 captures", Camera.galleryView.length, Camera.gallery.length)
                     textFormat: Text.PlainText
                 }
             }
@@ -415,7 +415,7 @@ AppWindow {
                                 IconButton {
                                     icon: captureRow.modelData.rating > index ? "starred" : "non-starred"
                                     size: Theme.px(18)
-                                    tip: Tr.t("Rate %1 stars", index + 1)
+                                    tip: Tr.p(index + 1, "Rate %1 star", "Rate %1 stars")
                                     accessibleName: tip
                                     onClicked: Camera.rate(captureRow.modelData.path, index + 1)
                                 }

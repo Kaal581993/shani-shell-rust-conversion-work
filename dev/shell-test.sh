@@ -688,7 +688,7 @@ if [ -f "$A11Y" ]; then
         && result overview-card-shows PASS || result overview-card-shows FAIL "layers $(layer shani-overview-stats)"
     shot 26p-overview-card 0.3
     timeout 20 python3 "$A11Y" press "button:^Close all windows$" >/dev/null 2>&1; sleep 0.4
-    timeout 20 python3 "$A11Y" find "button:^Close [0-9]+ windows" >/dev/null 2>&1 && [ "$(q "['windows']")" = "$n0" ] \
+    timeout 20 python3 "$A11Y" find "button:^Close [0-9]+ windows?( |$)" >/dev/null 2>&1 && [ "$(q "['windows']")" = "$n0" ] \
         && result overview-close-all-asks-first PASS || result overview-close-all-asks-first FAIL "windows $(q "['windows']") (was $n0)"
     niri msg action close-overview; sleep 0.5
 

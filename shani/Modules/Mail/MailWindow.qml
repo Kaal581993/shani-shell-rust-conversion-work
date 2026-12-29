@@ -564,14 +564,14 @@ AppWindow {
                     icon: modelData.isThread ? "view-list" : (modelData.unread ? "mail-unread" : "mail-read")
                     title: (modelData.inThread ? "    " : "") + modelData.subject
                     subtitle: (win.selectedUids.indexOf(modelData.uid) >= 0 ? "✓ " : "")
-                        + (modelData.isThread ? Tr.t("%1 messages", modelData.count)
+                        + (modelData.isThread ? Tr.p(modelData.count, "%1 message", "%1 messages")
                             + (modelData.unreadCount ? " · " + modelData.unreadCount + " new" : "") + "  ·  " : "")
                         + Mail.when(modelData.date) + (modelData.from ? "  ·  " + modelData.from : "")
                         + (modelData.snippet ? "\n" + modelData.snippet : "")
                     trailing: modelData.starred ? "★" : ""
                     selected: Mail.openUid === modelData.uid || win.selectedUids.indexOf(modelData.uid) >= 0
                     Accessible.name: (modelData.unread ? Tr.t("Unread") + ", " : "")
-                        + (modelData.isThread ? Tr.t("Conversation, %1 messages", modelData.count) + ", " : "")
+                        + (modelData.isThread ? Tr.p(modelData.count, "Conversation, %1 message", "Conversation, %1 messages") + ", " : "")
                         + String(modelData.subject || "")
                     onClicked: {
                         if (win.selecting) win.toggleSelect(modelData.uid);

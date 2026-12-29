@@ -36,8 +36,8 @@ def test_font_search_filters_all_fonts_before_the_400_cap_and_shows_total():
     assert "win.applyFilter()" in t
     # the count shows the total (and the match count while searching)
     assert "property int filteredCount: 0" in t
-    assert 'Tr.t("%1 of %2 styles", win.filteredCount, win.totalFonts)' in t
-    assert 'Tr.t("%1 styles", win.totalFonts)' in t
+    assert 'Tr.p(win.totalFonts, "%1 of %2 style", "%1 of %2 styles", win.filteredCount, win.totalFonts)' in t
+    assert 'Tr.p(win.totalFonts, "%1 style", "%1 styles")' in t
     # a no-match search gets its own empty state, not "fc-list found nothing"
     assert 'Tr.t("No matching fonts")' in t
 

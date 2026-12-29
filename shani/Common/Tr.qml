@@ -82,6 +82,15 @@ Singleton {
     // a date with day and month names in the shell's language (Qt.formatDateTime
     // names them in the process's locale, which a live language change leaves be)
     function date(d, format) { return Qt.locale(root.lang).toString(d, format); }
+    // a count with its word: Tr.p(n, "%1 file", "%1 files") - "1 files" read
+    // wrong in every language. The args default to the count; give them when
+    // the text has more (Tr.p(n, "%1 of %2 step", "%1 of %2 steps", done, n)).
+    // French and Hindi say 0 in the singular too; the others only 1.
+    function p(count, one, other, ...args) {
+        const c = Math.abs(Number(count));   // the number, not its shown text ("1.000" in German is a thousand)
+        const single = ["fr", "hi"].indexOf(root.lang) >= 0 ? c < 2 : c === 1;
+        return t(single ? one : other, ...(args.length ? args : [count]));
+    }
     // marks text kept as a value and translated where it is shown (tools/i18n.py lists it)
     function n(s) { return s; }
     property bool loaded: false         // both files read: only then is a miss a real one

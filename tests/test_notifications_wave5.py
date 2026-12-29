@@ -118,7 +118,7 @@ def test_group_dismissal_is_wired_to_a_named_button():
     assert "n.dismiss();" in fn
     assert "delete e[g.key];" in fn, "an emptied stack must forget it was open"
     header = section(POPUPS, "readonly property string stackName:", "Repeater {")
-    assert 'Tr.t("Dismiss %1 notifications from %2"' in header
+    assert '"Dismiss %1 notifications from %2", stack.modelData.items.length' in header
     assert "win.dismissGroup(stack.modelData)" in header
     assert 'icon: "window-close"' in header
     # the header's own MouseArea sits *under* the row, or it would eat the button

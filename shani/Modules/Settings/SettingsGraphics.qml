@@ -100,7 +100,7 @@ ColumnLayout {
             interactive: false
             icon: "video-display"
             title: page.render.length ? page.render.join(", ") : Tr.t("No render node found")
-            subtitle: page.render.length > 0 ? Tr.t("%1 nodes").arg(page.render.length) : ""
+            subtitle: page.render.length > 0 ? Tr.p(page.render.length, "%1 node", "%1 nodes") : ""
         }
         ListRow {
             Layout.fillWidth: true

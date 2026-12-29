@@ -407,7 +407,7 @@ AppWindow {
             Layout.fillWidth: true
             spacing: Theme.px(6)
             Repeater {
-                model: [["explore", Tr.t("Explore")], ["installed", win.updates ? Tr.t("Installed · %1 updates", win.updates) : Tr.t("Installed")],
+                model: [["explore", Tr.t("Explore")], ["installed", win.updates ? Tr.p(win.updates, "Installed · %1 update", "Installed · %1 updates") : Tr.t("Installed")],
                         ["tools", Tr.t("Command-line tools")], ["leftovers", Tr.t("Leftovers")], ["appimages", Tr.t("AppImages")],
                         ["history", Tr.t("History")], ["repositories", Tr.t("Repositories")]]
                 Choice {
@@ -438,7 +438,7 @@ AppWindow {
                     wrapMode: Text.WordWrap
                     text: !Net.online
                         ? Tr.t("Offline — showing the catalogue saved on this device. Installing and updating need internet.")
-                        : Tr.t("The app catalogue is %1 days old — refresh it for the latest apps.", win.catalogue.ageDays)
+                        : Tr.p(win.catalogue.ageDays, "The app catalogue is %1 day old — refresh it for the latest apps.", "The app catalogue is %1 days old — refresh it for the latest apps.")
                     color: Theme.amber; font.family: Theme.font; font.pixelSize: Theme.type("small")
                     textFormat: Text.PlainText
                 }
@@ -535,7 +535,7 @@ AppWindow {
             Item { Layout.fillWidth: true }
             Text {
                 visible: win.results.length > 0
-                text: Tr.t("%1 apps", win.filteredResults().length)
+                text: Tr.p(win.filteredResults().length, "%1 app", "%1 apps")
                 color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                 Accessible.name: text
                 textFormat: Text.PlainText
@@ -709,7 +709,7 @@ AppWindow {
                 Text {
                     Layout.fillWidth: true
                     visible: (appCol.a.ratingCount || 0) > 0
-                    text: "★ " + (appCol.a.rating || 0).toFixed(1) + " · " + Tr.t("%1 ratings", appCol.a.ratingCount)
+                    text: "★ " + (appCol.a.rating || 0).toFixed(1) + " · " + Tr.p(appCol.a.ratingCount, "%1 rating", "%1 ratings")
                     color: Theme.amber; font.family: Theme.font; font.pixelSize: Theme.type("body")
                     Accessible.name: text
                     textFormat: Text.PlainText
@@ -743,7 +743,7 @@ AppWindow {
                 Text {
                     Layout.fillWidth: true
                     visible: appCol.a.ageDays > 730
-                    text: Tr.t("No new release in %1 days — this app may no longer be maintained.", appCol.a.ageDays)
+                    text: Tr.p(appCol.a.ageDays, "No new release in %1 day — this app may no longer be maintained.", "No new release in %1 days — this app may no longer be maintained.")
                     color: Theme.amber; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap
                     textFormat: Text.PlainText
                 }
@@ -768,7 +768,7 @@ AppWindow {
                 Button {
                     visible: (appCol.a.releases || []).length > 5
                     flat: true
-                    text: win.showAllReleases ? Tr.t("Show fewer versions") : Tr.t("Show all %1 versions", (appCol.a.releases || []).length)
+                    text: win.showAllReleases ? Tr.t("Show fewer versions") : Tr.p((appCol.a.releases || []).length, "Show all %1 version", "Show all %1 versions")
                     Accessible.name: text
                     onClicked: win.showAllReleases = !win.showAllReleases
                 }
@@ -850,7 +850,7 @@ AppWindow {
         RowLayout {
             visible: win.tab === "installed"
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: win.updates ? Tr.t("%1 apps can be updated", win.updates) : Tr.t("Everything is up to date"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+            Text { Layout.fillWidth: true; text: win.updates ? Tr.p(win.updates, "%1 app can be updated", "%1 apps can be updated") : Tr.t("Everything is up to date"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             ConfirmButton {
                 id: updateAllConfirm
                 implicitWidth: Math.max(Theme.touchTarget, armedText.length * 8 + 28)
@@ -908,7 +908,7 @@ AppWindow {
                 anchors.fill: parent
                 anchors.margins: Theme.px(8)
                 spacing: 2
-                Text { Layout.fillWidth: true; text: Tr.t("Update %1 apps:", win.updates); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: Tr.p(win.updates, "Update %1 app:", "Update %1 apps:"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: installedApps.concat(win.snaps).filter(a => a.update).map(a => a.name).join(", "); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; visible: win.updateSize() !== ""; text: Tr.t("Total size: %1", win.updateSize()); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }

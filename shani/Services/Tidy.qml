@@ -57,7 +57,7 @@ Singleton {
                     const r = JSON.parse(text);
                     root.moved = r.moved;
                     root.canUndo = r.moved > 0;
-                    root.note = Tr.t("%1 files sorted into folders", r.moved);
+                    root.note = Tr.p(r.moved, "%1 file sorted into folders", "%1 files sorted into folders");
                 } catch (e) { root.note = Tr.t("The files could not be sorted"); }
                 root.planned = [];
             }
@@ -72,7 +72,7 @@ Singleton {
                     const r = JSON.parse(text);
                     root.canUndo = (r.left || 0) > 0;
                     root.note = r.left ? Tr.t("%1 put back; %2 stayed, as something new has its old name", r.restored, r.left)
-                                       : Tr.t("%1 files put back where they were", r.restored);
+                                       : Tr.p(r.restored, "%1 file put back where it was", "%1 files put back where they were");
                 } catch (e) {}
             }
         }

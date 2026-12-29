@@ -209,7 +209,7 @@ AppWindow {
         stdout: StdioCollector {}
         onExited: code => {
             stdinEnabled = true;
-            if (code === 0) win.note = Tr.t("Exported details for %1 entries - passwords stay in the keyring", win.items.length);
+            if (code === 0) win.note = Tr.p(win.items.length, "Exported details for %1 entry - passwords stay in the keyring", "Exported details for %1 entries - passwords stay in the keyring");
             else win.error = Tr.t("Could not export the vault details");
         }
     }

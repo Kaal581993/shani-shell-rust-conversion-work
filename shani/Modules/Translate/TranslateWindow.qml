@@ -153,7 +153,7 @@ AppWindow {
                 if (code === 0) {
                     if (win.mode === "batch") {
                         win.batchCount = out.text.trim();
-                        win.result = Tr.t("Added %1 translations", win.batchCount);
+                        win.result = Tr.p(win.batchCount, "Added %1 translation", "Added %1 translations");
                     } else win.result = out.text.trim();
                     win.error = "";
                 } else win.error = code === 2 ? Tr.t("The local model is not running — Chronoa starts it") : Tr.t("Could not translate");

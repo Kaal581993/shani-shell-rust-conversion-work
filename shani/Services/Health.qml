@@ -180,7 +180,7 @@ Singleton {
             if (!data || !data.error) root.refresh();
         } else if (what === "import") {
             root.note = data && data.error ? data.error
-                : Tr.t("Imported %1 entries", (data && data.imported) || 0);
+                : Tr.p((data && data.imported) || 0, "Imported %1 entry", "Imported %1 entries");
             if (!data || !data.error) root.refresh();
         } else if (what === "spot") {
             if (data && data.error) {

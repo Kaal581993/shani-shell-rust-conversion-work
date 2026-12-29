@@ -267,7 +267,7 @@ def test_import_export_report_counts_and_never_export_secrets():
     assert 'format: "shani-vault-1"' in s
     assert 'with open(sys.argv[1], "x", encoding="utf-8")' in s  # never overwrite
     assert (
-        'Tr.t("Exported details for %1 entries - passwords stay in the keyring", win.items.length)'
+        'Tr.p(win.items.length, "Exported details for %1 entry - passwords stay in the keyring", "Exported details for %1 entries - passwords stay in the keyring")'
         in s
     )
     assert (

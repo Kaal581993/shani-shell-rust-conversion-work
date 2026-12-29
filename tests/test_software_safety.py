@@ -66,7 +66,7 @@ def test_update_all_is_confirmed_and_shows_its_scope():
     assert w.count('runJob(["update-all"]') == 1
     assert "onConfirmed:" in w and "runJob(" in w
     assert 'Tr.t("Click again to update all")' in w and 'Tr.t("Update all")' in w
-    assert 'Tr.t("Update %1 apps:", win.updates)' in w
+    assert 'Tr.p(win.updates, "Update %1 app:", "Update %1 apps:")' in w
     assert 'Tr.t("Total size: %1", win.updateSize())' in w
     assert "id: updateAllConfirm" in w and "interval: 4000" in w
 

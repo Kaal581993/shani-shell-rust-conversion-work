@@ -306,7 +306,7 @@ Singleton {
             onStreamFinished: {
                 let d = {};
                 try { d = JSON.parse(text) || {}; } catch (e) {}
-                root.playlistNote = d.error || (d.ok ? Tr.t("Saved %1 tracks", d.count) : Tr.t("Could not save the playlist"));
+                root.playlistNote = d.error || (d.ok ? Tr.p(d.count, "Saved %1 track", "Saved %1 tracks") : Tr.t("Could not save the playlist"));
             }
         }
         onExited: code => {
@@ -328,7 +328,7 @@ Singleton {
                 root.streamNames = Object.assign({}, root.streamNames, names);
                 if (paths.length) {
                     root.playList(paths, 0);
-                    root.playlistNote = Tr.t("Loaded %1 tracks", paths.length);
+                    root.playlistNote = Tr.p(paths.length, "Loaded %1 track", "Loaded %1 tracks");
                 } else
                     root.playlistNote = Tr.t("That playlist is empty");
             }

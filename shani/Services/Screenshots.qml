@@ -58,7 +58,7 @@ Singleton {
         if (captureDelay > 0) {
             captureState = "countdown";
             later(captureDelay);
-            notifySend(Tr.t("Screenshot in %1 seconds").arg(captureDelay));
+            notifySend(Tr.p(captureDelay, "Screenshot in %1 second", "Screenshot in %1 seconds"));
         } else {
             captureState = "capturing";
             shoot.restart();

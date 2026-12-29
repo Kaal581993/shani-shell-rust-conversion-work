@@ -30,7 +30,7 @@ def test_locked_key_shows_a_note_that_times_out():
 
 def test_countdown_name_is_spoken_with_context():
     src = WINDOW.read_text()
-    assert 'Tr.t("%1 seconds left").arg(row.secondsLeft)' in src
+    assert 'Tr.p(row.secondsLeft, "%1 second left", "%1 seconds left")' in src
     assert "Accessible.name:" in src
 
 

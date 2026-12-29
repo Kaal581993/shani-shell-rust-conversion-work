@@ -531,7 +531,7 @@ AppWindow {
                     Button {
                         Layout.fillWidth: true
                         objectName: "clocks-snooze-now"
-                        text: Tr.t("Snooze %1 minutes").arg(win.snoozeMinutes)
+                        text: Tr.p(win.snoozeMinutes, "Snooze %1 minute", "Snooze %1 minutes")
                         onClicked: WorldClock.snooze(win.alarmLabel || win.alarmTime, win.snoozeMinutes, win.alarmGroup)
                     }
                 }

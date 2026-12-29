@@ -871,7 +871,7 @@ Singleton {
             root.jobFailed = r.failed || [];
             root.jobPaused = false;
             // what the checksums said
-            if (j && j.mode === "hash" && r.saved) { root.note = Tr.t("Checksums of %1 files in %2", r.count || 0, FilePaths.baseName(r.saved)); }
+            if (j && j.mode === "hash" && r.saved) { root.note = Tr.p(r.count || 0, "Checksums of %1 file in %2", "Checksums of %1 files in %2", r.count || 0, FilePaths.baseName(r.saved)); }
             if (j && j.mode === "check" && r.good !== undefined) {
                 root.lastCheck = r;
                 root.note = (r.bad || []).length || (r.missing || []).length ? Tr.t("%1 match, %2 do not, %3 missing", r.good, (r.bad || []).length, (r.missing || []).length)

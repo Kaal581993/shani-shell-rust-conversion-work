@@ -251,7 +251,7 @@ PanelWindow {
                     Text {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: cell.isGroup ? Tr.t("%1 windows", cell.windowCount)
+                        text: cell.isGroup ? Tr.p(cell.windowCount, "%1 window", "%1 windows")
                                            : Niri.workspaceLabel(cell.modelData.workspace_id)
                         color: Theme.faint
                         font.family: Theme.font

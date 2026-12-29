@@ -68,10 +68,10 @@ def test_overview_close_all_uses_confirm_button():
     s = read("shani/Modules/Overview/OverviewStats.qml")
     b = confirm_block(s, "closeAllConfirm")
     assert 'Tr.t("Close all windows")' in b
-    assert 'Tr.t("Close %1 windows — click again", win.closing.length)' in b
+    assert 'Tr.p(win.closing.length, "Close %1 window — click again", "Close %1 windows — click again")' in b
     # Android's lock: kept apps' windows are left out of what it closes, and named
     assert "for (const w of win.closing)" in b
-    assert 'Tr.t("Close %1 windows, keep %2 — click again", win.closing.length, win.kept)' in b
+    assert 'Tr.p(win.closing.length, "Close %1 window, keep %2 — click again", "Close %1 windows, keep %2 — click again", win.closing.length, win.kept)' in b
     assert "interval: 4000" in b
     assert 'Niri.action("close-window", "--id", w.id)' in b
     # hiding the card disarms the two-tap state instead of resetting a flag

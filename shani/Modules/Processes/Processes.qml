@@ -1038,7 +1038,7 @@ AppWindow {
                 // declared on it, so every use below is qualified by the id
                 readonly property var det: TopProcesses.details || ({})
                 Text { Layout.fillWidth: true; text: detailCol.det.cmdline || Tr.t("(no command line)"); color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
-                Text { Layout.fillWidth: true; text: Tr.t("User %1 · state %2 · %3 threads · %4 open files").arg(detailCol.det.user || "?").arg(detailCol.det.state || "?").arg(detailCol.det.threads || 0).arg(detailCol.det.files || 0); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: Tr.t("User %1 · state %2 · %3 · %4", detailCol.det.user || "?", detailCol.det.state || "?", Tr.p(detailCol.det.threads || 0, "%1 thread", "%1 threads"), Tr.p(detailCol.det.files || 0, "%1 open file", "%1 open files")); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; text: Tr.t("Environment"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; text: (detailCol.det.env || []).join("\n"); color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; maximumLineCount: 8; elide: Text.ElideRight; textFormat: Text.PlainText }
                 RowLayout {

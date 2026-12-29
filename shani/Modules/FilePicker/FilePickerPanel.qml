@@ -279,7 +279,7 @@ PanelWindow {
                     text: FilePicker.error !== "" ? FilePicker.error
                         : FilePicker.multiple && FilePicker.selected.length > 0
                             ? Tr.t("%1 of %2 selected").arg(FilePicker.selected.length).arg(list.count)
-                            : Tr.t("%1 items").arg(list.count)
+                            : Tr.p(list.count, "%1 item", "%1 items")
                     color: FilePicker.error !== "" ? Theme.red : Theme.faint
                     elide: Text.ElideRight
                     font.family: Theme.font

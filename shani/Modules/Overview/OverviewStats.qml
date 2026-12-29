@@ -144,8 +144,8 @@ PanelWindow {
                 implicitHeight: Math.max(Theme.px(36), Theme.touchTarget)
                 visible: win.closing.length > 0
                 text: win.kept > 0 ? Tr.t("Close all but the kept ones") : Tr.t("Close all windows")
-                armedText: win.kept > 0 ? Tr.t("Close %1 windows, keep %2 — click again", win.closing.length, win.kept)
-                    : Tr.t("Close %1 windows — click again", win.closing.length)
+                armedText: win.kept > 0 ? Tr.p(win.closing.length, "Close %1 window, keep %2 — click again", "Close %1 windows, keep %2 — click again", win.closing.length, win.kept)
+                    : Tr.p(win.closing.length, "Close %1 window — click again", "Close %1 windows — click again")
                 kind: closeAllConfirm.armed ? "danger" : "outline"
                 interval: 4000
                 onConfirmed: {

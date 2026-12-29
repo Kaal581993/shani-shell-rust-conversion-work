@@ -1045,7 +1045,7 @@ AppWindow {
                 visible: win.view === "places" && (!win.compact || win.moreShown)
                 spacing: Theme.px(4)
                 Text {
-                    text: win.placesReady ? Tr.t("%1 places", win.places.length) : Tr.t("Reading locations…")
+                    text: win.placesReady ? Tr.p(win.places.length, "%1 place", "%1 places") : Tr.t("Reading locations…")
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
@@ -1625,7 +1625,7 @@ AppWindow {
                                 required property int index
                                 text: (index + 1) <= win.ratingOf(win.detailPath) ? "★" : "☆"
                                 selected: win.ratingOf(win.detailPath) === index + 1
-                                accessibleName: Tr.t("Rate %1 stars", index + 1)
+                                accessibleName: Tr.p(index + 1, "Rate %1 star", "Rate %1 stars")
                                 onClicked: win.setRating(win.detailPath, index + 1)
                             }
                         }

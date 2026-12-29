@@ -503,7 +503,7 @@ Item {
                 }
                 Text {
                     visible: win.queue.length > 0
-                    text: Tr.t("%1 files", win.queue.length)
+                    text: Tr.p(win.queue.length, "%1 file", "%1 files")
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")

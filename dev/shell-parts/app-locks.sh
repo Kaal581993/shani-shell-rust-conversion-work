@@ -29,7 +29,7 @@ niri msg action toggle-overview; sleep 1.2
 timeout 20 python3 "$A11Y" find "button:^keep-me is kept open$" >/dev/null 2>&1 && result app-lock-listed-in-overview PASS || result app-lock-listed-in-overview FAIL "$(timeout 20 python3 "$A11Y" find "button:open$" 2>&1 | head -4 | tr '\n' ';')"
 shot app-locks-overview 0.3
 timeout 20 python3 "$A11Y" press "button:^Close all but the kept ones" >/dev/null 2>&1; sleep 0.4
-timeout 20 python3 "$A11Y" press "button:^Close 1 windows, keep 1" >/dev/null 2>&1
+timeout 20 python3 "$A11Y" press "button:^Close 1 window, keep 1" >/dev/null 2>&1
 _n=0; until [ "$(wins close-me)" = 0 ] || [ $_n -ge 20 ]; do sleep 0.25; _n=$((_n+1)); done
 [ "$(wins close-me)" = 0 ] && [ "$(wins keep-me)" = 1 ] && result app-lock-survives-close-all PASS \
     || result app-lock-survives-close-all FAIL "close-me $(wins close-me), keep-me $(wins keep-me)"

@@ -1376,7 +1376,7 @@ AppWindow {
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
-                text: Tr.t("%1 images, %2", win.images.length, win.size(win.images.reduce((s, i) => s + (i.size || 0), 0)))
+                text: Tr.p(win.images.length, "%1 image, %2", "%1 images, %2", win.images.length, win.size(win.images.reduce((s, i) => s + (i.size || 0), 0)))
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
                 textFormat: Text.PlainText
             }
@@ -1386,7 +1386,7 @@ AppWindow {
                 onClicked: {
                     if (win.removing === "__prune__") {
                         win.removing = "";
-                        win.run(["prune"], r => { if (r.ok) win.note = Tr.t("%1 images removed", r.removed); });
+                        win.run(["prune"], r => { if (r.ok) win.note = Tr.p(r.removed, "%1 image removed", "%1 images removed"); });
                     } else win.removing = "__prune__";
                 }
             }
@@ -1514,11 +1514,11 @@ AppWindow {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: Tr.t("%1 volumes", win.volumes.length); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: Tr.p(win.volumes.length, "%1 volume", "%1 volumes"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 ConfirmButton {
                     text: Tr.t("Remove unused"); armedText: Tr.t("Tap again: remove unused volumes")
                     enabled: win.volumes.some(v => v.size === 0)
-                    onConfirmed: win.run(["volume-prune"], r => { if (r.ok) win.note = Tr.t("%1 volumes removed", r.removed); })
+                    onConfirmed: win.run(["volume-prune"], r => { if (r.ok) win.note = Tr.p(r.removed, "%1 volume removed", "%1 volumes removed"); })
                 }
             }
             EmptyState {

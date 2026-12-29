@@ -155,7 +155,7 @@ PanelWindow {
                 spacing: Theme.px(6)
                 Text {
                     Layout.fillWidth: true
-                    text: Tr.t("%1 notifications", Notifs.popups.length)
+                    text: Tr.p(Notifs.popups.length, "%1 notification", "%1 notifications")
                     color: Theme.dim
                     elide: Text.ElideRight
                     font.family: Theme.font
@@ -179,7 +179,7 @@ PanelWindow {
                 spacing: Theme.px(4)
                 readonly property bool multi: stack.modelData.items.length > 1
                 readonly property bool open: !!win.expanded[stack.modelData.key]
-                readonly property string stackName: Tr.t("%1 notifications from %2", stack.modelData.items.length, stack.modelData.name)
+                readonly property string stackName: Tr.p(stack.modelData.items.length, "%1 notification from %2", "%1 notifications from %2", stack.modelData.items.length, stack.modelData.name)
                 // the icon of the newest card in the stack
                 readonly property string stackIcon: {
                     const n = stack.modelData.items[0];
@@ -246,7 +246,7 @@ PanelWindow {
                         IconButton {
                             icon: "window-close"
                             size: Theme.px(18)
-                            accessibleName: Tr.t("Dismiss %1 notifications from %2", stack.modelData.items.length, stack.modelData.name)
+                            accessibleName: Tr.p(stack.modelData.items.length, "Dismiss %1 notification from %2", "Dismiss %1 notifications from %2", stack.modelData.items.length, stack.modelData.name)
                             onClicked: win.dismissGroup(stack.modelData)
                         }
                     }

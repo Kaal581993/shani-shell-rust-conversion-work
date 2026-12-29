@@ -558,7 +558,7 @@ ColumnLayout {
                 required property int modelData
                 Layout.fillWidth: true
                 icon: "alarm"
-                title: Tr.t("Whole screen in %1 seconds").arg(modelData)
+                title: Tr.p(modelData, "Whole screen in %1 second", "Whole screen in %1 seconds")
                 onClicked: { Ui.closeAll(); Screenshots.later(modelData); }
             }
         }

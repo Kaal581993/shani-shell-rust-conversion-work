@@ -185,7 +185,7 @@ def test_fix_10_changelog_expand():
         "model: win.showAllReleases ? (appCol.a.releases || []) : (appCol.a.releases || []).slice(0, 5)"
         in QML
     )
-    assert 'Tr.t("Show all %1 versions", (appCol.a.releases || []).length)' in QML
+    assert 'Tr.p((appCol.a.releases || []).length, "Show all %1 version", "Show all %1 versions")' in QML
     assert 'Tr.t("Show fewer versions")' in QML
 
 

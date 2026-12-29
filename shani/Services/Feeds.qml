@@ -222,12 +222,12 @@ Singleton {
         } else if (what === "interval") {
             root.refreshMinutes = (data && data.interval) || 0;
             root.note = root.refreshMinutes > 0
-                ? Tr.t("Refreshing every %1 minutes", root.refreshMinutes)
+                ? Tr.p(root.refreshMinutes, "Refreshing every %1 minute", "Refreshing every %1 minutes")
                 : Tr.t("Refreshing only when you ask");
         } else if (what === "import") {
             const added = (data && data.added) || 0;
             root.note = added > 0
-                ? Tr.t("Added %1 feeds", added)
+                ? Tr.p(added, "Added %1 feed", "Added %1 feeds")
                 : Tr.t("Every feed in that file is already here");
             root.refresh();
         } else if (what === "nextunread") {
@@ -272,7 +272,7 @@ Singleton {
         } else if (what === "discover") {
             const found = Array.isArray(data) ? data : [];
             if (found.length) {
-                root.note = Tr.t("Found %1 feeds", found.length);
+                root.note = Tr.p(found.length, "Found %1 feed", "Found %1 feeds");
                 found.forEach(f => root.add(f.href, f.title));
             } else {
                 root.note = data && data.error ? data.error : Tr.t("No feeds found at that address");

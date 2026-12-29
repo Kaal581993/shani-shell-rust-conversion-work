@@ -271,7 +271,7 @@ AppWindow {
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Recordings") }
                 Text {
                     visible: VoiceRecorder.recordings.length > 0
-                    text: Tr.t("%1 files", VoiceRecorder.recordings.length)
+                    text: Tr.p(VoiceRecorder.recordings.length, "%1 file", "%1 files")
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")

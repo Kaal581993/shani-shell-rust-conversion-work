@@ -11,6 +11,9 @@ lang_shell() {
 lang_shell de
 waitfor "d['language'] == 'de' and d['sampleWord'] == 'Benachrichtigungen'" 15 && result lang-german-catalog PASS \
     || result lang-german-catalog FAIL "$(q "['language']") / $(q "['sampleWord']")"
+# a count in the catalog's singular and plural (Tr.p)
+waitfor "d['samplePlural'] == '1 Benachrichtigung|3 Benachrichtigungen'" 5 && result lang-german-plural PASS \
+    || result lang-german-plural FAIL "$(q "['samplePlural']")"
 sleep 2
 if [ -f /testbed/lib/a11y_client.py ]; then
     timeout 20 python3 /testbed/lib/a11y_client.py find "button:^Schnelleinstellungen" >/dev/null 2>&1 \

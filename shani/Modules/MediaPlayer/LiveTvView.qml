@@ -97,7 +97,7 @@ ColumnLayout {
         }
         Text {
             visible: LiveTv.channels.length > 0
-            text: Tr.t("%1 channels", shown.length)
+            text: Tr.p(shown.length, "%1 channel", "%1 channels")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")

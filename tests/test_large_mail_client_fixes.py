@@ -171,7 +171,7 @@ def test_accessibility_names_on_the_new_controls():
     """Screen readers must hear unread state and thread size, not just the subject."""
     assert "Accessible.name: modelData.name + (modelData.unread > 0" in MAIL
     assert 'Accessible.name: (modelData.unread ? Tr.t("Unread") + ", " : "")' in MAIL
-    assert 'Tr.t("Conversation, %1 messages", modelData.count)' in MAIL
+    assert 'Tr.p(modelData.count, "Conversation, %1 message", "Conversation, %1 messages")' in MAIL
     assert 'label: Tr.t("Search mail")' in MAIL
     assert 'label: Tr.t("Recipient")' in MAIL
     assert "Accessible.role: Accessible.StaticText" in MAIL

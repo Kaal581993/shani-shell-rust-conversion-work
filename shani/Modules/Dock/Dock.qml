@@ -1042,7 +1042,7 @@ PanelWindow {
         height: win.base
         opacity: count > 0 ? 1 : 0.35
         Accessible.role: Accessible.Button
-        Accessible.name: back ? Tr.t("%1 more apps before", count) : Tr.t("%1 more apps after", count)
+        Accessible.name: back ? Tr.p(count, "%1 more app before", "%1 more apps before") : Tr.p(count, "%1 more app after", "%1 more apps after")
         function page() { win.scrollApps((st.back ? -1 : 1) * Math.max(1, win.appsCap - 1)); }
         Accessible.onPressAction: page()
         Column {

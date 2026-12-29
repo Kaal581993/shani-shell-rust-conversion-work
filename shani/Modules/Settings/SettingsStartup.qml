@@ -159,7 +159,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 icon: "view-restore"
                 title: modelData.name
-                subtitle: Tr.t("%1 apps, %2 places").arg(modelData.apps.length).arg(modelData.paths.length) + (page.when(modelData.savedAt) ? " · " + page.when(modelData.savedAt) : "")
+                subtitle: Tr.p(modelData.apps.length, "%1 app", "%1 apps") + ", " + Tr.p(modelData.paths.length, "%1 place", "%1 places") + (page.when(modelData.savedAt) ? " · " + page.when(modelData.savedAt) : "")
                 Button { flat: true; text: Tr.t("Restore"); Accessible.name: Tr.t("Restore %1").arg(modelData.name); onClicked: page.ask("restore", modelData) }
                 Button { flat: true; kind: "danger"; text: Tr.t("Remove"); Accessible.name: Tr.t("Remove %1?").arg(modelData.name); onClicked: page.ask("remove", modelData) }
             }
@@ -171,7 +171,7 @@ ColumnLayout {
             iconName: page.confirmAction === "remove" ? "edit-delete" : "view-restore"
             title: (page.confirmAction === "remove" ? Tr.t("Remove %1?") : Tr.t("Restore %1?")).arg(page.confirmName)
             text: page.confirmAction === "remove" ? Tr.t("This cannot be undone.")
-                  : Tr.t("%1 apps and %2 places will open now.").arg(page.confirmSession ? page.confirmSession.apps.length : 0).arg(page.confirmSession ? page.confirmSession.paths.length : 0)
+                  : Tr.t("%1 and %2 will open now.", Tr.p(page.confirmSession ? page.confirmSession.apps.length : 0, "%1 app", "%1 apps"), Tr.p(page.confirmSession ? page.confirmSession.paths.length : 0, "%1 place", "%1 places"))
             Button { flat: true; text: Tr.t("Cancel"); onClicked: page.answer(false) }
             Button { kind: page.confirmAction === "remove" ? "danger" : "primary"; text: page.confirmAction === "remove" ? Tr.t("Remove") : Tr.t("Restore"); onClicked: page.answer(true) }
         }

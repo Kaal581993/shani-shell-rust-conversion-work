@@ -1619,7 +1619,7 @@ AppWindow {
                     Text {
                         Layout.fillWidth: true
                         text: {
-                            const parts = [Tr.t("%1 items").arg(win.visibleEntries.length)];
+                            const parts = [Tr.p(win.visibleEntries.length, "%1 item", "%1 items")];
                             if (Files.freeBytes >= 0)
                                 parts.push(Tr.t("%1 free").arg(Files.humanSize(Files.freeBytes)));
                             if (Files.selected.length > 0)
@@ -1843,7 +1843,7 @@ AppWindow {
                         Text {
                             Layout.fillWidth: true
                             text: {
-                                const parts = [Tr.t("%1 items").arg(win.splitVisibleEntries.length)];
+                                const parts = [Tr.p(win.splitVisibleEntries.length, "%1 item", "%1 items")];
                                 if (Files.splitSelected.length > 0)
                                     parts.push(Tr.t("%1 selected").arg(Files.splitSelected.length));
                                 return parts.join("  ·  ");
@@ -2267,7 +2267,7 @@ AppWindow {
             spacing: Theme.px(8)
             Text {
                 Layout.fillWidth: true
-                text: Tidy.planning ? Tr.t("Looking at the files…") : Tidy.planned.length ? Tr.t("Tidy %1: %2 files into folders by kind", Files.path.split("/").pop() || "/", Tidy.planned.length) : Tidy.note
+                text: Tidy.planning ? Tr.t("Looking at the files…") : Tidy.planned.length ? Tr.p(Tidy.planned.length, "Tidy %1: %2 file into folders by kind", "Tidy %1: %2 files into folders by kind", Files.path.split("/").pop() || "/", Tidy.planned.length) : Tidy.note
                 color: Theme.text
                 wrapMode: Text.Wrap
                 font.family: Theme.font
@@ -2282,7 +2282,7 @@ AppWindow {
                     Layout.fillWidth: true
                     Icon { name: "folder"; size: Theme.px(16); color: Theme.accent }
                     Text { Layout.fillWidth: true; text: modelData.group; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
-                    Text { text: Tr.t("%1 files", modelData.count); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                    Text { text: Tr.p(modelData.count, "%1 file", "%1 files"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 }
             }
             Text {
@@ -2363,7 +2363,7 @@ AppWindow {
             anchors.margins: Theme.px(14)
             spacing: Theme.px(8)
             Text {
-                text: Tr.t("Rename %1 files", win.batchPaths.length)
+                text: Tr.p(win.batchPaths.length, "Rename %1 file", "Rename %1 files")
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
@@ -2482,7 +2482,7 @@ AppWindow {
             if (c.error) return c.error;
             if (c.kind === "binary") return c.same ? Tr.t("The same") : Tr.t("They differ (not text, so not line by line)");
             if (!c.changes) return Tr.t("The same");
-            return c.kind === "folders" ? Tr.t("%1 differences", c.changes) : Tr.t("%1 changes", c.changes);
+            return c.kind === "folders" ? Tr.p(c.changes, "%1 difference", "%1 differences") : Tr.p(c.changes, "%1 change", "%1 changes");
         }
         function shade(tag) {
             if (tag === "insert" || tag === "only-right") return Qt.alpha(Theme.accent, 0.20);
@@ -2777,7 +2777,7 @@ AppWindow {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: propsBox.p.name || Tr.t("%1 items", propsBox.p.count || 0)
+                    text: propsBox.p.name || Tr.p(propsBox.p.count || 0, "%1 item", "%1 items")
                     elide: Text.ElideMiddle
                     color: Theme.text
                     font.family: Theme.font
@@ -2791,7 +2791,7 @@ AppWindow {
                 model: propsBox.p.loading ? [[Tr.t("Size"), Tr.t("Counting…")]] : [
                     propsBox.row(Tr.t("Kind"), propsBox.p.type === "folder" ? Tr.t("Folder") : propsBox.p.type),
                     propsBox.row(Tr.t("Size"), Files.humanSize(propsBox.p.size || 0) + (propsBox.p.partial ? " +" : "")
-                        + ((propsBox.p.files || propsBox.p.dirs) ? "  ·  " + Tr.t("%1 files, %2 folders", propsBox.p.files || 0, propsBox.p.dirs || 0) : "")),
+                        + ((propsBox.p.files || propsBox.p.dirs) ? "  ·  " + Tr.p(propsBox.p.files || 0, "%1 file", "%1 files") + ", " + Tr.p(propsBox.p.dirs || 0, "%1 folder", "%1 folders") : "")),
                     propsBox.row(Tr.t("On disk"), Files.humanSize(propsBox.p.disk || 0)),
                     propsBox.row(Tr.t("Space"), propsBox.totalBytes > 0
                         ? Tr.t("%1 free of %2", Files.humanSize(propsBox.freeBytes), Files.humanSize(propsBox.totalBytes))

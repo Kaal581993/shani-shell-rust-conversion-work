@@ -203,7 +203,7 @@ AppWindow {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 Text {
-                    text: Tr.t("%1 words · %2 characters", win.wordCount, win.charCount)
+                    text: Tr.p(win.wordCount, "%1 word", "%1 words") + " · " + Tr.p(win.charCount, "%1 character", "%1 characters")
                           + (win.reverse ? " · scrolling up" : " · scrolling down")
                     color: Theme.dim
                     font.family: Theme.font

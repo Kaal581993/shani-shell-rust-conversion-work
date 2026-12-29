@@ -389,9 +389,9 @@ AppWindow {
     // A section is data with stable keys; every word here belongs to the UI.
     function renderSection(data) {
         if (win.section === "dasha")
-            return (data.periods || []).map(d => d.lord + ": " + Tr.t("%1 years", d.years) + " · " + Tr.t("from year %1", d.start_offset)).join("\n");
+            return (data.periods || []).map(d => d.lord + ": " + Tr.p(d.years, "%1 year", "%1 years") + " · " + Tr.t("from year %1", d.start_offset)).join("\n");
         if (win.section === "ashtakavarga")
-            return (data.rows || []).map(r => r.sign + ": " + Tr.t("%1 points", r.points)).join("\n");
+            return (data.rows || []).map(r => r.sign + ": " + Tr.p(r.points, "%1 point", "%1 points")).join("\n");
         if (win.section === "dignity")
             return (data.planets || []).map(p => Tr.t("%1 in %2: %3", p.name, p.sign, p.dignity)).join("\n");
         if (win.section === "aspects")
@@ -1550,7 +1550,7 @@ AppWindow {
                             radius: Theme.radiusSmall
                             color: bar.pts >= 28 ? Theme.success : bar.pts < 25 ? Theme.danger : Theme.amber
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: Tr.t("%1: %2 points", bar.modelData.sign, bar.pts)
+                            Accessible.name: Tr.p(bar.pts, "%1: %2 point", "%1: %2 points", bar.modelData.sign, bar.pts)
                         }
                         Text { Layout.alignment: Qt.AlignHCenter; text: String(bar.modelData.sign).slice(0, 3); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }

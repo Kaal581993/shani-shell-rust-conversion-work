@@ -304,7 +304,7 @@ AppWindow {
                                 anchors.fill: parent
                                 antialiasing: true
                                 Accessible.role: Accessible.Graphic
-                                Accessible.name: Tr.t("%1 of %2 steps", Health.stepsToday, Health.stepsGoal)
+                                Accessible.name: Tr.p(Health.stepsGoal, "%1 of %2 step", "%1 of %2 steps", Health.stepsToday, Health.stepsGoal)
                                 Connections {
                                     target: Theme
                                     function onDarkTChanged() { activityRing.requestPaint(); }
@@ -353,7 +353,7 @@ AppWindow {
                                 Text {
                                     width: Math.min(Theme.px(88), parent.parent.width)
                                     horizontalAlignment: Text.AlignHCenter
-                                    text: Tr.t("of %1 steps", Health.stepsGoal.toLocaleString())
+                                    text: Tr.p(Health.stepsGoal, "of %1 step", "of %1 steps", Health.stepsGoal.toLocaleString())
                                     color: Theme.faint
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
@@ -407,7 +407,7 @@ AppWindow {
                                                 color: Theme.success
                                             }
                                             Accessible.role: Accessible.Graphic
-                                            Accessible.name: Tr.t("%1: %2 steps", modelData[0], modelData[1] || 0)
+                                            Accessible.name: Tr.p(modelData[1] || 0, "%1: %2 step", "%1: %2 steps", modelData[0], modelData[1] || 0)
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -458,7 +458,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
-                            Accessible.name: Tr.t("%1 steps today", Health.stepsToday)
+                            Accessible.name: Tr.p(Health.stepsToday, "%1 step today", "%1 steps today")
                             textFormat: Text.PlainText
                         }
                         Text {
@@ -597,7 +597,7 @@ AppWindow {
                         spacing: 2
                         Text {
                             visible: win.stressValues().length > 0
-                            text: Tr.t("%1 readings", win.stressValues().length)
+                            text: Tr.p(win.stressValues().length, "%1 reading", "%1 readings")
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
@@ -792,7 +792,7 @@ AppWindow {
                     Text {
                         Layout.preferredWidth: Theme.px(96)
                         elide: Text.ElideRight
-                        text: Tr.t("%1 steps", modelData.steps || 0)
+                        text: Tr.p(modelData.steps || 0, "%1 step", "%1 steps")
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")

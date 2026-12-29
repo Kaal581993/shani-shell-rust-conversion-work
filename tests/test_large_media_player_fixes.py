@@ -86,7 +86,7 @@ def test_live_tv_view_owns_search_and_filter():
         in text
     )
     assert "model: shown" in text
-    assert 'text: Tr.t("%1 channels", shown.length)' in text
+    assert 'text: Tr.p(shown.length, "%1 channel", "%1 channels")' in text
     assert (
         'visible: LiveTv.loading || LiveTv.error !== "" || shown.length === 0' in text
     )

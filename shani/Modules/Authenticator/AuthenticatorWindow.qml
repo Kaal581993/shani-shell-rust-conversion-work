@@ -308,7 +308,7 @@ AppWindow {
                     MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.copy(row.modelData) }
                     KeyFocus { name: (row.modelData.issuer || row.modelData.account) + ", " + row.modelData.code; onActivated: win.copy(row.modelData) }
                     Accessible.role: Accessible.Button
-                    Accessible.name: (row.modelData.issuer || row.modelData.account) + ": " + row.modelData.code.split("").join(" ") + ", " + Tr.t("%1 seconds left").arg(row.secondsLeft)
+                    Accessible.name: (row.modelData.issuer || row.modelData.account) + ": " + row.modelData.code.split("").join(" ") + ", " + Tr.p(row.secondsLeft, "%1 second left", "%1 seconds left")
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.px(14); rightMargin: Theme.px(8) }
                         spacing: Theme.px(12)
@@ -340,7 +340,7 @@ AppWindow {
                             thickness: Theme.px(3)
                             value: row.secondsLeft / row.modelData.period
                             color: row.secondsLeft <= 5 ? Theme.danger : Theme.accent
-                            label: Tr.t("%1 seconds left").arg(row.secondsLeft)
+                            label: Tr.p(row.secondsLeft, "%1 second left", "%1 seconds left")
                             Text { anchors.centerIn: parent; text: row.secondsLeft; color: row.secondsLeft <= 5 ? Theme.danger : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
                         }
                         IconButton {

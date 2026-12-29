@@ -354,7 +354,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 visible: Feeds.query !== "" && !Feeds.busy
-                text: Tr.t("%1 results", itemList.count)
+                text: Tr.p(itemList.count, "%1 result", "%1 results")
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")

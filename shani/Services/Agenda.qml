@@ -159,7 +159,7 @@ Singleton {
             onStreamFinished: {
                 let r = {};
                 try { r = JSON.parse(text); } catch (e) { r = { error: text.trim() }; }
-                root.imported = r.error ? "error: " + r.error : Tr.t("%1 events added", r.added);
+                root.imported = r.error ? "error: " + r.error : Tr.p(r.added, "%1 event added", "%1 events added");
                 root.refresh();
                 if (r.first) root.showDay(r.first * 1000);
             }

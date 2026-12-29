@@ -78,7 +78,7 @@ def test_tp_word_and_char_counts():
     assert r"trim().match(/\S+/g)" in TP
     assert "readonly property int charCount: win.text.length" in TP
     assert "readonly property int wordCount: win.countWords(win.text)" in TP
-    assert 'Tr.t("%1 words · %2 characters", win.wordCount, win.charCount)' in TP
+    assert 'Tr.p(win.wordCount, "%1 word", "%1 words") + " · " + Tr.p(win.charCount, "%1 character", "%1 characters")' in TP
 
 
 @pytest.mark.parametrize(

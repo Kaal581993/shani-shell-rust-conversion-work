@@ -299,7 +299,7 @@ def test_service_parses_each_answer_and_formats_readouts():
         assert branch in s
     assert "root.stepsWeek = Array.isArray(data && data.steps_week)" in s
     assert "root.history = Array.isArray(data) ? data : [];" in s
-    assert 'Tr.t("Imported %1 entries", (data && data.imported) || 0)' in s
+    assert 'Tr.p((data && data.imported) || 0, "Imported %1 entry", "Imported %1 entries")' in s
     assert "function dayLabel(day) {" in s
     assert "function duration(minutes) {" in s
     assert "function reading(item) {" in s

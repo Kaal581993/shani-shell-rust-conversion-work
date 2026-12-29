@@ -495,9 +495,9 @@ ShellRoot {
         // the window uses, so a script or a check picks the same values
         function feedsSetTags(feed: string, tags: string) { Feeds.setTags(feed, tags); }
         function feedsNextUnread() { Feeds.nextUnread(); }
-        function mailOpen() { Ui.closeAll(); Ui.mail = true; Mail.state(); Mail.refresh(); }
         // one article, as a click in the list shows it (its Open and episode links)
         function feedsShow(url: string, id: string) { Feeds.show(url, id); }
+        function mailOpen() { Ui.closeAll(); Ui.mail = true; Mail.state(); Mail.refresh(); }
         function mailSearch(q: string) { Mail.search(q); }
         function mailFolder(name: string) { Mail.open(name); }
         function mailClose() { Ui.mail = false; }
@@ -1315,7 +1315,7 @@ ShellRoot {
                 ussdState: Modem.ussd ? Modem.ussd.state : "", ussdText: Modem.ussd ? Modem.ussd.text : "", modemError: Modem.error,
                 dynamicLocks: DynamicLock.locks, dynamicLockDevice: DynamicLock.address,
                 automationsFired: Automations.fired,
-                language: Tr.lang, sampleWord: Tr.t("Notifications"),
+                language: Tr.lang, sampleWord: Tr.t("Notifications"), samplePlural: Tr.p(1, "%1 notification", "%1 notifications") + "|" + Tr.p(3, "%1 notification", "%1 notifications"),
                 policyLocked: Policy.lockedCount, policySources: Policy.sources.length, policyIgnored: Policy.ignored,
                 screenShareRunning: ScreenShare.running, screenShareWanted: ScreenShare.wanted, screenShareError: ScreenShare.error,
                 screenShareUser: ScreenShare.username, screenSharePassword: ScreenShare.password,

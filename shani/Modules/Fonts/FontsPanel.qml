@@ -214,8 +214,8 @@ AppWindow {
                 Item { Layout.fillWidth: true }
                 Text {
                     text: win.totalFonts ? (win.searchText !== ""
-                        ? Tr.t("%1 of %2 styles", win.filteredCount, win.totalFonts)
-                        : Tr.t("%1 styles", win.totalFonts)) : ""
+                        ? Tr.p(win.totalFonts, "%1 of %2 style", "%1 of %2 styles", win.filteredCount, win.totalFonts)
+                        : Tr.p(win.totalFonts, "%1 style", "%1 styles")) : ""
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
@@ -270,7 +270,7 @@ AppWindow {
                             const v = parseInt(p[1]) || 0, langs = p.slice(4).filter(x => x).length;
                             fileCard.details = [p[0], v ? Tr.t("version %1", (v / 65536).toFixed(2).replace(/\.?0+$/, "")) : "",
                                                 p[2] && p[2] !== "unknown" ? Tr.t("by %1", p[2]) : "", p[3],
-                                                langs ? Tr.t("%1 languages", langs) : ""].filter(x => x).join(" · ");
+                                                langs ? Tr.p(langs, "%1 language", "%1 languages") : ""].filter(x => x).join(" · ");
                             Ui.fontFileDetails = fileCard.details;
                         }
                     }
@@ -544,7 +544,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 visible: win.truncated
-                text: Tr.t("Showing the first %1 of %2 styles").arg(win.fonts.length).arg(win.filteredCount)
+                text: Tr.p(win.filteredCount, "Showing the first %1 of %2 style", "Showing the first %1 of %2 styles", win.fonts.length, win.filteredCount)
                 color: Theme.dim
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font

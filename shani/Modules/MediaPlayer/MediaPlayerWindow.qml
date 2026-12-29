@@ -1429,7 +1429,7 @@ AppWindow {
                         text: Tr.t("%1 min", modelData)
                         selected: win.sleepChoice === modelData
                         onClicked: { win.sleepChoice = modelData; PlayQueue.armSleepMinutes(modelData); }
-                        Accessible.name: Tr.t("Sleep after %1 minutes", modelData)
+                        Accessible.name: Tr.p(modelData, "Sleep after %1 minute", "Sleep after %1 minutes")
                     }
                 }
                 Choice {

@@ -815,7 +815,7 @@ AppWindow {
             }
             Text {
                 visible: win.selectedDisk && Disks.health[win.selectedDisk.path] && Disks.health[win.selectedDisk.path].temp !== undefined
-                text: win.selectedDisk && Disks.health[win.selectedDisk.path] ? Tr.t("%1°C · %2 hours", Disks.health[win.selectedDisk.path].temp || 0, Disks.health[win.selectedDisk.path].hours || 0) : ""
+                text: win.selectedDisk && Disks.health[win.selectedDisk.path] ? Tr.p(Disks.health[win.selectedDisk.path].hours || 0, "%1°C · %2 hour", "%1°C · %2 hours", Disks.health[win.selectedDisk.path].temp || 0, Disks.health[win.selectedDisk.path].hours || 0) : ""
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
@@ -859,7 +859,7 @@ AppWindow {
                     width: parent.width
                     spacing: Theme.px(4)
                     readonly property var info: Disks.smart || ({})
-                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("%1 · %2 · %3°C · %4 hours powered on").arg(smartCol.info.model || "").arg(smartCol.info.serial || "").arg(smartCol.info.temp || 0).arg(smartCol.info.hours || 0); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.p(smartCol.info.hours || 0, "%1 · %2 · %3°C · %4 hour powered on", "%1 · %2 · %3°C · %4 hours powered on", smartCol.info.model || "", smartCol.info.serial || "", smartCol.info.temp || 0, smartCol.info.hours || 0); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text { Layout.fillWidth: true; text: Tr.t("Overall: %1", smartCol.info.overall === true || smartCol.info.overall === "passed" ? Tr.t("PASSED") : Tr.t("FAILED")); color: smartCol.info.overall === true || smartCol.info.overall === "passed" ? Theme.accent : Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text { Layout.fillWidth: true; text: Tr.t("Attributes (ID · name · value · worst · threshold · raw)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Repeater {

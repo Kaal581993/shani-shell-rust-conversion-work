@@ -241,8 +241,8 @@ ColumnLayout {
         icon: "folder-download"
         title: Tr.t("Old downloads")
         detail: page.found ? (page.found.downloads.count > 0
-            ? Tr.t("%1 untouched for %2 days, into the Trash").arg(page.found.downloads.count).arg(page.found.downloads.days)
-            : Tr.t("nothing older than %1 days").arg(page.found.downloads.days)) : ""
+            ? Tr.p(page.found.downloads.days, "%1 untouched for %2 day, into the Trash", "%1 untouched for %2 days, into the Trash", page.found.downloads.count, page.found.downloads.days)
+            : Tr.p(page.found.downloads.days, "nothing older than %1 day", "nothing older than %1 days")) : ""
         size: page.found ? page.found.downloads.size : 0
         action: Tr.t("Move to Trash")
         working: page.busy === "downloads"
