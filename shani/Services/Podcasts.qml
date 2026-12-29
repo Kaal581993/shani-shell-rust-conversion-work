@@ -67,14 +67,30 @@ Singleton {
     }
 
     // ---- feeds ----------------------------------------------------------------
+    // One job at a time; the rest wait in order. A refresh asks for every
+    // feed's items in a row - a single waiting slot kept only the last, and
+    // every show between the first and the last never loaded.
     function run(what, args) {
-        if (job.running || root.busy) { root.pending = { what: what, args: args }; return; }
+        const next = { what: what, args: args || [], round: root.round };
+        if (job.running || root.busy) {
+            const key = JSON.stringify([what, next.args]);
+            if (!root.pending.some(p => JSON.stringify([p.what, p.args]) === key))
+                root.pending = root.pending.concat([next]);
+            return;
+        }
+        root.start(next);
+    }
+    function start(next) {
         root.busy = true;
-        job.what = what;
-        job.command = ["python3", root.tool, what].concat(args);
+        job.what = next.what;
+        job.round = next.round;
+        job.command = ["python3", root.tool, next.what].concat(next.args);
         job.running = true;
     }
-    property var pending: null
+    property var pending: []
+    // which refresh this is: items asked for by an earlier one (still queued, or
+    // answering after the list was cleared) would show their episodes twice
+    property int round: 0
     function addFeed(url, title) { root.run("add", url ? [url.trim()].concat(title ? [title] : []) : []) }
     // a handoff from Feeds: remember the feed before asking the bridge to add
     // it, so a failed add still leaves something to restore on the next open
@@ -166,16 +182,20 @@ Singleton {
     Process {
         id: job
         property string what: ""
+        property int round: 0
         stdout: StdioCollector { id: out }
         onExited: code => {
             root.busy = false;
-            if (code === 127) { root.error = Tr.t("The feed service is not installed"); return; }
-            if (code !== 0) { root.error = Tr.t("The feed service could not answer"); return; }
-            root.finished(job.what, out.text);
-            if (root.pending) {
-                const next = root.pending;
-                root.pending = null;
-                root.run(next.what, next.args);
+            if (code === 127) root.error = Tr.t("The feed service is not installed");
+            else if (code !== 0) root.error = Tr.t("The feed service could not answer");
+            else if (!(job.what === "items" && job.round !== root.round))
+                root.finished(job.what, out.text);
+            // one feed that fails does not stop the ones after it (and what
+            // finished() just started runs first: one job at a time)
+            if (!root.busy && root.pending.length) {
+                const next = root.pending[0];
+                root.pending = root.pending.slice(1);
+                root.start(next);
             }
         }
     }
@@ -186,6 +206,8 @@ Singleton {
         if (what === "list") {
             root.feeds = Array.isArray(data) ? data : [];
             root.episodes = [];
+            root.round += 1;
+            root.pending = root.pending.filter(p => p.what !== "items");
             root.feeds.forEach(f => root.run("items", [f.url]));
         } else if (what === "items") {
             const rows = (Array.isArray(data) ? data : [])

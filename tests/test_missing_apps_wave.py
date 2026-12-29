@@ -29,7 +29,7 @@ def test_podcasts_service_owns_feeds_playback_and_downloads():
     assert "function toggleFavourite(url, id)" in PODCASTS
     assert "function lastFor(url, id)" in PODCASTS
     assert "function run(what, args)" in PODCASTS
-    assert "root.pending = { what: what, args: args };" in PODCASTS
+    assert "root.pending = root.pending.concat([next]);" in PODCASTS   # every waiting job, in order
     assert "function episodesFor(url)" in PODCASTS
     assert 'root.sortOrder === "newest" ? list.reverse() : list;' in PODCASTS
     assert "PlayQueue.validStreamUrl(enc)" in PODCASTS

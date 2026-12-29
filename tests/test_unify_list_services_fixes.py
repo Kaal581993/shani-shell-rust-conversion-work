@@ -185,7 +185,7 @@ def test_cloudsync_funnels_daemon_events_through_finished():
 
 
 def test_podcasts_and_irc_drain_busy_and_report_a_missing_tool():
-    jobs = block(SERVICES["Podcasts"], "function run(")
+    jobs = block(SERVICES["Podcasts"], "function start(")
     assert "root.busy = true;" in jobs
     pod = SERVICES["Podcasts"]
     assert "onExited: code => {\n            root.busy = false;" in pod
