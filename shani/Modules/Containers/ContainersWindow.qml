@@ -668,7 +668,7 @@ AppWindow {
             visible: win.tab === "containers" || win.tab === "images"
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            Text { text: Tr.t("Sort"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Sort"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.tab === "images" ? [["name", Tr.t("Name")], ["size", Tr.t("Size")]] : [["name", Tr.t("Name")], ["status", Tr.t("Status")]]
                 Choice { required property var modelData; text: modelData[1]; selected: win.sortKey === modelData[0]; onClicked: win.sortKey = modelData[0] }
@@ -682,6 +682,7 @@ AppWindow {
             text: !win.hasPodman ? Tr.t("Podman is not installed") : win.error !== "" ? win.error : win.jobLine !== "" ? win.jobLine : win.note
             color: win.error !== "" || !win.hasPodman ? Theme.danger : Theme.dim
             font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         BusyNote {
             visible: job.running
@@ -699,6 +700,7 @@ AppWindow {
                 wrapMode: Text.WordWrap
                 text: Tr.t("A toolbox is a whole Linux that shares your home folder: install its packages without touching the system, and put its apps in your menu.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -754,11 +756,13 @@ AppWindow {
             visible: win.tab === "boxes" && !win.hasDistrobox
             text: Tr.t("Distrobox is not installed")
             color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Text {
             visible: win.tab === "boxes" && win.hasDistrobox && win.boxes.length === 0
             text: Tr.t("No toolboxes yet - pick a Linux above")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         ListView {
             reuseItems: true
@@ -782,11 +786,12 @@ AppWindow {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: brow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: brow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         Text {
                             Layout.fillWidth: true; elide: Text.ElideRight
                             text: [brow.modelData.state === "running" ? Tr.t("running") : Tr.t("stopped"), brow.modelData.image].join("  ·  ")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     Button { text: Tr.t("Open"); onClicked: win.enter(brow.modelData.name) }
@@ -823,6 +828,7 @@ AppWindow {
                         visible: win.apps.length === 0
                         text: act.running ? Tr.t("Looking…") : Tr.t("No apps inside yet - install some in its terminal")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: win.appsOf === brow.modelData.name ? win.apps : []
@@ -830,7 +836,7 @@ AppWindow {
                             id: arow
                             required property var modelData
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: arow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: arow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                             Button {
                                 text: win.exported(brow.modelData.name, arow.modelData.id) ? Tr.t("Remove from menu") : Tr.t("Add to menu")
                                 onClicked: win.toggleExport(brow.modelData.name, arow.modelData.id, arow.modelData.name)
@@ -848,8 +854,8 @@ AppWindow {
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: modelData[0]; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                            Text { text: modelData[1]; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small") }
+                            Text { Layout.fillWidth: true; text: modelData[0]; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                            Text { text: modelData[1]; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         }
                     }
                 }
@@ -949,6 +955,7 @@ AppWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("The graphics card setup is missing here. Use a toolbox with the graphics card instead.")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button {
                 kind: "primary"
@@ -962,18 +969,20 @@ AppWindow {
             text: Tr.t("No containers - podman run, docker compose or an IDE's dev container show up here")
             wrapMode: Text.WordWrap; Layout.fillWidth: true
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Text {                                            // the filter narrows the list; the message above stays for "no containers at all"
             visible: win.tab === "containers" && win.others.length > 0 && win.sortedContainers.length === 0
             text: Tr.t("No containers match the filter")
             wrapMode: Text.WordWrap; Layout.fillWidth: true
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         RowLayout {
             visible: win.tab === "containers" && win.others.length > 0
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            Text { text: Tr.t("Show"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Show"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: [["all", Tr.t("All")], ["running", Tr.t("Running")], ["stopped", Tr.t("Stopped")]]
                 Choice { required property var modelData; text: modelData[1]; selected: win.filter === modelData[0]; onClicked: win.filter = modelData[0] }
@@ -1002,11 +1011,12 @@ AppWindow {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: crow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: crow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         Text {
                             Layout.fillWidth: true; elide: Text.ElideRight
                             text: [crow.modelData.state, crow.modelData.image, crow.modelData.ports, win.statsText(crow.modelData.name)].filter(x => x).join("  ·  ")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     IconButton {
@@ -1066,6 +1076,7 @@ AppWindow {
                         visible: win.statsOfContainer === crow.modelData.name
                         text: [win.statsData.cpu, win.statsData.mem].filter(x => x).join(" · ")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Picks {
                         label: Tr.t("Rename")
@@ -1148,6 +1159,7 @@ AppWindow {
                             wrapMode: Text.WrapAnywhere
                             text: win.logsOf === crow.modelData.name ? win.logText(crow.modelData.name) : ""
                             color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -1160,8 +1172,8 @@ AppWindow {
                         RowLayout {
                             required property var modelData
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData[0]; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                            Text { text: modelData[1]; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small") }
+                            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData[0]; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                            Text { text: modelData[1]; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         }
                     }
                 }
@@ -1194,6 +1206,7 @@ AppWindow {
                         Layout.fillWidth: true; elide: Text.ElideMiddle
                         text: win.filesOf + ": " + win.browsePath
                         color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     IconButton { icon: "window-close"; size: Theme.px(24); tip: Tr.t("Close the file list"); onClicked: win.closeFiles() }
                 }
@@ -1213,11 +1226,13 @@ AppWindow {
                             Layout.fillWidth: true; elide: Text.ElideRight
                             text: modelData.name
                             color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             visible: !modelData.dir
                             text: win.size(modelData.size || 0)
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             visible: modelData.dir
@@ -1238,6 +1253,7 @@ AppWindow {
                     Layout.fillWidth: true
                     text: Tr.t("Nothing in this folder")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -1261,6 +1277,7 @@ AppWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("Make an image from a Dockerfile in a folder you pick, or from a Dockerfile file.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1269,6 +1286,7 @@ AppWindow {
                     Layout.fillWidth: true; elide: Text.ElideMiddle
                     text: win.buildSource !== "" ? win.buildSource : Tr.t("No Dockerfile picked yet")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Pick a folder"); onClicked: win.pickBuildSource("dir") }
                 Button { text: Tr.t("Pick a Dockerfile"); onClicked: win.pickBuildSource("file") }
@@ -1329,6 +1347,7 @@ AppWindow {
                         Layout.fillWidth: true; elide: Text.ElideRight
                         text: modelData.name + "  ·  " + (modelData.official ? Tr.t("official") : Tr.t("community")) + "  ·  " + modelData.stars
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Button { text: Tr.t("Fetch"); onClicked: win.pullImageNamed(modelData.name) }
                 }
@@ -1359,6 +1378,7 @@ AppWindow {
                 Layout.fillWidth: true
                 text: Tr.t("%1 images, %2", win.images.length, win.size(win.images.reduce((s, i) => s + (i.size || 0), 0)))
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button {
                 text: win.removing === "__prune__" ? Tr.t("Click again: remove unused images") : Tr.t("Remove unused")
@@ -1396,10 +1416,11 @@ AppWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: irow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: irow.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text {
                         text: [win.size(irow.modelData.size || 0), irow.modelData.used ? Tr.t("in use") : Tr.t("unused")].join("  ·  ")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton {
@@ -1421,6 +1442,7 @@ AppWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("A pod keeps a few containers together so they can share their network.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             EmptyState {
                 visible: win.pods.length === 0
@@ -1463,6 +1485,7 @@ AppWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("Volumes keep a container's files after it is removed.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1491,7 +1514,7 @@ AppWindow {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: Tr.t("%1 volumes", win.volumes.length); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { Layout.fillWidth: true; text: Tr.t("%1 volumes", win.volumes.length); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 ConfirmButton {
                     text: Tr.t("Remove unused"); armedText: Tr.t("Tap again: remove unused volumes")
                     enabled: win.volumes.some(v => v.size === 0)
@@ -1535,6 +1558,7 @@ AppWindow {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
             text: Tr.t("Machine tools are not installed on this computer")
             color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         ColumnLayout {
             visible: win.tab === "machines" && (win.hasMachinectl || win.hasImportctl || win.hasVmspawn)
@@ -1557,11 +1581,13 @@ AppWindow {
                 visible: win.machineView === "machines" && !win.hasMachinectl
                 text: Tr.t("Managing machines is not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.machineView === "boot" && !win.hasVmspawn
                 text: Tr.t("Booting disk images is not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             ColumnLayout {
                 visible: win.machineView === "machines" && win.hasMachinectl
@@ -1603,6 +1629,7 @@ AppWindow {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                     text: Tr.t("Fetch a ready-made Linux system, then start it as a machine.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Picks {
                     label: Tr.t("Where from")
@@ -1681,7 +1708,7 @@ AppWindow {
                 RowLayout {
                     visible: win.imageRenameOf !== ""
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: Tr.t("Rename %1", win.imageRenameOf); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { Layout.fillWidth: true; text: Tr.t("Rename %1", win.imageRenameOf); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     Picks {
                         Layout.fillWidth: true
                         label: Tr.t("New name")
@@ -1713,6 +1740,7 @@ AppWindow {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                     text: Tr.t("Pick a disk image file. It opens in a terminal window; close that window to shut the machine down.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -1720,6 +1748,7 @@ AppWindow {
                         Layout.fillWidth: true; elide: Text.ElideRight
                         text: win.vmFile !== "" ? win.vmFile : Tr.t("No disk image picked yet")
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Button {
                         text: Tr.t("Pick a disk image")
@@ -1744,12 +1773,14 @@ AppWindow {
                 visible: !win.hasLxc
                 text: Tr.t("System containers are not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.hasLxc && !win.lxdReady
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("System containers need a first-time setup. Set them up with lxd init --auto. If your account is not in the lxd group, ask an administrator to add you, then sign out and back in.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button {
                 visible: win.hasLxc && !win.lxdReady
@@ -1829,6 +1860,7 @@ AppWindow {
                 visible: !win.hasApptainer
                 text: Tr.t("HPC images are not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1836,6 +1868,7 @@ AppWindow {
                     Layout.fillWidth: true; elide: Text.ElideMiddle
                     text: win.sifFolder
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: Tr.t("Pick an image folder")
@@ -1876,6 +1909,7 @@ AppWindow {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: Tr.t("These images use your graphics card automatically.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             EmptyState {
                 visible: win.sifImages.length === 0
@@ -1919,6 +1953,7 @@ AppWindow {
                 visible: !win.hasVirsh
                 text: Tr.t("Virtual machine tools are not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             // KVM off: Settings > System > Virtualization says why and can switch it on
             RowLayout {
@@ -1928,6 +1963,7 @@ AppWindow {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                     text: Tr.t("This computer cannot run virtual machines at full speed yet.")
                     color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Check virtualization"); onClicked: Ui.openSettings("virtualization") }
             }
@@ -1953,6 +1989,7 @@ AppWindow {
                 visible: !win.hasBoxes
                 text: Tr.t("Install Boxes to make a new virtual machine")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             EmptyState {
                 visible: win.domains.length === 0
@@ -1999,12 +2036,14 @@ AppWindow {
                 visible: win.android.available !== true
                 text: Tr.t("Android support is not installed on this computer")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 visible: win.android.available === true
                 text: Tr.t("Android is %1 and its session is %2").arg(win.android.initialised === true ? Tr.t("ready") : Tr.t("not set up")).arg(win.android.session || Tr.t("unknown"))
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button {
                 visible: win.android.available === true && win.android.initialised !== true && win.android.helper === true
@@ -2016,6 +2055,7 @@ AppWindow {
                 visible: win.android.available === true && win.android.initialised !== true && win.android.helper !== true
                 text: Tr.t("The Android setup helper is not installed")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 visible: win.android.available === true && win.android.initialised === true
@@ -2040,6 +2080,7 @@ AppWindow {
                     Layout.fillWidth: true; elide: Text.ElideMiddle
                     text: win.composeFolder !== "" ? win.composeFolder : Tr.t("No folder picked yet")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Pick a compose file"); onClicked: win.pickComposeFolder() }
             }
@@ -2091,7 +2132,7 @@ AppWindow {
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { Layout.fillWidth: true; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Button { text: Tr.t("Status"); onClicked: win.serviceStatus(modelData) }
                     ConfirmButton {
                         text: Tr.t("Remove"); armedText: Tr.t("Tap again: remove")
@@ -2105,6 +2146,7 @@ AppWindow {
                 visible: Object.keys(win.serviceStatus).length > 0
                 text: [win.serviceStatus.description, win.serviceStatus.active ? Tr.t("running") : Tr.t("stopped"), win.serviceStatus.sub].filter(x => x).join("  ·  ")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

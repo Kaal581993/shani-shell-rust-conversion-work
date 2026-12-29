@@ -93,6 +93,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -101,6 +102,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Button { text: Tr.t("Retry"); flat: true; onClicked: Weather.fetch() }
                     }
@@ -135,6 +137,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -143,6 +146,7 @@ AppWindow {
                                     wrapMode: Text.Wrap
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -156,6 +160,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
 
                 // ---- the place ----
@@ -185,6 +190,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
 
                 // ---- saved locations and in-app city search -----------------------
@@ -211,13 +217,13 @@ AppWindow {
                             }
                             Button { text: Weather.searchBusy ? Tr.t("Searching…") : Tr.t("Search"); flat: true; busy: Weather.searchBusy; onClicked: Weather.searchCity(citySearch.text) }
                         }
-                        Text { Layout.fillWidth: true; visible: Weather.searchError !== ""; text: Weather.searchError; color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                        Text { Layout.fillWidth: true; visible: Weather.searchError !== ""; text: Weather.searchError; color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         Repeater {
                             model: Weather.searchResults
                             RowLayout {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: modelData.name + (modelData.country ? ", " + modelData.country : ""); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { Layout.fillWidth: true; text: modelData.name + (modelData.country ? ", " + modelData.country : ""); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 Button { text: Tr.t("Add"); flat: true; onClicked: Weather.addPlace(modelData) }
                             }
                         }
@@ -255,7 +261,7 @@ AppWindow {
                                 Button { text: Tr.t("Cancel"); flat: true; onClicked: win.renameIndex = -1 }
                             }
                         }
-                        Text { Layout.fillWidth: true; visible: Weather.places.length === 0; text: Tr.t("No saved locations yet"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                        Text { Layout.fillWidth: true; visible: Weather.places.length === 0; text: Tr.t("No saved locations yet"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         Button { text: Tr.t("Save the current city"); flat: true; enabled: win.currentCityReady && !win.currentCitySaved; onClicked: Weather.addPlace({ name: Settings.data.weatherCity, lat: Settings.data.weatherLat, lon: Settings.data.weatherLon }) }
                     }
                 }
@@ -290,12 +296,14 @@ AppWindow {
                             font.pixelSize: Theme.px(44) * Theme.fontScale
                             font.weight: Font.DemiBold
                             Accessible.name: Tr.t("Now") + " " + Math.round(Weather.temp) + Weather.degree + " " + Weather.describe(Weather.code)
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Weather.describe(Weather.code) + (Weather.forecast.length ? "  ·  " + Math.round(Weather.forecast[0].hi) + "° / " + Math.round(Weather.forecast[0].lo) + "°" : "")
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
+                            textFormat: Text.PlainText
                         }
                     }
                     Item { Layout.fillWidth: true }
@@ -320,6 +328,7 @@ AppWindow {
                         Weather.aqiText,
                         Weather.sunrise ? Tr.t("Sun") + " " + Weather.sunrise + " / " + Weather.sunset : ""
                     ].filter(s => s !== "").join("   ·   ")
+                    textFormat: Text.PlainText
                 }
 
                 // ---- the four parts of today -------------------------------------
@@ -341,9 +350,9 @@ AppWindow {
                                 id: dpCol
                                 anchors.centerIn: parent
                                 spacing: Theme.px(2)
-                                Text { Layout.alignment: Qt.AlignHCenter; text: modelData.label; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                Text { Layout.alignment: Qt.AlignHCenter; text: modelData.label; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                 Icon { Layout.alignment: Qt.AlignHCenter; name: Weather.iconFor(modelData.code); size: Theme.px(20); color: Theme.text }
-                                Text { Layout.alignment: Qt.AlignHCenter; text: Math.round(modelData.hi) + "° / " + Math.round(modelData.lo) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { Layout.alignment: Qt.AlignHCenter; text: Math.round(modelData.hi) + "° / " + Math.round(modelData.lo) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                             }
                         }
                     }
@@ -365,16 +374,16 @@ AppWindow {
                         spacing: 2
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: Tr.t("Temperature"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: Tr.t("Temperature"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                             Item { Layout.fillWidth: true }
-                            Text { text: win.graphRange; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: win.graphRange; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                         Sparkline { Layout.fillWidth: true; values: win.tempCurve; color: Theme.accent }
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: Tr.t("Rain chance"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: Tr.t("Rain chance"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                             Item { Layout.fillWidth: true }
-                            Text { text: "100%"; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: "100%"; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                         Sparkline { Layout.fillWidth: true; values: win.rainCurve; color: Theme.accent; maximum: 1 }
                     }
@@ -403,9 +412,9 @@ AppWindow {
                         ColumnLayout {
                             anchors.centerIn: parent
                             spacing: Theme.px(4)
-                            Text { Layout.alignment: Qt.AlignHCenter; text: modelData.hour; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: modelData.hour; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                             Icon { Layout.alignment: Qt.AlignHCenter; name: Weather.iconFor(modelData.code); size: Theme.px(22); color: Theme.text }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: Math.round(modelData.temp) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: Math.round(modelData.temp) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 visible: (modelData.rain || 0) > 0
@@ -413,6 +422,7 @@ AppWindow {
                                 color: Theme.accent
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
@@ -421,6 +431,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -431,7 +442,7 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Days"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Days"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Repeater {
                         model: [7, 10, 14, 16]
                         Choice {
@@ -466,10 +477,11 @@ AppWindow {
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: dayRow.modelData.day + ", " + Math.round(dayRow.modelData.lo) + "° / " + Math.round(dayRow.modelData.hi) + "°"
                                 KeyFocus { }
+                                textFormat: Text.PlainText
                             }
                             Icon { name: Weather.iconFor(dayRow.modelData.code); size: Theme.px(20); color: Theme.text }
-                            Text { Layout.fillWidth: true; text: Weather.describe(dayRow.modelData.code); color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                            Text { text: Math.round(dayRow.modelData.lo) + "°"; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } }
+                            Text { Layout.fillWidth: true; text: Weather.describe(dayRow.modelData.code); color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                            Text { text: Math.round(dayRow.modelData.lo) + "°"; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
                             // the day's range on the week's scale
                             Item {
                                 visible: !win.compact
@@ -487,7 +499,7 @@ AppWindow {
                                     color: Theme.accent
                                 }
                             }
-                            Text { text: Math.round(dayRow.modelData.hi) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } }
+                            Text { text: Math.round(dayRow.modelData.hi) + "°"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
                             Button {
                                 text: win.expandedDay === dayRow.index ? Tr.t("Hide") : Tr.t("Details")
                                 flat: true
@@ -513,9 +525,9 @@ AppWindow {
                                 id: detCol
                                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.px(8) }
                                 spacing: 2
-                                Text { Layout.fillWidth: true; text: Tr.t("Chance of rain") + " " + Math.round(modelData.rain) + "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                                Text { Layout.fillWidth: true; text: Tr.t("Max wind") + " " + Weather.windValue(modelData.wind) + " " + Weather.windUnit; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                                Text { Layout.fillWidth: true; text: Tr.t("Max UV") + " " + Math.round(modelData.uv) + " · " + Weather.uvLevel(modelData.uv); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { Layout.fillWidth: true; text: Tr.t("Chance of rain") + " " + Math.round(modelData.rain) + "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                                Text { Layout.fillWidth: true; text: Tr.t("Max wind") + " " + Weather.windValue(modelData.wind) + " " + Weather.windUnit; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                                Text { Layout.fillWidth: true; text: Tr.t("Max UV") + " " + Math.round(modelData.uv) + " · " + Weather.uvLevel(modelData.uv); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 Text {
                                     Layout.fillWidth: true
                                     visible: modelData.sunrise !== ""
@@ -523,6 +535,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -537,6 +550,7 @@ AppWindow {
                     horizontalAlignment: Text.AlignRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }

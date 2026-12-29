@@ -58,6 +58,7 @@ AppWindow {
                 font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             BusyNote {
                 Layout.fillWidth: true
@@ -80,6 +81,7 @@ AppWindow {
                 font.pixelSize: Theme.type("body")
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             Repeater {

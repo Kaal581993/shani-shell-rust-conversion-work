@@ -36,6 +36,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 
     RowLayout {
@@ -52,6 +53,7 @@ ColumnLayout {
             font.weight: Font.DemiBold
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.current = new Date() }
             KeyFocus { onActivated: root.current = new Date() }
+            textFormat: Text.PlainText
         }
         IconButton { icon: "go-next"; tip: Tr.t("Next month"); size: Theme.px(26); onClicked: current = new Date(current.getFullYear(), current.getMonth() + 1, 1) }
     }
@@ -70,6 +72,7 @@ ColumnLayout {
             font.weight: Font.DemiBold
             Accessible.role: Accessible.StaticText
             Accessible.name: Tr.t("Year %1", text)
+            textFormat: Text.PlainText
         }
         Button { text: "+1"; flat: true; Accessible.name: Tr.t("A year on"); onClicked: current = new Date(current.getFullYear() + 1, current.getMonth(), 1) }
         Button { text: "+10"; flat: true; Accessible.name: Tr.t("Ten years on"); onClicked: current = new Date(current.getFullYear() + 10, current.getMonth(), 1) }
@@ -113,6 +116,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
 
@@ -140,13 +144,13 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(6)
-        Text { text: root.value; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-        Text { text: Tr.t("· tap a day to change"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+        Text { text: root.value; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+        Text { text: Tr.t("· tap a day to change"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
     }
 
     // Quick picks
     // a label above the chips, not among them: a child as wide as its Flow makes the Flow re-lay out itself forever
-    Text { Layout.fillWidth: true; text: Tr.t("Quick picks:"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+    Text { Layout.fillWidth: true; text: Tr.t("Quick picks:"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)

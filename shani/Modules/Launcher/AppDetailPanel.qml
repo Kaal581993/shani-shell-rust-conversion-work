@@ -54,6 +54,7 @@ Item {
             font.pixelSize: Theme.type("heading")
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -62,6 +63,7 @@ Item {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
         // the app's keywords, and its tags as removable chips
         Text {
@@ -71,6 +73,7 @@ Item {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true
@@ -96,6 +99,7 @@ Item {
                             color: Theme.accent
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }

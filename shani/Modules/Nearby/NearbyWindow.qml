@@ -83,12 +83,13 @@ AppWindow {
                         id: offerCol
                         anchors { fill: parent; margins: Theme.px(10) }
                         spacing: Theme.px(6)
-                        Text { Layout.fillWidth: true; text: Tr.t("%1 wants to send you").arg(offerBox.modelData.from); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
+                        Text { Layout.fillWidth: true; text: Tr.t("%1 wants to send you").arg(offerBox.modelData.from); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                         Text {
                             Layout.fillWidth: true
                             text: offerBox.modelData.files.map(f => f.name + " (" + Nearby.human(f.size) + ")").join(", ")
                             color: Theme.dim; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
                             font.family: Theme.font; font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         RowLayout {
                             Layout.alignment: Qt.AlignRight
@@ -113,6 +114,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Nearby.pending.length ? Tr.t("Change…") : Tr.t("Choose files…"); onClicked: win.pick() }
             }
@@ -182,6 +184,7 @@ AppWindow {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Button {
                         visible: tr.modelData.state === "done" && tr.modelData.direction === "receive" && (tr.modelData.files || []).length > 0
@@ -202,7 +205,7 @@ AppWindow {
                 Layout.fillWidth: true
                 visible: Nearby.note !== ""
                 spacing: Theme.px(6)
-                Text { Layout.fillWidth: true; text: Nearby.note; color: Theme.danger; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { Layout.fillWidth: true; text: Nearby.note; color: Theme.danger; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 IconButton { size: Theme.px(22); icon: "window-close"; tip: Tr.t("Dismiss"); onClicked: Nearby.note = "" }
             }
 

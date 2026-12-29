@@ -65,6 +65,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -74,6 +75,7 @@ PanelWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -101,7 +103,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 visible: FileActions.fitting
                 spacing: Theme.px(6)
-                Text { text: Tr.t("Or the form's own:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("Or the form's own:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 TextField { id: fMin; Layout.preferredWidth: Theme.px(70); placeholder: Tr.t("min KB") }
                 TextField { id: fMax; Layout.preferredWidth: Theme.px(70); placeholder: Tr.t("max KB") }
                 TextField { id: fW; Layout.preferredWidth: Theme.px(60); visible: FileActions.kinds === "image"; placeholder: Tr.t("width") }
@@ -138,6 +140,7 @@ PanelWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button { Layout.alignment: Qt.AlignRight; text: Tr.t("Cancel"); onClicked: FileActions.close() }
         }

@@ -327,6 +327,7 @@ AppWindow {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         BusyNote {
             visible: Devices.busy || Lines.busy
@@ -602,6 +603,7 @@ AppWindow {
                             font.pixelSize: Theme.type("body")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Tr.t("Keep this folder with Backup")
@@ -645,6 +647,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -687,6 +690,7 @@ AppWindow {
                             font.pixelSize: Theme.type("body")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -735,6 +739,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -750,6 +755,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Picks {
                             label: Tr.t("Folder on the phone")
@@ -783,6 +789,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Tr.t("Choose an app file")
@@ -804,6 +811,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -836,6 +844,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -852,6 +861,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Tr.t("Open Calendar accounts")
@@ -921,6 +931,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -1080,6 +1091,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 Accessible.name: text
+                                textFormat: Text.PlainText
                             }
                         }
                         ListRow {
@@ -1105,6 +1117,7 @@ AppWindow {
                             font.pixelSize: Theme.type("body")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -1131,6 +1144,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -1142,6 +1156,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             Accessible.role: Accessible.StatusBar
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         TextField {
                             Layout.fillWidth: true
@@ -1346,6 +1361,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         TextField {
                             Layout.fillWidth: true

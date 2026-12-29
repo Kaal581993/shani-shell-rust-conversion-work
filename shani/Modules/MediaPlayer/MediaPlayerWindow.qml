@@ -422,6 +422,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -519,6 +520,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -529,6 +531,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -547,6 +550,7 @@ AppWindow {
                                 Accessible.role: Accessible.Button
                                 Accessible.name: Tr.t("Media properties")
                             }
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -557,6 +561,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             Layout.alignment: Qt.AlignHCenter
@@ -597,6 +602,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Math.max(18, parent.height * 0.045)
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     // the title fades in when a video starts, and returns on hover
                     Rectangle {
@@ -615,6 +621,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                     }
                     // "Resumed at 12:34" for a few seconds, with the way back to the start
@@ -629,7 +636,7 @@ AppWindow {
                             id: resumeRow
                             anchors.centerIn: parent
                             spacing: Theme.px(10)
-                            Text { text: Tr.t("Resumed at %1", PlayQueue.clock(PlayQueue.resumedFrom)); color: "white"; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                            Text { text: Tr.t("Resumed at %1", PlayQueue.clock(PlayQueue.resumedFrom)); color: "white"; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                             Button { text: Tr.t("Start over"); flat: true; onClicked: { player.position = 0; PlayQueue.resumedFrom = 0; resumeNote.stop(); } }
                         }
                     }
@@ -647,8 +654,8 @@ AppWindow {
                             anchors.fill: parent
                             anchors.margins: Theme.px(10)
                             spacing: Theme.px(10)
-                            Text { Layout.fillWidth: true; text: Tr.t("Saved %1", win.frameSaved); color: "white"; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                            Text { text: Tr.t("Open"); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                            Text { Layout.fillWidth: true; text: Tr.t("Saved %1", win.frameSaved); color: "white"; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                            Text { text: Tr.t("Open"); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         }
                         // the whole toast opens it: a Button with this handler here
                         // stopped the window from ever mapping
@@ -729,13 +736,14 @@ AppWindow {
                                 Layout.fillWidth: true
                                 visible: win.cues.length > 0 && win.subSource === "file"
                                 spacing: Theme.px(6)
-                                Text { text: Tr.t("Timing"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { text: Tr.t("Timing"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 IconButton { icon: "media-seek-backward"; tip: Tr.t("Earlier"); size: Theme.px(24); onClicked: win.nudgeSubtitles(-1) }
                                 Text {
                                     text: (PlayQueue.subtitleShift > 0 ? "+" : "") + PlayQueue.subtitleShift.toFixed(1) + " s"
                                     color: Theme.text
                                     font.family: Theme.mono
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 IconButton { icon: "media-seek-forward"; tip: Tr.t("Later"); size: Theme.px(24); onClicked: win.nudgeSubtitles(1) }
                                 Item { Layout.fillWidth: true }
@@ -774,6 +782,7 @@ AppWindow {
                                             font.family: Theme.mono
                                             font.pixelSize: Theme.type("small")
                                             font.features: { "tnum": 1 }
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -782,6 +791,7 @@ AppWindow {
                                             elide: Text.ElideRight
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("body")
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                     Accessible.role: Accessible.ListItem
@@ -818,8 +828,8 @@ AppWindow {
                                 mode: "url"
                                 onAccepted: { win.streamError = !win.playStreamUrl(text); }
                             }
-                            Text { visible: win.streamError; text: Tr.t("Enter an http, rtsp or rtmp address"); color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
-                            Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("A stream (http(s), rtsp, rtmp, udp, tcp, srt, ftp or mms), or a video page such as YouTube"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { visible: win.streamError; text: Tr.t("Enter an http, rtsp or rtmp address"); color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                            Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("A stream (http(s), rtsp, rtmp, udp, tcp, srt, ftp or mms), or a video page such as YouTube"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                             RowLayout {
                                 Layout.fillWidth: true
                                 Item { Layout.fillWidth: true }
@@ -862,6 +872,7 @@ AppWindow {
                                         color: Theme.dim
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         Layout.fillWidth: true
@@ -870,6 +881,7 @@ AppWindow {
                                         wrapMode: Text.WrapAnywhere
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -909,6 +921,7 @@ AppWindow {
                             : [TorrentStream.complete ? Tr.t("Torrent: all here") : Tr.t("Torrent: %1% here").arg(TorrentStream.buffered),
                                TorrentStream.peers === 1 ? Tr.t("1 peer") : Tr.t("%1 peers").arg(TorrentStream.peers),
                                TorrentStream.speed > 0 ? Format.humanSize(TorrentStream.speed) + "/s" : ""].filter(x => x).join(" · ")
+                               textFormat: Text.PlainText
                     }
                     Choice {
                         visible: TorrentStream.active
@@ -1013,6 +1026,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.features: { "tnum": 1 }
+                        textFormat: Text.PlainText
                     }
                     TextField {
                         visible: !win.phonePlayer || win.phoneMore
@@ -1024,7 +1038,7 @@ AppWindow {
                         onAccepted: if (!win.goToTime(text)) win.goError = true; else win.goError = false
                     }
                     Button { visible: !win.phonePlayer || win.phoneMore; text: Tr.t("Go"); flat: true; enabled: PlayQueue.current !== ""; onClicked: { if (!win.goToTime(goField.text)) win.goError = true; else win.goError = false; } }
-                    Text { visible: win.goError && (!win.phonePlayer || win.phoneMore); text: Tr.t("Bad time"); color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { visible: win.goError && (!win.phonePlayer || win.phoneMore); text: Tr.t("Bad time"); color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Button { visible: !win.phonePlayer || win.phoneMore; text: "A"; flat: true; checked: PlayQueue.loopA >= 0; onClicked: PlayQueue.setLoopA(PlayQueue.position); Accessible.name: Tr.t("Set loop start") }
                     Button { visible: !win.phonePlayer || win.phoneMore; text: "B"; flat: true; checked: PlayQueue.loopB > PlayQueue.loopA; onClicked: PlayQueue.setLoopB(PlayQueue.position); Accessible.name: Tr.t("Set loop end") }
                     Button { text: Tr.t("Loop off"); flat: true; visible: PlayQueue.loopActive && (!win.phonePlayer || win.phoneMore); onClicked: PlayQueue.clearLoop() }
@@ -1036,6 +1050,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: [0.5, 1, 1.25, 1.5, 2]
@@ -1172,6 +1187,7 @@ AppWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     ListView {
                         reuseItems: true
@@ -1201,6 +1217,7 @@ AppWindow {
                                 elide: Text.ElideMiddle
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PlayQueue.go(row.index) }
                             KeyFocus { onActivated: PlayQueue.go(row.index) }   // keys and a controller: play this one
@@ -1272,6 +1289,7 @@ AppWindow {
                             elide: Text.ElideMiddle
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         MouseArea {
                             id: recentArea
@@ -1283,7 +1301,7 @@ AppWindow {
                         KeyFocus { onActivated: { PlayQueue.playRecent(recentRow.modelData.path); win.recentShown = false; } }
                     }
                 }
-                Text { visible: PlayQueue.recent.length === 0; text: Tr.t("Nothing played yet"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { visible: PlayQueue.recent.length === 0; text: Tr.t("Nothing played yet"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }
         }
     }
@@ -1358,6 +1376,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText
+                textFormat: Text.PlainText
             }
             // ---- pick up where the book was left ----
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Continue listening") }
@@ -1381,8 +1400,8 @@ AppWindow {
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.px(8); rightMargin: Theme.px(8) }
                         spacing: Theme.px(8)
-                        Text { Layout.fillWidth: true; text: contRow.modelData.title; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                        Text { text: PlayQueue.clock(contRow.modelData.at); color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
+                        Text { Layout.fillWidth: true; text: contRow.modelData.title; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                        Text { text: PlayQueue.clock(contRow.modelData.at); color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                     MouseArea { id: contArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.openContinue(contRow.modelData.path) }
                     KeyFocus { onActivated: win.openContinue(contRow.modelData.path) }
@@ -1395,6 +1414,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             // ---- sleep timer: a number of minutes, or the chapter's end ----
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Sleep timer") }
@@ -1432,6 +1452,7 @@ AppWindow {
                 color: Theme.accent
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             // ---- 15-second skips and the full speed ladder ----
             RowLayout {
@@ -1449,7 +1470,7 @@ AppWindow {
                     onClicked: win.skip(15)
                     Accessible.name: Tr.t("Skip forward 15 seconds")
                 }
-                Text { text: Tr.t("Speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1507,9 +1528,9 @@ AppWindow {
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.px(8); rightMargin: Theme.px(30) }
                         spacing: Theme.px(8)
-                        Text { text: tlRow.modelData.chapter ? "C" : "B"; color: Theme.accent; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
-                        Text { text: PlayQueue.clock(tlRow.modelData.at); color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
-                        Text { Layout.fillWidth: true; text: tlRow.modelData.title; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: tlRow.modelData.chapter ? "C" : "B"; color: Theme.accent; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                        Text { text: PlayQueue.clock(tlRow.modelData.at); color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                        Text { Layout.fillWidth: true; text: tlRow.modelData.title; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     }
                     MouseArea {
                         id: tlArea

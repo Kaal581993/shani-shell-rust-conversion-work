@@ -571,6 +571,7 @@ PanelWindow {
                     color: Osk.draft === "" ? Theme.dim : Theme.text
                     font.family: Theme.font
                     font.pixelSize: (Osk.draft === "" ? 14 : 20) * Theme.fontScale
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -773,6 +774,7 @@ PanelWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -906,6 +908,7 @@ PanelWindow {
             color: key.accent ? Theme.accentInk : (key.dim ? Theme.dim : Theme.text)
             font.family: Theme.font
             font.pixelSize: (key.bigLabel ? 26 : key.label.length > 3 ? 13 : 20) * Theme.fontScale
+            textFormat: Text.PlainText
         }
         MouseArea {
             id: area

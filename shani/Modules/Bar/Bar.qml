@@ -445,6 +445,7 @@ Variants {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             MouseArea {
                                 id: wsArea
@@ -544,6 +545,7 @@ Variants {
                                     color: bar.inlineMenu === menuLabel.index ? Theme.accentInk : Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                                 MouseArea {
                                     id: menuMouse
@@ -576,6 +578,7 @@ Variants {
                                 color: bar.inlineMenu === bar.overflowMenuIndex ? Theme.accentInk : Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             MouseArea {
                                 id: moreMenuMouse
@@ -602,6 +605,7 @@ Variants {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.Medium
+                            textFormat: Text.PlainText
                         }
                         // the layout suggestion: only while the title is hovered or the
                         // bar is walked with the keyboard, and a click or Enter does it
@@ -630,6 +634,7 @@ Variants {
                                 onClicked: Niri.sideBySide(Niri.focusedWindowId, bar.otherFloating[0].id)
                             }
                             KeyFocus { onActivated: Niri.sideBySide(Niri.focusedWindowId, bar.otherFloating[0].id) }
+                            textFormat: Text.PlainText
                         }
                         // minimise, maximise, close: dim at rest, plain on hover
                         RowLayout {
@@ -905,6 +910,7 @@ Variants {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                     }
                     Icon { visible: Focus.on; name: Focus.mode ? Focus.mode.icon : ""; size: Theme.px(15); color: Theme.accent; anchors.verticalCenter: parent.verticalCenter; Accessible.name: Tr.t("Focus mode") }
                     Icon { visible: Idle.caffeine || Idle.keptAwake; name: "preferences-desktop-screensaver"; size: Theme.px(15); color: Theme.amber; anchors.verticalCenter: parent.verticalCenter; Accessible.name: Idle.caffeine ? Tr.t("Caffeine on") : Tr.t("Keeping awake") }
@@ -967,6 +973,7 @@ Variants {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -997,6 +1004,7 @@ Variants {
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                     }
                     // another city's time beside it (Settings > Date & language picks the cities)
                     Text {
@@ -1007,6 +1015,7 @@ Variants {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                     }
                     Text {
                         visible: !bar.narrow && Settings.data.barDate
@@ -1016,6 +1025,7 @@ Variants {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                     }
                     // an update waiting: a dot on the clock, one tap to open Updates
                     Rectangle {
@@ -1094,6 +1104,7 @@ Variants {
                                     Layout.preferredWidth: Theme.px(12)
                                     color: Theme.accent
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -1102,12 +1113,14 @@ Variants {
                                     color: appMi.modelData.enabled === false ? Theme.faint : Theme.text
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     text: appMi.modelData.items ? (bar.inlineExpanded[appMi.modelData.path] ? "▾" : "▸") : (appMi.modelData.shortcut || "")
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                             }
                             MouseArea {
@@ -1242,6 +1255,7 @@ Variants {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
                     }

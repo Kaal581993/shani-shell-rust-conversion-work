@@ -24,6 +24,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 
     // Current value display
@@ -56,6 +57,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -150,5 +152,6 @@ ColumnLayout {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 }

@@ -175,7 +175,7 @@ AppWindow {
                 columns: win.compact ? 4 : 5
                 Layout.fillWidth: true
                 columnSpacing: Theme.px(8)
-                Text { text: Tr.t("Model"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Model"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 TextField {
                     id: endpointField
                     Layout.fillWidth: true
@@ -193,6 +193,7 @@ AppWindow {
                     color: win.statusOk ? Theme.accent : Theme.danger
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -204,7 +205,7 @@ AppWindow {
                 Choice { text: Tr.t("Batch"); selected: win.mode === "batch"; onClicked: { win.cancel(); win.mode = "batch" } }
                 Choice { text: Tr.t("File / HTML"); selected: win.mode === "file"; onClicked: { win.cancel(); win.mode = "file" } }
                 Button { text: Tr.t("Open file…"); flat: true; onClicked: win.openFile() }
-                Text { Layout.fillWidth: true; text: win.filePath.split("/").pop(); color: Theme.faint; elide: Text.ElideMiddle; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
+                Text { Layout.fillWidth: true; text: win.filePath.split("/").pop(); color: Theme.faint; elide: Text.ElideMiddle; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             }
             Text {
                 Layout.fillWidth: true
@@ -213,13 +214,14 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             // ---- source language and swap --------------------------------------
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
-                Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 ActionStrip {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -236,7 +238,7 @@ AppWindow {
                 IconButton { icon: "exchange-positions"; size: Theme.px(28); tip: Tr.t("Swap languages"); enabled: win.source !== "auto"; onClicked: win.swap() }
             }
 
-            Text { text: Tr.t("Into"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { text: Tr.t("Into"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             ActionStrip {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -290,7 +292,9 @@ AppWindow {
                                 wrapMode: Text.Wrap
                                 color: Theme.faint
                                 font: input.font
+                                textFormat: Text.PlainText
                             }
+                            textFormat: TextEdit.PlainText
                         }
                     }
                 }
@@ -320,6 +324,7 @@ AppWindow {
                             font.pixelSize: Theme.type("heading")
                             Accessible.role: Accessible.StaticText
                             Accessible.name: Tr.t("Translation") + ": " + text
+                            textFormat: TextEdit.PlainText
                         }
                         Text {
                             anchors.centerIn: parent
@@ -331,6 +336,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -345,6 +351,7 @@ AppWindow {
                     visible: !win.compact
                     text: Tr.t("On this computer — nothing is sent anywhere")
                     color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Read aloud"); enabled: win.result !== "" && win.error === ""; onClicked: Speak.speaking ? Speak.stop() : Speak.speak(win.result) }
                 Button { text: Tr.t("Prompter"); enabled: win.result !== "" && win.error === ""; onClicked: { Quickshell.clipboardText = win.result; Ui.teleprompter = true; } }
@@ -365,6 +372,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

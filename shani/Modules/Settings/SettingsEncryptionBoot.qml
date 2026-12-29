@@ -393,6 +393,7 @@ ColumnLayout {
                         text: modelData.meaning; color: Theme.dim; wrapMode: Text.Wrap
                         font.family: Theme.font; font.pixelSize: Theme.type("caption")
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -460,6 +461,7 @@ ColumnLayout {
                 text: page.tpmEnrolled
                     ? Tr.t("Turning this off means you type your passphrase at each boot. Nothing on the disk is deleted.")
                     : Tr.t("This stores your passphrase so the computer can unlock the disk by itself. It needs administrator access; a password may be asked.")
+                    textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: Theme.px(6)
@@ -501,6 +503,7 @@ ColumnLayout {
             Layout.fillWidth: true; color: Theme.dim; wrapMode: Text.Wrap
             font.family: Theme.font; font.pixelSize: Theme.type("small")
             text: Tr.t("A new key makes older recovery keys stop working. Write it down or save it to a file you pick — it is shown only now.")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true; spacing: Theme.px(6)
@@ -530,6 +533,7 @@ ColumnLayout {
                     text: page.shownKey; color: Theme.text
                     font.family: Theme.mono; font.pixelSize: Theme.type("body")
                     Accessible.name: Tr.t("Recovery key")
+                    textFormat: TextEdit.PlainText
                 }
             }
             RowLayout {
@@ -545,6 +549,7 @@ ColumnLayout {
             Layout.fillWidth: true; color: Theme.dim; wrapMode: Text.Wrap
             font.family: Theme.font; font.pixelSize: Theme.type("small")
             text: Tr.t("A copy of the disk header lets an expert help if the disk will not open. Keep that copy off this disk.")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true; spacing: Theme.px(6)
@@ -574,6 +579,7 @@ ColumnLayout {
                 Layout.fillWidth: true; color: Theme.dim; wrapMode: Text.Wrap
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 text: Tr.t("Stage a new signing key when you start using one. Remove old keys once the new one is confirmed.")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true; spacing: Theme.px(6)

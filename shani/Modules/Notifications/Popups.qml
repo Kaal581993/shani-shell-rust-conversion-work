@@ -160,6 +160,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "edit-clear-all"
@@ -220,6 +221,7 @@ PanelWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Rectangle {
                             implicitWidth: Math.max(Theme.px(20), countText.implicitWidth + Theme.px(10))
@@ -234,6 +236,7 @@ PanelWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                         }
                         Text {
@@ -241,6 +244,7 @@ PanelWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
+                            textFormat: Text.PlainText
                         }
                         IconButton {
                             icon: "window-close"

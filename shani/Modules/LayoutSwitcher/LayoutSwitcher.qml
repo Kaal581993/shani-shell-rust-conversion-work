@@ -348,6 +348,7 @@ PanelWindow {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     Accessible.role: Accessible.Heading
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; tip: Tr.t("Close"); onClicked: root.cancel() }
             }
@@ -392,6 +393,7 @@ PanelWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
                             }
                             Choice {
                                 text: Tr.t(FF.label(root.kindNow))
@@ -407,6 +409,7 @@ PanelWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
                             wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
                         }
                         ActionStrip {
                             visible: root.kindExpanded
@@ -429,6 +432,7 @@ PanelWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         ActionStrip {
                             Layout.fillWidth: true
@@ -488,6 +492,7 @@ PanelWindow {
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("body")
                                             font.weight: tile.chosen ? Font.DemiBold : Font.Normal
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                     MouseArea {
@@ -530,9 +535,10 @@ PanelWindow {
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             Accessible.role: Accessible.Heading
+                            textFormat: Text.PlainText
                         }
-                        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.p.desc; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                        Text { text: root.tried ? Tr.t("What changed") : Tr.t("What it changes"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
+                        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: root.p.desc; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                        Text { text: root.tried ? Tr.t("What changed") : Tr.t("What it changes"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
                         Repeater {
                             model: { const changes = root.changes(root.p.set); return changes.length ? changes : [Tr.t("Nothing — this is how your desktop is now")]; }
                             RowLayout {
@@ -540,7 +546,7 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 spacing: Theme.space(2)
                                 Icon { name: "object-select-symbolic"; size: Theme.px(14); color: Theme.accent; Layout.alignment: Qt.AlignTop }
-                                Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                                Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                             }
                         }
                         Button { text: Tr.t("More settings…"); onClicked: { root.tried || root.kindTried ? root.keep() : root.cancel(); Ui.openSettings("personal"); } }

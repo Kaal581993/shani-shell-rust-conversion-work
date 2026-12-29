@@ -194,6 +194,7 @@ AppWindow {
                         Accessible.name: "Teleprompter script"
                         Accessible.role: Accessible.EditableText
                         onTextChanged: { if (win.text !== text) win.text = text; }
+                        textFormat: TextEdit.PlainText
                     }
                 }
             }
@@ -207,6 +208,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "zoom-out"; tip: "Slower (-)"; accessibleName: "Slower"
@@ -217,6 +219,7 @@ AppWindow {
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "zoom-in"; tip: "Faster (+)"; accessibleName: "Faster"
@@ -228,6 +231,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }

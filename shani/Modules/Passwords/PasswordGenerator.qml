@@ -81,6 +81,7 @@ ColumnLayout {
                 font.pixelSize: Theme.type("subtitle")
                 Accessible.role: Accessible.StaticText
                 Accessible.name: Tr.t("New password")
+                textFormat: Text.PlainText
             }
             IconButton {
                 visible: root.generated !== "" && !root.generateFailed
@@ -121,6 +122,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     SwitchRow {
         Layout.fillWidth: true

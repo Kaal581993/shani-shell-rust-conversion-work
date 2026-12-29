@@ -59,6 +59,7 @@ Item {
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: pad.axis(parent.modelData.axis) > 0.45 ? Theme.accentInk : Theme.dim
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -79,6 +80,7 @@ Item {
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: pad.on(parent.modelData.key) ? Theme.accentInk : Theme.dim
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -167,6 +169,7 @@ Item {
                     font.pixelSize: 13
                     font.weight: Font.Bold
                     color: pad.on(parent.modelData.label) ? Theme.accentInk : Theme.dim
+                    textFormat: Text.PlainText
                 }
             }
         }

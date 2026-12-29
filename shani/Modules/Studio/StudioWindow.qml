@@ -73,6 +73,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -109,6 +110,7 @@ AppWindow {
                     font.pixelSize: Theme.type("small")
                     height: Math.max(Theme.px(28), Theme.touchTarget)
                     verticalAlignment: Text.AlignVCenter
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: Studio.templates
@@ -149,6 +151,7 @@ AppWindow {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         ListView {
             id: appList
@@ -180,7 +183,7 @@ AppWindow {
                     ColumnLayout {
                         width: Math.min(Theme.px(260), rowFlow.width - Theme.px(40))
                         spacing: 0
-                        Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
+                        Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
                         Text {
                             text: win.confirmDelete === modelData.name ? Tr.t("Click again to delete") : modelData.path
                             color: win.confirmDelete === modelData.name ? Theme.danger : Theme.dim
@@ -188,6 +191,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideMiddle
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                         }
                     }
                     IconButton {
@@ -271,6 +275,7 @@ AppWindow {
                     font.pixelSize: Theme.type("body")
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: Studio.wizardStep + 1 < Studio.wizardFiles.length ? Tr.t("Next") : Tr.t("Done")
@@ -293,6 +298,7 @@ AppWindow {
             maximumLineCount: 4
             elide: Text.ElideRight
             Layout.fillWidth: true
+            textFormat: Text.PlainText
         }
         Text {
             visible: Studio.previewPath !== ""
@@ -301,6 +307,7 @@ AppWindow {
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
             Layout.fillWidth: true
+            textFormat: Text.PlainText
         }
 
         // ---- live tail ----
@@ -312,6 +319,7 @@ AppWindow {
             font.pixelSize: Theme.type("caption")
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            textFormat: Text.PlainText
         }
 
         // ---- dashboard widgets ----
@@ -322,6 +330,7 @@ AppWindow {
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
             visible: appList.count > 0
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true
@@ -347,6 +356,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
             }
         }
 
@@ -359,6 +369,7 @@ AppWindow {
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
             elide: Text.ElideMiddle
+            textFormat: Text.PlainText
         }
 
         // the app list follows the search and the apps themselves

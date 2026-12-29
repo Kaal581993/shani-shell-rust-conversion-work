@@ -78,6 +78,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton {
@@ -164,6 +165,7 @@ PanelWindow {
                     font.pixelSize: Theme.type("body")
                     Accessible.role: Accessible.StaticText
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -177,6 +179,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
             }
         }
     }

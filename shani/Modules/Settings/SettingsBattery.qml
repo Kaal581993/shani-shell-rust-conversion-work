@@ -98,6 +98,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("subtitle")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
             ColumnLayout {
@@ -122,6 +123,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -137,6 +139,7 @@ ColumnLayout {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
 
         // ---- the last sleep on battery: what it cost (Services/Power) ----
@@ -152,12 +155,13 @@ ColumnLayout {
             color: sl && sl.perHour > 3 ? Theme.amber : Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         // ---- the charge over time (upowerd's own record) ----
         RowLayout {
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: Tr.t("Charge"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { Layout.fillWidth: true; text: Tr.t("Charge"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             SegmentedTabs {
                 options: [Tr.t("24 hours"), Tr.t("7 days")]
                 currentIndex: page.span === 86400 ? 0 : 1
@@ -219,6 +223,7 @@ ColumnLayout {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
 
         // ---- what is using the most power right now ----
@@ -230,6 +235,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.hungry
@@ -237,7 +243,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
-                Text { Layout.preferredWidth: Theme.px(160); text: modelData.name; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { Layout.preferredWidth: Theme.px(160); text: modelData.name; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: Theme.px(6)
@@ -245,7 +251,7 @@ ColumnLayout {
                     color: Theme.surface3
                     Rectangle { width: parent.width * Math.min(1, modelData.cpu / 100); height: parent.height; radius: Theme.px(3); color: Theme.accent }
                 }
-                Text { Layout.preferredWidth: Theme.px(44); horizontalAlignment: Text.AlignRight; text: modelData.cpu + " %"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { Layout.preferredWidth: Theme.px(44); horizontalAlignment: Text.AlignRight; text: modelData.cpu + " %"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }
         }
 
@@ -258,6 +264,7 @@ ColumnLayout {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 }

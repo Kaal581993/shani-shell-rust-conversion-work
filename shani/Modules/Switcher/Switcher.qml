@@ -190,6 +190,7 @@ PanelWindow {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
 
         ListView {
@@ -245,6 +246,7 @@ PanelWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -254,6 +256,7 @@ PanelWindow {
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
                 // a stack carries a count badge, so it never silently hides windows
@@ -274,6 +277,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 MouseArea {
@@ -300,6 +304,7 @@ PanelWindow {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 }

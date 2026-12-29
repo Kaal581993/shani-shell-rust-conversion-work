@@ -178,12 +178,14 @@ AppWindow {
                                             font.pixelSize: Theme.type("body")
                                             font.weight: Font.DemiBold
                                             elide: Text.ElideRight
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             text: Modem.callTime
                                             color: Theme.accent
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("body")
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                     Picks {
@@ -254,6 +256,7 @@ AppWindow {
                                         color: Theme.accent
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
+                                        textFormat: Text.PlainText
                                     }
                                     Loader {
                                         visible: win.showDtmf
@@ -284,6 +287,7 @@ AppWindow {
                                         font.pixelSize: Theme.type("body")
                                         font.weight: Font.DemiBold
                                         elide: Text.ElideRight
+                                        textFormat: Text.PlainText
                                     }
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -316,6 +320,7 @@ AppWindow {
                                 wrapMode: Text.Wrap
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
 
                             TextField {
@@ -367,6 +372,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
 
@@ -425,6 +431,7 @@ AppWindow {
                                     wrapMode: Text.Wrap
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 RowLayout {
                                     Layout.fillWidth: true
@@ -450,6 +457,7 @@ AppWindow {
                                 wrapMode: Text.Wrap
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
 
@@ -558,6 +566,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }

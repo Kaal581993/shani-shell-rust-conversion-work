@@ -32,6 +32,7 @@ Rectangle {
         font.weight: Font.DemiBold
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
     }
     MouseArea {
         id: area

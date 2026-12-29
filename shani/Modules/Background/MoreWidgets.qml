@@ -93,6 +93,7 @@ Variants {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             elide: Text.ElideRight
+            textFormat: Text.PlainText
         }
 
         // ---- agenda
@@ -112,15 +113,15 @@ Variants {
                     anchors.fill: parent
                     anchors.margins: Theme.px(14)
                     spacing: Theme.px(6)
-                    Label { text: Tr.t(WidgetRegistry.labelFor("agenda")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
-                    Label { visible: Agenda.upcoming.length === 0; text: Agenda.available ? Tr.t("Nothing in the calendar") : Tr.t("Add a calendar in Settings > Your account"); color: Theme.dim }
+                    Label { text: Tr.t(WidgetRegistry.labelFor("agenda")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                    Label { visible: Agenda.upcoming.length === 0; text: Agenda.available ? Tr.t("Nothing in the calendar") : Tr.t("Add a calendar in Settings > Your account"); color: Theme.dim; textFormat: Text.PlainText }
                     Repeater {
                         model: Agenda.upcoming.slice(0, 4)
                         Column {
                             required property var modelData
                             width: agendaCol.width
-                            Label { width: agendaCol.width; text: modelData.summary; font.weight: Font.Medium }
-                            Label { width: agendaCol.width; text: Agenda.when(modelData) + (modelData.location ? " · " + modelData.location : ""); color: Theme.dim; font.pixelSize: Theme.type("caption") }
+                            Label { width: agendaCol.width; text: modelData.summary; font.weight: Font.Medium; textFormat: Text.PlainText }
+                            Label { width: agendaCol.width; text: Agenda.when(modelData) + (modelData.location ? " · " + modelData.location : ""); color: Theme.dim; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                     }
                 }
@@ -149,14 +150,14 @@ Variants {
                         trackColor: Theme.alpha(Theme.text, 0.12)
                         label: Tr.t("Battery %1%", Math.round(Power.percent * 100))
                         anchors.verticalCenter: parent.verticalCenter
-                        Label { anchors.centerIn: parent; text: Math.round(Power.percent * 100) + "%"; font.weight: Font.DemiBold }
+                        Label { anchors.centerIn: parent; text: Math.round(Power.percent * 100) + "%"; font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
-                        Label { text: Power.charging ? Tr.t("Charging") : Power.full ? Tr.t("Full") : Tr.t("On battery"); font.weight: Font.Medium }
-                        Label { text: Power.timeLeft; color: Theme.dim; font.pixelSize: Theme.type("caption"); visible: text !== "" }
-                        Label { text: Power.profileName; color: Theme.faint; font.pixelSize: Theme.type("caption") }
+                        Label { text: Power.charging ? Tr.t("Charging") : Power.full ? Tr.t("Full") : Tr.t("On battery"); font.weight: Font.Medium; textFormat: Text.PlainText }
+                        Label { text: Power.timeLeft; color: Theme.dim; font.pixelSize: Theme.type("caption"); visible: text !== ""; textFormat: Text.PlainText }
+                        Label { text: Power.profileName; color: Theme.faint; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                 }
             }
@@ -176,7 +177,7 @@ Variants {
                     anchors.fill: parent
                     anchors.margins: Theme.px(14)
                     spacing: Theme.px(6)
-                    Label { text: Tr.t(WidgetRegistry.labelFor("note")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
+                    Label { text: Tr.t(WidgetRegistry.labelFor("note")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     Text {
                         id: noteText
                         width: parent.width
@@ -187,6 +188,7 @@ Variants {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -207,15 +209,15 @@ Variants {
                     anchors.fill: parent
                     anchors.margins: Theme.px(14)
                     spacing: Theme.px(4)
-                    Label { text: Tr.t(WidgetRegistry.labelFor("clocks")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
-                    Label { visible: WorldClock.clocks.length === 0; text: Tr.t("Pick cities under the calendar"); color: Theme.dim }
+                    Label { text: Tr.t(WidgetRegistry.labelFor("clocks")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                    Label { visible: WorldClock.clocks.length === 0; text: Tr.t("Pick cities under the calendar"); color: Theme.dim; textFormat: Text.PlainText }
                     Repeater {
                         model: WorldClock.clocks
                         Row {
                             required property var modelData
                             width: clocksCol.width
-                            Label { width: clocksCol.width - 70; text: modelData.city }
-                            Label { width: Theme.px(70); horizontalAlignment: Text.AlignRight; text: modelData.time; font.features: { "tnum": 1 } }
+                            Label { width: clocksCol.width - 70; text: modelData.city; textFormat: Text.PlainText }
+                            Label { width: Theme.px(70); horizontalAlignment: Text.AlignRight; text: modelData.time; font.features: { "tnum": 1 } textFormat: Text.PlainText }
                         }
                     }
                 }

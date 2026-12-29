@@ -65,6 +65,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "view-refresh"; size: Theme.px(28); tip: Tr.t("Read the selection again"); onClicked: Lens.capture() }
                 IconButton { icon: "window-close"; size: Theme.px(28); tip: Tr.t("Close"); onClicked: Lens.close() }
@@ -121,6 +122,7 @@ PanelWindow {
                     selectedTextColor: Theme.accentInk
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: TextEdit.PlainText
                 }
             }
 

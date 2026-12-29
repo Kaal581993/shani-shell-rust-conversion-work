@@ -53,6 +53,7 @@ Flickable {
             wrapMode: Text.Wrap
             Accessible.role: Accessible.StatusBar
             Accessible.name: text
+            textFormat: Text.PlainText
         }
 
         EmptyState {
@@ -70,6 +71,7 @@ Flickable {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true
@@ -98,6 +100,7 @@ Flickable {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true
@@ -143,6 +146,7 @@ Flickable {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
 
@@ -155,6 +159,7 @@ Flickable {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true

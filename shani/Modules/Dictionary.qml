@@ -153,6 +153,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             Text {
@@ -163,6 +164,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
 
             // ---- near misses: a hint from the bundled words ------------------
@@ -170,7 +172,7 @@ AppWindow {
                 visible: win.noMatch && win.suggestions.length > 0
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { Layout.fillWidth: true; text: Tr.t("Did you mean"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Accessible.name: Tr.t("Did you mean") }
+                Text { Layout.fillWidth: true; text: Tr.t("Did you mean"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Accessible.name: Tr.t("Did you mean"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -195,6 +197,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
 
             // ---- the detail of the word found / chosen ----------------------
@@ -212,6 +215,7 @@ AppWindow {
                     font.pixelSize: Theme.type("subtitle")
                     font.weight: Font.Bold
                     Accessible.name: Tr.t("Word")
+                    textFormat: Text.PlainText
                 }
 
                 Button {
@@ -242,13 +246,13 @@ AppWindow {
                     }
                 }
 
-                Text { Layout.fillWidth: true; text: Tr.t("Synonyms"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Synonyms"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Repeater {
                     model: win.entry ? win.entry.synonyms : []
                     ListRow { required property string modelData; Layout.fillWidth: true; title: modelData; interactive: false }
                 }
 
-                Text { Layout.fillWidth: true; text: Tr.t("Antonyms"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Antonyms"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Repeater {
                     model: win.entry ? win.entry.antonyms : []
                     ListRow { required property string modelData; Layout.fillWidth: true; title: modelData; interactive: false }
@@ -260,7 +264,7 @@ AppWindow {
                 visible: win.hasQuery && win.results.length > 1 && win.entry === null
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { Layout.fillWidth: true; text: Tr.t("Results"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Results"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Flickable {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(220, col.implicitHeight)
@@ -293,7 +297,7 @@ AppWindow {
                 spacing: Theme.px(4)
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: Tr.t("History"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold }
+                    Text { Layout.fillWidth: true; text: Tr.t("History"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     Button { text: Tr.t("Clear"); kind: "plain"; onClicked: win.history = [] }
                 }
                 Flickable {
@@ -324,7 +328,7 @@ AppWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { Layout.fillWidth: true; text: Tr.t("Pinned"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Accessible.name: Tr.t("Pinned words") }
+                Text { Layout.fillWidth: true; text: Tr.t("Pinned"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Accessible.name: Tr.t("Pinned words"); textFormat: Text.PlainText }
                 Text {
                     visible: win.pinned.length === 0
                     Layout.fillWidth: true
@@ -332,6 +336,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     visible: win.pinned.length > 0

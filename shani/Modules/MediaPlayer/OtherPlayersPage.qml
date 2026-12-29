@@ -203,6 +203,7 @@ Item {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "view-refresh"
@@ -250,6 +251,7 @@ Item {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -258,6 +260,7 @@ Item {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -267,6 +270,7 @@ Item {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -275,6 +279,7 @@ Item {
                         elide: Text.ElideRight
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -319,6 +324,7 @@ Item {
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: Tr.t("Elapsed %1").arg(text)
+                    textFormat: Text.PlainText
                 }
                 Text {
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
@@ -328,6 +334,7 @@ Item {
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: Tr.t("Remaining %1").arg(text)
+                    textFormat: Text.PlainText
                 }
                 Text {
                     anchors { right: parent.right; bottom: parent.bottom }
@@ -336,6 +343,7 @@ Item {
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: Tr.t("Total %1").arg(text)
+                    textFormat: Text.PlainText
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -363,6 +371,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -421,6 +430,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             // per-player volume: the followed player's own level
@@ -439,6 +449,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             // gapless and format info: MPRIS does not advertise gapless, so
@@ -453,6 +464,7 @@ Item {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             // lyrics: the line being sung, via the Lyrics service (LRCLIB)
@@ -477,6 +489,7 @@ Item {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.italic: true
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -493,6 +506,7 @@ Item {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {
@@ -515,6 +529,7 @@ Item {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
                         elide: Text.ElideMiddle
+                        textFormat: Text.PlainText
                     }
                 }
                 Button {
@@ -551,6 +566,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             SectionTitle {
@@ -592,6 +608,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

@@ -54,6 +54,7 @@ Glass {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             elide: Text.ElideRight
+            textFormat: Text.PlainText
         }
         IconButton {
             icon: "view-refresh"

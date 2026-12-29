@@ -26,6 +26,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
     // the chips are one group named by the label: a screen reader says which
     // question a "Lock" or "Nothing" answers when several rows offer the same words

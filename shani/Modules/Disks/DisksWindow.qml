@@ -272,6 +272,7 @@ AppWindow {
                 Layout.fillWidth: true
                 text: Disks.jobLabel || Tr.t("Working…")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Rectangle {
                 Layout.fillWidth: true
@@ -293,6 +294,7 @@ AppWindow {
             color: Theme.red
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         // ---- operation form (shown when an op is selected) ----
@@ -311,6 +313,7 @@ AppWindow {
                 color: win.opMode === "install" ? Theme.text : Theme.red
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
 
             // The running system disk can never be wiped; for any other internal
@@ -323,6 +326,7 @@ AppWindow {
                 color: Theme.red
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             TextField {
                 visible: win.opMode !== "" && win.selectedDisk && !win.selectedDisk.removable && !Disks.deviceIsSystem(win.selectedDisk.path)
@@ -352,6 +356,7 @@ AppWindow {
                     color: win.confirmAction === "erase-quick" ? Theme.red : Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {
@@ -372,6 +377,7 @@ AppWindow {
                     color: win.confirmAction === "erase-secure" ? Theme.red : Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -380,7 +386,7 @@ AppWindow {
                 visible: win.opMode === "format"
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: Tr.t("Filesystem:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("Filesystem:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Repeater {
                     model: Disks.fstypes
                     Choice {
@@ -417,6 +423,7 @@ AppWindow {
                     color: win.confirmAction === "format" ? Theme.red : Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -425,7 +432,7 @@ AppWindow {
                 visible: win.opMode === "encrypt"
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: Tr.t("Filesystem:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("Filesystem:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Repeater {
                     model: Disks.fstypes
                     Choice {
@@ -462,6 +469,7 @@ AppWindow {
                 color: Theme.red
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 visible: win.opMode === "encrypt"
@@ -482,6 +490,7 @@ AppWindow {
                     color: win.confirmAction === "encrypt" ? Theme.red : Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -512,6 +521,7 @@ AppWindow {
                     color: win.confirmAction === "install" ? Theme.red : Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -560,6 +570,7 @@ AppWindow {
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: win.diskKind(modelData)
@@ -567,12 +578,14 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: modelData.size
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -601,6 +614,7 @@ AppWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("caption")
                                         elide: Text.ElideRight
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         id: toggleText
@@ -628,6 +642,7 @@ AppWindow {
                                             if ((modelData.mountpoints || []).length > 0) Disks.unmount(p);
                                             else Disks.mount(p);
                                         }
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -666,6 +681,7 @@ AppWindow {
                             Layout.fillWidth: true
                             text: (modelData.children || []).map(c => (c.label || c.fstype || c.name) + " " + win.human(c.bytes || 0)).join("  ·  ")
                             color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -740,6 +756,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             text: Tr.t("Unmount this filesystem before checking it")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Tr.t("Mount options…"); flat: true
@@ -794,6 +811,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.selectedDisk && Disks.health[win.selectedDisk.path] && Disks.health[win.selectedDisk.path].temp !== undefined
@@ -801,12 +819,14 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
                 visible: Disks.benchmarkResult !== null && Disks.benchmarkResult.mbps !== undefined
                 text: Tr.t("Read %1 in %2 s · %3 MB/s", win.human(Disks.benchmarkResult ? Disks.benchmarkResult.bytes : 0), Disks.benchmarkResult ? Disks.benchmarkResult.seconds : 0, Disks.benchmarkResult ? Disks.benchmarkResult.mbps : 0)
                 color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
 
@@ -818,6 +838,7 @@ AppWindow {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
 
         // ---- detailed SMART dialog + self-tests ----------------------------------
@@ -838,27 +859,27 @@ AppWindow {
                     width: parent.width
                     spacing: Theme.px(4)
                     readonly property var info: Disks.smart || ({})
-                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("%1 · %2 · %3°C · %4 hours powered on").arg(smartCol.info.model || "").arg(smartCol.info.serial || "").arg(smartCol.info.temp || 0).arg(smartCol.info.hours || 0); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { Layout.fillWidth: true; text: Tr.t("Overall: %1", smartCol.info.overall === true || smartCol.info.overall === "passed" ? Tr.t("PASSED") : Tr.t("FAILED")); color: smartCol.info.overall === true || smartCol.info.overall === "passed" ? Theme.accent : Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { Layout.fillWidth: true; text: Tr.t("Attributes (ID · name · value · worst · threshold · raw)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("%1 · %2 · %3°C · %4 hours powered on").arg(smartCol.info.model || "").arg(smartCol.info.serial || "").arg(smartCol.info.temp || 0).arg(smartCol.info.hours || 0); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { Layout.fillWidth: true; text: Tr.t("Overall: %1", smartCol.info.overall === true || smartCol.info.overall === "passed" ? Tr.t("PASSED") : Tr.t("FAILED")); color: smartCol.info.overall === true || smartCol.info.overall === "passed" ? Theme.accent : Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { Layout.fillWidth: true; text: Tr.t("Attributes (ID · name · value · worst · threshold · raw)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Repeater {
                         model: smartCol.info.attributes || []
-                        Text { required property var modelData; Layout.fillWidth: true; text: [modelData.id, win.attrName(modelData), modelData.value, modelData.worst, modelData.thresh, modelData.raw].join(" · "); color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
+                        Text { required property var modelData; Layout.fillWidth: true; text: [modelData.id, win.attrName(modelData), modelData.value, modelData.worst, modelData.thresh, modelData.raw].join(" · "); color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                     // capacity + health refresh (expansion)
-                    Text { Layout.fillWidth: true; text: Tr.t("Capacity: %1", smartCol.info.capacity ? win.human(smartCol.info.capacity) : "—"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { Layout.fillWidth: true; text: Tr.t("Capacity: %1", smartCol.info.capacity ? win.human(smartCol.info.capacity) : "—"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
                         id: healthRow
                         readonly property var curHealth: win.selectedDisk ? Disks.health[win.selectedDisk.path] : null
                         Button { text: Tr.t("Refresh health"); flat: true; enabled: !!win.selectedDisk; onClicked: Disks.checkHealth(win.selectedDisk ? win.selectedDisk.path : "") }
-                        Text { Layout.fillWidth: true; visible: !!healthRow.curHealth; text: Tr.t("Health: %1", (healthRow.curHealth && healthRow.curHealth.overall) || "—"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { Layout.fillWidth: true; visible: !!healthRow.curHealth; text: Tr.t("Health: %1", (healthRow.curHealth && healthRow.curHealth.overall) || "—"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     }
-                    Text { Layout.fillWidth: true; text: Tr.t("Self-test log"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { Layout.fillWidth: true; text: Tr.t("Self-test log"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Repeater {
                         model: smartCol.info.tests || []
-                        Text { required property var modelData; Layout.fillWidth: true; text: modelData.type + " · " + modelData.status + " · " + modelData.hours + " h"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                        Text { required property var modelData; Layout.fillWidth: true; text: modelData.type + " · " + modelData.status + " · " + modelData.hours + " h"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -868,6 +889,7 @@ AppWindow {
                             ? Tr.t("Self-test %1 — %2% done · about %3 left", Disks.smartTestKind, Math.round(Disks.smartTestPercent), win.smartEta())
                             : Tr.t("Self-test %1 — starting…", Disks.smartTestKind)
                         color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -908,7 +930,7 @@ AppWindow {
             }
             contentItem: ColumnLayout {
                 spacing: Theme.px(6)
-                Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("Comma-separated udisks options, e.g. ro,noauto,uid=1000,gid=1000."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: Tr.t("Comma-separated udisks options, e.g. ro,noauto,uid=1000,gid=1000."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 TextField {
                     Layout.fillWidth: true
                     placeholder: "ro,noauto,uid=1000,gid=1000"
@@ -933,6 +955,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     text: Tr.t("Changing the label updates filesystem metadata only — your data is kept.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     Layout.fillWidth: true
@@ -961,6 +984,7 @@ AppWindow {
                         text: win.confirmAction.indexOf("relabel-") === 0 ? Tr.t("Click again to confirm") : Tr.t("Label is changed in place, without reformatting")
                         color: win.confirmAction.indexOf("relabel-") === 0 ? Theme.red : Theme.dim
                         font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -981,6 +1005,7 @@ AppWindow {
                     Layout.fillWidth: true
                     text: Disks.scanResult ? (Disks.scanResult.command === "fsck" ? Tr.t("Filesystem check") : Disks.scanResult.command === "ntfs-repair" ? Tr.t("NTFS repair") : Tr.t("Bad-block scan")) : Tr.t("Running…")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Flickable {
                     Layout.fillWidth: true
@@ -994,6 +1019,7 @@ AppWindow {
                         wrapMode: Text.Wrap
                         text: Disks.scanResult ? (Disks.scanResult.output || Tr.t("Done")) : Tr.t("Working…")
                         color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -1021,6 +1047,7 @@ AppWindow {
                                (modelData.mountpoints || []).length ? "→ " + modelData.mountpoints[0] : Tr.t("(unmounted)"),
                                modelData.ro ? Tr.t("read-only") : ""] .filter(t => t !== "").join(" · ")
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 EmptyState {
@@ -1070,6 +1097,7 @@ AppWindow {
                     visible: Disks.jobLabel !== "" || Disks.error !== ""
                     text: Disks.jobLabel || Disks.error
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 EmptyState {
                     Layout.alignment: Qt.AlignCenter     // a layout's child: aligned, not anchored
@@ -1098,6 +1126,7 @@ AppWindow {
                         Layout.fillWidth: true
                         text: modelData.at + "  " + modelData.mbps.toFixed(1) + Tr.t(" MB/s")
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 Button { text: Tr.t("Benchmark now"); flat: true; enabled: !!win.selectedDisk && !Disks.busy; onClicked: win.runBench() }
@@ -1139,6 +1168,7 @@ AppWindow {
                                 wrapMode: Text.Wrap
                                 text: modelData.when + "  " + win.human(modelData.size || 0) + "\n" + modelData.path
                                 color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                         EmptyState {

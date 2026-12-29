@@ -164,6 +164,7 @@
  "Focused screen": "Écran actif",
  "Follow the next player": "Suivre le lecteur suivant",
  "For 1 hour": "Pendant 1 heure",
+ "Forget %1": "Oublier %1",
  "From before the restart - click to clear it": "D’avant le redémarrage – cliquez pour l’effacer",
  "Help: a short tour, and every keyboard shortcut": "Aide : une courte visite et tous les raccourcis clavier",
  "Hibernate": "Hiberner",
@@ -237,6 +238,7 @@
  "Multitasking view": "Vue des tâches",
  "Mute app": "Couper le son de l’appli",
  "Muted": "Son coupé",
+ "N": "N",
  "Name": "Nom",
  "Nearby": "À proximité",
  "Network name": "Nom du réseau",
@@ -412,6 +414,7 @@
  "Tailscale connected": "Tailscale connecté",
  "Take a photo": "Prendre une photo",
  "Tap again to delete": "Touchez à nouveau pour supprimer",
+ "Tap again to forget": "Touchez à nouveau pour oublier",
  "Tap again to remove": "Touchez à nouveau pour retirer",
  "Tap to stop": "Touchez pour arrêter",
  "Tasks at their time": "Les tâches à leur heure",
@@ -495,7 +498,5 @@
  "stop it connecting, without forgetting it": "l’empêcher de se connecter, sans l’oublier",
  "the shell and apps, 125 %": "l’interface et les applis, 125 %",
  "updates waiting": "mises à jour en attente",
- "volume %1%": "volume %1 %",
- "Forget %1": "Oublier %1",
- "Tap again to forget": "Touchez à nouveau pour oublier"
+ "volume %1%": "volume %1 %"
 }

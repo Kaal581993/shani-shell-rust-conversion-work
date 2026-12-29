@@ -38,7 +38,7 @@ ColumnLayout {
             RowLayout {
                 spacing: Theme.px(8)
                 Icon { name: mode.modelData.icon || "weather-clear-night"; size: Theme.px(18); color: Theme.accent }
-                Text { text: mode.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                Text { text: mode.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
             }
             SwitchRow {
                 Layout.fillWidth: true
@@ -67,13 +67,13 @@ ColumnLayout {
             RowLayout {
                 visible: mode.sc.on
                 spacing: Theme.px(8)
-                Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 TimePicker {
                     Layout.preferredWidth: Theme.px(140)
                     value: mode.sc.from
                     onPicked: t => page.updateSchedule(mode.index, { from: t })
                 }
-                Text { text: Tr.t("to"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("to"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 TimePicker {
                     Layout.preferredWidth: Theme.px(140)
                     value: mode.sc.to
@@ -86,6 +86,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true

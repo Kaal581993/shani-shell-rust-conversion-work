@@ -834,6 +834,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             TextField {
@@ -863,6 +864,7 @@ AppWindow {
                     Accessible.name: Tr.t("Back to today")
                     MouseArea { anchors.fill: parent; onClicked: win.goToday() }
                     KeyFocus { onActivated: win.goToday() }
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "go-next"; size: Theme.px(28); tip: win.nextTip(); onClicked: win.stepView(1) }
             }
@@ -884,6 +886,7 @@ AppWindow {
                     color: Theme.danger
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -900,6 +903,7 @@ AppWindow {
                     horizontalAlignment: Text.AlignHCenter
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: win.weekNames
@@ -911,6 +915,7 @@ AppWindow {
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
                 Repeater {
@@ -955,6 +960,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.px(8) * Theme.fontScale
                                 Accessible.ignored: true
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 visible: win.cellHolidays(monthCell.day).length > 0
@@ -976,6 +982,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
 
             // ---- week timetable: 7-day grid with hour rows -------------------
@@ -997,6 +1004,7 @@ AppWindow {
                         horizontalAlignment: Text.AlignHCenter
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: win.weekDays
@@ -1030,6 +1038,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: 7
@@ -1085,6 +1094,7 @@ AppWindow {
                                             verticalAlignment: Text.AlignVCenter
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
+                                            textFormat: Text.PlainText
                                         }
                                         MouseArea {
                                             id: chipDrag
@@ -1131,6 +1141,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
                                     verticalAlignment: Text.AlignVCenter
+                                    textFormat: Text.PlainText
                                 }
                                 Repeater {
                                     model: 7
@@ -1196,6 +1207,7 @@ AppWindow {
                                                         verticalAlignment: Text.AlignVCenter
                                                         font.family: Theme.font
                                                         font.pixelSize: Theme.type("caption")
+                                                        textFormat: Text.PlainText
                                                     }
                                                     MouseArea {
                                                         id: hourDrag
@@ -1226,6 +1238,7 @@ AppWindow {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onClicked: win.openDayFromWeek(hourCell.index)
                                                 }
+                                                textFormat: Text.PlainText
                                             }
                                         }
                                     }
@@ -1242,6 +1255,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -1274,6 +1288,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 verticalAlignment: Text.AlignVCenter
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 id: dayHourCell
@@ -1321,6 +1336,7 @@ AppWindow {
                                                 verticalAlignment: Text.AlignVCenter
                                                 font.family: Theme.font
                                                 font.pixelSize: Theme.type("caption")
+                                                textFormat: Text.PlainText
                                             }
                                             MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.viewEvent(modelData) }
                                             KeyFocus { onActivated: win.viewEvent(modelData) }
@@ -1363,6 +1379,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Row {
                                 Layout.fillWidth: true
@@ -1376,6 +1393,7 @@ AppWindow {
                                         color: Theme.faint
                                         font.family: Theme.font
                                         font.pixelSize: Theme.px(8) * Theme.fontScale
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -1401,6 +1419,7 @@ AppWindow {
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
                                             font.weight: parent.todayCell ? Font.DemiBold : Font.Normal
+                                            textFormat: Text.PlainText
                                         }
                                         MouseArea {
                                             anchors.fill: parent
@@ -1432,6 +1451,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: win.agendaUpcoming.slice(0, 20)
@@ -1488,6 +1508,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: win.view === "month" && win.monthEvents.length > 0
@@ -1495,6 +1516,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: win.view === "week" && win.weekEvents.length > 0
@@ -1502,6 +1524,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -1531,6 +1554,7 @@ AppWindow {
                     text: Tr.t("Online accounts")
                     color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                     Component.onCompleted: Agenda.loadAccounts()
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "view-refresh"; size: Theme.px(22); tip: Tr.t("Read the accounts again"); onClicked: Agenda.loadAccounts() }
             }
@@ -1546,6 +1570,7 @@ AppWindow {
                         elide: Text.ElideRight
                         text: accRow.modelData.name + (accRow.modelData.calendars.length ? "  ·  " + accRow.modelData.calendars.join(", ") : "  ·  " + Tr.t("finding its calendars…"))
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     IconButton {
                         icon: accRow.confirm ? "edit-delete" : "window-close"
@@ -1586,6 +1611,7 @@ AppWindow {
                     wrapMode: Text.WordWrap
                     text: Agenda.accountError
                     color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     kind: "primary"
@@ -1623,6 +1649,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             // ---- the day's events, all-calendar matches, or the editor ------
@@ -1675,6 +1702,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     visible: win.readOnlyEvent
@@ -1692,6 +1720,7 @@ AppWindow {
                         color: Theme.danger
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 TextField {
@@ -1728,8 +1757,9 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
-                Text { text: Tr.t("Repeat"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Repeat"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(4)
@@ -1762,6 +1792,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 Flow {
@@ -1787,6 +1818,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -1808,7 +1840,7 @@ AppWindow {
                         onTextChanged: { const n = parseInt(text, 10); win.fAlarm = isNaN(n) ? 0 : n; }
                     }
                 }
-                Text { text: Tr.t("Time zone"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Time zone"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(4)
@@ -1846,6 +1878,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -1872,6 +1905,7 @@ AppWindow {
                     color: Theme.danger
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: Agenda.writeError !== ""
@@ -1881,6 +1915,7 @@ AppWindow {
                     color: Theme.accent
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -1904,6 +1939,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
 
@@ -1941,6 +1977,7 @@ AppWindow {
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -1948,6 +1985,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -1957,6 +1995,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -1965,6 +2004,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         visible: win.readOnlyEvent
@@ -1982,6 +2022,7 @@ AppWindow {
                             color: Theme.danger
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -1993,6 +2034,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true

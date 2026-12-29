@@ -105,6 +105,7 @@ PanelWindow {
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -117,6 +118,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
@@ -127,6 +129,7 @@ PanelWindow {
                 font.pixelSize: Theme.px(30) * Theme.fontScale
                 font.letterSpacing: 6
                 Accessible.name: Tr.t("Pairing code") + " " + text.split("").join(" ")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter
@@ -135,6 +138,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             TextField {
                 id: code

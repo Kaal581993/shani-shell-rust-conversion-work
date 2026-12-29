@@ -192,6 +192,7 @@ ColumnLayout {
                 font.family: Theme.mono
                 font.pixelSize: Theme.type("caption")
                 wrapMode: Text.NoWrap
+                textFormat: Text.PlainText
             }
         }
         RowLayout {

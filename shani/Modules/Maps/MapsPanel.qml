@@ -446,6 +446,7 @@ AppWindow {
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "mark-location"; size: Theme.px(28); tip: Tr.t("Recenter"); onClicked: win.recenter(); }
                 IconButton { icon: "view-refresh"; size: Theme.px(28); tip: Tr.t("Find my location"); onClicked: { win.locationAsked = true; Location.refresh(); } }
@@ -508,6 +509,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.locationNote !== "" && (win.locationAsked || win.placeDesc === "" || Location.running || Location.error !== "")
@@ -517,6 +519,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.placeDesc !== ""
@@ -526,6 +529,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
             }
             // what OpenStreetMap knows of it: open when, a phone, a website (a click opens it)
             Flow {
@@ -538,6 +542,7 @@ AppWindow {
                     wrapMode: Text.WordWrap
                     text: Tr.t("Open: %1", win.placeHours)
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { visible: win.placePhone !== ""; flat: true; text: win.placePhone; onClicked: Quickshell.execDetached(["xdg-open", "tel:" + win.placePhone.replace(/\s/g, "")]) }
                 Button { visible: win.placeWebsite !== ""; flat: true; text: Tr.t("Website"); onClicked: Quickshell.execDetached(["xdg-open", win.placeWebsite]) }
@@ -714,6 +719,7 @@ AppWindow {
                     styleColor: Theme.bg
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -748,6 +754,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     IconButton { icon: "window-close"; size: Theme.px(26); tip: Tr.t("Close directions"); onClicked: win.clearRoute() }
                 }
@@ -782,6 +789,7 @@ AppWindow {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 Button {

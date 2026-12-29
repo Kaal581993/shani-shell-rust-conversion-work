@@ -84,6 +84,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "edit-undo"
@@ -109,6 +110,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("All windows")
@@ -182,6 +184,7 @@ PanelWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
                                         elide: Text.ElideRight
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         visible: modelData.cols > 1 || modelData.rows > 1
@@ -191,6 +194,7 @@ PanelWindow {
                                         color: Theme.dim
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("caption")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 MouseArea {
@@ -222,7 +226,7 @@ PanelWindow {
                             spacing: Theme.px(4)
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { text: Tr.t("Your layouts"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
+                                Text { text: Tr.t("Your layouts"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                                 Item { Layout.fillWidth: true }
                                 Button {
                                     text: win.customEditing ? Tr.t("Cancel") : Tr.t("New layout…")
@@ -269,6 +273,7 @@ PanelWindow {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
+                                            textFormat: Text.PlainText
                                         }
                                         ConfirmButton {
                                             id: deleteLayoutConfirm
@@ -301,6 +306,7 @@ PanelWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }

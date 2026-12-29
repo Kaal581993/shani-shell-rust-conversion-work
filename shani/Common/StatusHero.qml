@@ -63,6 +63,7 @@ Rectangle {
                 font.weight: Font.DemiBold
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 1
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -74,6 +75,7 @@ Rectangle {
                 font.weight: Font.Bold
                 Accessible.role: Accessible.Heading
                 Accessible.name: root.headline
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -83,6 +85,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true

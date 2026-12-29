@@ -261,6 +261,7 @@ Glass {
                         font.family: Theme.font
                         font.pixelSize: Theme.px(18)
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 Rectangle {
@@ -291,6 +292,7 @@ Glass {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     // critical: a word as well as the red tint, so urgency does not
                     // depend on colour alone (a11y) - distinct from the edge/tint
@@ -311,6 +313,7 @@ Glass {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Accessible.role: Accessible.StaticText
                         Accessible.name: Tr.t("Urgent")
@@ -445,6 +448,7 @@ Glass {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.Medium
+                            textFormat: Text.PlainText
                         }
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.name || modelData.text

@@ -103,6 +103,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -112,6 +113,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -120,6 +122,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
             Layout.fillWidth: true
@@ -144,6 +147,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -152,6 +156,7 @@ PanelWindow {
                 elide: Text.ElideMiddle
                 font.family: Theme.mono
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true

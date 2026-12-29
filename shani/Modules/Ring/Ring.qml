@@ -271,6 +271,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: win.hot >= 0 ? Font.DemiBold : Font.Normal
+                textFormat: Text.PlainText
             }
         }
     }

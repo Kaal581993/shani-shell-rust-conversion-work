@@ -929,6 +929,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: search.font.pixelSize
                         Accessible.ignored: true
+                        textFormat: Text.PlainText
                     }
                 }
                 Text {
@@ -937,6 +938,7 @@ PanelWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -1035,6 +1037,7 @@ PanelWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
                                         font.weight: Font.DemiBold
+                                        textFormat: Text.PlainText
                                     }
 
                                     ActionStrip {
@@ -1119,6 +1122,7 @@ PanelWindow {
                                                         elide: Text.ElideRight
                                                         font.family: Theme.font
                                                         font.pixelSize: Theme.type("caption")
+                                                        textFormat: Text.PlainText
                                                     }
                                                 }
                                                 MouseArea {
@@ -1187,6 +1191,7 @@ PanelWindow {
                                                     color: Theme.text
                                                     font.family: Theme.font
                                                     font.pixelSize: Theme.px(26) * Theme.fontScale
+                                                    textFormat: Text.PlainText
                                                 }
                                                 Icon {
                                                     visible: !row.modelData.app && !row.modelData.thumb && row.modelData.kind !== "emoji"
@@ -1261,8 +1266,9 @@ PanelWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
-                        Text { text: "· " + Chronoa.label; color: Chronoa.color; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        Text { text: "· " + Chronoa.label; color: Chronoa.color; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -1336,6 +1342,7 @@ PanelWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }

@@ -90,6 +90,7 @@ Rectangle {
             font.family: Theme.font
             font.pixelSize: Theme.type(root.width < Theme.px(178) ? "small" : "body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Text {
             width: parent.width
@@ -99,6 +100,7 @@ Rectangle {
             elide: Text.ElideRight
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 
@@ -144,6 +146,7 @@ Rectangle {
             color: root.hiddenNow ? Theme.accentInk : Theme.text
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
     }
 
@@ -162,6 +165,7 @@ Rectangle {
             text: root.expanded ? "▾" : "›"
             color: root.ink
             font.pixelSize: Theme.type("heading")
+            textFormat: Text.PlainText
         }
         MouseArea {
             id: chevArea

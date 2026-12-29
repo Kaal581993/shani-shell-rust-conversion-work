@@ -143,6 +143,7 @@ AppWindow {
                 font.pixelSize: Theme.px(40) * Theme.fontScale
                 font.weight: Font.DemiBold
                 SystemClock { id: clock; precision: SystemClock.Seconds; enabled: win.visible }
+                textFormat: Text.PlainText
             }
 
             // ---- world: city clocks plus an in-app zone picker and converter ----
@@ -205,6 +206,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: zoneSearch.text.trim().length >= 2 ? WorldClock.matchingZones(zoneSearch.text) : []
@@ -227,6 +229,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
 
                 // A time in one zone, read in another (DST handled by `date`).
@@ -238,6 +241,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Item { Layout.fillWidth: true }
                 }
@@ -284,6 +288,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -292,6 +297,7 @@ AppWindow {
                     color: Theme.accent
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 }
             }
@@ -322,6 +328,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Repeater {
                             model: [""].concat(Array.from(WorldClock.groups || []))
@@ -412,6 +419,7 @@ AppWindow {
                         horizontalAlignment: Text.AlignHCenter
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Item { Layout.fillHeight: true }
                     TimePicker {
@@ -462,7 +470,7 @@ AppWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
-                        Text { text: Tr.t("Repeat on"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: Tr.t("Repeat on"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Repeater {
                             model: [{ n: 0, l: "S" }, { n: 1, l: "M" }, { n: 2, l: "T" }, { n: 3, l: "W" }, { n: 4, l: "T" }, { n: 5, l: "F" }, { n: 6, l: "S" }]
                             Button {
@@ -485,6 +493,7 @@ AppWindow {
                             visible: !win.compact
                             text: win.alarmDays.length === 0 ? Tr.t("Every day") : Tr.t("Selected days")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -493,7 +502,7 @@ AppWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
-                        Text { text: Tr.t("Snooze"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: Tr.t("Snooze"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Repeater {
                             model: [5, 9, 10, 15]
                             Choice {
@@ -542,6 +551,7 @@ AppWindow {
                     font.family: Theme.mono
                     font.pixelSize: Theme.px(48) * Theme.fontScale
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -603,6 +613,7 @@ AppWindow {
                         color: Theme.accent
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -621,6 +632,7 @@ AppWindow {
                     font.family: Theme.mono
                     font.pixelSize: Theme.px(48) * Theme.fontScale
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -675,6 +687,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
 
                 // KClock and Apple Clock keep more than one timer at a time,
@@ -685,6 +698,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     Layout.fillWidth: true

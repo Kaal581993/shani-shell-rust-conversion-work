@@ -29,6 +29,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("subtitle")
         font.weight: Font.DemiBold
         wrapMode: Text.Wrap
+        textFormat: Text.PlainText
     }
     Text {
         visible: root.detail !== ""
@@ -39,6 +40,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
         wrapMode: Text.Wrap
+        textFormat: Text.PlainText
     }
     EmptyState {
         visible: !root.playing
@@ -82,6 +84,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
         wrapMode: Text.Wrap
+        textFormat: Text.PlainText
     }
     Item { Layout.fillHeight: true }
 }

@@ -41,6 +41,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             text: Tr.t("Everyday command-line tools, installed just for you with Nix. They stay through system updates and need no password.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Button {
             visible: page.tools.some(t => t.nix)
@@ -68,10 +69,10 @@ ColumnLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: row.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: row.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
                     text: row.modelData.about + "  ·  " + row.modelData.cmd
-                        + (row.modelData.installed && !row.modelData.nix ? "  ·  " + Tr.t("part of the system") : "") }
+                        + (row.modelData.installed && !row.modelData.nix ? "  ·  " + Tr.t("part of the system") : ""); textFormat: Text.PlainText }
             }
             Button {
                 visible: !row.modelData.installed || row.modelData.nix
@@ -90,6 +91,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             text: Tr.t("Need a whole other distribution, or containers? The Containers app makes Distrobox toolboxes and runs Podman.")
             color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Button { text: Tr.t("Containers"); flat: true; onClicked: { Ui.closeAll(); Ui.containers = true; } }
     }

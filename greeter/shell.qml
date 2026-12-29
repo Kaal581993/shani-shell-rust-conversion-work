@@ -382,6 +382,7 @@ ShellRoot {
                     text: Math.round((parent.dev ? parent.dev.percentage : 0) * 100) + "%"
                     color: root.textColor; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                 }
             }
             // accessibility, before anything is typed
@@ -438,6 +439,7 @@ ShellRoot {
                             color: Theme.danger
                             font.family: Theme.font
                             font.pixelSize: 13 * Theme.fontScale
+                            textFormat: Text.PlainText
                         }
                         IconButton {
                             icon: powerKey.modelData.icon
@@ -464,6 +466,7 @@ ShellRoot {
                     font.family: Theme.font
                     font.pixelSize: 84 * Theme.fontScale
                     font.weight: Font.Light
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -471,6 +474,7 @@ ShellRoot {
                     color: root.dimColor
                     font.family: Theme.font
                     font.pixelSize: 18 * Theme.fontScale
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     visible: root.banner !== ""
@@ -492,6 +496,7 @@ ShellRoot {
                         font.pixelSize: 14 * Theme.fontScale
                         Accessible.role: Accessible.StaticText
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -557,6 +562,7 @@ ShellRoot {
                                         elide: Text.ElideRight
                                         font.family: Theme.font
                                         font.pixelSize: 11 * Theme.fontScale
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 MouseArea {
@@ -581,6 +587,7 @@ ShellRoot {
                         font.family: Theme.font
                         font.pixelSize: 18 * Theme.fontScale
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
 
                     Field {
@@ -602,6 +609,7 @@ ShellRoot {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: 12 * Theme.fontScale
+                        textFormat: Text.PlainText
                     }
 
                     Field {
@@ -628,6 +636,7 @@ ShellRoot {
                         font.family: Theme.font
                         font.pixelSize: 13 * Theme.fontScale
                         font.weight: root.error !== "" ? Font.DemiBold : Font.Normal
+                        textFormat: Text.PlainText
                     }
                     // an error on its own is a dead end: say what to do next,
                     // the way GDM and the loginwindow do after a wrong password
@@ -639,6 +648,7 @@ ShellRoot {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: 12 * Theme.fontScale
+                        textFormat: Text.PlainText
                     }
 
                     RowLayout {
@@ -651,6 +661,7 @@ ShellRoot {
                             color: Theme.amber
                             font.family: Theme.font
                             font.pixelSize: 12 * Theme.fontScale
+                            textFormat: Text.PlainText
                         }
                         Item { Layout.fillWidth: true; visible: !root.caps }
                         Choice {
@@ -789,6 +800,7 @@ ShellRoot {
                 text: field.placeholder
                 color: root.dimColor
                 font: input.font
+                textFormat: Text.PlainText
             }
         }
     }

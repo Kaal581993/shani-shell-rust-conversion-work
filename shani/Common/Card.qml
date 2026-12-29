@@ -75,6 +75,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: root.title
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -84,6 +85,7 @@ Rectangle {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {

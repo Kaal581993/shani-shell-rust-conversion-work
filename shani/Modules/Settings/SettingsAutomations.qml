@@ -70,6 +70,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.d.automations
@@ -150,6 +151,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: Automations.fired
@@ -158,9 +160,9 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 Text { text: Qt.formatDateTime(modelData.at, "hh:mm"); color: Theme.dim
-                       font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                       font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Text { Layout.fillWidth: true; text: modelData.rule; elide: Text.ElideRight; color: Theme.text
-                       font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                       font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }
         }
     }
@@ -188,7 +190,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 visible: !!(Settings.data.hooks && Settings.data.hooks.enabled)
                 spacing: Theme.px(8)
-                Text { text: hookRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(170) }
+                Text { text: hookRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(170); textFormat: Text.PlainText }
                 TextField {
                     Layout.fillWidth: true
                     placeholder: (Settings.data.hooks && Settings.data.hooks[hookRow.modelData.key]) || Tr.t("a command, e.g. notify-send Locked")
@@ -345,7 +347,7 @@ ColumnLayout {
         value: page.is || "09:00"
         onPicked: t => page.is = t
     }
-    Text { text: Tr.t("then"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+    Text { text: Tr.t("then"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)
@@ -423,6 +425,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     Text {
         Layout.fillWidth: true
@@ -434,6 +437,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         Accessible.role: Accessible.StaticText
         Accessible.name: page.formNote
+        textFormat: Text.PlainText
     }
     RowLayout {
         Layout.fillWidth: true

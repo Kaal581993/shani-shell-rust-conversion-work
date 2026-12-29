@@ -607,6 +607,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 Connections {
@@ -650,6 +651,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -840,6 +842,7 @@ PanelWindow {
                                     color: !!parent.modelData.danger ? Theme.danger : Theme.text
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
+                                    textFormat: Text.PlainText
                                 }
                                 MouseArea {
                                     id: item
@@ -881,7 +884,7 @@ PanelWindow {
                 anchors.right: parent.right; anchors.top: parent.top
                 width: Math.max(16, countText.implicitWidth + 8); height: Theme.px(16); radius: Theme.px(8)
                 color: Theme.accent
-                Text { id: countText; anchors.centerIn: parent; text: Shelf.parked.length; color: Theme.accentInk; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold }
+                Text { id: countText; anchors.centerIn: parent; text: Shelf.parked.length; color: Theme.accentInk; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
             }
             DropArea {
                 id: shelfDrop
@@ -925,6 +928,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: parent.height * 0.4
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Grid {
                     visible: !wsCell.plus && wsCell.wins.length > 0
@@ -952,6 +956,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Math.max(7, wsCell.width * 0.16)
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -1050,6 +1055,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Math.max(Theme.type("caption") - 2, win.base * 0.26)
+                textFormat: Text.PlainText
             }
         }
         MouseArea {
@@ -1147,6 +1153,7 @@ PanelWindow {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -1166,7 +1173,7 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: Theme.px(8)
             Icon { name: "go-down"; size: Theme.px(16); color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-            Text { text: Tr.t("The dock steps aside for your windows — rest the pointer on the bottom edge to bring it back"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { text: Tr.t("The dock steps aside for your windows — rest the pointer on the bottom edge to bring it back"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         }
     }
 }

@@ -118,6 +118,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("subtitle")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -128,6 +129,7 @@ PanelWindow {
                         lineHeight: 1.15
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         visible: win.cards[win.step].keys !== ""
@@ -137,7 +139,7 @@ PanelWindow {
                         radius: Theme.px(8)
                         color: Theme.hover
                         border.color: Theme.stroke
-                        Text { id: keys; anchors.centerIn: parent; width: parent.width - Theme.space(2); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: win.cards[win.step].keys; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("body") }
+                        Text { id: keys; anchors.centerIn: parent; width: parent.width - Theme.space(2); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: win.cards[win.step].keys; color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     }
                     // "Make it yours": each opens the place to do it, the tour stays done
                     ActionStrip {
@@ -157,6 +159,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button {
                 Layout.alignment: Qt.AlignHCenter

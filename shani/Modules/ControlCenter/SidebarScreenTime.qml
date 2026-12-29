@@ -38,6 +38,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -58,6 +59,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }

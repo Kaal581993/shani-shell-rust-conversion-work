@@ -815,6 +815,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 elide: Text.ElideMiddle
+                                textFormat: Text.PlainText
                             }
                             MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.activeAlbum = win.activeAlbum === modelData.name ? "" : modelData.name; } }
                             KeyFocus { name: modelData.name; onActivated: win.activeAlbum = win.activeAlbum === modelData.name ? "" : modelData.name }
@@ -865,6 +866,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 IconButton { size: Theme.px(30); icon: "view-refresh"; tip: Tr.t("Look again"); onClicked: win.scan() }
                 IconButton { size: Theme.px(30); icon: "folder-pictures"; tip: Tr.t("Open Pictures in Files"); onClicked: Files.show(win.pictures) }
@@ -893,6 +895,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: [["newest", Tr.t("Newest")], ["oldest", Tr.t("Oldest")], ["name", Tr.t("Name")], ["size", Tr.t("Size")]]
@@ -941,6 +944,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("All")
@@ -975,6 +979,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
             // ---- People: name chips + assign a name to the selection -------------
@@ -988,6 +993,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("Everyone")
@@ -1043,6 +1049,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("All places")
@@ -1091,6 +1098,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("All tags")
@@ -1129,6 +1137,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -1140,6 +1149,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("All")
@@ -1177,6 +1187,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             // batch operations on the multi-selection (Ctrl/Shift-click tiles)
             Flow {
@@ -1188,6 +1199,7 @@ AppWindow {
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     id: albumField
@@ -1237,6 +1249,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
 
             // ---- filmstrip + persisted thumbnail size ----------------------------
@@ -1266,6 +1279,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {
@@ -1355,6 +1369,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Grid {
                         columns: monthCol.cols
@@ -1395,6 +1410,7 @@ AppWindow {
                                         text: "★"
                                         color: "#ffd54a"
                                         font.pixelSize: Theme.type("heading")
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         anchors { top: parent.top; right: parent.right; margins: Theme.px(4) }
@@ -1402,6 +1418,7 @@ AppWindow {
                                         text: "⧉"
                                         color: Theme.accent
                                         font.pixelSize: Theme.type("heading")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 Accessible.role: Accessible.Graphic
@@ -1566,6 +1583,7 @@ AppWindow {
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
                         elide: Text.ElideMiddle
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: PhotoMeta.details
@@ -1577,6 +1595,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -1585,6 +1604,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -1594,6 +1614,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Flow {
                         spacing: 0
@@ -1622,6 +1643,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                         }
                     }
                     TextField {
@@ -1688,6 +1710,7 @@ AppWindow {
                 color: "#cccccc"
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 anchors { bottom: parent.bottom; right: parent.right; margins: Theme.px(16) }
@@ -1696,6 +1719,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
             }
             RowLayout {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.px(12) }

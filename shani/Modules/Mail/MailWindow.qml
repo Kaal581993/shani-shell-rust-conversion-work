@@ -332,6 +332,7 @@ AppWindow {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         // a delete went to the Trash: bring it back (a bulk delete has the bar's Undo)
         Button {
@@ -388,7 +389,7 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Mail"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                    Text { text: Tr.t("Mail"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     Item { Layout.fillWidth: true }
                 }
                 RowLayout {
@@ -442,6 +443,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -464,6 +466,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: Tr.t("Mark all read")
@@ -529,6 +532,7 @@ AppWindow {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Button { text: Tr.t("All"); flat: true; visible: win.selecting; onClicked: win.selectAll() }
                     Button { text: Tr.t("Read"); flat: true; visible: win.selecting; enabled: win.selectedUids.length > 0; onClicked: win.bulk("read") }
@@ -631,6 +635,7 @@ AppWindow {
                     font.pixelSize: Theme.type("body")
                     Accessible.role: Accessible.StaticText
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -799,7 +804,7 @@ AppWindow {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.px(20) }
             spacing: Theme.px(8)
 
-            Text { text: Tr.t("New message"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+            Text { text: Tr.t("New message"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
             TextField { id: toBox; Layout.fillWidth: true; placeholder: Tr.t("To…"); label: Tr.t("Recipient"); text: compose.to }
             TextField { id: ccBox; Layout.fillWidth: true; placeholder: Tr.t("Cc…"); label: Tr.t("Cc recipients") }
             TextField { id: bccBox; Layout.fillWidth: true; placeholder: Tr.t("Bcc…"); label: Tr.t("Bcc recipients") }
@@ -814,6 +819,7 @@ AppWindow {
                 font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             ScrollView {
                 Layout.fillWidth: true
@@ -860,6 +866,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Item { Layout.fillWidth: true }
                 IconButton { icon: "window-close"; tip: Tr.t("Close"); size: Theme.px(24); onClicked: Mail.source = "" }

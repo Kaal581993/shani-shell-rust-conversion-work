@@ -58,6 +58,7 @@ Rectangle {
             font.pixelSize: Theme.type("body")
             wrapMode: Text.Wrap
             verticalAlignment: Text.AlignVCenter
+            textFormat: Text.PlainText
         }
         Button {
             visible: root.showUndo

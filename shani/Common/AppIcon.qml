@@ -41,6 +41,7 @@ Item {
             font.family: Theme.font
             font.pixelSize: parent.height * 0.5
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
     }
 }

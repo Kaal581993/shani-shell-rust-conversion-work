@@ -36,6 +36,7 @@ Rectangle {
             font.pixelSize: Theme.type("small")
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
         }
     }
 

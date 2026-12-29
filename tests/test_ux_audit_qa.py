@@ -426,6 +426,10 @@ def test_no_accessible_names_were_dropped():
             if rel and re.search(r"\b(?:Accessible\.name|accessibleName)\s*:", line):
                 if line[1:].strip() in added.get(rel, set()):
                     continue
+                # the same name on a changed line (a property added beside it) is kept
+                names = re.findall(r"\b(?:Accessible\.name|accessibleName)\s*:\s*([^;}\n]+)", line)
+                if names and all(any(n.strip() in a for a in added.get(rel, set())) for n in names):
+                    continue
                 if not any(f in rel for f in busy_files):
                     bad.append(f"{rel}:{ln}: {line.strip()}")
         elif line.startswith("+") or not line.startswith("\\"):

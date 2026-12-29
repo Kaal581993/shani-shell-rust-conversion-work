@@ -85,6 +85,7 @@ AppWindow {
             Text {
                 text: Tr.t("Into %1").arg(Downloads.folder.split("/").pop())
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
         InfoBanner {

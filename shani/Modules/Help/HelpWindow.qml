@@ -65,6 +65,7 @@ AppWindow {
                     text: Tr.t("Nothing in the guide says “%1”").arg(Help.query)
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
                     Layout.fillWidth: true; wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
                 Flickable {
                     Layout.fillWidth: true
@@ -145,6 +146,7 @@ AppWindow {
                     visible: !!Help.current
                     text: Help.current ? Help.current.section : ""
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 TextEdit {
                     id: page

@@ -387,3 +387,35 @@ def test_the_window_offers_undo_and_confirms_in_the_trash():
     assert "readonly property bool inTrash:" in q
     assert 'onClicked: { Mail.restoreDeleted(); Mail.note = ""; }' in w
     assert w.count('text: Tr.t("Delete for good")') == 2 and "visible: Mail.inTrash" in w
+
+
+def test_nothing_in_a_mail_reaches_outside_it(tmp_path):
+    """An allow-list: the block-list removed <img> but kept background= and
+    CSS url(), and Qt fetched all five (each case below was a request to a
+    recording server, rendered by a real Qt Text)."""
+    m = load(tmp_path)
+    U = "http://tracker.example/"
+    for trick in (
+        f'<table background="{U}a.png"><tr><td>Hi</td></tr></table>',
+        f'<table><tr><td background="{U}b.png">Hi</td></tr></table>',
+        f'<body background="{U}c.png"><p>Hi</p></body>',
+        f'<p style="background-image: url({U}d.png)">Hi</p>',
+        f'<IMG SRC="{U}e.png"><TD BACKGROUND="{U}f.png">x</TD>',
+        f'<img src={U}g.png>',
+        f'<p>a<img src="{U}h.png"',
+        f'<script>document.write("<img src={U}i.png>")</script>',
+        f'<font color="red" style="background:url({U}j.png)">Hi</font>',
+        '<a href="javascript:alert(1)">x</a><a href="data:text/html,x">y</a>',
+    ):
+        out = m.safe_html(trick)
+        assert "tracker" not in out and "javascript" not in out and "data:" not in out, out
+
+
+def test_the_cleaner_keeps_the_message(tmp_path):
+    m = load(tmp_path)
+    assert m.safe_html("<p>Tom &amp; Jerry &lt;3</p>") == "<p>Tom &amp; Jerry &lt;3</p>"
+    assert m.safe_html('<a href="https://ex.org/x?a=1&amp;b=2">link</a>') == '<a href="https://ex.org/x?a=1&amp;b=2">link</a>'
+    assert m.safe_html('<table border="1"><tr><td colspan="2"><b>x</b></td></tr></table>') \
+        == '<table border="1"><tr><td colspan="2"><b>x</b></td></tr></table>'
+    assert m.safe_html("<div><p>unclosed") == "<div><p>unclosed</p></div>"
+    assert m.safe_html('<img src="https://ex.org/p.png" onerror="x()">', True) == '<img src="https://ex.org/p.png">'

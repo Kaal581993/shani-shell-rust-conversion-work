@@ -83,6 +83,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
     }
     Item { Layout.fillHeight: true }

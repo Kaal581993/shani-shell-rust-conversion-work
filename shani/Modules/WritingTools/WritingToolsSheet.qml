@@ -56,12 +56,14 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     text: WritingTools.from === "selection" ? Tr.t("the selected text") : Tr.t("what you copied")
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; tip: Tr.t("Close") + " (Esc)"; onClicked: WritingTools.close() }
             }
@@ -85,6 +87,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -114,6 +117,7 @@ PanelWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     Layout.fillWidth: true
@@ -164,6 +168,7 @@ PanelWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
+                        textFormat: TextEdit.PlainText
                     }
                 }
             }
@@ -184,6 +189,7 @@ PanelWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

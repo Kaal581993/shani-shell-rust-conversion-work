@@ -133,6 +133,7 @@ Item {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     font.weight: (chart.fixedSigns ? cell.sign === chart.ascIndex : cell.index === 0) ? Font.DemiBold : Font.Normal
+                    textFormat: Text.PlainText
                 }
                 Text {
                     width: parent.width

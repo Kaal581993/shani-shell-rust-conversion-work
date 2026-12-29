@@ -118,6 +118,7 @@ AppWindow {
                             font.letterSpacing: 0.6
                             Accessible.role: Accessible.Heading
                             Accessible.name: row.modelData.label
+                            textFormat: Text.PlainText
                         }
                         Behavior on color { ColorAnimation { duration: Theme.anim } }
                         Accessible.role: header ? Accessible.Heading : Accessible.PageTab
@@ -138,6 +139,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 font.weight: row.current ? Font.DemiBold : Font.Normal
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 visible: (page.modified[row.modelData.id] || 0) > 0
@@ -179,6 +181,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: changed.keys.length > 1 ? Tr.t("Undo all") : Tr.t("Undo")
@@ -213,6 +216,7 @@ AppWindow {
                                 color: Theme.dim
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
+                                textFormat: Text.PlainText
                             }
                             Button {
                                 text: Tr.t("Undo")
@@ -266,8 +270,9 @@ AppWindow {
                         Accessible.onPressAction: winRoot.crumbBack()
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: winRoot.crumbBack() }
                         KeyFocus { name: crumbSettings.text; onActivated: winRoot.crumbBack() }
+                        textFormat: Text.PlainText
                     }
-                    Text { text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text {
                         text: page.catTitle
                         color: Theme.text
@@ -276,8 +281,9 @@ AppWindow {
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                     }
-                    Text { visible: winRoot.crumbSubpage !== ""; text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { visible: winRoot.crumbSubpage !== ""; text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text {
                         visible: winRoot.crumbSubpage !== ""
                         Layout.maximumWidth: body.width * 0.4
@@ -286,6 +292,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
                 SettingsPage {

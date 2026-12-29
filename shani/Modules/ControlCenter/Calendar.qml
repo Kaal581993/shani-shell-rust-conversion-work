@@ -27,6 +27,7 @@ ColumnLayout {
             font.weight: Font.DemiBold
             MouseArea { anchors.fill: parent; onClicked: root.offset = 0 }
             KeyFocus { onActivated: root.offset = 0 }
+            textFormat: Text.PlainText
         }
         IconButton { icon: "go-previous"; tip: Tr.t("Previous"); size: Theme.px(26); onClicked: root.offset-- }
         IconButton { icon: "go-next"; tip: Tr.t("Next"); size: Theme.px(26); onClicked: root.offset++ }
@@ -44,6 +45,7 @@ ColumnLayout {
             horizontalAlignment: Text.AlignHCenter
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: root.weekNames
@@ -55,6 +57,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
         Repeater {

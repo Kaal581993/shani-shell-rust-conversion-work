@@ -84,6 +84,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
     // read states: error / offline / empty all say plainly what happened
@@ -155,6 +156,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -164,6 +166,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     Layout.alignment: Qt.AlignLeft
@@ -212,6 +215,7 @@ ColumnLayout {
             elide: Text.ElideLeft
             font.family: Theme.mono
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 
@@ -248,6 +252,7 @@ ColumnLayout {
             elide: Text.ElideLeft
             font.family: Theme.mono
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 

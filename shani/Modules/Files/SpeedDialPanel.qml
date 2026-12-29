@@ -131,6 +131,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("caption")
         Accessible.role: Accessible.AlertMessage
         Accessible.name: SpeedDial.error
+        textFormat: Text.PlainText
     }
 
     Repeater {
@@ -154,6 +155,7 @@ ColumnLayout {
                     font.pixelSize: Theme.type("caption")
                     font.weight: Font.DemiBold
                     font.capitalization: Font.AllUppercase
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "list-add"
@@ -218,6 +220,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -230,5 +233,6 @@ ColumnLayout {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 }

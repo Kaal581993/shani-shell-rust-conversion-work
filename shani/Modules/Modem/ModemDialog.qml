@@ -51,6 +51,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -61,6 +62,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             TextField {
                 id: puk
@@ -117,6 +119,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -126,6 +129,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight

@@ -174,6 +174,7 @@ ColumnLayout {
                 text: Tr.t("Type the phrase exactly, then tap twice. Nothing happens until the second tap.")
                 color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

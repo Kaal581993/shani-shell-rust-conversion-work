@@ -30,6 +30,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
 
     Rectangle {
@@ -57,6 +58,7 @@ ColumnLayout {
             font.pixelSize: Theme.type("body")
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
         }
     }
     Text {
@@ -66,6 +68,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
         elide: Text.ElideMiddle
+        textFormat: Text.PlainText
     }
 
     RowLayout {
@@ -115,6 +118,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("small")
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        textFormat: Text.PlainText
     }
     Text {
         visible: Matugen.available === false
@@ -124,6 +128,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("small")
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        textFormat: Text.PlainText
     }
     Text {
         visible: WallpaperStyle.note !== "" && Matugen.previewError === "" && Matugen.available !== false   // the line above already says matugen is missing
@@ -133,6 +138,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("small")
         wrapMode: Text.Wrap
         Layout.fillWidth: true
+        textFormat: Text.PlainText
     }
 
     }
@@ -167,6 +173,7 @@ ColumnLayout {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -192,6 +199,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
         Layout.fillWidth: true
+        textFormat: Text.PlainText
     }
     ColumnLayout {
         visible: (Settings.data.wallpaperStyleThemes || []).length > 0
@@ -209,6 +217,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     elide: Text.ElideMiddle
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Load"); onClicked: WallpaperStyle.loadTheme(index) }
             }

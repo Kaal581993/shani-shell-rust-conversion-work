@@ -54,6 +54,7 @@ PanelWindow {
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -62,6 +63,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
             }

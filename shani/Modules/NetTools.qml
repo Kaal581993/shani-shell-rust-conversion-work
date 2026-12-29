@@ -294,6 +294,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Flickable {
                     Layout.fillWidth: true
@@ -377,6 +378,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -385,6 +387,7 @@ AppWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -402,6 +405,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

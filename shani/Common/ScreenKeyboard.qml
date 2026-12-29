@@ -52,6 +52,7 @@ Rectangle {
             color: key.accent ? Theme.accent : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("subtitle")
+            textFormat: Text.PlainText
         }
         Accessible.role: Accessible.Button
         Accessible.name: key.label

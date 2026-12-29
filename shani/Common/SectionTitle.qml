@@ -15,6 +15,7 @@ RowLayout {
         font.weight: Font.DemiBold
         font.capitalization: Font.AllUppercase
         font.letterSpacing: 1
+        textFormat: Text.PlainText
     }
     Row { id: tail; spacing: Theme.px(6) }
 }

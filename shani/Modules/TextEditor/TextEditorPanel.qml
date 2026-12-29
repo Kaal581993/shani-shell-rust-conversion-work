@@ -873,6 +873,7 @@ AppWindow {
                                 color: tab.asking ? Theme.danger : tab.front ? Theme.text : Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             MouseArea {
                                 id: tabArea
@@ -972,6 +973,7 @@ AppWindow {
                         color: win.matches === 0 && findField.text !== "" ? Theme.danger : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     IconButton { icon: "go-up"; tip: Tr.t("Previous match"); onClicked: win.find(false) }
                     IconButton { icon: "go-down"; tip: Tr.t("Next match"); onClicked: win.find(true) }
@@ -1044,6 +1046,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -1081,6 +1084,7 @@ AppWindow {
                                 elide: Text.ElideMiddle
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             IconButton { size: Theme.px(24); icon: "folder-open"; tip: "Open another folder"; onClicked: win.pickFolder() }
                             IconButton { size: Theme.px(24); icon: "window-close"; tip: "Hide sidebar"; onClicked: filesPane.open = false }
@@ -1100,6 +1104,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         ListView {
                             Layout.fillWidth: true
@@ -1123,6 +1128,7 @@ AppWindow {
                                     elide: Text.ElideRight
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 MouseArea {
                                     id: fileArea
@@ -1149,6 +1155,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -1177,6 +1184,7 @@ AppWindow {
                             color: Theme.faint
                             horizontalAlignment: Text.AlignRight
                             font: edit.font
+                            textFormat: Text.PlainText
                         }
                         Repeater {
                             model: TextDocs.bookmarks()
@@ -1519,6 +1527,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Text {
                     readonly property var at: {
@@ -1540,6 +1549,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     font.features: { "tnum": 1 }
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -1583,6 +1593,7 @@ AppWindow {
                         elide: Text.ElideMiddle
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -1633,6 +1644,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -1641,6 +1653,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             ListView {
                 Layout.fillWidth: true
@@ -1662,12 +1675,14 @@ AppWindow {
                             color: Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: modelData.path + ":" + modelData.line
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                     MouseArea {
@@ -1705,6 +1720,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             ComboBox {
                 id: syntaxCombo
@@ -1739,6 +1755,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             ComboBox {
                 id: fontCombo
@@ -1754,6 +1771,7 @@ AppWindow {
                 font.family: win.fontFamily
                 font.pixelSize: win.fontSize * Theme.fontScale
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
         }
     }
@@ -1796,6 +1814,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
         }
     }

@@ -142,12 +142,14 @@ PanelWindow {
                 color: win.typed ? Theme.text : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
+                textFormat: Text.PlainText
             }
             Text {
                 text: Tr.t("arrows · Enter · Esc")
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: win.search("") }
@@ -187,6 +189,7 @@ PanelWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Row {
                 height: Theme.px(28)
@@ -209,6 +212,7 @@ PanelWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -246,8 +250,8 @@ PanelWindow {
                         anchors.leftMargin: Theme.px(5)
                         anchors.rightMargin: Theme.px(4)
                         Icon { name: modelData.icon; size: Theme.px(14); color: modelData.ws.is_focused ? Theme.accentInk : Theme.text }
-                        Text { text: modelData.label; font.family: Theme.font; font.pixelSize: Theme.type("small"); color: modelData.ws.is_focused ? Theme.accentInk : Theme.text }
-                        Text { text: modelData.windows; color: modelData.ws.is_focused ? Theme.accentInk : Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: modelData.label; font.family: Theme.font; font.pixelSize: Theme.type("small"); color: modelData.ws.is_focused ? Theme.accentInk : Theme.text; textFormat: Text.PlainText }
+                        Text { text: modelData.windows; color: modelData.ws.is_focused ? Theme.accentInk : Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -298,6 +302,7 @@ PanelWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
                             font.weight: Font.Medium
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -306,6 +311,7 @@ PanelWindow {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }

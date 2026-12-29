@@ -50,7 +50,7 @@ Variants {
                 RowLayout {
                     spacing: Theme.px(10)
                     Icon { name: "video-display"; size: Theme.px(22); color: Theme.accent }
-                    Text { text: Tr.t("Keep these display settings?"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                    Text { text: Tr.t("Keep these display settings?"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 }
                 Text {
                     Layout.fillWidth: true
@@ -59,6 +59,7 @@ Variants {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.fillWidth: true

@@ -47,6 +47,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("subtitle")
         font.weight: Font.DemiBold
+        textFormat: Text.PlainText
     }
     RowLayout {
         Layout.fillWidth: true
@@ -76,7 +77,7 @@ ColumnLayout {
                         color: dayCol.index === 6 ? Theme.accent : Theme.surface3
                     }
                 }
-                Text { Layout.alignment: Qt.AlignHCenter; text: dayCol.modelData.day; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { Layout.alignment: Qt.AlignHCenter; text: dayCol.modelData.day; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }
         }
     }
@@ -91,7 +92,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(10)
-                Text { Layout.preferredWidth: Theme.px(170); text: appRow.modelData[0]; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { Layout.preferredWidth: Theme.px(170); text: appRow.modelData[0]; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.px(6)
@@ -99,7 +100,7 @@ ColumnLayout {
                     color: Theme.surface3
                     Rectangle { width: parent.width * appRow.modelData[1] / Math.max(1, page.byApp[0][1]); height: parent.height; radius: Theme.px(3); color: Theme.accent }
                 }
-                Text { Layout.preferredWidth: Theme.px(80); horizontalAlignment: Text.AlignRight; text: ScreenTime.label(appRow.modelData[1]); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { Layout.preferredWidth: Theme.px(80); horizontalAlignment: Text.AlignRight; text: ScreenTime.label(appRow.modelData[1]); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             }
         }
     }
@@ -108,7 +109,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: page.d.screenTime
         title: Tr.t("Reminders")
-        Text { visible: page.d.screenTime; text: Tr.t("Remind me to take a break"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+        Text { visible: page.d.screenTime; text: Tr.t("Remind me to take a break"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         Flow {
             visible: page.d.screenTime
             Layout.fillWidth: true
@@ -118,7 +119,7 @@ ColumnLayout {
                 Choice { setting: "breakEveryMinutes"; required property int modelData; text: modelData ? Tr.t("every %1 min", modelData) : Tr.t("Never"); selected: page.d.breakEveryMinutes === modelData; onClicked: page.d.breakEveryMinutes = modelData }
             }
         }
-        Text { visible: page.d.screenTime; text: Tr.t("Daily screen time reminder"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+        Text { visible: page.d.screenTime; text: Tr.t("Daily screen time reminder"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         Flow {
             visible: page.d.screenTime
             Layout.fillWidth: true

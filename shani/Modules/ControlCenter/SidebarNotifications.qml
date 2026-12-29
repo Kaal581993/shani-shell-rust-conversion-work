@@ -53,6 +53,7 @@ ColumnLayout {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Text {
         visible: filter !== "" && Notifs.count + Notifs.earlier.length > 5
@@ -64,6 +65,7 @@ ColumnLayout {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     // grouped by app, newest group first; the app is named once
     Repeater {
@@ -99,6 +101,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: Tr.t("Clear")
@@ -132,6 +135,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Button {
             text: Tr.t("Clear")

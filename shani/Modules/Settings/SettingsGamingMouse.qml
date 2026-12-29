@@ -84,7 +84,7 @@ ColumnLayout {
                 current: dev.modelData.rate
                 onPicked: v => page.change(["rate", dev.modelData.id, v])
             }
-            Text { text: Tr.t("Buttons"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+            Text { text: Tr.t("Buttons"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             Repeater {
                 model: dev.modelData.buttons
                 ColumnLayout {
@@ -130,5 +130,6 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
 }

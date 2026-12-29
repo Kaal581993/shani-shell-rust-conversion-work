@@ -99,7 +99,7 @@ AppWindow {
         color: Theme.alpha(Theme.surface1, 0.96)
         border.width: 1
         border.color: Theme.border
-        Text { id: noteText; anchors.centerIn: parent; text: win.note; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+        Text { id: noteText; anchors.centerIn: parent; text: win.note; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
     }
     Timer { interval: 4000; onTriggered: win.note = ""; running: noteToast.visible }
 
@@ -161,6 +161,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "go-next"; size: Theme.px(28); tip: Tr.t("Next (→)"); onClicked: Viewer.next() }
             }
@@ -370,6 +371,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -468,6 +470,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 IconButton { visible: !win.compactTools || win.photoToolsShown; icon: "object-rotate-right"; size: Theme.px(28); tip: Tr.t("Rotate right (R)"); onClicked: Viewer.rotate() }
                 IconButton { visible: !win.compactTools || win.photoToolsShown; icon: "object-rotate-left"; size: Theme.px(28); tip: Tr.t("Rotate left"); onClicked: Viewer.rotateCCW() }
@@ -545,6 +548,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
 

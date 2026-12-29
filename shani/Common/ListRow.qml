@@ -51,6 +51,7 @@ Rectangle {
             elide: Text.ElideRight
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Text {
             width: parent.width
@@ -60,6 +61,7 @@ Rectangle {
             elide: Text.ElideRight
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
     MouseArea {
@@ -93,6 +95,7 @@ Rectangle {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             y: (tail.height - height) / 2
+            textFormat: Text.PlainText
         }
     }
 

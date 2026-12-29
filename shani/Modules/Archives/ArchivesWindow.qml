@@ -138,6 +138,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: Archive.recent
@@ -172,6 +173,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     Layout.fillWidth: true
@@ -195,7 +197,7 @@ AppWindow {
                     Layout.fillWidth: true
                     visible: win.passVisible
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("Password"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { text: Tr.t("Password"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     TextField {
                         id: archPass
                         Layout.fillWidth: true
@@ -218,6 +220,7 @@ AppWindow {
                     color: Theme.danger
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 // a failed Compress leaves entries empty, so the result row at
                 // the bottom cannot show it — say it here, where Create lives
@@ -229,6 +232,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -258,6 +262,7 @@ AppWindow {
                         elide: Text.ElideMiddle
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Button { text: Tr.t("Show in Files"); onClicked: win.reveal(Archive.made) }
                     Button { text: Tr.t("Open it"); flat: true; onClicked: { const m = Archive.made; Archive.toCompress = []; Archive.open(m); } }
@@ -297,6 +302,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("heading")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -309,6 +315,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     Button {
@@ -354,12 +361,14 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: Tr.t("Sort:")
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Choice {
                         text: Tr.t("Name")
@@ -383,6 +392,7 @@ AppWindow {
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Choice {
                         text: Tr.t("Rename")
@@ -419,6 +429,7 @@ AppWindow {
                         elide: Text.ElideMiddle
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 ActionStrip {
@@ -439,6 +450,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.features: { "tnum": 1 }
+                        textFormat: Text.PlainText
                     }
                     IconButton {
                         icon: "edit-select-all"
@@ -544,6 +556,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 Accessible.name: row.modelData.path
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 text: row.modelData.dir ? "" : Archive.human(row.modelData.size)
@@ -551,6 +564,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 font.features: { "tnum": 1 }
+                                textFormat: Text.PlainText
                             }
                             // just this one, beside the archive
                             IconButton {
@@ -642,6 +656,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     visible: Archive.extractedTo !== ""
@@ -684,6 +699,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.fillWidth: true

@@ -128,6 +128,7 @@ PanelWindow {
                         color: Theme.text
                         font.pixelSize: Theme.px(24) * Theme.fontScale
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -139,6 +140,7 @@ PanelWindow {
                             color: Theme.text
                             font.pixelSize: Theme.type("heading")
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                         }
                     }
                     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -181,6 +183,7 @@ PanelWindow {
                                 elide: Text.ElideRight
                                 font.pixelSize: Theme.type("heading")
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                             }
                         }
                         Text {
@@ -189,6 +192,7 @@ PanelWindow {
                             text: row.rowData.text
                             color: Theme.dim
                             font.pixelSize: Theme.type("heading")
+                            textFormat: Text.PlainText
                         }
                         // a level: a track to drag along, as well as Left / Right
                         Rectangle {
@@ -231,6 +235,7 @@ PanelWindow {
                         text: Tr.t("More apps")
                         color: Theme.dim
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: Tools.list.slice(0, 4).map(t => ({

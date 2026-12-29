@@ -212,6 +212,7 @@ AppWindow {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true

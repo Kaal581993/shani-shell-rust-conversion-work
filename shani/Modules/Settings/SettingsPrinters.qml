@@ -190,6 +190,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.printers
@@ -205,11 +206,12 @@ ColumnLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 1
-                        Text { text: pr.modelData.name.replace(/_/g, " "); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        Text { text: pr.modelData.name.replace(/_/g, " "); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         Text {
                             text: pr.modelData.state + (pr.isDefault ? " · " + Tr.t("your default") : "")
                                   + (pr.modelData.jobs ? " · " + Tr.t("%1 waiting", pr.modelData.jobs) : "")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -238,6 +240,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     Layout.fillWidth: true
@@ -282,6 +285,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -314,6 +318,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

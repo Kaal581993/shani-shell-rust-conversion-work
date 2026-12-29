@@ -79,6 +79,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 MouseArea {
                     id: drag
@@ -116,6 +117,7 @@ ColumnLayout {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 
     // ---- the chosen screen ---------------------------------------------------------------
@@ -246,7 +248,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { text: "Brightness — " + ddcRow.modelData.model; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: "Brightness — " + ddcRow.modelData.model; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 SliderRow {
                     Layout.fillWidth: true
                     icon: "display-brightness"
@@ -296,7 +298,7 @@ ColumnLayout {
                 height: Theme.px(26)
                 radius: Theme.px(13)
                 color: Theme.surface1
-                Text { id: presetLabel; anchors.centerIn: parent; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { id: presetLabel; anchors.centerIn: parent; text: modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 IconButton {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     size: Theme.px(20)
@@ -345,6 +347,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     Repeater {
         model: Gpu.renderDevices

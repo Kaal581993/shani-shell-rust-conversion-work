@@ -34,6 +34,7 @@ Rectangle {
             font.family: Theme.font
             font.pixelSize: Theme.px(22) * Theme.fontScale
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -42,6 +43,7 @@ Rectangle {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 

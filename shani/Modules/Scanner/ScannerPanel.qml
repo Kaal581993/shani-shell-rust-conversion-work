@@ -232,6 +232,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true

@@ -118,6 +118,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.pads
@@ -149,6 +150,7 @@ ColumnLayout {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     // A drawn pad shows the press, the stick position and the analogue
                     // triggers together — the old chip list could not show LT/RT pressure.
@@ -188,7 +190,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: light.modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: light.modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
@@ -240,6 +242,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -258,6 +261,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: InputPlumber.running ? InputPlumber.devices : []
@@ -273,12 +277,14 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     text: Tr.t("Plays as")
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 // gamepad kinds only: its keyboard and mouse (a handheld's touchpad, its
                 // extra keys) stay as they are

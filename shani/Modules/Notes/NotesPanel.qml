@@ -203,6 +203,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
                                     elide: Text.ElideRight
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     id: prevText
@@ -213,6 +214,7 @@ AppWindow {
                                     font.pixelSize: Theme.type("caption")
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
+                                    textFormat: Text.PlainText
                                 }
                             }
                             MouseArea {
@@ -458,6 +460,7 @@ AppWindow {
                     font.pixelSize: Theme.type("small")
                     wrapMode: Text.Wrap
                     Accessible.role: Accessible.StatusBar
+                    textFormat: Text.PlainText
                 }
 
                 // With no note open the editor would swallow typing and the
@@ -494,6 +497,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Button { text: Tr.t("Reload"); onClicked: Services.QuickNotes.reloadFromDisk() }
                         Button { text: Tr.t("Discard"); onClicked: Services.QuickNotes.discardExternalChange() }
@@ -569,6 +573,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
 
                     Process {
@@ -657,7 +662,7 @@ AppWindow {
                         anchors { fill: parent; margins: Theme.px(4) }
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: Tr.t("Earlier versions"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { Layout.fillWidth: true; text: Tr.t("Earlier versions"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                             Button { text: Tr.t("Previous"); enabled: win.historyIndex > 0; onClicked: win.stepVersion(-1) }
                             Button { text: Tr.t("Next"); enabled: win.historyIndex >= 0 && win.historyIndex < Services.QuickNotes.historyList.length - 1; onClicked: win.stepVersion(1) }
                             Button {
@@ -678,6 +683,7 @@ AppWindow {
                             maximumLineCount: 3
                             elide: Text.ElideRight
                             Accessible.name: Tr.t("Version preview")
+                            textFormat: Text.PlainText
                         }
                         ListView {
                             Layout.fillWidth: true
@@ -712,7 +718,7 @@ AppWindow {
                     color: Theme.surface1
                     ColumnLayout {
                         anchors { fill: parent; margins: Theme.px(4) }
-                        Text { text: Tr.t("Notes linking here"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: Tr.t("Notes linking here"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         ListView {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -800,7 +806,7 @@ AppWindow {
                         anchors { fill: parent; margins: Theme.px(4) }
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: Tr.t("Trash"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { Layout.fillWidth: true; text: Tr.t("Trash"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                             Button {
                                 text: Tr.t("Empty the trash")
                                 flat: true

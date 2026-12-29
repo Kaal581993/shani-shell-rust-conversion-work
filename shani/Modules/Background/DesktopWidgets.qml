@@ -127,6 +127,7 @@ Variants {
                             font.family: scr.phone ? Theme.font : Theme.mono
                             font.pixelSize: Theme.px(scr.phone ? 72 : 30)
                             font.weight: scr.phone ? Font.Light : Font.Medium
+                            textFormat: Text.PlainText
                         }
                         Text {
                             width: parent.width
@@ -135,6 +136,7 @@ Variants {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -146,6 +148,7 @@ Variants {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: Tr.t("Clock, opens the control centre")
@@ -229,6 +232,7 @@ Variants {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 width: parent.width
@@ -237,6 +241,7 @@ Variants {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             // seek by clicking along the track (only players that allow it)
                             Rectangle {
@@ -279,6 +284,7 @@ Variants {
                                     font.family: Theme.mono
                                     font.pixelSize: Theme.type("caption")
                                     Accessible.name: Tr.t("Elapsed %1").arg(text)
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     anchors.right: parent.right
@@ -287,6 +293,7 @@ Variants {
                                     font.family: Theme.mono
                                     font.pixelSize: Theme.type("caption")
                                     Accessible.name: Tr.t("Total %1").arg(text)
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -349,6 +356,7 @@ Variants {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Row {
                         visible: Weather.enabled
@@ -371,6 +379,7 @@ Variants {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("subtitle")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 width: parent.width
@@ -379,6 +388,7 @@ Variants {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 width: parent.width
@@ -387,6 +397,7 @@ Variants {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -460,6 +471,7 @@ Variants {
                                     width: Theme.px(30)
                                     font.family: Theme.mono
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                                 Rectangle {
                                     width: Theme.px(116)
@@ -481,6 +493,7 @@ Variants {
                                     font.family: Theme.mono
                                     font.pixelSize: Theme.type("caption")
                                     horizontalAlignment: Text.AlignRight
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -498,12 +511,14 @@ Variants {
                             color: Theme.dim
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: "↓ " + SysStats.rate(SysStats.rxRate) + "  ↑ " + SysStats.rate(SysStats.txRate)
                             color: Theme.dim
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                     Accessible.role: Accessible.Button

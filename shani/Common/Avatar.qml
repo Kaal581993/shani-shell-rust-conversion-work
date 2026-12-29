@@ -31,6 +31,7 @@ Item {
             font.family: Theme.font
             font.pixelSize: root.size * 0.42
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
     }
     ClippingRectangle {

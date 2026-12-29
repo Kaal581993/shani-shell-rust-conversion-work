@@ -317,6 +317,7 @@ AppWindow {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             Accessible.name: text
+            textFormat: Text.PlainText
         }
 
         // a second Esc is required before the manager closes while a session
@@ -329,6 +330,7 @@ AppWindow {
             color: Theme.danger
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         // session tabs: the shells we launched, with reconnect and close
@@ -382,8 +384,8 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-                            Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                            Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                         Button { text: Tr.t("Connect"); kind: "primary"; onClicked: { win.noteLaunch(modelData); TerminalApp.connect(modelData) } }
                         Button { text: Tr.t("Test"); enabled: !TerminalApp.busy && modelData.type !== "serial"; onClicked: TerminalApp.testConnection(modelData, (ok, msg) => win.hostNote = (ok === "ok" ? Tr.t("Connected to %1", modelData.name) : Tr.t("Test failed: %1", msg))) }
@@ -396,8 +398,8 @@ AppWindow {
             }
 
             // text
-            Text { visible: TerminalApp.error !== ""; text: TerminalApp.error; color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: text }
-            Text { visible: win.hostNote !== ""; text: win.hostNote; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: text }
+            Text { visible: TerminalApp.error !== ""; text: TerminalApp.error; color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: text; textFormat: Text.PlainText }
+            Text { visible: win.hostNote !== ""; text: win.hostNote; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: text; textFormat: Text.PlainText }
             Text {
                 visible: win.pasteError !== ""
                 Layout.fillWidth: true
@@ -407,6 +409,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             Text {
                 visible: win.confirmingDelete !== ""
@@ -417,6 +420,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             // host groups: one chip per group on a host record
@@ -441,6 +445,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -500,7 +505,7 @@ AppWindow {
                 visible: win.splitView && !win.compact
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { text: Tr.t("Right pane:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Right pane:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Repeater {
                     model: win.hostGroups()
                     Choice {
@@ -554,8 +559,8 @@ AppWindow {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
-                                Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                                Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : "") + (modelData.key ? " · " + Tr.t("key") : "") + (modelData.group ? " · " + modelData.group : "") + (modelData.lastConnected ? " · " + Tr.t("Used %1", win.relativeTime(modelData.lastConnected)) : "") + (modelData.status === "failed" ? " · " + Tr.t("Unreachable") : modelData.status === "ok" ? " · " + Tr.t("Reachable") : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true }
+                                Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
+                                Text { text: (TerminalApp.isDesktop(modelData) ? (modelData.type === "rdp" ? Tr.t("Remote desktop (RDP)") : Tr.t("Remote desktop (VNC)")) + " · " + (modelData.user ? modelData.user + "@" : "") : modelData.user + "@") + modelData.host + (modelData.port !== TerminalApp.defaultPort(modelData.type) ? ":" + modelData.port : "") + (modelData.key ? " · " + Tr.t("key") : "") + (modelData.group ? " · " + modelData.group : "") + (modelData.lastConnected ? " · " + Tr.t("Used %1", win.relativeTime(modelData.lastConnected)) : "") + (modelData.status === "failed" ? " · " + Tr.t("Unreachable") : modelData.status === "ok" ? " · " + Tr.t("Reachable") : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
                             }
                             Button { text: Tr.t("Connect"); kind: "outline"; onClicked: { win.noteLaunch(modelData); TerminalApp.connect(modelData) } }
                             Button { text: Tr.t("Test"); enabled: !TerminalApp.busy && modelData.type !== "serial"; onClicked: TerminalApp.testConnection(modelData, (ok, msg) => win.hostNote = (ok === "ok" ? Tr.t("Connected to %1", modelData.name) : Tr.t("Test failed: %1", msg))) }
@@ -613,8 +618,8 @@ AppWindow {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
-                                Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                                Text { text: modelData.user + "@" + modelData.host + (modelData.group ? " · " + modelData.group : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true }
+                                Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
+                                Text { text: modelData.user + "@" + modelData.host + (modelData.group ? " · " + modelData.group : ""); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
                             }
                             Button { text: Tr.t("Connect"); kind: "outline"; onClicked: { win.noteLaunch(modelData); TerminalApp.connect(modelData) } }
                         }
@@ -807,8 +812,8 @@ AppWindow {
                         anchors { fill: parent; margins: Theme.px(8) }
                         spacing: Theme.px(8)
                         Icon { name: "text-x-generic"; size: Theme.px(18); color: Theme.dim }
-                        Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                        Text { text: modelData.fingerprint.split(" ").pop() || ""; color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.preferredWidth: Theme.px(100); horizontalAlignment: Text.AlignRight }
+                        Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
+                        Text { text: modelData.fingerprint.split(" ").pop() || ""; color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.preferredWidth: Theme.px(100); horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText }
                         IconButton { icon: "edit-copy"; size: Theme.px(26); tip: Tr.t("Copy path"); onClicked: Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | wl-copy', "sh", modelData.path]) }
                     }
                     MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
@@ -837,6 +842,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -892,6 +898,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             ListView {
                 id: tunnelList
@@ -904,8 +911,8 @@ AppWindow {
                     width: tunnelList.width
                     spacing: Theme.px(8)
                     Icon { name: "network-workgroup"; size: Theme.px(18); color: Theme.dim }
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { text: modelData.mode + " · " + modelData.localPort; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { text: modelData.mode + " · " + modelData.localPort; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Button { text: Tr.t("Stop"); flat: true; onClicked: TerminalApp.stopTunnel(modelData.id) }
                 }
                 EmptyState {
@@ -924,6 +931,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
         }
 
@@ -941,6 +949,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -969,7 +978,7 @@ AppWindow {
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { text: Tr.t("Run on:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Run on:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Repeater {
                     model: TerminalApp.hosts
                     Choice {
@@ -993,8 +1002,8 @@ AppWindow {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.command; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.command; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                     IconButton {
                         icon: "go-next"; size: Theme.px(26)
@@ -1023,6 +1032,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
         }
     }

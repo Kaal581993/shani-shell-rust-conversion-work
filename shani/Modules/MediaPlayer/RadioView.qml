@@ -109,6 +109,7 @@ ColumnLayout {
         color: Radio.error !== "" ? Theme.danger : Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     ListView {
         reuseItems: true
@@ -151,12 +152,13 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: row.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: row.playing ? Font.DemiBold : Font.Normal }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: row.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: row.playing ? Font.DemiBold : Font.Normal; textFormat: Text.PlainText }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: [row.modelData.tags, row.modelData.country, row.modelData.bitrate ? row.modelData.bitrate + " kbps" : ""].filter(x => x).join("  ·  ")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton {

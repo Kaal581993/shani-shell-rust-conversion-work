@@ -193,6 +193,7 @@ ColumnLayout {
                 font.pixelSize: Theme.type("body")
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
             }
             TextField {
                 id: limitField
@@ -206,7 +207,7 @@ ColumnLayout {
                     if (v >= 50 && v <= 100 && v !== page.limit) page.saveLimit(v);
                 }
             }
-            Text { text: "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { text: "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         }
         Picks {
             visible: page.powerLimitSteps.length > 1
@@ -298,6 +299,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 

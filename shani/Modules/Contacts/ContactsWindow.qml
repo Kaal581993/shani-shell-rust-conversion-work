@@ -264,6 +264,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Button {
                 visible: win.mode === "list" && !win.showDuplicates
@@ -349,7 +350,7 @@ AppWindow {
                 text: win.editName
                 onTextChanged: win.editName = text
             }
-            Text { text: Tr.t("Phone numbers"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Phone numbers"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.editPhones
                 RowLayout {
@@ -392,7 +393,7 @@ AppWindow {
                 Accessible.name: Tr.t("Add another phone number")
                 onClicked: win.editPhones = win.editPhones.concat([{ type: "mobile", number: "" }])
             }
-            Text { text: Tr.t("Email addresses"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Email addresses"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.editEmails
                 RowLayout {
@@ -448,6 +449,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
             }
             Button {
                 text: win.showGroupField ? Tr.t("Hide groups") : Tr.t("Group…")
@@ -471,7 +473,7 @@ AppWindow {
                     ? Tr.t("Use year-month-day, or month-day") : ""
                 onTextChanged: win.editBirthday = text
             }
-            Text { text: Tr.t("Address"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Address"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.editAddresses
                 RowLayout {
@@ -539,6 +541,7 @@ AppWindow {
                 color: Theme.red
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             }
         }
@@ -557,6 +560,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             ListView {
                 id: dupList
@@ -672,6 +676,7 @@ AppWindow {
                 font.pixelSize: Theme.type("body")
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             Button {
                 text: Tr.t("Export chosen"); flat: true
@@ -766,6 +771,7 @@ AppWindow {
                             color: Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                     ColumnLayout {
@@ -778,6 +784,7 @@ AppWindow {
                             font.pixelSize: Theme.type("body")
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                         }
                         Text {
                             visible: text !== ""
@@ -787,6 +794,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                         }
                     }
                     IconButton {
@@ -864,6 +872,7 @@ AppWindow {
             font.pixelSize: Theme.type("small")
             Accessible.role: Accessible.StatusBar
             Accessible.name: Contacts.notice
+            textFormat: Text.PlainText
         }
         Text {
             visible: Contacts.error !== ""
@@ -875,6 +884,7 @@ AppWindow {
             font.pixelSize: Theme.type("small")
             Accessible.role: Accessible.StatusBar
             Accessible.name: Contacts.error
+            textFormat: Text.PlainText
         }
         Text {
             visible: win.mode === "list" && !win.showDuplicates
@@ -886,6 +896,7 @@ AppWindow {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 
@@ -930,6 +941,7 @@ AppWindow {
                             color: Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.px(19) * Theme.fontScale
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -940,6 +952,7 @@ AppWindow {
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                 }
                 Repeater {
@@ -954,6 +967,7 @@ AppWindow {
                             text: win.phoneType(modelData.type) + ": " + (modelData.number || "")
                             Accessible.name: win.phoneType(modelData.type) + " phone: " + (modelData.number || "")
                             color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         IconButton {
                             size: Theme.px(24)
@@ -975,6 +989,7 @@ AppWindow {
                             text: win.emailType(modelData.type) + ": " + (modelData.address || "")
                             Accessible.name: win.emailType(modelData.type) + " email: " + (modelData.address || "")
                             color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         IconButton {
                             size: Theme.px(24)
@@ -1003,6 +1018,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true

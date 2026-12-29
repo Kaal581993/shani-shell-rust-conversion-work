@@ -105,9 +105,9 @@ ColumnLayout {
         }
         ColumnLayout {
             Layout.fillWidth: true; spacing: Theme.px(4)
-            Text { text: Tr.t("NTP servers (space separated)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("NTP servers (space separated)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             TextField { id: ntpServersField; Layout.fillWidth: true; placeholder: "time.cloudflare.com 0.pool.ntp.org" }
-            Text { text: Tr.t("Fallback NTP servers"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Fallback NTP servers"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             TextField { id: ntpFallbackField; Layout.fillWidth: true; placeholder: "1.pool.ntp.org" }
             RowLayout {
                 Layout.fillWidth: true
@@ -158,6 +158,7 @@ ColumnLayout {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         // click where you are; the search below is for those who would rather type
         Item {
@@ -196,6 +197,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         // ---- world clocks: more cities on the control centre's calendar ---------
@@ -306,6 +308,7 @@ ColumnLayout {
             lineHeight: 1.2
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         RowLayout {
             spacing: Theme.px(6)
@@ -377,6 +380,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -385,6 +389,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Button {
             visible: page.lang !== "" && page.lang.replace(/\..*$/, "") !== page.langAtLogin
@@ -402,6 +407,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true

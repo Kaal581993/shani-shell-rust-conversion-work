@@ -381,6 +381,7 @@ PanelWindow {
                         askInput.forceActiveFocus();
                     }
                 }
+                textFormat: Text.PlainText
             }
 
             TextInput {
@@ -410,6 +411,7 @@ PanelWindow {
                     text: Tr.t("Ask Chronoa…  (Enter to send, Esc to close)")
                     color: Theme.faint
                     font: askInput.font
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -420,6 +422,7 @@ PanelWindow {
                 color: Chronoa.color
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
 
@@ -442,6 +445,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -453,6 +457,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true

@@ -56,9 +56,9 @@ PanelWindow {
         spacing: Theme.px(4)
         RowLayout {
             Layout.fillWidth: true
-            Text { text: m.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: m.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Item { Layout.fillWidth: true }
-            Text { text: m.value; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } }
+            Text { text: m.value; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
         }
         Rectangle {
             Layout.fillWidth: true
@@ -94,17 +94,17 @@ PanelWindow {
                 fraction: SysStats.mem
             }
             BusyNote { visible: TopProcesses.list.length === 0; note: Tr.t("Reading…") }
-            Text { visible: win.heavy.length > 0; text: Tr.t("Using the most memory"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { visible: win.heavy.length > 0; text: Tr.t("Using the most memory"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.heavy
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { text: modelData.mem.toFixed(1) + "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { text: modelData.mem.toFixed(1) + "%"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
                 }
             }
-            Text { visible: win.openApps.length > 0; text: Tr.t("Open apps"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { visible: win.openApps.length > 0; text: Tr.t("Open apps"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: win.openApps
                 RowLayout {
@@ -126,6 +126,7 @@ PanelWindow {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     IconButton {
                         size: Theme.px(28)
@@ -160,6 +161,7 @@ PanelWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

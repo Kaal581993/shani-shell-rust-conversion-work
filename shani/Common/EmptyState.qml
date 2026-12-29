@@ -38,6 +38,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("heading")
         font.weight: Font.DemiBold
         visible: root.title !== ""
+        textFormat: Text.PlainText
     }
     Text {
         Layout.alignment: Qt.AlignHCenter
@@ -49,6 +50,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
         visible: root.subtitle !== ""
+        textFormat: Text.PlainText
     }
     Button {
         Layout.alignment: Qt.AlignHCenter

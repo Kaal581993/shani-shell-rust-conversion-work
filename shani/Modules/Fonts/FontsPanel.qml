@@ -218,6 +218,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: "view-refresh"
@@ -286,11 +287,13 @@ AppWindow {
                             color: Theme.text; font.family: Theme.font; font.weight: Font.DemiBold
                             font.pixelSize: Theme.type("heading")
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         Text {
                             visible: fileCard.ready
                             text: fileCard.installed ? Tr.t("Installed") : Tr.t("Not installed")
                             color: fileCard.installed ? Theme.accent : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             visible: fileCard.ready && !fileCard.installed
@@ -306,6 +309,7 @@ AppWindow {
                         text: fileCard.details
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -313,6 +317,7 @@ AppWindow {
                         text: "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 .,;:!?&@()"
                         font.family: fileFont.name; font.pixelSize: Theme.type("heading")
                         color: Theme.text; wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: fileCard.ready ? [14, 22, 32, 44] : []
@@ -322,6 +327,7 @@ AppWindow {
                             text: win.preview
                             font.family: fileFont.name; font.pixelSize: Theme.px(modelData) * Theme.fontScale
                             color: Theme.text; elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -342,6 +348,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Item {
                     Layout.fillWidth: true
@@ -390,6 +397,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -409,6 +417,7 @@ AppWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -437,6 +446,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -475,6 +485,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: row.modelData.family
                             font.pixelSize: win.previewSize * Theme.fontScale
+                            textFormat: Text.PlainText
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -486,6 +497,7 @@ AppWindow {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 visible: row.modelData.user === true
@@ -493,6 +505,7 @@ AppWindow {
                                 color: Theme.accent
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -535,6 +548,7 @@ AppWindow {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -544,6 +558,7 @@ AppWindow {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

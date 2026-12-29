@@ -261,6 +261,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: modelData.value
@@ -271,6 +272,7 @@ AppWindow {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             Accessible.name: modelData.label + " " + text
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -297,35 +299,37 @@ AppWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(2)
-                    Text { text: Tr.t("CPU"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("CPU"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Sparkline { Layout.fillWidth: true; values: SysStats.cpuHistory; color: Theme.accent }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(2)
-                    Text { text: Tr.t("Memory"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Memory"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Sparkline { Layout.fillWidth: true; values: SysStats.memHistory; color: Theme.blue }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(2)
-                    Text { text: Tr.t("Network"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Network"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Sparkline { Layout.fillWidth: true; values: SysStats.netHistory.map(x => x.rx + x.tx); color: Theme.amber }
                 }
                 // whole-disk rates from the same 3 s sample, no extra poller
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(2)
-                    Text { text: Tr.t("Disk I/O"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Disk I/O"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Text {
                         text: "↓ " + SysStats.rate(SysStats.diskReadRate)
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                         font.features: { "tnum": 1 }; elide: Text.ElideRight; Layout.fillWidth: true
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: "↑ " + SysStats.rate(SysStats.diskWriteRate)
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                         font.features: { "tnum": 1 }; elide: Text.ElideRight; Layout.fillWidth: true
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -349,6 +353,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         width: parent.width
@@ -359,6 +364,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     // root / home capacity from df, once a minute; home is
                     // omitted when it shares root's filesystem (same numbers)
@@ -380,6 +386,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 width: Theme.px(120); height: Theme.px(6); radius: Theme.px(3)
@@ -399,6 +406,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -434,6 +442,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             font.features: { "tnum": 1 }
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -443,6 +452,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -472,6 +482,7 @@ AppWindow {
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -499,6 +510,7 @@ AppWindow {
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -526,6 +538,7 @@ AppWindow {
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -598,6 +611,7 @@ AppWindow {
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                     Accessible.name: Tr.t("Sensor %1", text)
+                                    textFormat: Text.PlainText
                                 }
                                 Rectangle {
                                     Layout.preferredWidth: Theme.px(48)
@@ -622,6 +636,7 @@ AppWindow {
                                     font.features: { "tnum": 1 }
                                     Layout.rightMargin: Theme.px(2)
                                     Accessible.name: Tr.t("%1 %2, %3", modelData.label || modelData.name || "", text, col.sensorSeverity(modelData.level || 0))
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -632,6 +647,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -641,6 +657,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
                         }
                         BusyNote {
                             Layout.fillWidth: true
@@ -657,6 +674,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
             // ---- Network usage --------------------------------------------------
@@ -691,6 +709,7 @@ AppWindow {
                     font.pixelSize: Theme.type("small")
                     font.features: { "tnum": 1 }
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -700,12 +719,13 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     visible: NetUsage.interfaces.length > 1
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Interface:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Interface:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Repeater {
                         model: NetUsage.interfaces
                         Choice {
@@ -750,6 +770,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -760,6 +781,7 @@ AppWindow {
                                 font.pixelSize: Theme.type("caption")
                                 font.features: { "tnum": 1 }
                                 elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -779,14 +801,14 @@ AppWindow {
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: Tr.t("View:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); height: Math.max(Theme.px(24), Theme.touchTarget); verticalAlignment: Text.AlignVCenter }
+                Text { text: Tr.t("View:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); height: Math.max(Theme.px(24), Theme.touchTarget); verticalAlignment: Text.AlignVCenter; textFormat: Text.PlainText }
                 Choice { text: Tr.t("Processes"); selected: !win.byUser; onClicked: win.byUser = false }
                 Choice { text: Tr.t("Users"); selected: win.byUser; onClicked: win.byUser = true }
             }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: Tr.t("End with signal:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); height: Math.max(Theme.px(24), Theme.touchTarget); verticalAlignment: Text.AlignVCenter }
+                Text { text: Tr.t("End with signal:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); height: Math.max(Theme.px(24), Theme.touchTarget); verticalAlignment: Text.AlignVCenter; textFormat: Text.PlainText }
                 Repeater {
                     model: ["TERM", "KILL", "INT", "HUP", "STOP", "CONT"]
                     Choice {
@@ -826,6 +848,7 @@ AppWindow {
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.setSort(modelData.key) }
                         // keys and a controller: Enter / Space sorts by this column, once
                         KeyFocus { name: Tr.t("Sort by %1", modelData.label); onActivated: win.setSort(modelData.key) }
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -859,6 +882,7 @@ AppWindow {
                         color: procRow.indent === 0 ? Theme.text : Theme.dim
                         elide: Text.ElideRight
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: procRow.p.pid
@@ -866,6 +890,7 @@ AppWindow {
                         font.pixelSize: Theme.type("caption")
                         font.features: { "tnum": 1 }
                         color: Theme.faint
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: procRow.p.cpu.toFixed(0) + " %  ·  " + procRow.p.mem.toFixed(1) + " %"
@@ -875,6 +900,7 @@ AppWindow {
                         color: procRow.p.cpu >= 50 ? Theme.danger : Theme.dim
                         horizontalAlignment: Text.AlignRight
                         Layout.preferredWidth: win.compact ? Theme.px(52) : Theme.px(96)
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: win.diskText(TopProcesses.diskIo[procRow.p.pid] || 0)
@@ -886,6 +912,7 @@ AppWindow {
                         Layout.preferredWidth: win.compact ? Theme.px(44) : Theme.px(64)
                         Accessible.name: Tr.t("Disk I/O") + " " + text
                         Hint { text: Tr.t("Total read + write for this process, from /proc/<pid>/io") }
+                        textFormat: Text.PlainText
                     }
                     Text {
                         // cpu is already a percentage of one core (it includes the
@@ -900,6 +927,7 @@ AppWindow {
                         Layout.preferredWidth: Theme.px(44)
                         Accessible.name: Tr.t("Energy estimate") + " " + text
                         Hint { text: Tr.t("Estimate from CPU use — not measured") }
+                        textFormat: Text.PlainText
                     }
                     Button {
                         text: Tr.t("Details")
@@ -948,6 +976,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             // Users view: per-user totals from the same samples, read-only
             ListView {
@@ -963,11 +992,11 @@ AppWindow {
                     required property var modelData
                     width: userList.width
                     spacing: Theme.px(8)
-                    Text { text: modelData.user; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.fillWidth: true; elide: Text.ElideRight }
-                    Text { text: modelData.count + " " + Tr.t("processes"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(90) }
-                    Text { text: modelData.cpu.toFixed(0) + "% CPU"; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70) }
-                    Text { text: modelData.mem.toFixed(1) + "% mem"; color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70) }
-                    Text { text: win.diskText(modelData.disk); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70) }
+                    Text { text: modelData.user; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText }
+                    Text { text: modelData.count + " " + Tr.t("processes"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(90); textFormat: Text.PlainText }
+                    Text { text: modelData.cpu.toFixed(0) + "% CPU"; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
+                    Text { text: modelData.mem.toFixed(1) + "% mem"; color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
+                    Text { text: win.diskText(modelData.disk); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(70); textFormat: Text.PlainText }
                 }
             }
             Text {
@@ -978,6 +1007,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -987,6 +1017,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
         }
 
@@ -1006,14 +1037,14 @@ AppWindow {
                 // a child of a Dialog's contentItem cannot see a property
                 // declared on it, so every use below is qualified by the id
                 readonly property var det: TopProcesses.details || ({})
-                Text { Layout.fillWidth: true; text: detailCol.det.cmdline || Tr.t("(no command line)"); color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap }
-                Text { Layout.fillWidth: true; text: Tr.t("User %1 · state %2 · %3 threads · %4 open files").arg(detailCol.det.user || "?").arg(detailCol.det.state || "?").arg(detailCol.det.threads || 0).arg(detailCol.det.files || 0); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap }
-                Text { Layout.fillWidth: true; text: Tr.t("Environment"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
-                Text { Layout.fillWidth: true; text: (detailCol.det.env || []).join("\n"); color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; maximumLineCount: 8; elide: Text.ElideRight }
+                Text { Layout.fillWidth: true; text: detailCol.det.cmdline || Tr.t("(no command line)"); color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: Tr.t("User %1 · state %2 · %3 threads · %4 open files").arg(detailCol.det.user || "?").arg(detailCol.det.state || "?").arg(detailCol.det.threads || 0).arg(detailCol.det.files || 0); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: Tr.t("Environment"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: (detailCol.det.env || []).join("\n"); color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; maximumLineCount: 8; elide: Text.ElideRight; textFormat: Text.PlainText }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Nice value (−20 = first, 19 = last)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Nice value (−20 = first, 19 = last)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     TextField { id: niceField; Layout.preferredWidth: Theme.px(60); placeholder: "-20…19" }
                     Button { text: Tr.t("Apply nice"); enabled: /^-?\d+$/.test(niceField.text); onClicked: { TopProcesses.renice(win.detailPid, parseInt(niceField.text, 10)); niceField.text = ""; } }
                 }

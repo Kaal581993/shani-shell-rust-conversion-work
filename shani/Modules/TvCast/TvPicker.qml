@@ -69,6 +69,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -77,6 +78,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Item { implicitHeight: Theme.px(4) }
             // many TVs must not push the card past the screen: the list scrolls
@@ -115,6 +117,7 @@ PanelWindow {
                 Text {
                     text: Tr.t("Looking for TVs on this network…")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
             EmptyState {

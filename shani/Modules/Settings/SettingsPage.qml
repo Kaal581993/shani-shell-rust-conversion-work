@@ -339,6 +339,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
         }
     }
@@ -353,6 +354,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         ConfirmButton {
             id: resetSectionConfirm
@@ -411,6 +413,7 @@ ColumnLayout {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.Medium
+                        textFormat: Text.PlainText
                     }
                 }
                 MouseArea { id: catArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Ui.settingsCat = catTile.modelData.id }
@@ -446,6 +449,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 ConfirmButton {
                     id: resetAllConfirm
@@ -504,7 +508,7 @@ ColumnLayout {
             Accessible.name: Tr.t("Settings")
             onClicked: Ui.settingsCat = ""
         }
-        Text { text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+        Text { text: "›"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         Text {
             text: page.catTitle
             color: Theme.text
@@ -513,6 +517,7 @@ ColumnLayout {
             font.weight: Font.DemiBold
             elide: Text.ElideRight
             Layout.fillWidth: true
+            textFormat: Text.PlainText
         }
     }
 
@@ -528,6 +533,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true
@@ -571,7 +577,7 @@ ColumnLayout {
                 }
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Wallpaper") }
                 Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
-                    text: Tr.t("Click a picture to use it. One picture can serve both the light and the dark style, or each can have its own.") }
+                    text: Tr.t("Click a picture to use it. One picture can serve both the light and the dark style, or each can have its own."); textFormat: Text.PlainText }
                 Picks {
                     label: Tr.t("A click sets the picture for")
                     options: [{ label: Tr.t("Both styles"), value: "both" }, { label: Tr.t("Light style"), value: "light" }, { label: Tr.t("Dark style"), value: "dark" }]
@@ -653,6 +659,7 @@ ColumnLayout {
                     color: Theme.danger
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 GridLayout {
                     visible: OnlineWalls.results.length > 0
@@ -683,6 +690,7 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 text: "⚠"
                                 color: Theme.dim
+                                textFormat: Text.PlainText
                             }
                             Accessible.role: Accessible.Button
                             Accessible.name: Tr.t("Use wallpaper %1 (%2)").arg(modelData.id).arg(modelData.size)
@@ -715,7 +723,7 @@ ColumnLayout {
                 }
 
                 // a slideshow: the pictures in a folder, changed every so often
-                Text { Layout.fillWidth: true; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; text: Tr.t("Change it by itself") }
+                Text { Layout.fillWidth: true; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; text: Tr.t("Change it by itself"); textFormat: Text.PlainText }
                 FolderPicker {
                     label: Tr.t("Show the pictures in a folder, one after another")
                     placeholder: Tr.t("No folder — the picture above stays")
@@ -759,12 +767,12 @@ ColumnLayout {
                 SwitchRow { setting: "desktopIcons"; Layout.fillWidth: true; text: Tr.t("Files on the desktop"); hint: Tr.t("what is in your Desktop folder - nothing shows while it is empty"); checked: page.d.desktopIcons; onToggled: on => page.d.desktopIcons = on }
                 SwitchRow { setting: "deskStacks"; Layout.fillWidth: true; visible: page.d.desktopIcons; text: Tr.t("Use stacks"); hint: Tr.t("pile the files by kind - images, screenshots, documents …"); checked: page.d.deskStacks; onToggled: on => page.d.deskStacks = on }
                 Button { visible: page.d.desktopIcons; text: Tr.t("Clean up the desktop's icons"); onClicked: page.d.deskIconPos = {} }
-                Text { text: Tr.t("Drag a card to move it; it is remembered. Click it to open the thing it talks about."); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; Layout.fillWidth: true }
+                Text { text: Tr.t("Drag a card to move it; it is remembered. Click it to open the thing it talks about."); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; Layout.fillWidth: true; textFormat: Text.PlainText }
                 Button { text: Tr.t("Reset widget positions"); onClicked: page.d.deskPos = {} }
 
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Look & feel") }
                 // the accent: one of GNOME's nine (apps follow it too), or the wallpaper's
-                Text { text: Tr.t("Accent colour"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Accent colour"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
@@ -854,7 +862,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("GTK apps (gnome-software, nautilus, etc.) adopt the palette via a colour-scheme flip-flop; the shell's own surfaces follow via Theme."); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; Layout.fillWidth: true }
+                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("GTK apps (gnome-software, nautilus, etc.) adopt the palette via a colour-scheme flip-flop; the shell's own surfaces follow via Theme."); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.Wrap; Layout.fillWidth: true; textFormat: Text.PlainText }
                 // Theme palette preview strip: show active palette colors
                 Rectangle {
                     visible: page.d.adaptivePalette && Matugen.available
@@ -877,14 +885,14 @@ ColumnLayout {
                     }
                 }
                 // Theme info
-                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("Active: " + page.d.matugenScheme + " · Contrast: " + String(Math.round(page.d.matugenContrast * 10) / 10) + " · Source: " + String(page.d.matugenSourceColor)); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Text { visible: page.d.adaptivePalette && Matugen.available; text: Tr.t("Active: " + page.d.matugenScheme + " · Contrast: " + String(Math.round(page.d.matugenContrast * 10) / 10) + " · Source: " + String(page.d.matugenSourceColor)); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); wrapMode: Text.WordWrap; Layout.fillWidth: true; textFormat: Text.PlainText }
 
                 // matugen scheme options
                 ColumnLayout {
                     visible: page.d.adaptivePalette && Matugen.available
                     Layout.fillWidth: true
                     spacing: Theme.px(4)
-                    Text { text: Tr.t("Palette scheme"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Palette scheme"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
@@ -900,7 +908,7 @@ ColumnLayout {
                             }
                         }
                     }
-                    Text { text: Tr.t("Contrast level"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Contrast level"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
@@ -915,7 +923,7 @@ ColumnLayout {
                             }
                         }
                     }
-                    Text { text: Tr.t("Source color index"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                    Text { text: Tr.t("Source color index"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
@@ -932,7 +940,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Dark style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Dark style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -981,7 +989,7 @@ ColumnLayout {
                 ActionStrip {
                     Layout.fillWidth: true
                     visible: NightLight.available
-                    Text { text: Tr.t("Night light"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90) }
+                    Text { text: Tr.t("Night light"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90); textFormat: Text.PlainText }
                     Repeater {
                         model: [2700, 3400, 4000, 5000]
                         Choice {
@@ -1007,7 +1015,7 @@ ColumnLayout {
                 ActionStrip {
                     Layout.fillWidth: true
                     visible: NightLight.available
-                    Text { text: Tr.t("Turns on"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90) }
+                    Text { text: Tr.t("Turns on"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90); textFormat: Text.PlainText }
                     Repeater {
                         model: [{ id: "manual", label: Tr.t("By hand") }, { id: "sunset", label: Tr.t("Sunset to sunrise") }, { id: "custom", label: Tr.t("Set hours") }]
                         Choice {
@@ -1027,6 +1035,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -1068,6 +1077,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: page.d.barCommands || []
@@ -1098,7 +1108,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Or your own command:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Or your own command:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 GridLayout {
                     Layout.fillWidth: true
                     columns: personalPage.narrow ? 1 : 4
@@ -1166,10 +1176,11 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
                     text: Tr.t("Out of a window's way: it stays in view and windows open beside it, and it slides away only while a window is moved over it. Only at the edge: windows get the whole screen, and it comes back when you rest the pointer on that edge. Either way it also comes back for a dragged file, an app asking for you, and the overview.")
+                    textFormat: Text.PlainText
                 }
                 ActionStrip {
                     Layout.fillWidth: true
-                    Text { text: Tr.t("Dock icons"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90) }
+                    Text { text: Tr.t("Dock icons"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); Layout.preferredWidth: Theme.px(90); textFormat: Text.PlainText }
                     Repeater {
                         model: [{ v: 40, label: Tr.t("Small") }, { v: 48, label: Tr.t("Medium") }, { v: 56, label: Tr.t("Large") }, { v: 64, label: Tr.t("Touch") }]
                         Choice {
@@ -1259,7 +1270,7 @@ ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
-                        Text { text: cornerRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: cornerRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Flow {
                             Layout.fillWidth: true
                             spacing: Theme.px(6)
@@ -1354,7 +1365,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("Notifications") }
-                Text { text: Tr.t("Pop-ups appear"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Pop-ups appear"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1379,7 +1390,7 @@ ColumnLayout {
                     onPicked: v => page.d.snoozeMinutes = v
                 }
                 // rules: what to keep from popping up, or drop altogether
-                Text { Layout.fillWidth: true; Layout.topMargin: Theme.px(6); text: Tr.t("Rules"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; Layout.topMargin: Theme.px(6); text: Tr.t("Rules"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Repeater {
                     model: NotifsRules.rules
                     ListRow {
@@ -1442,6 +1453,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: page.d.notifApps
@@ -1452,7 +1464,7 @@ ColumnLayout {
                         readonly property bool through: Array.from(page.d.dndAllowedApps).indexOf(modelData) >= 0
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: appRow.modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
+                        Text { text: appRow.modelData; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
                         RowLayout {
                             spacing: Theme.px(6)
                             Choice {
@@ -1470,7 +1482,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Show pop-ups for"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Show pop-ups for"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1515,7 +1527,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
                     visible: !page.d.reduceMotion
-                    Text { text: Tr.t("Animation speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(120) }
+                    Text { text: Tr.t("Animation speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(120); textFormat: Text.PlainText }
                     Repeater {
                         model: [{v:0.75,l:"Slow"},{v:1.0,l:"Normal"},{v:1.25,l:"Fast"}]
                         Choice {
@@ -1533,7 +1545,7 @@ ColumnLayout {
                 SwitchRow { setting: "speakNotifications"; Layout.fillWidth: true; text: Tr.t("Speak notifications"); hint: Tr.t("the app and title, read aloud"); checked: page.d.speakNotifications; onToggled: on => page.d.speakNotifications = on }
                 SwitchRow { setting: "assistiveTouch"; Layout.fillWidth: true; text: Tr.t("Smart touch"); hint: Tr.t("a floating bubble that opens the Ring, for touchscreens"); checked: page.d.assistiveTouch; onToggled: on => page.d.assistiveTouch = on }
 
-                Text { text: Tr.t("Read aloud speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Read aloud speed"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1548,7 +1560,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Captions and transcribe language"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Captions and transcribe language"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1564,7 +1576,7 @@ ColumnLayout {
                     }
                 }
                 // voice typing's engine (bridge/dictate.py): Chronoa's own, or whisper alone
-                Text { text: Tr.t("Voice typing engine"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Voice typing engine"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1737,6 +1749,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     Layout.fillWidth: true
@@ -1787,7 +1800,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Drawings are saved as (the drawing tool)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Drawings are saved as (the drawing tool)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1809,6 +1822,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Flow {
                     Layout.fillWidth: true
@@ -1825,7 +1839,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Copied to the clipboard as"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Copied to the clipboard as"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1841,7 +1855,7 @@ ColumnLayout {
                     }
                 }
                 SwitchRow { setting: "screenshotCopyImage"; Layout.fillWidth: true; text: Tr.t("Copy the screenshot to the clipboard"); hint: Tr.t("a convenience on top of the saved file"); checked: page.d.screenshotCopyImage; onToggled: on => page.d.screenshotCopyImage = on }
-                Text { text: Tr.t("Annotate screenshots with"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Annotate screenshots with"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1856,7 +1870,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("Recording video codec"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Recording video codec"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1871,7 +1885,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("A recording captures"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("A recording captures"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1886,7 +1900,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("A recording's sound is"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("A recording's sound is"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1901,7 +1915,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { text: Tr.t("A recording is captured at"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("A recording is captured at"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -1930,7 +1944,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: page.d.screenSaverEnabled
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("After"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(100) }
+                    Text { text: Tr.t("After"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(100); textFormat: Text.PlainText }
                     Repeater {
                         model: [1, 2, 3, 5, 10]
                         Choice {
@@ -1948,7 +1962,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: page.d.screenSaverEnabled
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("Show"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(100) }
+                    Text { text: Tr.t("Show"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(100); textFormat: Text.PlainText }
                     Repeater {
                         model: [{ id: "clock", label: Tr.t("A clock") }, { id: "photos", label: Tr.t("My photos") }]
                         Choice {
@@ -2205,7 +2219,7 @@ ColumnLayout {
                 }
                 // the profile follows the charger: picked from choices; Power.qml has the order
                 SwitchRow { setting: "profileFollowsCharger"; Layout.fillWidth: true; text: Tr.t("Power mode follows the charger"); hint: Tr.t("set when you plug in or unplug; battery saver and games still come first"); checked: page.d.profileFollowsCharger; onToggled: on => page.d.profileFollowsCharger = on }
-                Text { visible: page.d.profileFollowsCharger; text: Tr.t("On battery use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { visible: page.d.profileFollowsCharger; text: Tr.t("On battery use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Flow {
                     visible: page.d.profileFollowsCharger
                     Layout.fillWidth: true
@@ -2215,7 +2229,7 @@ ColumnLayout {
                         Choice { setting: "profileOnBattery"; required property var modelData; text: modelData[1]; selected: page.d.profileOnBattery === modelData[0]; onClicked: page.d.profileOnBattery = modelData[0] }
                     }
                 }
-                Text { visible: page.d.profileFollowsCharger; text: Tr.t("Plugged in use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { visible: page.d.profileFollowsCharger; text: Tr.t("Plugged in use"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Flow {
                     visible: page.d.profileFollowsCharger
                     Layout.fillWidth: true
@@ -2230,7 +2244,7 @@ ColumnLayout {
 
                 SettingsPowerKeys { Layout.fillWidth: true; active: page.cat === "power" }
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("When idle") }
-                Text { Layout.fillWidth: true; text: Tr.t("Plugged in"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { Layout.fillWidth: true; text: Tr.t("Plugged in"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Repeater {
                     model: [
                         { label: Tr.t("Dim the screen"), key: "dimAfter", options: [60, 120, 240, 300, 0] },
@@ -2243,7 +2257,7 @@ ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
-                        Text { text: stage.modelData.label + Tr.t(" after"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: stage.modelData.label + Tr.t(" after"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Flow {
                             Layout.fillWidth: true
                             spacing: Theme.px(6)
@@ -2259,7 +2273,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Text { Layout.fillWidth: true; visible: Power.hasBattery; text: Tr.t("On battery"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { Layout.fillWidth: true; visible: Power.hasBattery; text: Tr.t("On battery"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Repeater {
                     model: [
                         { label: Tr.t("Dim the screen"), key: "dimAfterBattery", options: [30, 60, 120, 180, 300, 0] },
@@ -2273,7 +2287,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Theme.px(4)
                         visible: Power.hasBattery
-                        Text { text: stageB.modelData.label + Tr.t(" after"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: stageB.modelData.label + Tr.t(" after"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Flow {
                             Layout.fillWidth: true
                             spacing: Theme.px(6)

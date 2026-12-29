@@ -41,6 +41,7 @@ Rectangle {
         font.weight: root.selected ? Font.DemiBold : Font.Normal
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     MouseArea {
         id: area

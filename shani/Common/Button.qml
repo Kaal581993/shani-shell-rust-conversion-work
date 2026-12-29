@@ -74,6 +74,7 @@ Rectangle {
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
         font.weight: Font.DemiBold
+        textFormat: Text.PlainText
     }
     Spinner {
         anchors.centerIn: parent

@@ -48,6 +48,7 @@ Rectangle {
         font.pixelSize: cell.fontSize * Theme.fontScale
         font.weight: cell.isSelected || cell.isToday ? Font.DemiBold : Font.Normal
         Accessible.ignored: true
+        textFormat: Text.PlainText
     }
     Item { id: overlay; anchors.fill: parent }
     MouseArea {

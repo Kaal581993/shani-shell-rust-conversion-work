@@ -46,6 +46,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
         font.weight: Font.DemiBold
+        textFormat: Text.PlainText
     }
     ListView {
         Layout.fillWidth: true
@@ -97,6 +98,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
         wrapMode: Text.Wrap
+        textFormat: Text.PlainText
     }
     Item { Layout.fillHeight: true }
 }

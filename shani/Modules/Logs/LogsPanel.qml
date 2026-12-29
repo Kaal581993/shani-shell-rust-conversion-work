@@ -230,6 +230,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             // details for the clicked row
@@ -254,6 +255,7 @@ AppWindow {
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         width: parent.width
@@ -262,6 +264,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         width: parent.width
@@ -271,6 +274,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Button {
                         text: win.selected ? Tr.t("Show raw entry") : Tr.t("Close details")
@@ -287,6 +291,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

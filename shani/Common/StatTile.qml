@@ -54,6 +54,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
         Text {
@@ -64,6 +65,7 @@ Rectangle {
             font.family: Theme.font
             font.pixelSize: Theme.type("subtitle")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Rectangle {
             Layout.fillWidth: true
@@ -88,6 +90,7 @@ Rectangle {
             elide: Text.ElideRight
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
     MouseArea {

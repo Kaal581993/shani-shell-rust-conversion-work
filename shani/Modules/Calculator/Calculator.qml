@@ -202,6 +202,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.px(26) * Theme.fontScale
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -211,6 +212,7 @@ AppWindow {
                         elide: Text.ElideLeft
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -232,6 +234,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -269,7 +272,7 @@ AppWindow {
                 visible: win.tab === "scientific"
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Text { text: Tr.t("Angle"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: Tr.t("Angle"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Repeater {
                     model: ["deg", "rad", "grad"]
                     Choice {
@@ -319,10 +322,10 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Button { text: win.fromUnit + " ▸"; Layout.fillWidth: true; onClicked: win.cycleUnit("from") }
                     Button { text: "⇄"; onClicked: { const t = win.fromUnit; win.fromUnit = win.toUnit; win.toUnit = t; win.doConvert(); } }
-                    Text { text: Tr.t("To"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: Tr.t("To"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Button { text: win.toUnit + " ▸"; Layout.fillWidth: true; onClicked: win.cycleUnit("to") }
                 }
                 Rectangle {
@@ -337,6 +340,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("subtitle")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 Button {
@@ -352,6 +356,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -400,6 +405,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("subtitle")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 GridLayout {
@@ -433,6 +439,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -454,9 +461,9 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Base"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: Tr.t("Base"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Button { text: Services.Calculator.base + " ▸"; Layout.fillWidth: true; onClicked: win.cycleBase() }
-                    Text { text: Tr.t("Width"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: Tr.t("Width"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Button { text: Services.Calculator.width + " ▸"; Layout.fillWidth: true; onClicked: win.cycleWidth() }
                 }
                 Rectangle {
@@ -477,6 +484,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             elide: Text.ElideLeft
                             wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -486,6 +494,7 @@ AppWindow {
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("small")
                             elide: Text.ElideLeft
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -512,6 +521,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 RowLayout {
@@ -528,6 +538,7 @@ AppWindow {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 GridLayout {
@@ -556,6 +567,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -573,6 +585,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Button { text: Tr.t("Clear"); kind: "plain"; onClicked: Services.Calculator.clearHistory() }
                 }
@@ -623,6 +636,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }

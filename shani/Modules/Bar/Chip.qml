@@ -54,6 +54,7 @@ Rectangle {
             font.family: root.mono ? Theme.mono : Theme.font
             font.pixelSize: (root.mono ? Theme.fontSmall : 12) * Theme.fontScale
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
         }
     }
 

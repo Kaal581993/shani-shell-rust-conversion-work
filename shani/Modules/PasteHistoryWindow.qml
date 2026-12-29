@@ -179,6 +179,7 @@ AppWindow {
                 color: Theme.accent; wrapMode: Text.WordWrap
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText; Accessible.name: win.note
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -187,6 +188,7 @@ AppWindow {
                 color: Theme.danger; wrapMode: Text.WordWrap
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText; Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             ListView {
@@ -210,7 +212,7 @@ AppWindow {
                             Layout.preferredWidth: Theme.px(26); Layout.preferredHeight: Theme.px(26)
                             radius: Theme.px(6); color: Theme.accentSoft
                             Text { anchors.centerIn: parent; text: win.slotLabel(slotList.index); color: Theme.accentInk
-                                   font.family: Theme.mono; font.pixelSize: Theme.type("body") }
+                                   font.family: Theme.mono; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 0
@@ -219,12 +221,14 @@ AppWindow {
                                 color: Theme.text; elide: Text.ElideRight; maximumLineCount: 1
                                 font.family: row.modelData.image ? Theme.font : Theme.mono
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true; visible: row.modelData.image
                                 text: row.modelData.preview || Tr.t("No preview")
                                 color: Theme.faint; elide: Text.ElideMiddle
                                 font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                         IconButton {
@@ -278,6 +282,7 @@ AppWindow {
                     text: win.favouritesOnly ? Tr.t("No favourite entries") : Tr.t("No matching entries")
                     color: Theme.dim
                     font.family: Theme.font; font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -285,6 +290,7 @@ AppWindow {
                 text: Tr.t("Press 1-9 to paste a slot, Enter to paste the selected one")
                 color: Theme.faint; wrapMode: Text.WordWrap
                 font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

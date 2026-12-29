@@ -29,6 +29,7 @@ ColumnLayout {
             Layout.fillWidth: true; wrapMode: Text.Wrap
             text: Tr.t("Drop files on the Shelf in the dock to keep them here for later. Drag any of these into an app.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Flow {
             Layout.fillWidth: true

@@ -29,6 +29,7 @@ ColumnLayout {
         font.pixelSize: Theme.type("body")
         Accessible.role: Accessible.StaticText
         Accessible.name: text
+        textFormat: Text.PlainText
     }
     Button {
         visible: Services.ReleaseNotes.failed
@@ -83,6 +84,7 @@ ColumnLayout {
                             font.weight: Font.DemiBold
                             Accessible.role: Accessible.StaticText
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Repeater {
                             model: Services.ReleaseNotes.parseRows(section.note.md)
@@ -98,6 +100,7 @@ ColumnLayout {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
                                     Accessible.ignored: true
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     width: parent.width - (marker.visible ? marker.implicitWidth + parent.spacing : 0)
@@ -109,6 +112,7 @@ ColumnLayout {
                                     font.weight: modelData.kind === "heading" ? Font.DemiBold : Font.Normal
                                     Accessible.role: Accessible.StaticText
                                     Accessible.name: text
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }

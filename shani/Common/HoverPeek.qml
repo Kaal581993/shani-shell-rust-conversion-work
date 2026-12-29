@@ -84,6 +84,7 @@ Item {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
 
                     // file preview
@@ -110,6 +111,7 @@ Item {
                         wrapMode: Text.NoWrap
                         elide: Text.ElideRight
                         maximumLineCount: 8
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -127,6 +129,7 @@ Item {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
                             elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
                         }
                     }
                     Text {
@@ -136,6 +139,7 @@ Item {
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
                 Process {

@@ -81,6 +81,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     RowLayout {
         Layout.fillWidth: true
@@ -100,6 +101,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
     Flow {
@@ -195,6 +197,7 @@ ColumnLayout {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: row.playing ? Font.DemiBold : Font.Normal
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -204,6 +207,7 @@ ColumnLayout {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }

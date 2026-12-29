@@ -44,6 +44,7 @@ PanelWindow {
                 maximumLineCount: 1
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
         Text {
@@ -62,6 +63,7 @@ PanelWindow {
             verticalAlignment: Text.AlignBottom
             font.family: Theme.font
             font.pixelSize: Theme.type("subtitle")
+            textFormat: Text.PlainText
         }
     }
 }

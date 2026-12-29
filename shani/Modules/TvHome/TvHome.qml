@@ -271,11 +271,13 @@ PanelWindow {
                     color: Theme.text
                     font.pixelSize: Theme.px(44) * Theme.fontScale
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     text: Tr.date(clock.date, "dddd d MMMM")
                     color: Theme.dim
                     font.pixelSize: Theme.type("heading")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -289,6 +291,7 @@ PanelWindow {
                 color: Theme.text
                 font.pixelSize: Theme.type("subtitle")
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
             }
         }
         SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -329,6 +332,7 @@ PanelWindow {
                             color: shelf.active ? Theme.text : Theme.dim
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         ListView {
                             reuseItems: true
@@ -400,6 +404,7 @@ PanelWindow {
                                         color: Theme.text
                                         elide: Text.ElideRight
                                         font.pixelSize: Theme.type("heading")
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         visible: !!card.modelData.subtitle && card.modelData.subtitle !== card.modelData.label
@@ -409,6 +414,7 @@ PanelWindow {
                                         color: Theme.dim
                                         elide: Text.ElideRight
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 MouseArea {
@@ -452,9 +458,9 @@ PanelWindow {
                         radius: height / 2
                         color: Theme.glassStrong
                         border.color: Theme.border
-                        Text { id: keyText; anchors.centerIn: parent; text: modelData.key; color: Theme.text; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
+                        Text { id: keyText; anchors.centerIn: parent; text: modelData.key; color: Theme.text; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.what; color: Theme.dim; font.pixelSize: Theme.type("heading") }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.what; color: Theme.dim; font.pixelSize: Theme.type("heading"); textFormat: Text.PlainText }
                 }
             }
         }
@@ -480,11 +486,13 @@ PanelWindow {
                     color: Theme.text
                     font.pixelSize: Theme.type("subtitle")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     text: win.quick ? win.quick.label : ""
                     color: Theme.dim
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Row {
                     spacing: Theme.px(24)
@@ -503,7 +511,7 @@ PanelWindow {
                             implicitWidth: Theme.px(130)
                             height: Theme.px(42)
                             MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: modelData.run() }
-                            Text { anchors.centerIn: parent; text: modelData.what; color: Theme.text; font.pixelSize: Theme.type("heading") }
+                            Text { anchors.centerIn: parent; text: modelData.what; color: Theme.text; font.pixelSize: Theme.type("heading"); textFormat: Text.PlainText }
                         }
                     }
                 }

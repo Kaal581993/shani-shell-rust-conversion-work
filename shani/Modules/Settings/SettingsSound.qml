@@ -68,10 +68,10 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(8)
-        Text { text: Tr.t("Balance"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-        Text { Layout.fillWidth: true; text: Tr.t("L"); color: Theme.dim; horizontalAlignment: Text.AlignRight }
-        Text { text: (Audio.balance || 0) === 0 ? Tr.t("Centre") : ((Audio.balance || 0) > 0 ? ("R+" + (Audio.balance||0)) : ("L+" + Math.abs(Audio.balance||0))); color: Theme.accent; font.family: Theme.font }
-        Text { text: Tr.t("R"); color: Theme.dim }
+        Text { text: Tr.t("Balance"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+        Text { Layout.fillWidth: true; text: Tr.t("L"); color: Theme.dim; horizontalAlignment: Text.AlignRight; textFormat: Text.PlainText }
+        Text { text: (Audio.balance || 0) === 0 ? Tr.t("Centre") : ((Audio.balance || 0) > 0 ? ("R+" + (Audio.balance||0)) : ("L+" + Math.abs(Audio.balance||0))); color: Theme.accent; font.family: Theme.font; textFormat: Text.PlainText }
+        Text { text: Tr.t("R"); color: Theme.dim; textFormat: Text.PlainText }
         IconButton { icon: "go-previous"; tip: Tr.t("Left"); onClicked: if (Audio.setBalance) Audio.setBalance((Audio.balance||0)-10); }
         IconButton { icon: "go-next"; tip: Tr.t("Right"); onClicked: if (Audio.setBalance) Audio.setBalance((Audio.balance||0)+10); }
         IconButton { icon: "window-close"; tip: Tr.t("Centre"); onClicked: if (Audio.setBalance) Audio.setBalance(0); }
@@ -83,7 +83,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            Text { text: card.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+            Text { text: card.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -149,7 +149,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 2
-                Text { Layout.alignment: Qt.AlignHCenter; text: (band.gain > 0 ? "+" : "") + band.gain; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { Layout.alignment: Qt.AlignHCenter; text: (band.gain > 0 ? "+" : "") + band.gain; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -209,6 +209,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -257,6 +258,7 @@ ColumnLayout {
     Text {
         text: SoundFx.canCompress ? Tr.t("Quiet and loud parts") : Tr.t("Quiet and loud parts — needs swh-plugins")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Flow {
         Layout.fillWidth: true
@@ -325,6 +327,7 @@ ColumnLayout {
                 color: Audio.repairState === "failed" ? Theme.red : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
         SectionTitle { Layout.fillWidth: true; text: Tr.t("Headphone correction") }
@@ -335,6 +338,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true
@@ -355,6 +359,7 @@ ColumnLayout {
                 elide: Text.ElideMiddle
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -363,6 +368,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button { text: Tr.t("Browse"); onClicked: { page.fileTarget = "ir"; soundFileDialog.open(); } }
             Button { visible: page.d.fxIr !== ""; text: Tr.t("Remove"); onClicked: page.d.fxIr = "" }

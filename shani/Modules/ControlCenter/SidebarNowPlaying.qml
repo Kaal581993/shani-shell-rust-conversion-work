@@ -76,6 +76,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: Media.players.length > 1
@@ -91,6 +92,7 @@ ColumnLayout {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.cycle() }
                     KeyFocus { onActivated: Media.cycle() }
                     Hint { text: Tr.t("Follow the next player") }
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -99,6 +101,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 // seek: click along the track (only when the player allows it)
                 Rectangle {
@@ -121,6 +124,7 @@ ColumnLayout {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
                         Accessible.name: Tr.t("Elapsed %1").arg(text)
+                        textFormat: Text.PlainText
                     }
                     Text {
                         anchors { right: parent.right; bottom: parent.bottom }
@@ -129,6 +133,7 @@ ColumnLayout {
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
                         Accessible.name: Tr.t("Total %1").arg(text)
+                        textFormat: Text.PlainText
                     }
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
@@ -218,6 +223,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.italic: true
+            textFormat: Text.PlainText
         }
     }
 }

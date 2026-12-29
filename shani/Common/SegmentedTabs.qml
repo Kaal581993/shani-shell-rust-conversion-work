@@ -50,6 +50,7 @@ Rectangle {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 MouseArea {
                     anchors.fill: parent

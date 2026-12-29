@@ -82,6 +82,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "view-refresh"; tip: Tr.t("Open the camera"); size: Theme.px(28); onClicked: Camera.openViewfinder() }
             }
@@ -104,6 +105,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: 2
@@ -127,6 +129,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 Text {
@@ -138,6 +141,7 @@ AppWindow {
                     font.pixelSize: Theme.px(72) * Theme.fontScale
                     font.weight: Font.Bold
                     Accessible.name: Tr.t("Photo in %1 seconds", Camera.countdown)
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     anchors.top: parent.top; anchors.right: parent.right
@@ -152,6 +156,7 @@ AppWindow {
                         color: "white"
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 Rectangle { id: flashLayer; anchors.fill: parent; color: "white"; opacity: 0; z: 6; Accessible.ignored: true }
@@ -194,7 +199,7 @@ AppWindow {
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
-                Text { text: Tr.t("Timer"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Timer"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Repeater {
                     model: [[0, Tr.t("Off")], [3, "3 s"], [5, "5 s"], [10, "10 s"]]
                     Choice {
@@ -204,10 +209,10 @@ AppWindow {
                         onClicked: Camera.selfTimer = modelData[0]
                     }
                 }
-                Text { text: Tr.t("Photo"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Photo"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "PNG"; selected: Camera.photoFormat === "png"; onClicked: Camera.photoFormat = "png" }
                 Choice { text: "JPG"; selected: Camera.photoFormat === "jpg"; onClicked: Camera.photoFormat = "jpg" }
-                Text { text: Tr.t("Video"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Video"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "WebM"; selected: Camera.videoFormat === "webm"; onClicked: Camera.videoFormat = "webm" }
                 Choice { text: "MP4"; selected: Camera.videoFormat === "mp4"; onClicked: Camera.videoFormat = "mp4" }
             }
@@ -220,13 +225,13 @@ AppWindow {
                 Choice { text: Tr.t("Grid"); selected: Camera.grid; onClicked: Camera.grid = !Camera.grid }
                 Choice { text: Tr.t("Flash"); selected: Camera.flash; onClicked: Camera.flash = !Camera.flash }
                 Choice { text: Tr.t("Burst"); selected: Camera.burst; onClicked: Camera.burst = !Camera.burst }
-                Text { text: Tr.t("Exposure"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Exposure"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "-"; onClicked: Camera.exposure = Math.max(-2, Camera.exposure - 0.5); Accessible.name: Tr.t("Less exposure") }
-                Text { text: Camera.exposure.toFixed(1) + " EV"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: Tr.t("Exposure %1 EV", Camera.exposure.toFixed(1)) }
+                Text { text: Camera.exposure.toFixed(1) + " EV"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: Tr.t("Exposure %1 EV", Camera.exposure.toFixed(1)); textFormat: Text.PlainText }
                 Choice { text: "+"; onClicked: Camera.exposure = Math.min(2, Camera.exposure + 0.5); Accessible.name: Tr.t("More exposure") }
-                Text { text: Tr.t("Zoom"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Zoom"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "-"; onClicked: Camera.zoom = Math.max(100, Camera.zoom - 50); Accessible.name: Tr.t("Zoom out") }
-                Text { text: Camera.zoom + "%"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: Tr.t("Zoom %1 percent", Camera.zoom) }
+                Text { text: Camera.zoom + "%"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); Accessible.name: Tr.t("Zoom %1 percent", Camera.zoom); textFormat: Text.PlainText }
                 Choice { text: "+"; onClicked: Camera.zoom = Math.min(400, Camera.zoom + 50); Accessible.name: Tr.t("Zoom in") }
             }
 
@@ -252,6 +257,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -296,6 +302,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 visible: Camera.last === ""
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -310,6 +317,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         wrapMode: Text.WordWrap
+                        textFormat: Text.PlainText
                     }
                     Flow {
                         Layout.fillWidth: true
@@ -329,6 +337,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -343,6 +352,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: Tr.t("Showing %1 of %2 captures", Camera.galleryView.length, Camera.gallery.length)
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -352,6 +362,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -361,6 +372,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             ListView {
                 reuseItems: true
@@ -390,8 +402,8 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { Layout.fillWidth: true; text: modelData.name; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                            Text { Layout.fillWidth: true; text: modelData.when; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { Layout.fillWidth: true; text: modelData.name; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                            Text { Layout.fillWidth: true; text: modelData.when; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                         Flow {
                             id: galActions
@@ -432,6 +444,7 @@ AppWindow {
                 font.pixelSize: Theme.type("caption")
                 wrapMode: Text.WordWrap
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             }
         }

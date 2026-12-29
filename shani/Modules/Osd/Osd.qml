@@ -281,6 +281,7 @@ Scope {
                     font.pixelSize: Theme.type("body")
                     Layout.preferredWidth: Theme.px(26)
                     horizontalAlignment: Text.AlignRight
+                    textFormat: Text.PlainText
                 }
 
                 // Toggle indicator
@@ -310,6 +311,7 @@ Scope {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
         }

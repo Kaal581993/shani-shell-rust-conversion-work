@@ -146,6 +146,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         TextField {
             id: hiddenSsid
@@ -348,6 +349,7 @@ ColumnLayout {
                                btItem.device.bonded ? Tr.t("bonded") : btItem.device.paired ? Tr.t("paired") : "",
                                btMenu.services.length ? btMenu.services.join(", ") : ""]
                               .filter(x => x !== "").join(" · ")
+                              textFormat: Text.PlainText
                     }
                 }
             }
@@ -384,6 +386,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         ListRow {
             visible: Net.tailscaleUp && Net.exitNodes.length > 0
@@ -433,7 +436,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
-                Text { text: out.modelData.label + "  ·  " + out.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: out.modelData.label + "  ·  " + out.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -656,6 +659,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: Bluetooth.devices.values.slice().sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired))
@@ -690,6 +694,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 ColumnLayout {
                     visible: phoneDetails.pairKind === "code"
@@ -752,6 +757,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Mirror"); onClicked: Mirror.mirror(mRow.modelData.serial, false) }
                 Button { visible: !mRow.modelData.wifi; text: Tr.t("Over Wi-Fi"); onClicked: Mirror.mirror(mRow.modelData.serial, true) }
@@ -765,6 +771,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
     }
 

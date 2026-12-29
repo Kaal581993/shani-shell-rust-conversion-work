@@ -23,6 +23,7 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
         Layout.leftMargin: 2
+        textFormat: Text.PlainText
     }
     Repeater {
         model: root.matches
@@ -75,6 +76,7 @@ ColumnLayout {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
                 Text {
@@ -83,6 +85,7 @@ ColumnLayout {
                     color: root.modifiedKey(matchRow.modelData.key) ? Theme.accent : Theme.dim
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter

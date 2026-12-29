@@ -77,6 +77,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         ColumnLayout {
@@ -105,6 +106,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -209,6 +211,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Repeater {
             model: BootInfo.verifyAdvice
@@ -230,6 +233,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Repeater {
             model: BootInfo.verifyUnread

@@ -477,8 +477,8 @@ ShellRoot {
                                 }
                                 ColumnLayout {
                                     spacing: 0
-                                    Text { text: "Shani OS"; color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.fontScale; font.weight: Font.DemiBold }
-                                    Text { text: root.t("firstSetup"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 * Theme.fontScale }
+                                    Text { text: "Shani OS"; color: Theme.text; font.family: Theme.font; font.pixelSize: 15 * Theme.fontScale; font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                                    Text { text: root.t("firstSetup"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 * Theme.fontScale; textFormat: Text.PlainText }
                                 }
                                 Item { Layout.fillWidth: true }
                             }
@@ -518,6 +518,7 @@ ShellRoot {
                                             font.family: Theme.font
                                             font.pixelSize: 12 * Theme.fontScale
                                             font.weight: current ? Font.DemiBold : Font.Normal
+                                            textFormat: Text.PlainText
                                         }
                                         Icon { visible: done; name: "object-select-symbolic"; size: 13; color: Theme.accent }
                                     }
@@ -542,6 +543,7 @@ ShellRoot {
                                 color: Theme.faint
                                 font.family: Theme.font
                                 font.pixelSize: 10 * Theme.fontScale
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -577,6 +579,7 @@ ShellRoot {
                                     font.family: Theme.font
                                     font.pixelSize: 10 * Theme.fontScale
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -585,6 +588,7 @@ ShellRoot {
                                     font.family: Theme.font
                                     font.pixelSize: 24 * Theme.fontScale
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                             }
                             // on narrow screens the rail is hidden; dots do the job
@@ -617,6 +621,7 @@ ShellRoot {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: 12 * Theme.fontScale
+                            textFormat: Text.PlainText
                         }
 
                         // ---- the pages ----
@@ -631,7 +636,7 @@ ShellRoot {
                                 anchors.fill: parent
                                 visible: root.pageId === "welcome"
                                 spacing: 8
-                                Text { text: root.t("popular"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                Text { text: root.t("popular"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 6
@@ -645,7 +650,7 @@ ShellRoot {
                                         }
                                     }
                                 }
-                                Text { text: root.t("allLanguages"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                Text { text: root.t("allLanguages"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                 TextField { id: langSearch; Layout.fillWidth: true; placeholder: root.t("searchLang") }
                                 ListView {
                                     id: langList
@@ -681,7 +686,7 @@ ShellRoot {
                                 anchors.fill: parent
                                 visible: root.pageId === "keyboard"
                                 spacing: 8
-                                Text { text: root.t("commonLayouts"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                Text { text: root.t("commonLayouts"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 6
@@ -798,6 +803,7 @@ ShellRoot {
                                         wrapMode: Text.Wrap
                                         font.family: Theme.font
                                         font.pixelSize: 12 * Theme.fontScale
+                                        textFormat: Text.PlainText
                                     }
                                     Spinner {
                                         visible: netPage.wifi && Array.from(netPage.wifi.networks.values).some(n => n.stateChanging)
@@ -841,6 +847,7 @@ ShellRoot {
                                             wrapMode: Text.Wrap
                                             font.family: Theme.font
                                             font.pixelSize: 12 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                         Connections {
                                             target: wRow.modelData
@@ -903,8 +910,8 @@ ShellRoot {
                                                 id: locCol
                                                 Layout.fillWidth: true
                                                 spacing: 2
-                                                Text { text: root.t(locCard.modelData.title); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text }
-                                                Text { Layout.fillWidth: true; text: root.t(locCard.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap }
+                                                Text { text: root.t(locCard.modelData.title); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text; textFormat: Text.PlainText }
+                                                Text { Layout.fillWidth: true; text: root.t(locCard.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap; textFormat: Text.PlainText }
                                             }
                                         }
                                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.locationOn = locCard.modelData.on }
@@ -936,6 +943,7 @@ ShellRoot {
                                             font.pixelSize: 16 * Theme.fontScale
                                             font.weight: Font.DemiBold
                                             elide: Text.ElideRight
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             visible: tzMap.point !== null
@@ -945,6 +953,7 @@ ShellRoot {
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
                                             elide: Text.ElideRight
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             visible: root.zoneTime !== ""
@@ -952,6 +961,7 @@ ShellRoot {
                                             color: Theme.dim
                                             font.family: Theme.mono
                                             font.pixelSize: 14 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                     }
 
@@ -1058,12 +1068,14 @@ ShellRoot {
                                             font.family: Theme.font
                                             font.pixelSize: 15 * Theme.fontScale
                                             font.weight: Font.DemiBold
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             text: (root.username ? root.username : "—") + (root.hostname ? " · " + root.hostname : "")
                                             color: Theme.dim
                                             font.family: Theme.mono
                                             font.pixelSize: 10 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                     Item { Layout.fillWidth: true }
@@ -1079,6 +1091,7 @@ ShellRoot {
                                             font.family: Theme.font
                                             font.pixelSize: 15 * Theme.fontScale
                                             font.weight: Font.DemiBold
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                 }
@@ -1129,6 +1142,7 @@ ShellRoot {
                                     color: root.strengthLevel >= 3 ? Theme.accent : Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: 11 * Theme.fontScale
+                                    textFormat: Text.PlainText
                                 }
                                 FieldLabel { text: root.t("passwordAgain") }
                                 TextField {
@@ -1164,6 +1178,7 @@ ShellRoot {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: 12 * Theme.fontScale
+                                    textFormat: Text.PlainText
                                 }
 
                                 Rectangle {
@@ -1186,6 +1201,7 @@ ShellRoot {
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
                                             font.weight: Font.DemiBold
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -1194,6 +1210,7 @@ ShellRoot {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -1202,6 +1219,7 @@ ShellRoot {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -1210,6 +1228,7 @@ ShellRoot {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             Layout.fillWidth: true
@@ -1218,6 +1237,7 @@ ShellRoot {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: 11 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                 }
@@ -1254,6 +1274,7 @@ ShellRoot {
                                     font.family: Theme.font
                                     font.pixelSize: 20 * Theme.fontScale
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
@@ -1262,6 +1283,7 @@ ShellRoot {
                                     color: Theme.accent
                                     font.family: Theme.font
                                     font.pixelSize: 12 * Theme.fontScale
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
@@ -1269,10 +1291,11 @@ ShellRoot {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: 12 * Theme.fontScale
+                                    textFormat: Text.PlainText
                                 }
                                 Repeater {
                                     model: root.warnings
-                                    Text { required property string modelData; text: root.t("note") + modelData; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 * Theme.fontScale }
+                                    Text { required property string modelData; text: root.t("note") + modelData; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 * Theme.fontScale; textFormat: Text.PlainText }
                                 }
                             }
                         }
@@ -1295,6 +1318,7 @@ ShellRoot {
                                     font.pixelSize: 20 * Theme.fontScale
                                     font.weight: Font.DemiBold
                                     color: Theme.text
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -1303,6 +1327,7 @@ ShellRoot {
                                     font.pixelSize: 13 * Theme.fontScale
                                     color: Theme.dim
                                     wrapMode: Text.Wrap
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -1311,6 +1336,7 @@ ShellRoot {
                                     font.pixelSize: 11 * Theme.fontScale
                                     color: Theme.faint
                                     wrapMode: Text.Wrap
+                                    textFormat: Text.PlainText
                                 }
                                 Item { Layout.fillHeight: true }
                                 ColumnLayout {
@@ -1327,8 +1353,8 @@ ShellRoot {
                                             id: chronoaOnCol
                                             anchors { fill: parent; margins: 12 }
                                             spacing: 4
-                                            Text { text: root.t("chronoaOn"); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text }
-                                            Text { Layout.fillWidth: true; text: root.t("chronoaOnDesc"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap }
+                                            Text { text: root.t("chronoaOn"); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text; textFormat: Text.PlainText }
+                                            Text { Layout.fillWidth: true; text: root.t("chronoaOnDesc"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap; textFormat: Text.PlainText }
                                         }
                                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chronoaOn = true }
                                         KeyFocus { onActivated: root.chronoaOn = true }
@@ -1344,8 +1370,8 @@ ShellRoot {
                                             id: chronoaOffCol
                                             anchors { fill: parent; margins: 12 }
                                             spacing: 4
-                                            Text { text: root.t("chronoaOff"); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text }
-                                            Text { Layout.fillWidth: true; text: root.t("chronoaOffDesc"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap }
+                                            Text { text: root.t("chronoaOff"); font.weight: Font.DemiBold; font.family: Theme.font; font.pixelSize: 14 * Theme.fontScale; color: Theme.text; textFormat: Text.PlainText }
+                                            Text { Layout.fillWidth: true; text: root.t("chronoaOffDesc"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 * Theme.fontScale; wrapMode: Text.Wrap; textFormat: Text.PlainText }
                                         }
                                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chronoaOn = false }
                                         KeyFocus { onActivated: root.chronoaOn = false }
@@ -1378,6 +1404,7 @@ ShellRoot {
                             font.family: Theme.font
                             font.pixelSize: 13 * Theme.fontScale
                             font.weight: root.status.startsWith("error") || root.accountProblem !== "" ? Font.DemiBold : Font.Normal
+                            textFormat: Text.PlainText
                         }
 
                         RowLayout {
@@ -1417,6 +1444,7 @@ ShellRoot {
                                             color: Theme.danger
                                             font.family: Theme.font
                                             font.pixelSize: 13 * Theme.fontScale
+                                            textFormat: Text.PlainText
                                         }
                                         IconButton {
                                             icon: powerKey.modelData.icon
@@ -1442,5 +1470,6 @@ ShellRoot {
         font.family: Theme.font
         font.pixelSize: 11 * Theme.fontScale
         font.weight: Font.Medium
+        textFormat: Text.PlainText
     }
 }

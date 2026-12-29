@@ -26,6 +26,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -36,6 +37,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         // the charge, as a bar
         Rectangle {
@@ -168,6 +170,7 @@ ColumnLayout {
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Picks {
                     visible: row.modelData.options !== undefined
@@ -201,6 +204,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -212,6 +216,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -220,6 +225,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true

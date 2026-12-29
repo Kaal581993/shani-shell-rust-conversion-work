@@ -255,6 +255,7 @@ ColumnLayout {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         TextField {
             id: hostField

@@ -196,6 +196,7 @@ ColumnLayout {
                     text: arr.modelData.detail || ""
                     color: Theme.dim; wrapMode: Text.Wrap
                     font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -273,6 +274,7 @@ ColumnLayout {
             text: Tr.t("Last check") + ": " + (page.results.btrfs || {}).scrub
             color: Theme.dim; wrapMode: Text.Wrap
             font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.list("compression", "lines")
@@ -282,6 +284,7 @@ ColumnLayout {
                 text: modelData
                 color: Theme.dim; wrapMode: Text.Wrap
                 font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -315,6 +318,7 @@ ColumnLayout {
                     text: Tr.t("Health") + ": " + disk.modelData.health
                     color: Theme.dim; wrapMode: Text.Wrap
                     font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -366,6 +370,7 @@ ColumnLayout {
                 text: Tr.t("A health reading taken here is not a scheduled test.")
                 color: Theme.dim; wrapMode: Text.Wrap
                 font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

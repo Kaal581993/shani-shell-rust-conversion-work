@@ -124,6 +124,7 @@ AppWindow {
                         color: Theme.red
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -134,6 +135,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -157,6 +159,7 @@ AppWindow {
                             elide: Text.ElideMiddle
                             Accessible.role: Accessible.StaticText
                             Accessible.name: Tr.t("Input video")
+                            textFormat: Text.PlainText
                         }
                     }
                     Button {
@@ -191,6 +194,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
 
                 // start offset: slider + seconds field + -1s / +1s
@@ -214,6 +218,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     TextField {
                         id: startField
@@ -250,6 +255,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     TextField {
                         id: endField
@@ -314,6 +320,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
 
                 // ---- multiple segments to join on export -------------------------
@@ -331,7 +338,7 @@ AppWindow {
                         required property int index
                         Layout.fillWidth: true
                         spacing: Theme.px(8)
-                        Text { Layout.fillWidth: true; text: Tr.t("Segment %1").arg(index + 1) + "  ·  " + VideoTrimmer.fmt(modelData.start) + " – " + VideoTrimmer.fmt(modelData.end); color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small") }
+                        Text { Layout.fillWidth: true; text: Tr.t("Segment %1").arg(index + 1) + "  ·  " + VideoTrimmer.fmt(modelData.start) + " – " + VideoTrimmer.fmt(modelData.end); color: Theme.text; font.family: Theme.mono; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         IconButton { icon: "list-remove"; size: Theme.px(24); Accessible.name: Tr.t("Remove segment"); onClicked: VideoTrimmer.removeSegment(index) }
                     }
                 }
@@ -354,7 +361,7 @@ AppWindow {
                         color: Theme.surface3
                         Rectangle { width: parent.width * VideoTrimmer.progress; height: parent.height; radius: Theme.px(4); color: Theme.accent }
                     }
-                    Text { text: Math.round(VideoTrimmer.progress * 100) + "%"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("small") }
+                    Text { text: Math.round(VideoTrimmer.progress * 100) + "%"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     Button { text: Tr.t("Cancel"); kind: "danger"; onClicked: { win.exportPath = ""; VideoTrimmer.cancelCut() } }
                 }
 
@@ -384,6 +391,7 @@ AppWindow {
                     font.pixelSize: Theme.type("caption")
                     elide: Text.ElideMiddle
                     Accessible.name: Tr.t("Save trimmed copy")
+                    textFormat: Text.PlainText
                 }
 
                 Text {
@@ -394,6 +402,7 @@ AppWindow {
                     horizontalAlignment: Text.AlignHCenter
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
 
                 // the result: path, output duration via ffprobe when present,
@@ -410,6 +419,7 @@ AppWindow {
                         font.pixelSize: Theme.type("caption")
                         elide: Text.ElideMiddle
                         wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -419,6 +429,7 @@ AppWindow {
                         horizontalAlignment: Text.AlignHCenter
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
@@ -435,6 +446,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
         }

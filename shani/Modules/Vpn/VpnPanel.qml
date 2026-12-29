@@ -145,6 +145,7 @@ Item {
                             text: row.modelData.name
                             color: Theme.text; elide: Text.ElideRight
                             font.family: Theme.font; font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         StatusPill {
                             text: panel.stateText(row.modelData.state)
@@ -158,6 +159,7 @@ Item {
                             + (row.modelData.autoconnect ? Tr.t("Autoconnect on") : Tr.t("Autoconnect off"))
                         color: Theme.dim; elide: Text.ElideRight
                         font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         objectName: "vpn-stats"
@@ -167,6 +169,7 @@ Item {
                         color: Theme.dim; elide: Text.ElideRight
                         font.family: Theme.mono; font.pixelSize: Theme.type("caption")
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true; spacing: Theme.px(4)
@@ -225,6 +228,7 @@ Item {
                         .arg(panel.pendingDelete)
                     color: Theme.text; wrapMode: Text.Wrap
                     font.family: Theme.font; font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
         }

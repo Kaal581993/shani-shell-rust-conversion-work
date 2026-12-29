@@ -54,6 +54,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: [["map", Tr.t("Map")], ["big", Tr.t("Biggest files")], ["dupes", Tr.t("Duplicates")], ["caches", Tr.t("Caches")]]
@@ -79,6 +80,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                 }
                 Flow {
@@ -110,6 +112,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Button { visible: DiskUsage.view === "dupes" && DiskUsage.dupes.length > 0; text: Tr.t("Mark every copy but the oldest"); kind: "outline"; onClicked: DiskUsage.markAllExtras() }
                 }
@@ -147,8 +150,9 @@ AppWindow {
                                 color: modelData.head ? Theme.faint : Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: Theme.px(modelData.head ? 11 : 12) * Theme.fontScale
+                                textFormat: Text.PlainText
                             }
-                            Text { visible: !modelData.head; text: DiskUsage.humanSize(modelData.size || 0); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { visible: !modelData.head; text: DiskUsage.humanSize(modelData.size || 0); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         }
                         Accessible.role: Accessible.CheckBox
                         Accessible.name: modelData.head ? Tr.t("%1 copies of %2", modelData.n, DiskUsage.humanSize(modelData.size)) : (modelData.path || "")
@@ -222,6 +226,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.weight: Font.DemiBold
                                     font.pixelSize: (tile.big ? 14 : 11) * Theme.fontScale
+                                    textFormat: Text.PlainText
                                 }
                             }
                             Text {
@@ -231,6 +236,7 @@ AppWindow {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: (tile.big ? 12 : 10) * Theme.fontScale
+                                textFormat: Text.PlainText
                             }
                         }
                         MouseArea {
@@ -259,6 +265,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -270,6 +277,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             // review the marked list before anything is trashed
@@ -309,6 +317,7 @@ AppWindow {
                             elide: Text.ElideMiddle
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         IconButton {
                             icon: "window-close"
@@ -330,6 +339,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -350,6 +360,7 @@ AppWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: Tr.t("Move marked to trash (%1)").arg(DiskUsage.markedCount)
@@ -366,6 +377,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -391,6 +403,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             ScrollView {
                 Layout.fillWidth: true
@@ -404,6 +417,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }

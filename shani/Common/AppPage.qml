@@ -63,6 +63,7 @@ Item {
                         font.weight: Font.DemiBold
                         Accessible.role: Accessible.Heading
                         Accessible.name: page.title
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -72,6 +73,7 @@ Item {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
                 RowLayout {

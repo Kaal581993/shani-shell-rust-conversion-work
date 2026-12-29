@@ -94,6 +94,7 @@ ColumnLayout {
                     font.pixelSize: Theme.type("caption")
                     Layout.maximumWidth: Theme.px(90)
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
         }

@@ -422,6 +422,7 @@ AppWindow {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Item {
             id: strip
@@ -450,6 +451,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             elide: Text.ElideRight
                             Accessible.ignored: true
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -481,6 +483,7 @@ AppWindow {
             font.pixelSize: Theme.type("small")
             Accessible.role: Accessible.StaticText
             Accessible.name: rt.text
+            textFormat: TextEdit.PlainText
         }
     }
 
@@ -664,6 +667,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: placeSearch.text.trim().length >= 2 ? Services.Weather.searchResults : []
@@ -790,12 +794,13 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: modelData.v || "–"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
-                        Text { visible: modelData.d !== ""; text: modelData.d; color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { Layout.fillWidth: true; wrapMode: Text.Wrap; text: modelData.v || "–"; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                        Text { visible: modelData.d !== ""; text: modelData.d; color: Theme.blue; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     }
                 }
             }
@@ -874,6 +879,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -893,6 +899,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -912,6 +919,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -1089,7 +1097,7 @@ AppWindow {
             RowLayout {
                 visible: win.partner !== null
                 spacing: Theme.space(2)
-                Text { text: Tr.t("This chart is the"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("This chart is the"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: Tr.t("groom"); selected: win.thisIsGroom; onClicked: { win.thisIsGroom = true; win.runMatch(); } }
                 Choice { text: Tr.t("bride"); selected: !win.thisIsGroom; onClicked: { win.thisIsGroom = false; win.runMatch(); } }
             }
@@ -1121,8 +1129,8 @@ AppWindow {
                     spacing: Theme.px(3)
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { Layout.fillWidth: true; text: win.kootaNames[koota.modelData.name] || koota.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                        Text { text: koota.modelData.score + " / " + koota.modelData.max; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
+                        Text { Layout.fillWidth: true; text: win.kootaNames[koota.modelData.name] || koota.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                        Text { text: koota.modelData.score + " / " + koota.modelData.max; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -1144,6 +1152,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -1313,8 +1322,8 @@ AppWindow {
                             anchors.centerIn: parent
                             width: parent.width - Theme.space(2)
                             spacing: 0
-                            Text { Layout.alignment: Qt.AlignHCenter; text: Tr.date(new Date(dayTile.modelData.date + "T12:00:00"), "ddd"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: Qt.formatDate(new Date(dayTile.modelData.date + "T12:00:00"), "d"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: Tr.date(new Date(dayTile.modelData.date + "T12:00:00"), "ddd"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: Qt.formatDate(new Date(dayTile.modelData.date + "T12:00:00"), "d"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: dayTile.modelData.tone === "difficult" ? Tr.t("hard") : dayTile.modelData.tone === "caution" ? Tr.t("care")
@@ -1323,6 +1332,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -1428,6 +1438,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -1437,6 +1448,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
                         StatusPill { visible: !!prow.modelData.retrograde && ["Rahu", "Ketu"].indexOf(prow.modelData.name) < 0; tone: "warn"; text: Tr.t("retrograde") }
@@ -1493,6 +1505,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             font.weight: modelData.current ? Font.DemiBold : Font.Normal
+                            textFormat: Text.PlainText
                         }
                         Text {
                             y: Theme.px(42)
@@ -1502,6 +1515,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -1529,7 +1543,7 @@ AppWindow {
                         spacing: Theme.space(1)
                         readonly property real pts: Number(modelData.points) || 0
                         Item { Layout.fillHeight: true }
-                        Text { Layout.alignment: Qt.AlignHCenter; text: String(bar.pts); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold }
+                        Text { Layout.alignment: Qt.AlignHCenter; text: String(bar.pts); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: Math.max(4, bar.pts / 45 * Theme.px(150))
@@ -1538,7 +1552,7 @@ AppWindow {
                             Accessible.role: Accessible.StaticText
                             Accessible.name: Tr.t("%1: %2 points", bar.modelData.sign, bar.pts)
                         }
-                        Text { Layout.alignment: Qt.AlignHCenter; text: String(bar.modelData.sign).slice(0, 3); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                        Text { Layout.alignment: Qt.AlignHCenter; text: String(bar.modelData.sign).slice(0, 3); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                     }
                 }
             }
@@ -1607,7 +1621,7 @@ AppWindow {
                 visible: win.calc === "horary"
                 Layout.fillWidth: true
                 spacing: Theme.space(2)
-                Text { text: Tr.t("The question is about house"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("The question is about house"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Repeater {
                     model: 12
                     Choice {

@@ -288,6 +288,7 @@ PanelWindow {
                 font.pixelSize: Theme.type("body")
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
         }
     }

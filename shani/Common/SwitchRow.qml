@@ -41,8 +41,8 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Theme.px(1)
-            Text { Layout.fillWidth: true; text: root.text; color: Theme.text; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-            Text { Layout.fillWidth: true; visible: root.hint !== "" || root.locked; text: root.locked ? Policy.why(root.setting) : root.hint; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { Layout.fillWidth: true; text: root.text; color: Theme.text; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+            Text { Layout.fillWidth: true; visible: root.hint !== "" || root.locked; text: root.locked ? Policy.why(root.setting) : root.hint; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
         }
         Icon {
             visible: root.locked

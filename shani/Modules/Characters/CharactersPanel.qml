@@ -116,6 +116,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.px(22) * Theme.fontScale
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -127,6 +128,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -136,6 +138,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                     MouseArea {
@@ -171,6 +174,7 @@ AppWindow {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

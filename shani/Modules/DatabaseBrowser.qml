@@ -182,6 +182,7 @@ except Exception as e:
                 wrapMode: Text.WordWrap
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText; Accessible.name: win.message
+                textFormat: Text.PlainText
             }
 
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Tables") }
@@ -277,6 +278,7 @@ except Exception as e:
                                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                                 font.weight: Font.DemiBold
                                 Accessible.name: Tr.t("Column %1").arg(modelData)
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -298,6 +300,7 @@ except Exception as e:
                                 text: cellRow.modelData[index] === null ? Tr.t("(null)") : String(cellRow.modelData[index])
                                 color: Theme.text; elide: Text.ElideRight
                                 font.family: Theme.font; font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -316,6 +319,7 @@ except Exception as e:
                 color: Theme.dim
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StaticText; Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Query history") }
@@ -334,6 +338,7 @@ except Exception as e:
                             anchors.fill: parent; anchors.margins: Theme.px(6)
                             text: modelData; color: Theme.text; elide: Text.ElideMiddle
                             font.family: Theme.font; font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         MouseArea { anchors.fill: parent; onClicked: win.runQuery(modelData) }
                         KeyFocus { onActivated: win.runQuery(modelData) }

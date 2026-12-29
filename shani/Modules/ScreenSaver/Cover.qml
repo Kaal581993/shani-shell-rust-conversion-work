@@ -90,6 +90,7 @@ Variants {
                     font.pixelSize: (cover.photos ? 64 : 148) * Theme.fontScale
                     font.weight: Font.Light
                     font.features: { "tnum": 1 }
+                    textFormat: Text.PlainText
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -97,6 +98,7 @@ Variants {
                     color: Qt.rgba(1, 1, 1, 0.75)
                     font.family: Theme.font
                     font.pixelSize: Theme.px(22) * Theme.fontScale
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -109,6 +111,7 @@ Variants {
                 color: Qt.rgba(1, 1, 1, 0.7)
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
+                textFormat: Text.PlainText
             }
         }
         // a step somewhere else each minute (burn-in), at most a sixth of the screen

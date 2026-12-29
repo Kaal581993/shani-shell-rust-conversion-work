@@ -493,6 +493,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Item { Layout.fillWidth: true }
                 }
@@ -504,6 +505,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: win.reusedCount > 0
@@ -513,6 +515,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -538,6 +541,7 @@ AppWindow {
             font.family: Theme.font; font.pixelSize: Theme.type("body")
             Accessible.role: Accessible.StatusBar
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         RowLayout {
             visible: win.error !== ""
@@ -548,6 +552,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             Button { text: Tr.t("Try again"); onClicked: win.refresh() }
         }
@@ -559,6 +564,7 @@ AppWindow {
             font.family: Theme.font; font.pixelSize: Theme.type("small")
             Accessible.role: Accessible.StatusBar
             Accessible.name: text
+            textFormat: Text.PlainText
         }
 
         // ---- passwords ----
@@ -581,6 +587,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     font.features: { "tnum": 1 }
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Run security check"); onClicked: win.runAudit(); }
                 Button {
@@ -624,6 +631,7 @@ AppWindow {
                 font.family: Theme.font; font.pixelSize: Theme.type("small")
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             TextField { id: newNote; Layout.fillWidth: true; placeholderText: Tr.t("Secure note (kept in the keyring)"); label: Tr.t("Secure note") }
             RowLayout {
@@ -647,6 +655,7 @@ AppWindow {
                     text: Tr.t("You already have a password saved for %1.", win.duplicate ? win.duplicate.label : "")
                     color: Theme.amber
                     font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -697,7 +706,7 @@ AppWindow {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0
-                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: prow.modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: prow.modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                         Text {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
@@ -705,6 +714,7 @@ AppWindow {
                             color: win.shownPath === prow.modelData.path ? Theme.accent : Theme.dim
                             font.family: win.shownPath === prow.modelData.path ? Theme.mono : Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             visible: win.categoryOf(prow.modelData) !== Tr.t("Other")
@@ -713,6 +723,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font; font.pixelSize: Theme.type("caption")
                             Accessible.name: Tr.t("Folder: %1", win.categoryOf(prow.modelData))
+                            textFormat: Text.PlainText
                         }
                     }
                     Flow {
@@ -795,6 +806,7 @@ AppWindow {
                     font.family: Theme.font; font.pixelSize: Theme.type("small")
                     Accessible.role: Accessible.StaticText
                     Accessible.name: Tr.t("Secure note for %1: %2", prow.modelData.label, win.noteOf(prow.modelData))
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -848,13 +860,14 @@ AppWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: krow.modelData.uid || krow.modelData.id; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: krow.modelData.uid || krow.modelData.id; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: [krow.modelData.secret ? Tr.t("yours") : Tr.t("someone else's"), krow.modelData.id,
                                krow.modelData.expires ? Tr.t("until %1", Tr.date(new Date(krow.modelData.expires * 1000), "d MMM yyyy")) : Tr.t("no end date")].join("  ·  ")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton {
@@ -898,6 +911,7 @@ AppWindow {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         SettingsSection {
             visible: win.tab === "passkeys"
@@ -922,6 +936,7 @@ AppWindow {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         text: modelData[1] ? Tr.t("Available") : Tr.t("Not available")
@@ -929,6 +944,7 @@ AppWindow {
                         color: modelData[1] ? Theme.accent : Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -979,7 +995,7 @@ AppWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: prow.modelData.label || Tr.t("Unnamed"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: prow.modelData.label || Tr.t("Unnamed"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -987,12 +1003,14 @@ AppWindow {
                             + (prow.modelData.source === "shell" ? Tr.t("Shell-created") : Tr.t("Browser reference"))
                             + (prow.modelData.created ? "  ·  " + Tr.date(new Date(prow.modelData.created * 1000), "d MMM yyyy") : "")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: prow.modelData.cred_id ? Tr.t("Key handle: %1", prow.modelData.cred_id.slice(0, 16)) : Tr.t("No local key handle")
                         color: Theme.faint; font.family: Theme.mono; font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton { icon: "edit-copy"; size: Theme.px(26); tip: Tr.t("Copy the key-handle id"); onClicked: { Quickshell.clipboardText = prow.modelData.id; clearTimer.restart(); win.clipboardLeft = 45; win.note = Tr.t("%1 id copied", prow.modelData.label) } }
@@ -1045,6 +1063,7 @@ AppWindow {
                     font.weight: Font.DemiBold
                     Accessible.role: Accessible.Alert
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -1053,6 +1072,7 @@ AppWindow {
                     text: win.keyringLocked ? Tr.t("Unlock it with your session password, then read again") : Tr.t("Revealed details were hidden on lock or after five minutes of idle time")
                     color: Theme.dim
                     font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     Layout.alignment: Qt.AlignHCenter

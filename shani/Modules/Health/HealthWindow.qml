@@ -114,6 +114,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
 
             // ---- companion switch --------------------------------------------
@@ -135,6 +136,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 Accessible.role: Accessible.StatusBar
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             InfoBanner {
                 objectName: "health-error"
@@ -198,6 +200,7 @@ AppWindow {
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -207,6 +210,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideRight
                             visible: text !== ""
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -215,6 +219,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                     }
                     ColumnLayout {
@@ -226,6 +231,7 @@ AppWindow {
                             font.pixelSize: Theme.type("caption")
                             horizontalAlignment: Text.AlignRight
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Rectangle {
                             Layout.preferredWidth: Theme.px(64)
@@ -285,6 +291,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -341,6 +348,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("subtitle")
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     width: Math.min(Theme.px(88), parent.parent.width)
@@ -349,6 +357,7 @@ AppWindow {
                                     color: Theme.faint
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -362,6 +371,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 Accessible.name: text
+                                textFormat: Text.PlainText
                             }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -383,6 +393,7 @@ AppWindow {
                                             color: Theme.dim
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
+                                            textFormat: Text.PlainText
                                         }
                                         Rectangle {
                                             Layout.fillWidth: true
@@ -405,6 +416,7 @@ AppWindow {
                                             color: Theme.faint
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                 }
@@ -438,6 +450,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Health.stepsToday.toLocaleString()
@@ -446,6 +459,7 @@ AppWindow {
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
                             Accessible.name: Tr.t("%1 steps today", Health.stepsToday)
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: !Health.device && !win.hasJournal ? Tr.t("Pair a watch, or log a day, to count steps")
@@ -453,6 +467,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -471,6 +486,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Health.duration(Health.sleep.asleep)
@@ -479,6 +495,7 @@ AppWindow {
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
                             Accessible.name: Tr.t("Asleep %1", Health.duration(Health.sleep.asleep))
+                            textFormat: Text.PlainText
                         }
                         Text {
                             // the computer measures nothing itself: without a watch it is what was logged
@@ -487,6 +504,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -506,6 +524,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Tr.t("%1 percent", Health.battery)
@@ -514,6 +533,7 @@ AppWindow {
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
                             Accessible.name: Tr.t("Watch battery %1 percent", Health.battery)
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Health.device || Tr.t("Paired watch")
@@ -521,6 +541,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -549,6 +570,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             Accessible.name: text
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: win.stressValues().length ? String(win.stressValues()[win.stressValues().length - 1]) : "—"
@@ -557,6 +579,7 @@ AppWindow {
                             font.pixelSize: Theme.type("subtitle")
                             font.weight: Font.DemiBold
                             Accessible.name: win.stressValues().length ? Tr.t("Latest stress reading %1", win.stressValues()[win.stressValues().length - 1]) : Tr.t("No stress reading yet")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             visible: win.stressValues().length > 0
@@ -566,6 +589,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                     ColumnLayout {
@@ -577,6 +601,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Sparkline {
                             Layout.fillWidth: true
@@ -604,6 +629,7 @@ AppWindow {
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -625,6 +651,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Rectangle {
                             Layout.fillWidth: true
@@ -646,6 +673,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
                             Accessible.name: modelData[0] + ": " + Health.duration(modelData[1])
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -680,6 +708,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 }
             }
@@ -698,6 +727,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Sparkline {
                     Layout.fillWidth: true
@@ -734,6 +764,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 ListView {
                 id: trend
@@ -756,6 +787,7 @@ AppWindow {
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.preferredWidth: Theme.px(96)
@@ -764,6 +796,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -771,6 +804,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 EmptyState {
@@ -796,6 +830,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 ListView {
                 id: workouts
@@ -823,6 +858,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -831,12 +867,14 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             elide: Text.ElideRight
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: Health.duration(modelData.minutes)
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     Accessible.role: Accessible.ListItem
@@ -867,6 +905,7 @@ AppWindow {
                     font.pixelSize: Theme.type("small")
                     Accessible.role: Accessible.StatusBar
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Flow {
                 Layout.fillWidth: true
@@ -905,6 +944,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -916,6 +956,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     Accessible.role: Accessible.StatusBar
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -948,6 +989,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: [["on", Tr.t("On")], ["off", Tr.t("Off")]]

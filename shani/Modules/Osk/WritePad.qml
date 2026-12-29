@@ -71,6 +71,7 @@ Item {
         color: Theme.faint
         font.family: Theme.font
         font.pixelSize: Theme.type("heading")
+        textFormat: Text.PlainText
     }
     Canvas {
         id: ink

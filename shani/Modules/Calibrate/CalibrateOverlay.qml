@@ -35,6 +35,7 @@ PanelWindow {
         color: Theme.text
         font.family: Theme.font
         font.pixelSize: Theme.type("subtitle")
+        textFormat: Text.PlainText
     }
     // the ring to touch
     Rectangle {
@@ -74,6 +75,7 @@ PanelWindow {
             color: Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("heading")
+            textFormat: Text.PlainText
         }
         TapHandler { onTapped: Calibrate.cancel("cancelled") }
     }

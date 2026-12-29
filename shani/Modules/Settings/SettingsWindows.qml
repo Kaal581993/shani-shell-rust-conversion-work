@@ -87,6 +87,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         // windows and the shell's own panels alike (Theme.pace)
         Picks {
@@ -144,6 +145,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     Repeater {
         model: Array.from(page.d.windowRules || [])
@@ -186,7 +188,7 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
-                Text { text: Tr.t("Opens on workspace"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Opens on workspace"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -205,7 +207,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 visible: Displays.outputs.length > 1
-                Text { text: Tr.t("Opens on screen"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Opens on screen"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -230,7 +232,7 @@ ColumnLayout {
                 spacing: Theme.px(8)
                 visible: (rule.modelData.mode || (rule.modelData.float ? "floating" : "tiled")) === "tiled"
                     || (rule.modelData.mode || (rule.modelData.float ? "floating" : "tiled")) === "floating"
-                Text { text: Tr.t("Width"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Width"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -256,7 +258,7 @@ ColumnLayout {
                 spacing: Theme.px(8)
                 visible: (rule.modelData.mode || (rule.modelData.float ? "floating" : "tiled")) === "tiled"
                     || (rule.modelData.mode || (rule.modelData.float ? "floating" : "tiled")) === "floating"
-                Text { text: Tr.t("Height"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                Text { text: Tr.t("Height"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -394,6 +396,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     }
 }

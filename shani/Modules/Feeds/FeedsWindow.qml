@@ -144,13 +144,14 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
-                    Text { text: Tr.t("Feeds"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                    Text { text: Tr.t("Feeds"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     Text {
                         text: Tr.t("%1 unread", Feeds.unreadTotal())
                         color: Feeds.unreadTotal() > 0 ? Theme.accent : Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                     Item { Layout.fillWidth: true }
                     IconButton { icon: "go-next"; tip: Tr.t("Next unread"); accessibleName: Tr.t("Next unread article"); size: Theme.px(26); enabled: Feeds.feeds.some(f => f.unread > 0); onClicked: Feeds.nextUnread() }
@@ -266,7 +267,7 @@ AppWindow {
                         onClicked: { win.leaveSearch(); win.savedShown = !win.savedShown; if (win.savedShown) Feeds.savedArticles() }
                     }
                 }
-                Text { text: Tr.t("Refresh"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Refresh"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Theme.px(6)
@@ -294,6 +295,7 @@ AppWindow {
                     font.pixelSize: Theme.type("small")
                     Accessible.role: Accessible.StaticText
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -304,6 +306,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -313,6 +316,7 @@ AppWindow {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -337,6 +341,7 @@ AppWindow {
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
             }
             SearchField {
                 id: articleSearch
@@ -354,6 +359,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             Choice {
                 text: Tr.t("Show read")
@@ -414,6 +420,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
 
@@ -440,6 +447,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Choice {
                     text: Tr.t("Compact")
@@ -458,6 +466,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
                 Text {
                     visible: !win.compact
@@ -466,6 +475,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
                     Accessible.name: text
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -491,6 +501,7 @@ AppWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true

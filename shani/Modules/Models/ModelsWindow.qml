@@ -61,9 +61,9 @@ AppWindow {
             RowLayout {
                 anchors { fill: parent; margins: Theme.px(10) }
                 spacing: Theme.px(16)
-                Text { visible: Models.ramTotal > 0 && Number.isFinite(Models.ramAvailable); text: Tr.t("RAM: %1 GB free / %2 GB", Models.ramAvailable.toFixed(1), Models.ramTotal.toFixed(1)); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                Text { visible: Models.vram > 0; text: Tr.t("VRAM: %1 GB", Models.vram.toFixed(1)); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                Text { visible: Models.gpuName !== ""; text: Models.gpuName; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true }
+                Text { visible: Models.ramTotal > 0 && Number.isFinite(Models.ramAvailable); text: Tr.t("RAM: %1 GB free / %2 GB", Models.ramAvailable.toFixed(1), Models.ramTotal.toFixed(1)); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                Text { visible: Models.vram > 0; text: Tr.t("VRAM: %1 GB", Models.vram.toFixed(1)); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                Text { visible: Models.gpuName !== ""; text: Models.gpuName; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
             }
         }
 
@@ -82,6 +82,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             ListView {
                 id: installedList
@@ -105,8 +106,8 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { text: modelData.size + " · " + modelData.source; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
+                            Text { text: modelData.size + " · " + modelData.source; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         }
                         Text {
                             visible: !Models.fitsInRam(modelData.size)
@@ -114,6 +115,7 @@ AppWindow {
                             color: Theme.red
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Settings.data.chronoaPreferredModel === modelData.name ? Tr.t("Using") : Tr.t("Use for Chronoa")
@@ -147,6 +149,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             ListView {
                 id: availList
@@ -169,8 +172,8 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { text: modelData.size + " · " + modelData.description; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
+                            Text { text: modelData.size + " · " + modelData.description; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); elide: Text.ElideRight; Layout.fillWidth: true; textFormat: Text.PlainText }
                         }
                         Text {
                             visible: !Models.fitsInRam(modelData.size)
@@ -178,6 +181,7 @@ AppWindow {
                             color: Theme.amber
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Button {
                             text: Tr.t("Download")
@@ -205,6 +209,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
 
             InfoBanner {
@@ -232,10 +237,10 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-                            Text { text: modelData.endpoint || "—"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                            Text { text: modelData.endpoint || "—"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         }
-                        Text { text: Tr.t("Connected"); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                        Text { text: Tr.t("Connected"); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                         Button { text: Tr.t("Disconnect"); kind: "outline"; flat: true; onClicked: AIProviders.disconnect(modelData.id) }
                     }
                 }
@@ -248,6 +253,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Repeater {
                 model: AIProviders.available.filter(a => !AIProviders.isConnected(a.id))
@@ -264,9 +270,9 @@ AppWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-                            Text { text: modelData.endpoint || Tr.t("Enter your endpoint URL"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
-                            Text { visible: modelData.docs !== ""; text: modelData.docs; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                            Text { text: modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                            Text { text: modelData.endpoint || Tr.t("Enter your endpoint URL"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                            Text { visible: modelData.docs !== ""; text: modelData.docs; color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                         }
                         Button { text: Tr.t("Connect…"); kind: "primary"; onClicked: { win.connectId = modelData.id; win.connectKey = ""; win.connectEndpoint = modelData.endpoint || ""; } }
                     }
@@ -309,6 +315,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     Layout.fillWidth: true
@@ -326,6 +333,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     Layout.fillWidth: true
@@ -367,6 +375,7 @@ AppWindow {
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
         }

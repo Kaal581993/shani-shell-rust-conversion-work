@@ -147,12 +147,13 @@ ColumnLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text { text: page.info.host || ""; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold }
-                Text { text: page.info.os || ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                Text { text: page.info.host || ""; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                Text { text: page.info.os || ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 Text {
                     text: [page.info.gpu, page.info.driver].filter(x => x).join(" · ")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
                     visible: text !== ""
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -203,6 +204,7 @@ ColumnLayout {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
             Repeater {
@@ -218,6 +220,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -267,6 +270,7 @@ ColumnLayout {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("subtitle")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
             }
             ColumnLayout {
@@ -286,6 +290,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             text: modelData.detail
@@ -293,6 +298,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }

@@ -85,7 +85,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(6)
-        Text { text: Tr.t("Notebook"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+        Text { text: Tr.t("Notebook"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
         Choice { text: Tr.t("All"); selected: Ui.notesNotebook === ""; onClicked: Ui.notesNotebook = "" }
         Repeater {
             model: QuickNotes.notebooks
@@ -185,6 +185,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             IconButton {
                 icon: "document-properties"
@@ -232,6 +233,7 @@ ColumnLayout {
                 font.family: Theme.mono
                 font.pixelSize: Theme.type("caption")
                 elide: Text.ElideLeft
+                textFormat: Text.PlainText
             }
         }
         RowLayout {
@@ -246,6 +248,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 elide: Text.ElideLeft
+                textFormat: Text.PlainText
             }
         }
         RowLayout {
@@ -292,7 +295,9 @@ ColumnLayout {
                     text: Tr.t("Write here — saved to Documents/Notes as Markdown. [[Like this]] links to another note.")
                     color: Theme.faint
                     font: notes.font
+                    textFormat: Text.PlainText
                 }
+                textFormat: TextEdit.PlainText
             }
         }
         // [[links]] in this note, Click to jump to them
@@ -305,6 +310,7 @@ ColumnLayout {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -331,6 +337,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     FolderPicker {
         Layout.fillWidth: true
@@ -346,6 +353,7 @@ ColumnLayout {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
         Button {
             text: Tr.t("Sync now")

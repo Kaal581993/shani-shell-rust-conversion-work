@@ -186,6 +186,7 @@ Scope {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 font.weight: cell.active ? Font.DemiBold : Font.Normal
+                                textFormat: Text.PlainText
                             }
                             // what the workspace looks like (Services/WorkspaceShots): its last
                             // picture, with its first app's icon on it; the icons alone until
@@ -270,6 +271,7 @@ Scope {
                                                         color: Theme.text
                                                         font.family: Theme.font
                                                         font.pixelSize: Theme.type("small")
+                                                        textFormat: Text.PlainText
                                                     }
                                                 }
                                             }
@@ -279,6 +281,7 @@ Scope {
                                                 color: Theme.dim
                                                 font.family: Theme.font
                                                 font.pixelSize: Theme.type("small")
+                                                textFormat: Text.PlainText
                                             }
                                         }
                                     }
@@ -308,6 +311,7 @@ Scope {
                                 color: cell.active ? Theme.accent : Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Math.max(7, cell.width * 0.22)
+                                textFormat: Text.PlainText
                             }
                             // more than the four shown: never hide windows silently
                             Text {
@@ -318,6 +322,7 @@ Scope {
                                 font.family: Theme.font
                                 font.pixelSize: Math.max(7, cell.width * 0.2)
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Accessible.role: Accessible.Button
                             Accessible.name: cell.plus ? Tr.t("New workspace")

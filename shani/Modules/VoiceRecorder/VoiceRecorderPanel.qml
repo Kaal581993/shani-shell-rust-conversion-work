@@ -162,6 +162,7 @@ AppWindow {
                 font.family: Theme.mono
                 font.pixelSize: Theme.px(34) * Theme.fontScale
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -172,6 +173,7 @@ AppWindow {
                 color: VoiceRecorder.recording ? Theme.red : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
 
             // codec and channels, chosen before the next take
@@ -179,10 +181,10 @@ AppWindow {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Theme.px(8)
-                Text { text: Tr.t("Format"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Format"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "Opus"; selected: VoiceRecorder.format === "opus"; onClicked: VoiceRecorder.format = "opus" }
                 Choice { text: "FLAC"; selected: VoiceRecorder.format === "flac"; onClicked: VoiceRecorder.format = "flac" }
-                Text { text: Tr.t("Channels"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: Tr.t("Channels"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: Tr.t("Mono"); selected: VoiceRecorder.channels === 1; onClicked: VoiceRecorder.channels = 1 }
                 Choice { text: Tr.t("Stereo"); selected: VoiceRecorder.channels === 2; onClicked: VoiceRecorder.channels = 2 }
             }
@@ -259,6 +261,7 @@ AppWindow {
                 elide: Text.ElideMiddle
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             RowLayout {
@@ -271,6 +274,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     text: win.sortMode === 0 ? Tr.t("Sort: Newest") : win.sortMode === 1 ? Tr.t("Sort: Oldest") : Tr.t("Sort: Name")
@@ -342,6 +346,7 @@ AppWindow {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -350,6 +355,7 @@ AppWindow {
                                 elide: Text.ElideRight
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                         TextField {
@@ -439,6 +445,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Cancel"); flat: true; onClicked: win.confirmingDelete = "" }
                 Button { text: Tr.t("Trash"); kind: "danger"; onClicked: win.trashTake(win.confirmingDelete) }
@@ -459,6 +466,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 SliderRow {
                     Layout.fillWidth: true
@@ -479,7 +487,7 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("In"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { text: Tr.t("In"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     TextField {
                         Layout.fillWidth: true
                         text: VoiceRecorder.trimStart.toFixed(1)
@@ -492,7 +500,7 @@ AppWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.px(8)
-                    Text { text: Tr.t("Out"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { text: Tr.t("Out"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                     TextField {
                         Layout.fillWidth: true
                         text: (VoiceRecorder.trimEnd > 0 ? VoiceRecorder.trimEnd : VoiceRecorder.trimDuration).toFixed(1)
@@ -511,6 +519,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -539,6 +548,7 @@ AppWindow {
                     horizontalAlignment: Text.AlignHCenter
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -548,6 +558,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -640,7 +651,7 @@ AppWindow {
                     size: Theme.px(28)
                     onClicked: win.playInline(win.inlinePlay)
                 }
-                Text { Layout.fillWidth: true; text: win.inlinePlay.split("/").pop(); color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { Layout.fillWidth: true; text: win.inlinePlay.split("/").pop(); color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 SliderRow {
                     Layout.fillWidth: true
                     label: Tr.t("Seek in recording")
@@ -653,11 +664,12 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Stop"); flat: true; onClicked: { playback.stop(); win.inlinePlay = ""; } }
             }
-            Text { Layout.fillWidth: true; visible: VoiceRecorder.exported !== ""; text: Tr.t("Exported") + " " + VoiceRecorder.exported; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.mono; font.pixelSize: Theme.type("caption") }
-            Text { Layout.fillWidth: true; visible: VoiceRecorder.exportError !== ""; text: VoiceRecorder.exportError; color: Theme.red; horizontalAlignment: Text.AlignHCenter; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { Layout.fillWidth: true; visible: VoiceRecorder.exported !== ""; text: Tr.t("Exported") + " " + VoiceRecorder.exported; color: Theme.text; elide: Text.ElideMiddle; font.family: Theme.mono; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+            Text { Layout.fillWidth: true; visible: VoiceRecorder.exportError !== ""; text: VoiceRecorder.exportError; color: Theme.red; horizontalAlignment: Text.AlignHCenter; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
 
             Text {
                 Layout.fillWidth: true
@@ -666,6 +678,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             } // ColumnLayout
         } // Flickable

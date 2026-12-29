@@ -479,6 +479,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         ListRow {
             Layout.fillWidth: true
@@ -508,6 +509,7 @@ ColumnLayout {
                 text: page.groupNext ? Tr.t("This account may share folders from your next sign-in.")
                                      : Tr.t("This account may not share folders yet.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button { visible: !page.groupNext; text: Tr.t("Allow"); onClicked: page.run(["pkexec", "gpasswd", "-a", page.user, "sambashare"], Tr.t("Allowed — sign out and in again to share")) }
         }
@@ -565,10 +567,10 @@ ColumnLayout {
             }
             SwitchRow { Layout.fillWidth: true; text: Tr.t("Allow TCP forwarding"); hint: Tr.t("Let tools tunnel connections through this computer"); checked: page.sshTcpForwarding; onToggled: on => { page.sshTcpForwarding = on; page.sshApply({ tcpForwarding: on }, Tr.t("Remote login rules updated")); } }
             SwitchRow { Layout.fillWidth: true; text: Tr.t("Allow X11 forwarding"); hint: Tr.t("Let remote apps open windows on this screen"); checked: page.sshX11Forwarding; onToggled: on => { page.sshX11Forwarding = on; page.sshApply({ x11Forwarding: on }, Tr.t("Remote login rules updated")); } }
-            RowLayout { Layout.fillWidth: true; spacing: Theme.px(6); Text { text: Tr.t("Max auth tries"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") } TextField { id: sshMaxAuthTriesField; Layout.preferredWidth: Theme.px(80); placeholder: "6"; label: Tr.t("Maximum sign-in tries") } }
-            Text { text: Tr.t("Allow users (space separated, empty = all)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            RowLayout { Layout.fillWidth: true; spacing: Theme.px(6); Text { text: Tr.t("Max auth tries"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText } TextField { id: sshMaxAuthTriesField; Layout.preferredWidth: Theme.px(80); placeholder: "6"; label: Tr.t("Maximum sign-in tries") } }
+            Text { text: Tr.t("Allow users (space separated, empty = all)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             TextField { id: sshAllowUsersField; Layout.fillWidth: true; placeholder: page.user; label: Tr.t("Users allowed to sign in") }
-            Text { text: Tr.t("Allow groups (space separated, empty = all)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("Allow groups (space separated, empty = all)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             TextField { id: sshAllowGroupsField; Layout.fillWidth: true; placeholder: "wheel"; label: Tr.t("Groups allowed to sign in") }
             Button { text: Tr.t("Save allow list"); kind: "primary"; enabled: !page.busy; busy: act.running || stageProc.running || writeProc.running; onClicked: page.sshApply(null, Tr.t("Remote login rules updated")) }
         }
@@ -633,6 +635,7 @@ ColumnLayout {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -642,6 +645,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button {
                 text: page.pairPin !== "" ? Tr.t("Copy PIN") : Tr.t("Copy pairing address")
@@ -695,6 +699,7 @@ ColumnLayout {
                 wrapMode: Text.Wrap
                 text: Tr.t("Sign in as %1 with the password %2").arg(ScreenShare.username).arg(ScreenShare.password)
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button {
                 text: Tr.t("Copy password")
@@ -976,6 +981,7 @@ ColumnLayout {
             text: Cast.active ? Tr.t("Casting — this screen is being shared")
                               : Tr.t("Off — share this screen with a TV or Chromecast")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             visible: !Cast.available
@@ -983,6 +989,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             text: Tr.t("Casting is not available on this computer.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         RowLayout {
             visible: Cast.available
@@ -1020,6 +1027,7 @@ ColumnLayout {
                 wrapMode: Text.Wrap
                 text: TvReceive.pending ? Tr.t("%1 wants to play “%2”").arg(TvReceive.pending.from).arg(TvReceive.pending.title || TvReceive.pending.uri.split("/").pop()) : ""
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Button { text: Tr.t("Play"); onClicked: TvReceive.allow(true) }
             Button { text: Tr.t("Not now"); onClicked: TvReceive.allow(false) }
@@ -1045,6 +1053,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             text: Tr.t("To send a video, a song or a picture to a TV, use “Play on a TV” in the Media Player or in a file's Share menu.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -1055,6 +1064,7 @@ ColumnLayout {
             visible: page.shares.length === 0
             text: Tr.t("Nothing shared.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.shares

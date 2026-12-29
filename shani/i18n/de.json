@@ -164,6 +164,7 @@
  "Focused screen": "Bildschirm im Fokus",
  "Follow the next player": "Dem nächsten Player folgen",
  "For 1 hour": "Für 1 Stunde",
+ "Forget %1": "%1 vergessen",
  "From before the restart - click to clear it": "Von vor dem Neustart – klicken zum Löschen",
  "Help: a short tour, and every keyboard shortcut": "Hilfe: eine kurze Tour und alle Tastenkürzel",
  "Hibernate": "Ruhezustand",
@@ -237,6 +238,7 @@
  "Multitasking view": "Fensterübersicht",
  "Mute app": "App stummschalten",
  "Muted": "Stumm",
+ "N": "N",
  "Name": "Name",
  "Nearby": "In der Nähe",
  "Network name": "Netzwerkname",
@@ -412,6 +414,7 @@
  "Tailscale connected": "Tailscale verbunden",
  "Take a photo": "Foto aufnehmen",
  "Tap again to delete": "Zum Löschen erneut tippen",
+ "Tap again to forget": "Zum Vergessen erneut tippen",
  "Tap again to remove": "Zum Entfernen erneut tippen",
  "Tap to stop": "Tippen zum Beenden",
  "Tasks at their time": "Aufgaben zu ihrer Zeit",
@@ -495,7 +498,5 @@
  "stop it connecting, without forgetting it": "Verbinden verhindern, ohne es zu vergessen",
  "the shell and apps, 125 %": "die Oberfläche und Apps, 125 %",
  "updates waiting": "Aktualisierungen warten",
- "volume %1%": "Lautstärke %1%",
- "Forget %1": "%1 vergessen",
- "Tap again to forget": "Zum Vergessen erneut tippen"
+ "volume %1%": "Lautstärke %1%"
 }

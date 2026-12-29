@@ -126,6 +126,7 @@ ColumnLayout {
                         wrapMode: Text.Wrap
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -164,6 +165,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.mono
             font.pixelSize: Theme.type("caption")
+            textFormat: Text.PlainText
         }
     }
 

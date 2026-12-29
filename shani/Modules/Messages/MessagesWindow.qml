@@ -216,6 +216,7 @@ AppWindow {
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
             }
             Text {
                 visible: Link.phoneName !== ""
@@ -223,6 +224,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
 
@@ -256,6 +258,7 @@ AppWindow {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                 }
                 Text {
@@ -263,6 +266,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Item { Layout.fillWidth: true }
             }
@@ -308,6 +312,7 @@ AppWindow {
             font.pixelSize: Theme.type("caption")
             Accessible.role: Accessible.StatusBar
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         Text {
             visible: Link.draft !== "" && Link.sendState !== "sending"
@@ -317,6 +322,7 @@ AppWindow {
             font.pixelSize: Theme.type("caption")
             Accessible.role: Accessible.StatusBar
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         Text {
             visible: Link.note !== ""
@@ -327,6 +333,7 @@ AppWindow {
             font.pixelSize: Theme.type("small")
             Accessible.role: Accessible.StatusBar
             Accessible.name: Link.note
+            textFormat: Text.PlainText
         }
     }
 

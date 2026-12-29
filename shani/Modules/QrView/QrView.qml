@@ -45,6 +45,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             // white around the code, whatever the style: scanners want the quiet zone light
             Rectangle {
@@ -70,6 +71,7 @@ PanelWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
             Text {
@@ -79,6 +81,7 @@ PanelWindow {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             // if scanning fails, the encoded details are still readable here
             Text {
@@ -89,6 +92,7 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.mono
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button {
                 Layout.alignment: Qt.AlignHCenter

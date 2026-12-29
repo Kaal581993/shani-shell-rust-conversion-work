@@ -35,7 +35,7 @@ Rectangle {
     border.color: root.error !== "" ? Theme.danger : (input.activeFocus ? Theme.accent : Theme.stroke)
     Accessible.description: root.error
 
-    Text { id: a11yLabel; text: root.label || root.placeholder; opacity: 0; width: 0; height: 0; Accessible.name: text }
+    Text { id: a11yLabel; text: root.label || root.placeholder; opacity: 0; width: 0; height: 0; Accessible.name: text; textFormat: Text.PlainText }
     TextInput {
         id: input
         anchors.fill: parent
@@ -79,6 +79,7 @@ Rectangle {
             text: root.placeholder
             color: Theme.faint
             font: input.font
+            textFormat: Text.PlainText
         }
     }
 
@@ -122,5 +123,6 @@ Rectangle {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 }

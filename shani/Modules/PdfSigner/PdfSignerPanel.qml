@@ -73,6 +73,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "go-previous"; size: Theme.px(28); tip: Tr.t("Previous page"); onClicked: PdfViewer.prevPage() }
                 IconButton { icon: "go-next"; size: Theme.px(28); tip: Tr.t("Next page"); onClicked: PdfViewer.nextPage() }
@@ -137,6 +138,7 @@ AppWindow {
                         color: "black"
                         font.family: Theme.font
                         font.pixelSize: Math.max(8, PdfSigner.textSize * 0.6)
+                        textFormat: Text.PlainText
                     }
                     Text {
                         visible: PdfViewer.current === ""
@@ -145,6 +147,7 @@ AppWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     MouseArea {
                         // the wheel turns pages (the page buttons do it from keys); no clicks
@@ -184,6 +187,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
                                     font.weight: Font.DemiBold
+                                    textFormat: Text.PlainText
                                 }
                             }
                             SectionTitle { Layout.fillWidth: true; visible: !controlsPane.compact; text: Tr.t("Signature") }
@@ -206,6 +210,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -241,6 +246,7 @@ AppWindow {
                                 color: Theme.faint
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
 
                             SectionTitle { Layout.fillWidth: true; text: Tr.t("Fill text") }
@@ -258,6 +264,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -338,6 +345,7 @@ AppWindow {
                                 color: Theme.red
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
 
                             Item { Layout.fillHeight: true }
@@ -357,6 +365,7 @@ AppWindow {
                                 elide: Text.ElideMiddle
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -365,6 +374,7 @@ AppWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
 
                         }

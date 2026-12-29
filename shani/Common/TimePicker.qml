@@ -60,6 +60,7 @@ ColumnLayout {
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 
     RowLayout {
@@ -69,7 +70,7 @@ ColumnLayout {
         ColumnLayout {
             spacing: Theme.px(4)
             Layout.fillWidth: true
-            Text { text: Tr.t("Hour"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+            Text { text: Tr.t("Hour"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
@@ -104,7 +105,7 @@ ColumnLayout {
         ColumnLayout {
             spacing: Theme.px(4)
             Layout.fillWidth: true
-            Text { text: Tr.t("Minute"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+            Text { text: Tr.t("Minute"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
@@ -124,8 +125,8 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.px(6)
-        Text { text: root.display(); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold }
-        Text { text: Tr.t("· tap to change"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+        Text { text: root.display(); color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+        Text { text: Tr.t("· tap to change"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
     }
 
     // Custom: type your own (validated)
@@ -152,7 +153,7 @@ ColumnLayout {
 
     // Quick presets for common schedules
     // a label above the chips, not among them: a child as wide as its Flow makes the Flow re-lay out itself forever
-    Text { Layout.fillWidth: true; text: Tr.t("Common times:"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+    Text { Layout.fillWidth: true; text: Tr.t("Common times:"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)

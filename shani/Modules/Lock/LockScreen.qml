@@ -255,6 +255,7 @@ Scope {
                     font.family: Theme.font
                     font.pixelSize: Theme.px(96) * Theme.fontScale
                     font.weight: Font.Light
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -263,6 +264,7 @@ Scope {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("subtitle")
+                    textFormat: Text.PlainText
                 }
                 // (the battery is shown once, with its icon, under the password field)
                 // at a glance (a phone's lock screen): the weather, and the next event
@@ -276,6 +278,7 @@ Scope {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -339,6 +342,7 @@ Scope {
                                 color: Theme.danger
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                         }
                         Accessible.role: Accessible.Button
@@ -389,6 +393,7 @@ Scope {
                         font.family: Theme.font
                         font.pixelSize: Theme.px(22) * Theme.fontScale
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     IconButton {
                         visible: Camera.phase !== "counting"
@@ -440,6 +445,7 @@ Scope {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Text {
                             width: parent.width
@@ -448,6 +454,7 @@ Scope {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                     IconButton { icon: "media-skip-backward"; tip: Tr.t("Previous"); size: Theme.px(30); enabled: nowPlaying.player && nowPlaying.player.canGoPrevious; onClicked: nowPlaying.player.previous() }
@@ -478,6 +485,7 @@ Scope {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -517,6 +525,7 @@ Scope {
                         horizontalAlignment: Text.AlignHCenter
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -527,6 +536,7 @@ Scope {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -536,6 +546,7 @@ Scope {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     // the newest few, by title — only if the person chose that (Privacy)
                     Repeater {
@@ -550,6 +561,7 @@ Scope {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                     // what is waiting, at a glance: how many, not what (the content
@@ -570,6 +582,7 @@ Scope {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 Accessible.name: Tr.t("Do Not Disturb is on") + (Notifs.dndUntilText ? " " + Notifs.dndUntilText : "")
+                                textFormat: Text.PlainText
                             }
                         }
                         Row {
@@ -582,6 +595,7 @@ Scope {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 Accessible.name: Notifs.count + (Notifs.count === 1 ? " notification" : " notifications")
+                                textFormat: Text.PlainText
                             }
                         }
                         Row {
@@ -593,6 +607,7 @@ Scope {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                         }
                     }

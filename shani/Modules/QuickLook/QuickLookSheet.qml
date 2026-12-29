@@ -131,6 +131,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("heading")
                         font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -139,6 +140,7 @@ PanelWindow {
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
                 IconButton { visible: QuickLook.list.length > 1; icon: "go-previous"; tip: Tr.t("Previous") + " (←)"; onClicked: QuickLook.step(-1) }
@@ -206,6 +208,7 @@ PanelWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -214,6 +217,7 @@ PanelWindow {
                                     wrapMode: Text.WrapAnywhere
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -312,6 +316,7 @@ PanelWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         Accessible.name: Tr.t("Position %1").arg(text)
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -342,6 +347,7 @@ PanelWindow {
                             elide: Text.ElideMiddle
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -387,6 +393,7 @@ PanelWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
         }
     }

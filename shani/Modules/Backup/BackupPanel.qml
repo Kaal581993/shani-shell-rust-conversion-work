@@ -114,6 +114,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             StackLayout {
@@ -136,6 +137,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             ActionStrip {
                                 Layout.fillWidth: true
@@ -167,6 +169,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 Layout.preferredWidth: Theme.px(120)
@@ -318,6 +321,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     visible: Backup.findTruncated
@@ -327,6 +331,7 @@ AppWindow {
                                     color: Theme.faint
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                                 ListView {
                                     visible: Backup.findResults.length > 0
@@ -369,6 +374,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -388,6 +394,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Button {
                                 text: Tr.t("Open backup drive")
@@ -441,6 +448,7 @@ AppWindow {
                                 color: Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
 
@@ -510,6 +518,7 @@ AppWindow {
                                         color: Theme.dim
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                     Button {
                                         text: Tr.t("Choose folder")

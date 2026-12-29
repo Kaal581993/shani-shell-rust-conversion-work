@@ -101,6 +101,7 @@ AppWindow {
             text: win.note
             elide: Text.ElideRight
             color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Timer { interval: 4000; onTriggered: win.note = ""; running: parent.visible }
     }
@@ -168,7 +169,7 @@ AppWindow {
             spacing: Theme.px(8)
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: Tr.t("Merge / Split PDFs"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Merge / Split PDFs"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 IconButton { icon: "window-close"; size: Theme.px(24); tip: Tr.t("Close"); onClicked: win.mergeSplitShown = false }
             }
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Merge") }
@@ -178,6 +179,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -204,6 +206,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
             }
             TextField {
                 Layout.fillWidth: true
@@ -242,7 +245,7 @@ AppWindow {
             spacing: Theme.px(4)
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: Tr.t("Document properties"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Document properties"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 IconButton { icon: "window-close"; size: Theme.px(26); tip: Tr.t("Close"); onClicked: PdfViewer.info = null }
             }
             Repeater {
@@ -250,8 +253,8 @@ AppWindow {
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Text { Layout.preferredWidth: Theme.px(120); text: Tr.t(modelData[0]); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { Layout.fillWidth: true; text: modelData[1]; wrapMode: Text.WrapAnywhere; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { Layout.preferredWidth: Theme.px(120); text: Tr.t(modelData[0]); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { Layout.fillWidth: true; text: modelData[1]; wrapMode: Text.WrapAnywhere; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 }
             }
         }
@@ -285,6 +288,7 @@ AppWindow {
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
                     elide: Text.ElideMiddle
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; size: Theme.px(24); tip: Tr.t("Close"); onClicked: win.printShown = false }
             }
@@ -481,6 +485,7 @@ AppWindow {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     TextField {
                         id: jumpField
@@ -553,6 +558,7 @@ AppWindow {
                                                 color: Theme.dim
                                                 font.family: Theme.font
                                                 font.pixelSize: Theme.type("caption")
+                                                textFormat: Text.PlainText
                                             }
                                             MouseArea {
                                                 anchors.fill: parent
@@ -604,6 +610,7 @@ AppWindow {
                                                 Accessible.role: Accessible.Button
                                                 Accessible.name: modelData.title
                                                 KeyFocus { onActivated: PdfViewer.goToOutline(index) }
+                                                textFormat: Text.PlainText
                                             }
                                         }
                                     }
@@ -678,6 +685,7 @@ AppWindow {
                                 font.pixelSize: Theme.type("body")
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: Tr.t("Page text")
+                                textFormat: TextEdit.PlainText
                             }
                         }
                         // facing mode: the two adjacent PNGs the service already
@@ -866,7 +874,7 @@ AppWindow {
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: Theme.px(4)
-                                    Text { text: Tr.t("Colour"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                    Text { text: Tr.t("Colour"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                     Repeater {
                                         model: [ { c: "#e5484d", n: Tr.t("Red") }, { c: "#f5d90a", n: Tr.t("Yellow") }, { c: "#46a758", n: Tr.t("Green") }, { c: "#0091ff", n: Tr.t("Blue") }, { c: "#ffffff", n: Tr.t("White") } ]
                                         Rectangle {
@@ -884,7 +892,7 @@ AppWindow {
                                             KeyFocus { onActivated: win.penColor = modelData.c }
                                         }
                                     }
-                                    Text { text: Tr.t("Size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+                                    Text { text: Tr.t("Size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                                     Repeater {
                                         model: [0.005, 0.008, 0.014]
                                         Choice {
@@ -921,6 +929,7 @@ AppWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: Tr.t("This PDF is locked. Its password opens it.")
                                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             TextField { id: pdfPass; Layout.fillWidth: true; secret: true; placeholderText: Tr.t("Password"); onAccepted: PdfViewer.unlockWith(text) }
                             Text {
@@ -929,6 +938,7 @@ AppWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: PdfViewer.passwordError
                                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Button { Layout.alignment: Qt.AlignHCenter; kind: "primary"; text: Tr.t("Unlock"); enabled: pdfPass.text !== ""; onClicked: PdfViewer.unlockWith(pdfPass.text) }
                         }
@@ -945,6 +955,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Button {
                                 Layout.alignment: Qt.AlignHCenter
@@ -1028,6 +1039,7 @@ AppWindow {
                                         color: Theme.dim
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                     TextField {
                                         Layout.fillWidth: true
@@ -1084,6 +1096,7 @@ AppWindow {
                                 wrapMode: Text.Wrap
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Button { visible: PdfViewer.formSaved !== ""; flat: true; text: Tr.t("Open the filled copy"); onClicked: PdfViewer.open(PdfViewer.formSaved) }
                         }
@@ -1114,6 +1127,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             IconButton {
                                 icon: win.compact ? "go-previous" : "window-close"
@@ -1167,6 +1181,7 @@ AppWindow {
                                                 Accessible.role: Accessible.Button
                                                 Accessible.name: Tr.t("Bookmark page %1", modelData.page + 1) + " · " + modelData.title
                                                 KeyFocus { onActivated: PdfViewer.goTo(modelData.page) }
+                                                textFormat: Text.PlainText
                                             }
                                             IconButton { icon: "list-remove"; size: Theme.px(20); tip: Tr.t("Remove bookmark"); onClicked: PdfViewer.removeBookmark(modelData.page) }
                                         }
@@ -1191,6 +1206,7 @@ AppWindow {
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("small")
                                             elide: Text.ElideMiddle
+                                            textFormat: Text.PlainText
                                         }
                                         MouseArea { id: linkArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PdfViewer.followLink(modelData) }
                                         Accessible.role: Accessible.Button
@@ -1213,6 +1229,7 @@ AppWindow {
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("small")
                                             elide: Text.ElideMiddle
+                                            textFormat: Text.PlainText
                                         }
                                         Button { flat: true; text: Tr.t("Save"); onClicked: win.saveAttachment(modelData.index, modelData.name) }
                                     }
@@ -1225,6 +1242,7 @@ AppWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
                                     wrapMode: Text.Wrap
+                                    textFormat: Text.PlainText
                                 }
 
                                 // existing markup, read back from the PDF
@@ -1253,6 +1271,7 @@ AppWindow {
                                                 Accessible.role: Accessible.Button
                                                 Accessible.name: modelData.type + " · " + Tr.t("page %1", modelData.page + 1)
                                                 KeyFocus { onActivated: PdfViewer.goTo(modelData.page) }
+                                                textFormat: Text.PlainText
                                             }
                                         }
                                     }
@@ -1264,6 +1283,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -1272,6 +1292,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.fillWidth: true
@@ -1280,6 +1301,7 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
@@ -1310,6 +1332,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
             }
         }

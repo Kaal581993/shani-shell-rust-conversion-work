@@ -132,6 +132,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         TextField {
                             id: idField
@@ -145,6 +146,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -175,6 +177,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -194,6 +197,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -273,6 +277,7 @@ AppWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
                                         font.weight: Font.DemiBold
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 StatusPill {
@@ -319,6 +324,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
                                 Accessible.name: row.modelData.remote + " to " + row.modelData.local
+                                textFormat: Text.PlainText
                             }
                             Rectangle {
                                 Layout.fillWidth: true
@@ -347,6 +353,7 @@ AppWindow {
                                 elide: Text.ElideMiddle
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             InfoBanner {
                                 objectName: "cloud-job-error"
@@ -374,13 +381,14 @@ AppWindow {
                                     color: Theme.dim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                             GridLayout {
                                 Layout.fillWidth: true
                                 visible: win.selected === row.modelData.id
                                 columns: 2
-                                Text { text: Tr.t("Conflicts"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { text: Tr.t("Conflicts"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: Theme.px(4)
@@ -395,7 +403,7 @@ AppWindow {
                                         }
                                     }
                                 }
-                                Text { text: Tr.t("Bandwidth"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { text: Tr.t("Bandwidth"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 TextField {
                                     Layout.fillWidth: true
                                     text: row.modelData.bandwidth || ""
@@ -404,7 +412,7 @@ AppWindow {
                                     onAccepted: CloudSync.settings(row.modelData.id, row.modelData.conflict,
                                                                    text.trim(), row.modelData.interval || 0)
                                 }
-                                Text { text: Tr.t("Repeat every (seconds)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                                Text { text: Tr.t("Repeat every (seconds)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                                 TextField {
                                     Layout.fillWidth: true
                                     text: String(row.modelData.interval || 0)
@@ -421,6 +429,7 @@ AppWindow {
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                             Repeater {
                                 model: win.selected === row.modelData.id ? (row.modelData.history || []).slice().reverse().slice(0, 8) : []
@@ -433,6 +442,7 @@ AppWindow {
                                     elide: Text.ElideMiddle
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }

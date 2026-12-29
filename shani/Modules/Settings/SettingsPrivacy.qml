@@ -69,6 +69,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -79,6 +80,7 @@ ColumnLayout {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -99,6 +101,7 @@ ColumnLayout {
                             color: Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Accessible.role: Accessible.StaticText
                         Accessible.name: label
@@ -128,6 +131,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Flow {
         Layout.fillWidth: true
@@ -156,6 +160,7 @@ ColumnLayout {
             font.pixelSize: Theme.type("body")
             height: Theme.px(28)
             verticalAlignment: Text.AlignVCenter
+            textFormat: Text.PlainText
         }
         Repeater {
             model: [{ ms: 10000, label: Tr.t("10 s") }, { ms: 30000, label: Tr.t("30 s") },
@@ -194,7 +199,7 @@ ColumnLayout {
         title: Tr.t("Trash")
     RowLayout {
         spacing: Theme.px(6)
-        Text { text: Tr.t("Empty automatically"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+        Text { text: Tr.t("Empty automatically"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
         Repeater {
             model: [{ label: Tr.t("Never"), value: 0 }, { label: Tr.t("After 7 days"), value: 7 }, { label: Tr.t("After 30 days"), value: 30 }]
             Choice {
@@ -250,6 +255,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Repeater {
         model: page.grants
@@ -291,6 +297,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     }
 }

@@ -647,6 +647,7 @@ AppWindow {
                         font.weight: Font.DemiBold
                         Accessible.role: Accessible.Heading
                         Accessible.name: text
+                        textFormat: Text.PlainText
                     }
                 }
                 Button {
@@ -774,6 +775,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -796,6 +798,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton {
                     icon: Files.splitViewMode === "grid" ? "view-list" : "view-grid"
@@ -840,6 +843,7 @@ AppWindow {
                         color: Theme.faint
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         // a drive the Devices list below shows is not listed twice
@@ -864,6 +868,7 @@ AppWindow {
                                     elide: Text.ElideRight
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
+                                    textFormat: Text.PlainText
                                 }
                             }
                             FileDropArea {
@@ -895,6 +900,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             Layout.topMargin: Theme.px(10)
+                            textFormat: Text.PlainText
                         }
                         ListRow {
                             Layout.fillWidth: true
@@ -943,6 +949,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
                             Layout.topMargin: Theme.px(10)
+                            textFormat: Text.PlainText
                         }
                         Repeater {
                             model: Files.devices.filter(d => !d.internal).concat(Files.devices.filter(d => d.internal))
@@ -981,6 +988,7 @@ AppWindow {
                                         elide: Text.ElideRight
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
+                                        textFormat: Text.PlainText
                                     }
                                     IconButton {
                                         visible: devRow.modelData.mounted && (devRow.modelData.canEject || devRow.modelData.canUnmount)
@@ -1013,6 +1021,7 @@ AppWindow {
                         font.pixelSize: Theme.type("caption")
                         Layout.topMargin: Theme.px(10)
                         visible: Files.clouds.length > 0
+                        textFormat: Text.PlainText
                     }
                     Repeater {
                         model: Files.clouds
@@ -1140,6 +1149,7 @@ AppWindow {
                                             color: Theme.text
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("body")
+                                            textFormat: Text.PlainText
                                         }
                                         IconButton { icon: "window-close"; size: Theme.px(22); tip: Tr.t("Close this tab"); onClicked: Files.closeTab(tabChip.index) }
                                     }
@@ -1207,6 +1217,7 @@ AppWindow {
                                             Accessible.role: Accessible.Button
                                             Accessible.name: modelData.name
                                             KeyFocus { onActivated: Files.open(modelData.path) }
+                                            textFormat: Text.PlainText
                                         }
                                         // the little arrow lists this folder's siblings
                                         Text {
@@ -1227,6 +1238,7 @@ AppWindow {
                                             }
                                             // keys and a controller: Enter / Space lists the siblings, as the click
                                             KeyFocus { name: Tr.t("Folders next to %1").arg(modelData.name); onActivated: { win.crumbMenuSplit = false; win.openCrumbMenu(modelData.path, mapToItem(win, 0, 0)) } }
+                                            textFormat: Text.PlainText
                                         }
                                         Text {
                                             visible: index < win.crumbsModel.length - 1
@@ -1234,6 +1246,7 @@ AppWindow {
                                             color: Theme.faint
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("body")
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                 }
@@ -1360,6 +1373,7 @@ AppWindow {
                                         wrapMode: Text.Wrap
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                     // Finder's View Options: a tile can carry its size or its date
                                     Text {
@@ -1371,6 +1385,7 @@ AppWindow {
                                         elide: Text.ElideRight
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("caption")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 // dragged: the file (or the selection it is part of) as text/uri-list,
@@ -1483,6 +1498,7 @@ AppWindow {
                                         elide: Text.ElideMiddle
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         Layout.preferredWidth: Theme.px(78)
@@ -1491,6 +1507,7 @@ AppWindow {
                                         color: Theme.faint
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         Layout.preferredWidth: Theme.px(92)
@@ -1499,6 +1516,7 @@ AppWindow {
                                         color: Theme.faint
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                                 // dragged: the file (or the selection it is part of) as text/uri-list,
@@ -1614,6 +1632,7 @@ AppWindow {
                         elide: Text.ElideRight
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -1664,6 +1683,7 @@ AppWindow {
                                         Accessible.role: Accessible.Button
                                         Accessible.name: modelData.name
                                         KeyFocus { onActivated: { Files.splitPath = modelData.path; splitDir.reload(); } }
+                                        textFormat: Text.PlainText
                                     }
                                     // the arrow lists this folder's siblings in the split pane
                                     Text {
@@ -1686,6 +1706,7 @@ AppWindow {
                                             name: Tr.t("Folders next to %1").arg(modelData.name)
                                             onActivated: { win.crumbMenuSplit = true; win.openCrumbMenu(modelData.path, mapToItem(win, 0, 0)) }
                                         }
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         visible: index < win.splitCrumbsModel.length - 1
@@ -1693,6 +1714,7 @@ AppWindow {
                                         color: Theme.faint
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -1761,6 +1783,7 @@ AppWindow {
                                             wrapMode: Text.Wrap
                                             font.family: Theme.font
                                             font.pixelSize: Theme.type("caption")
+                                            textFormat: Text.PlainText
                                         }
                                     }
                                     Item {
@@ -1829,6 +1852,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -1872,6 +1896,7 @@ AppWindow {
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
                             font.weight: Font.DemiBold
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -1880,6 +1905,7 @@ AppWindow {
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         // what the camera recorded, for a picture
                         Text {
@@ -1891,6 +1917,7 @@ AppWindow {
                             wrapMode: Text.Wrap
                             font.family: Theme.font
                             font.pixelSize: Theme.type("caption")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             Layout.fillWidth: true
@@ -1899,6 +1926,7 @@ AppWindow {
                             color: Theme.faint
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         Item { Layout.fillHeight: true }
                         Button {
@@ -1966,6 +1994,7 @@ AppWindow {
                             color: modelData.danger ? Theme.danger : Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                     MouseArea {
@@ -2032,6 +2061,7 @@ AppWindow {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
                                 elide: Text.ElideMiddle
+                                textFormat: Text.PlainText
                             }
                         }
                         MouseArea {
@@ -2074,6 +2104,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -2081,6 +2112,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             TextField {
                 id: matchField
@@ -2124,6 +2156,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -2132,6 +2165,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 elide: Text.ElideMiddle
+                textFormat: Text.PlainText
             }
             TextField {
                 id: linkField
@@ -2175,6 +2209,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2196,6 +2231,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -2237,6 +2273,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Repeater {
                 model: Tidy.groups
@@ -2244,8 +2281,8 @@ AppWindow {
                     required property var modelData
                     Layout.fillWidth: true
                     Icon { name: "folder"; size: Theme.px(16); color: Theme.accent }
-                    Text { Layout.fillWidth: true; text: modelData.group; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { text: Tr.t("%1 files", modelData.count); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                    Text { Layout.fillWidth: true; text: modelData.group; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { text: Tr.t("%1 files", modelData.count); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 }
             }
             Text {
@@ -2256,6 +2293,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2290,6 +2328,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2329,6 +2368,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -2337,6 +2377,7 @@ AppWindow {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2357,6 +2398,7 @@ AppWindow {
                     color: Theme.faint
                     font.family: Theme.font
                     font.pixelSize: Theme.type("caption")
+                    textFormat: Text.PlainText
                 }
                 Choice { text: Tr.t("As typed"); selected: win.batchCase === ""; onClicked: win.batchCase = "" }
                 Choice { text: Tr.t("lower"); selected: win.batchCase === "lower"; onClicked: win.batchCase = "lower" }
@@ -2391,6 +2433,7 @@ AppWindow {
                 color: Theme.red
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Repeater {
                 model: win.batchPreview(batchField.text)
@@ -2400,6 +2443,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -2460,6 +2504,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "go-up"; size: Theme.px(26); tip: Tr.t("Previous change"); visible: compareBox.starts.length > 0; onClicked: compareBox.jump(-1) }
                 IconButton { icon: "go-down"; size: Theme.px(26); tip: Tr.t("Next change"); visible: compareBox.starts.length > 0; onClicked: compareBox.jump(1) }
@@ -2477,6 +2522,7 @@ AppWindow {
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button {
                     id: syncModeBtn
@@ -2528,6 +2574,7 @@ AppWindow {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("body")
                         verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
                     }
                     // a change's first line: its lines copied to the other side (Meld's arrows)
                     Row {
@@ -2550,6 +2597,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         Text {
                             id: rt
@@ -2560,6 +2608,7 @@ AppWindow {
                             elide: Text.ElideRight
                             font.family: Theme.mono
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -2595,6 +2644,7 @@ AppWindow {
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             Text {
                 Layout.fillWidth: true
@@ -2602,6 +2652,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             Flickable {
                 Layout.fillWidth: true
@@ -2616,6 +2667,7 @@ AppWindow {
                     font.family: Theme.mono
                     font.pixelSize: Theme.type("small")
                     wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {
@@ -2731,6 +2783,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; size: Theme.px(26); tip: Tr.t("Close"); onClicked: Files.props = null }
             }
@@ -2756,8 +2809,8 @@ AppWindow {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: Theme.px(10)
-                    Text { text: modelData[0]; Layout.preferredWidth: Theme.px(96); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-                    Text { Layout.fillWidth: true; text: modelData[1]; wrapMode: Text.WrapAnywhere; color: Theme.text; font.family: modelData[0] === Tr.t("Permissions") ? Theme.mono : Theme.font; font.pixelSize: Theme.type("body") }
+                    Text { text: modelData[0]; Layout.preferredWidth: Theme.px(96); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Text { Layout.fillWidth: true; text: modelData[1]; wrapMode: Text.WrapAnywhere; color: Theme.text; font.family: modelData[0] === Tr.t("Permissions") ? Theme.mono : Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
                 }
             }
             // who else may open it, and whether it runs as a program: the rights, changed
@@ -2812,12 +2865,13 @@ AppWindow {
             anchors.fill: parent
             anchors.margins: Theme.px(14)
             spacing: Theme.px(8)
-            Text { text: Tr.t("Connect to server"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+            Text { text: Tr.t("Connect to server"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
             // what the network announces: a click connects (Nautilus's "Networks")
             Text {
                 visible: Files.servers.length > 0
                 text: Tr.t("On this network")
                 color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -2856,6 +2910,7 @@ AppWindow {
                 visible: Files.connectError !== ""
                 text: Files.connectNeedsLogin ? Tr.t("This server asks who you are: %1", Files.connectError) : Files.connectError
                 color: Theme.danger; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2895,6 +2950,7 @@ AppWindow {
                 text: Files.deleteAsk.length === 1 ? Tr.t("Delete %1 for good? It does not go to the trash, so it cannot be put back.", FilePaths.baseName(Files.deleteAsk[0] || ""))
                                                    : Tr.t("Delete these %1 for good? They do not go to the trash, so they cannot be put back.", Files.deleteAsk.length)
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -2932,6 +2988,7 @@ AppWindow {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Repeater {
                 model: [["rename", Tr.t("Keep both"), Tr.t("the new one is named \"name (2)\"")],
@@ -2980,6 +3037,7 @@ AppWindow {
                 text: (copyToBox.c.mode === "move" ? Tr.t("Move %1 to…", copyToBox.c.paths.length === 1 ? FilePaths.baseName(copyToBox.c.paths[0]) : Tr.t("%1 items", copyToBox.c.paths.length))
                                                   : Tr.t("Copy %1 to…", copyToBox.c.paths.length === 1 ? FilePaths.baseName(copyToBox.c.paths[0]) : Tr.t("%1 items", copyToBox.c.paths.length)))
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Repeater {
                 // the ones used lately, the other pane, the sidebar's places and drives
@@ -3034,6 +3092,7 @@ AppWindow {
                 Layout.fillWidth: true
                 text: Tr.t("%1 could not be copied - the rest were", Files.jobFailed.length)
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Repeater {
                 model: Files.jobFailed.slice(0, 8)
@@ -3043,6 +3102,7 @@ AppWindow {
                     elide: Text.ElideMiddle
                     text: FilePaths.baseName(modelData.path) + " - " + modelData.error
                     color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
             RowLayout {
@@ -3072,10 +3132,10 @@ AppWindow {
             spacing: Theme.px(6)
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: Tr.t("Copy history"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: Tr.t("Copy history"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 IconButton { icon: "window-close"; size: Theme.px(26); tip: Tr.t("Close"); onClicked: Files.historyShown = false }
             }
-            Text { visible: !Files.copyHistory.length; text: Tr.t("No copies yet"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { visible: !Files.copyHistory.length; text: Tr.t("No copies yet"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             ListView {
                 reuseItems: true
                 cacheBuffer: 400
@@ -3095,6 +3155,7 @@ AppWindow {
                               + " " + (modelData.names || []).join(", ") + ((modelData.items || 0) > (modelData.names || []).length ? "…" : "")
                               + (modelData.dest && modelData.dest !== "-" ? " → " + modelData.dest.replace(Files.home, "~") : "")
                         color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     Text {
                         Layout.fillWidth: true
@@ -3104,6 +3165,7 @@ AppWindow {
                               + (modelData.skipped ? " · " + Tr.t("%1 skipped", modelData.skipped) : "")
                               + (modelData.cancelled ? " · " + Tr.t("stopped") : "")
                         color: modelData.failed ? Theme.danger : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
             }
@@ -3132,7 +3194,7 @@ AppWindow {
             anchors.fill: parent
             anchors.margins: Theme.px(14)
             spacing: Theme.px(8)
-            Text { text: Tr.t("Add a cloud drive"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold }
+            Text { text: Tr.t("Add a cloud drive"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -3152,6 +3214,7 @@ AppWindow {
                 text: Files.cloudAdding && cloudBox.kind !== "webdav" ? Tr.t("Sign in on the page that opened in your browser, then come back here.")
                     : Tr.t("Its sign-in page opens in your browser; this computer keeps only the permission it gives.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 visible: Files.cloudError !== ""
@@ -3159,6 +3222,7 @@ AppWindow {
                 wrapMode: Text.WordWrap
                 text: Files.cloudError
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -3207,6 +3271,7 @@ AppWindow {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Choice { visible: Files.servedPath === ""; text: Tr.t("They can add files too"); selected: serveBox.upload; onClicked: serveBox.upload = !serveBox.upload }
             RowLayout {
@@ -3263,6 +3328,7 @@ AppWindow {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             TextField { id: vaultName; visible: lockBox.l.mode === "vault-new"; Layout.fillWidth: true; placeholderText: Tr.t("Name, e.g. Private"); onAccepted: lockPass.input.forceActiveFocus() }
             TextField { id: lockPass; Layout.fillWidth: true; secret: true; placeholderText: Tr.t("Password"); onAccepted: lockBox.twice ? lockPass2.input.forceActiveFocus() : lockBox.go() }
@@ -3271,6 +3337,7 @@ AppWindow {
                 visible: lockBox.twice && lockPass2.text !== "" && lockPass.text !== lockPass2.text
                 text: Tr.t("The two are not the same")
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Flow {
                 visible: lockBox.l.mode === "lock" && !/\.pdf$/i.test(lockBox.l.path || "")
@@ -3286,6 +3353,7 @@ AppWindow {
                 wrapMode: Text.WordWrap
                 text: Tr.t("There is no way back in without the password: keep it somewhere safe.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Text {
                 visible: Files.lockError !== ""
@@ -3293,6 +3361,7 @@ AppWindow {
                 wrapMode: Text.WordWrap
                 text: Files.lockError
                 color: Theme.danger; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -3334,6 +3403,7 @@ AppWindow {
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             TextField { id: unlockPass; Layout.fillWidth: true; secret: true; placeholderText: Tr.t("Password"); onAccepted: Files.unlockDevice(text) }
             Text {
@@ -3344,6 +3414,7 @@ AppWindow {
                 color: Theme.danger
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -3398,6 +3469,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; size: Theme.px(26); tip: Tr.t("Close"); enabled: !Files.usbBusy; onClicked: Files.usb = null }
             }
@@ -3423,6 +3495,7 @@ AppWindow {
                 color: (usbBox.u.drives || []).length && erases ? Theme.danger : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -3491,6 +3564,7 @@ AppWindow {
                 color: Theme.danger
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -3549,6 +3623,7 @@ AppWindow {
                           + (Files.jobsWaiting > 0 ? " · " + Tr.t("%1 more waiting", Files.jobsWaiting) : "")
                           + (Files.jobFile ? " · " + Files.jobFile : "")
                     color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -3589,7 +3664,7 @@ AppWindow {
             id: noteRow
             anchors.centerIn: parent
             spacing: Theme.px(12)
-            Text { text: Files.note; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { text: Files.note; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             Button { visible: Files.undoLabel !== "" && Files.note === Files.undoLabel; flat: true; text: Tr.t("Undo"); onClicked: Files.undo() }
         }
         Timer { id: noteTimer; running: noteBar.visible; interval: 7000; onTriggered: Files.note = "" }
@@ -3666,6 +3741,7 @@ AppWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; size: Theme.px(24); tip: Tr.t("Close filters"); onClicked: win.toggleFilters() }
             }
@@ -3675,6 +3751,7 @@ AppWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -3695,6 +3772,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Layout.topMargin: Theme.px(4)
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -3715,6 +3793,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Layout.topMargin: Theme.px(4)
+                textFormat: Text.PlainText
             }
             Flow {
                 Layout.fillWidth: true
@@ -3735,6 +3814,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
                 Layout.topMargin: Theme.px(4)
+                textFormat: Text.PlainText
             }
             TextField {
                 id: contentField
@@ -3760,6 +3840,7 @@ AppWindow {
                 color: Theme.faint
                 font.family: Theme.font
                 font.pixelSize: Theme.type("caption")
+                textFormat: Text.PlainText
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -3807,6 +3888,7 @@ AppWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Flickable {
                 Layout.fillWidth: true
@@ -3824,8 +3906,8 @@ AppWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Theme.px(8)
-                            Text { text: modelData.key; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Layout.minimumWidth: Theme.px(90) }
-                            Text { Layout.fillWidth: true; text: modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap }
+                            Text { text: modelData.key; color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; Layout.minimumWidth: Theme.px(90); textFormat: Text.PlainText }
+                            Text { Layout.fillWidth: true; text: modelData.label; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("small"); wrapMode: Text.Wrap; textFormat: Text.PlainText }
                         }
                     }
                 }

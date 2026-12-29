@@ -59,6 +59,7 @@ Rectangle {
                 font.pixelSize: Theme.type("body")
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             Text {
                 visible: banner.text.length > 0
@@ -69,6 +70,7 @@ Rectangle {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
             RowLayout {
                 id: actionRow

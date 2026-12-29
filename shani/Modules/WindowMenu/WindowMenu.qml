@@ -218,6 +218,7 @@ PanelWindow {
                                 Layout.preferredWidth: Theme.px(12)
                                 color: Theme.accent
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -226,12 +227,14 @@ PanelWindow {
                                 color: mi.modelData.enabled === false ? Theme.faint : Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 text: mi.modelData.items ? (win.expanded[mi.modelData.path] ? "▾" : "▸") : (mi.modelData.shortcut || "")
                                 color: Theme.dim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
+                                textFormat: Text.PlainText
                             }
                         }
                         MouseArea {
@@ -269,6 +272,7 @@ PanelWindow {
                 elide: Text.ElideRight
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             // the app's own menus: File, Edit, View ... (one opens beside the card)
             Flow {
@@ -284,6 +288,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
                     padding: Theme.px(6)
+                    textFormat: Text.PlainText
                 }
                 Repeater {
                     model: AppMenu.menus
@@ -305,6 +310,7 @@ PanelWindow {
                             color: chip.on ? Theme.accentInk : Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.type("body")
+                            textFormat: Text.PlainText
                         }
                         MouseArea {
                             id: chipMouse

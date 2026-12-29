@@ -401,12 +401,12 @@ ColumnLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Text { text: page.realName || page.user; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold }
-                Text { text: page.user; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("small") }
+                Text { text: page.realName || page.user; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("subtitle"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                Text { text: page.user; color: Theme.dim; font.family: Theme.mono; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             }
         }
 
-        Text { text: Tr.t("Picture"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+        Text { text: Tr.t("Picture"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
         Flow {
             Layout.fillWidth: true
             spacing: Theme.px(8)
@@ -434,6 +434,7 @@ ColumnLayout {
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
         TextField {
@@ -461,6 +462,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
     // face
     RowLayout {
@@ -472,7 +474,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 1
-            Text { text: Tr.t("Face"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
+            Text { text: Tr.t("Face"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -483,6 +485,7 @@ ColumnLayout {
                 color: page.faceStep >= 0 ? Theme.accent : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -513,6 +516,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     // fingerprint
     RowLayout {
@@ -524,7 +528,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 1
-            Text { text: Tr.t("Fingerprint"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
+            Text { text: Tr.t("Fingerprint"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
             Text {
                 visible: page.enrolled.length > 0 && page.enrollState === ""
                 text: Tr.t("On the sign-in screen, press Enter with the password empty, then touch the reader.")
@@ -533,6 +537,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -548,6 +553,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Rectangle {      // the scans so far
         visible: enroll.running
@@ -564,7 +570,7 @@ ColumnLayout {
             required property string modelData
             Layout.fillWidth: true
             Icon { name: "auth-fingerprint"; size: Theme.px(18); color: Theme.accent }
-            Text { Layout.fillWidth: true; text: page.fingerLabel(modelData); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { Layout.fillWidth: true; text: page.fingerLabel(modelData); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             IconButton { icon: "edit-delete"; tip: Tr.t("Remove"); Accessible.name: Tr.t("Remove %1", page.fingerLabel(modelData)); onClicked: page.forgetFinger(modelData) }
         }
     }
@@ -602,7 +608,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 1
-            Text { text: Tr.t("Security key"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
+            Text { text: Tr.t("Security key"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
@@ -615,6 +621,7 @@ ColumnLayout {
                 color: page.u2fState.indexOf("failed") === 0 ? Theme.danger : page.u2fState === "touch" ? Theme.accent : Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
         }
     }
@@ -657,6 +664,7 @@ ColumnLayout {
             font.pixelSize: Theme.type("body")
             font.weight: Font.Medium
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -748,6 +756,7 @@ ColumnLayout {
             font.pixelSize: Theme.type("body")
             font.weight: Font.Medium
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -757,6 +766,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -855,6 +865,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
                 Accessible.name: text
+                textFormat: Text.PlainText
             }
             TextField {
                 id: cfgConfirmInput
@@ -888,6 +899,7 @@ ColumnLayout {
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
             Accessible.name: text
+            textFormat: Text.PlainText
         }
         InfoBanner {
             Layout.fillWidth: true
@@ -910,6 +922,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -919,6 +932,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -928,6 +942,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -961,6 +976,7 @@ ColumnLayout {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         RowLayout {
             Layout.fillWidth: true
@@ -995,6 +1011,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     Button {
         text: Tr.t("Change password…")
@@ -1011,5 +1028,6 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 }

@@ -73,6 +73,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
                 IconButton { icon: "window-close"; size: Theme.px(28); tip: Tr.t("Close (Esc)"); onClicked: FilePicker.cancel() }
             }
@@ -108,6 +109,7 @@ PanelWindow {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: FilePicker.go(modelData.path)
                                 }
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 visible: index < win.crumbs.length - 1
@@ -115,6 +117,7 @@ PanelWindow {
                                 color: Theme.faint
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("body")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -153,6 +156,7 @@ PanelWindow {
                                     elide: Text.ElideRight
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
+                                    textFormat: Text.PlainText
                                 }
                             }
                             MouseArea {
@@ -210,6 +214,7 @@ PanelWindow {
                                     elide: Text.ElideMiddle
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     Layout.preferredWidth: Theme.px(78)
@@ -218,6 +223,7 @@ PanelWindow {
                                     color: Theme.faint
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
+                                    textFormat: Text.PlainText
                                 }
                             }
                             MouseArea {
@@ -278,6 +284,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 Button { text: Tr.t("Cancel"); onClicked: FilePicker.cancel() }
                 Button {

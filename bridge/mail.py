@@ -37,6 +37,7 @@ import base64
 import email
 import email.policy
 import html
+from html.parser import HTMLParser
 import imaplib
 import json
 import os
@@ -125,40 +126,112 @@ def part_text(part):
         return payload.decode(part.get_content_charset() or "utf-8", "replace")
 
 
+# What a mail body may keep: the tags and attributes Qt's rich text draws that
+# reach nothing outside the message. Everything else is dropped - an allow-list,
+# not a list of known tricks: the old block-list removed <img> but kept
+# background="http://..." and style="background-image:url(...)", and Qt fetched
+# all five (measured with a server recording requests).
+_KEEP = {
+    "a", "b", "strong", "i", "em", "u", "s", "strike", "del", "ins", "p", "br",
+    "hr", "div", "span", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li",
+    "dl", "dt", "dd", "blockquote", "pre", "code", "tt", "kbd", "samp", "small",
+    "big", "sub", "sup", "center", "font", "table", "thead", "tbody", "tfoot",
+    "tr", "td", "th", "caption", "cite", "q", "abbr", "address",
+}
+# dropped with everything inside them
+_DROP = {"script", "style", "head", "title", "noscript", "template", "iframe",
+         "object", "embed", "svg", "math", "frameset", "frame"}
+_VOID = {"br", "hr", "img"}
+_ATTRS = {
+    "a": {"href"},
+    "font": {"color", "size", "face"},
+    "table": {"border", "cellpadding", "cellspacing", "width", "align", "bgcolor"},
+    "td": {"colspan", "rowspan", "align", "valign", "width", "bgcolor"},
+    "th": {"colspan", "rowspan", "align", "valign", "width", "bgcolor"},
+    "tr": {"align", "valign", "bgcolor"},
+    "p": {"align"}, "div": {"align"}, "h1": {"align"}, "h2": {"align"},
+    "h3": {"align"}, "h4": {"align"}, "h5": {"align"}, "h6": {"align"},
+    "ol": {"type", "start"}, "li": {"value"},
+    "img": {"src", "alt", "width", "height"},
+}
+_LINK = re.compile(r"^\s*(https?:|mailto:|#)", re.I)
+_WEB = re.compile(r"^\s*https?://", re.I)
+
+
+class _Cleaner(HTMLParser):
+    def __init__(self, allow_remote):
+        super().__init__(convert_charrefs=True)
+        self.allow_remote = allow_remote
+        self.out = []
+        self.dropping = 0      # inside a _DROP element
+        self.open = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _DROP:
+            if tag not in _VOID:
+                self.dropping += 1
+            return
+        if self.dropping:
+            return
+        if tag == "img":
+            src = dict(attrs).get("src") or ""
+            if not (self.allow_remote and _WEB.match(src)):
+                self.out.append(" [image] ")
+                return
+        if tag not in _KEEP and tag != "img":
+            return
+        kept = []
+        for name, value in attrs:
+            value = value or ""
+            if name not in _ATTRS.get(tag, ()):
+                continue
+            if name == "href" and not _LINK.match(value):
+                continue
+            if name == "src" and not _WEB.match(value):
+                continue
+            if "url(" in value.lower() or "expression(" in value.lower():
+                continue
+            kept.append(f' {name}="{html.escape(value, quote=True)}"')
+        self.out.append(f"<{tag}{''.join(kept)}>")
+        if tag not in _VOID:
+            self.open.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in _VOID and self.open and self.open[-1] == tag:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag in _DROP:
+            self.dropping = max(0, self.dropping - 1)
+            return
+        if self.dropping or tag not in self.open:
+            return
+        while self.open:  # close what was left open inside it
+            t = self.open.pop()
+            self.out.append(f"</{t}>")
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        if not self.dropping:
+            self.out.append(html.escape(data, quote=False))
+
+
 def safe_html(markup, allow_remote=False):
     """An HTML mail body, made safe to hand to a text renderer.
 
     Qt's TextDocument renders a subset of HTML - no JavaScript, no plugins -
-    but it will happily load an <img src="http://…">, which is how a sender
-    learns that the message was opened. Everything that reaches outside the
-    message goes: scripts, styles, frames, objects, event handlers, and remote
-    images (replaced by a word, so the layout does not pretend). Links keep
-    their text; only the href is dropped for a javascript: or data: one.
+    but it fetches images: an <img src>, a background= attribute, a CSS url().
+    That is how a sender learns the message was opened. Only the tags and
+    attributes in _KEEP/_ATTRS survive, text is re-escaped, and a remote image
+    stays only when the person opted in (replaced by a word otherwise, so the
+    layout does not pretend). Links keep http, https, mailto and #.
     """
-    s = markup or ""
-    s = re.sub(
-        r"<(script|style|iframe|object|embed|link|meta)\b.*?</\1>",
-        " ",
-        s,
-        flags=re.S | re.I,
-    )
-    s = re.sub(
-        r"<(script|style|iframe|object|embed|link|meta)\b[^>]*/?>", " ", s, flags=re.I
-    )
-    s = re.sub(r"\son[a-z]+\s*=\s*\"[^\"]*\"", " ", s, flags=re.I)
-    s = re.sub(r"\son[a-z]+\s*=\s*'[^']*'", " ", s, flags=re.I)
-    s = re.sub(r"\son[a-z]+\s*=\s*[^ >]+", " ", s, flags=re.I)
-    # remote images are off unless the person opted in: a tracker pixel is how
-    # a sender learns the message was opened. Scripts and handlers stay out in
-    # either case; only the image itself is conditional.
-    if not allow_remote:
-        s = re.sub(r"<img\b[^>]*>", " [image] ", s, flags=re.I)
-    # href/src that is not http, https, mailto or a fragment
-    s = re.sub(
-        r"(href|src)\s*=\s*\"\s*(?!https?:|mailto:|#|/)[^\"]*\"", "", s, flags=re.I
-    )
-    s = re.sub(r"(href|src)\s*=\s*'\s*(?!https?:|mailto:|#|/)[^']*'", "", s, flags=re.I)
-    return s
+    c = _Cleaner(allow_remote)
+    c.feed(markup or "")
+    c.close()
+    return "".join(c.out) + "".join(f"</{t}>" for t in reversed(c.open))
 
 
 def bodies_of(message):

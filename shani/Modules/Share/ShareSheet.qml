@@ -53,6 +53,7 @@ PanelWindow {
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
         Accessible.name: text
+        textFormat: Text.PlainText
     }
     // ---- drop files onto the sheet -----------------------------------------
     DropArea {
@@ -109,6 +110,7 @@ PanelWindow {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("heading")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Item { implicitHeight: Theme.px(4) }
             // the sheet is empty only when there is nothing to share it to

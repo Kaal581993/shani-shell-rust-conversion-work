@@ -114,6 +114,7 @@ ColumnLayout {
             font.family: Theme.mono
             font.pixelSize: Theme.px(22) * Theme.fontScale
             font.weight: Font.DemiBold
+            textFormat: Text.PlainText
         }
     }
     RowLayout {

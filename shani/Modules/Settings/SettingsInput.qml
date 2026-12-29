@@ -41,6 +41,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     Repeater {
         model: page.d.kbLayouts
@@ -135,6 +136,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 
     }
@@ -149,7 +151,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: page.missing.length > 0
         Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption")
-               text: page.allDevices ? Tr.t("Showing the settings for every kind of device.") : Tr.t("No %1 here now: their settings are hidden.", page.missing.join(", ")) }
+               text: page.allDevices ? Tr.t("Showing the settings for every kind of device.") : Tr.t("No %1 here now: their settings are hidden.", page.missing.join(", ")); textFormat: Text.PlainText }
         Choice { text: page.allDevices ? Tr.t("Only what is here") : Tr.t("Show all"); onClicked: page.allDevices = !page.allDevices }
     }
     SettingsSection {
@@ -209,6 +211,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 
     }
@@ -324,6 +327,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("body")
+        textFormat: Text.PlainText
     }
     SwitchRow { setting: "oskButton"; Layout.fillWidth: true; text: Tr.t("Keyboard button when hidden"); hint: Tr.t("on a touchscreen, or with no keyboard: a small button brings the screen keyboard back"); checked: page.d.oskButton; onToggled: on => page.d.oskButton = on }
     SwitchRow { setting: "oskWithTabletMode"; Layout.fillWidth: true; text: Tr.t("Screen keyboard in tablet mode"); hint: Tr.t("folded into a tablet it comes up, unfolded it goes"); checked: page.d.oskWithTabletMode; onToggled: on => page.d.oskWithTabletMode = on }
@@ -334,7 +338,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             spacing: Theme.px(4)
-            Text { text: modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+            Text { text: modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
             Flow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -376,13 +380,14 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 
     }
     SettingsSection {
         Layout.fillWidth: true
         title: Tr.t("Keyboard")
-    Text { text: Tr.t("Keyboard backlight"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+    Text { text: Tr.t("Keyboard backlight"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
     Flow {
         Layout.fillWidth: true
         spacing: Theme.px(6)

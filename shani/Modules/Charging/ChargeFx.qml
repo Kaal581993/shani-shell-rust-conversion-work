@@ -103,6 +103,7 @@ PanelWindow {
                 font.pixelSize: Theme.px(28) * Theme.fontScale
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
+                textFormat: Text.PlainText
             }
         }
         Text {
@@ -115,6 +116,7 @@ PanelWindow {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
     }
 }

@@ -178,10 +178,10 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
-            Text { Layout.fillWidth: true; text: r.title; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body") }
-            Text { Layout.fillWidth: true; visible: r.detail !== ""; text: r.detail; color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { Layout.fillWidth: true; text: r.title; color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+            Text { Layout.fillWidth: true; visible: r.detail !== ""; text: r.detail; color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
         }
-        Text { text: page.human(r.size); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } }
+        Text { text: page.human(r.size); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
         Button {
             Layout.preferredWidth: Theme.px(140)
             enabled: r.can && !r.working && page.busy === ""
@@ -203,12 +203,14 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.type("subtitle")
                 font.weight: Font.DemiBold
+                textFormat: Text.PlainText
             }
             Text {
                 text: page.done !== "" ? page.done : Tr.t("Only your own files. Nothing here is needed to use the computer.")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
         }
         IconButton { size: Theme.px(30); icon: "view-refresh"; tip: Tr.t("Measure again"); onClicked: page.scan() }
@@ -410,6 +412,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
 
     }

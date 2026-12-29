@@ -245,6 +245,7 @@ PanelWindow {
                     elide: Text.ElideMiddle
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
                 TextField {
                     label: Tr.t("Name")
@@ -316,7 +317,7 @@ PanelWindow {
                 id: stackCol
                 width: parent.width
                 spacing: 2
-                Text { text: stack.entry ? stack.entry.name : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; bottomPadding: Theme.px(6) }
+                Text { text: stack.entry ? stack.entry.name : ""; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.DemiBold; bottomPadding: Theme.px(6); textFormat: Text.PlainText }
                 Repeater {
                     model: stack.entry ? stack.entry.files : []
                     ListRow {

@@ -278,6 +278,7 @@ FloatingWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
                 GuardButton { label: Tr.t("Cancel"); onClicked: win.closePending = false }
                 GuardButton { label: Tr.t("Discard"); onClicked: { win.closePending = false; win.visible = false; } }
@@ -301,6 +302,7 @@ FloatingWindow {
             color: gb.primary ? Theme.accentInk : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.type("body")
+            textFormat: Text.PlainText
         }
         Accessible.role: Accessible.Button
         Accessible.name: gb.label

@@ -164,6 +164,7 @@ ColumnLayout {
                         wrapMode: Text.Wrap
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
+                        textFormat: Text.PlainText
                     }
                     RowLayout {
                         id: removeRow
@@ -219,6 +220,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
     // ---- feature groups: who may share, run VMs, use serial devices ---------
@@ -234,6 +236,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Repeater {
             model: page.featureGroups
@@ -242,8 +245,8 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Theme.px(2)
-                Text { text: gcol.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium }
-                Text { Layout.fillWidth: true; text: gcol.modelData.desc; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+                Text { text: gcol.modelData.name; color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("body"); font.weight: Font.Medium; textFormat: Text.PlainText }
+                Text { Layout.fillWidth: true; text: gcol.modelData.desc; color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Repeater {
                     model: page.groupPeople
                     SwitchRow {
@@ -325,6 +328,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     Text {
         Layout.fillWidth: true
@@ -334,5 +338,6 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
 }

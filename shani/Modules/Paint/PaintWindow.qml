@@ -364,7 +364,7 @@ AppWindow {
                 value: (Paint.size - 1) / 63
                 onMoved: v => Paint.size = Math.max(1, Math.min(64, Math.round(1 + v * 63)))
             }
-            Text { text: Paint.size + " px"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.features: { "tnum": 1 } }
+            Text { text: Paint.size + " px"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.features: { "tnum": 1 } textFormat: Text.PlainText }
         }
 
         // the new-picture sizes
@@ -374,7 +374,7 @@ AppWindow {
             Layout.fillWidth: true
             Layout.leftMargin: Theme.space(2)
             spacing: Theme.space(1)
-            Text { text: Tr.t("New picture:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small") }
+            Text { text: Tr.t("New picture:"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
             Repeater {
                 model: [[800, 600], [1280, 720], [1920, 1080], [1080, 1080], [1240, 1754]]
                 Choice {
@@ -493,6 +493,7 @@ AppWindow {
             Layout.margins: Theme.space(1)
             text: [Paint.width + " × " + Paint.height, Math.round(win.shown * 100) + "%", Paint.dirty ? Tr.t("Not saved") : (Paint.saved ? Tr.t("Saved") : "")].filter(x => x).join("  ·  ")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 }

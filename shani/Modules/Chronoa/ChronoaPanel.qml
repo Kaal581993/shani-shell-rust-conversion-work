@@ -355,6 +355,7 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
                 }
 
                 Text {
@@ -365,6 +366,7 @@ PanelWindow {
                     color: panel.stateColor()
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
+                    textFormat: Text.PlainText
                 }
 
                 Text {
@@ -376,6 +378,7 @@ PanelWindow {
                     font.pixelSize: Theme.type("small")
                     elide: Text.ElideRight
                     Layout.maximumWidth: Theme.px(280)
+                    textFormat: Text.PlainText
                 }
 
                 Item { Layout.fillWidth: true; visible: !panel.compact }
@@ -396,6 +399,7 @@ PanelWindow {
                         color: panel.dimColor
                         font.family: Theme.mono
                         font.pixelSize: Theme.type("caption")
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -415,6 +419,7 @@ PanelWindow {
                 color: panel.dimColor
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
 
             Rectangle {
@@ -468,6 +473,7 @@ PanelWindow {
                     font.weight: Font.DemiBold
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                 }
                 Text {
                     Layout.fillWidth: true
@@ -480,6 +486,7 @@ PanelWindow {
                     lineHeight: 1.5
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                 }
                 Item { Layout.fillHeight: true }
             }
@@ -566,6 +573,7 @@ PanelWindow {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("body")
                                     wrapMode: Text.Wrap
+                                    textFormat: Text.PlainText
                                 }
                             }
 
@@ -635,6 +643,7 @@ PanelWindow {
                                         color: Theme.amber
                                         font.family: Theme.mono
                                         font.pixelSize: Theme.type("caption")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -692,6 +701,7 @@ PanelWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("body")
                                         font.weight: Font.DemiBold
+                                        textFormat: Text.PlainText
                                     }
                                     Text {
                                         width: parent.width
@@ -700,6 +710,7 @@ PanelWindow {
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
                                         wrapMode: Text.Wrap
+                                        textFormat: Text.PlainText
                                     }
 
                                     Flow {
@@ -738,6 +749,7 @@ PanelWindow {
                                                     color: panel.textColor
                                                     font.family: Theme.font
                                                     font.pixelSize: Theme.type("small")
+                                                    textFormat: Text.PlainText
                                                 }
                                                 KeyFocus { onActivated: parent.choose() }
                                                 MouseArea {
@@ -758,6 +770,7 @@ PanelWindow {
                                         color: panel.accent
                                         font.family: Theme.font
                                         font.pixelSize: Theme.type("small")
+                                        textFormat: Text.PlainText
                                     }
                                 }
                             }
@@ -774,6 +787,7 @@ PanelWindow {
                                 font.family: Theme.mono
                                 font.pixelSize: Theme.type("caption")
                                 wrapMode: Text.Wrap
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -823,6 +837,7 @@ PanelWindow {
                             color: panel.dimColor
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                         KeyFocus { onActivated: parent.activate() }
                         MouseArea {
@@ -879,6 +894,7 @@ PanelWindow {
                             font.pixelSize: input.font.pixelSize
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                         }
                     }
 
@@ -914,6 +930,7 @@ PanelWindow {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
         }
     }

@@ -61,6 +61,7 @@ ColumnLayout {
                 wrapMode: Text.Wrap
                 font.family: Theme.font
                 font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
             }
             Button { text: Tr.t("Restart the shell"); onClicked: Appearance.restartShell() }
         }
@@ -84,7 +85,7 @@ ColumnLayout {
         ActionStrip {
             Layout.fillWidth: true
             spacing: Theme.px(8)
-            Text { text: Tr.t("Roundness"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(80) }
+            Text { text: Tr.t("Roundness"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); Layout.preferredWidth: Theme.px(80); textFormat: Text.PlainText }
             Repeater {
                 model: [8, 10, 12, 16, 20, 24, 28]
                 Choice {
@@ -106,7 +107,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            Text { text: fontRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption") }
+            Text { text: fontRow.modelData.label; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
             ActionStrip {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -132,6 +133,7 @@ ColumnLayout {
                 color: Theme.text
                 font.family: page.d[fontRow.modelData.key]
                 font.pointSize: page.d[fontRow.modelData.size]
+                textFormat: Text.PlainText
             }
             TextField {
                 id: fontSearch

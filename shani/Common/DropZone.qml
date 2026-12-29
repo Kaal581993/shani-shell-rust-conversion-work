@@ -61,6 +61,7 @@ Item {
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -71,6 +72,7 @@ Item {
             font.pixelSize: Theme.type("small")
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
         }
         RowLayout {
             id: actionRow

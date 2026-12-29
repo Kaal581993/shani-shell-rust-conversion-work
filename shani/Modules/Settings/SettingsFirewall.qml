@@ -92,6 +92,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         Text {
             Layout.fillWidth: true
@@ -101,6 +102,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -167,6 +169,7 @@ ColumnLayout {
                         font.family: Theme.font
                         font.pixelSize: Theme.type("caption")
                         text: page.bannedText(modelData.counts)
+                        textFormat: Text.PlainText
                     }
                 }
                 Text {
@@ -178,6 +181,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     font.family: Theme.font
                     font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
                 }
             }
         }
@@ -188,6 +192,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.family: Theme.font
             font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
     }
 
@@ -237,7 +242,7 @@ ColumnLayout {
             }
         }
 
-    Text { Layout.fillWidth: true; text: Tr.t("Open ports"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium }
+    Text { Layout.fillWidth: true; text: Tr.t("Open ports"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium; textFormat: Text.PlainText }
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.px(2)
@@ -268,7 +273,7 @@ ColumnLayout {
         }
     }
 
-    Text { Layout.fillWidth: true; text: Tr.t("Allowed services"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium }
+    Text { Layout.fillWidth: true; text: Tr.t("Allowed services"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium; textFormat: Text.PlainText }
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.px(2)
@@ -300,7 +305,7 @@ ColumnLayout {
     }
 
     // ---- rich rules: who, what, and what happens ---------------------------
-    Text { Layout.fillWidth: true; text: Tr.t("Rich rules"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium }
+    Text { Layout.fillWidth: true; text: Tr.t("Rich rules"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); font.weight: Font.Medium; textFormat: Text.PlainText }
     Text {
         Layout.fillWidth: true
         text: Tr.t("A port or a service is open to everyone. A rich rule names who it is open to and what happens — accept, reject or drop — and can limit how often, log it, or forward a port elsewhere.")
@@ -308,6 +313,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font.family: Theme.font
         font.pixelSize: Theme.type("small")
+        textFormat: Text.PlainText
     }
     ColumnLayout {
         Layout.fillWidth: true

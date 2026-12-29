@@ -169,6 +169,7 @@ PanelWindow {
             font.family: Theme.font
             font.pixelSize: Theme.type("heading")
             font.bold: true
+            textFormat: Text.PlainText
         }
     }
 
@@ -184,6 +185,7 @@ PanelWindow {
         // dark shadow for readability over any background
         style: Text.Outline
         styleColor: Qt.rgba(0, 0, 0, 0.6)
+        textFormat: Text.PlainText
     }
 
     // DPI calibration: 0 (the default) keeps px only; a real DPI adds cm/in
@@ -200,6 +202,7 @@ PanelWindow {
             font.pixelSize: Theme.type("body")
             style: Text.Outline
             styleColor: Qt.rgba(0, 0, 0, 0.6)
+            textFormat: Text.PlainText
         }
         Rectangle {
             width: Theme.px(76)
@@ -232,6 +235,7 @@ PanelWindow {
             font.pixelSize: Theme.type("body")
             style: Text.Outline
             styleColor: Qt.rgba(0, 0, 0, 0.6)
+            textFormat: Text.PlainText
         }
     }
 

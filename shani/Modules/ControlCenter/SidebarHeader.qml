@@ -38,6 +38,7 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pixelSize: Theme.px(34) * Theme.fontScale
                 font.weight: Font.Light
+                textFormat: Text.PlainText
             }
             Text {
                 width: parent.width
@@ -48,6 +49,7 @@ ColumnLayout {
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.type("body")
+                textFormat: Text.PlainText
             }
             // the batteries of the mouse, the headphones, the phone …
             Flow {
@@ -68,6 +70,7 @@ ColumnLayout {
                             color: parent.pct < 15 ? Theme.red : Theme.dim
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
+                            textFormat: Text.PlainText
                         }
                     }
                 }
@@ -96,6 +99,7 @@ ColumnLayout {
                     // the whole forecast: the Weather app
                     MouseArea { id: weatherArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Ui.openWeather() }
                     KeyFocus { name: Tr.t("Weather") + ": " + parent.text; onActivated: Ui.openWeather() }
+                    textFormat: Text.PlainText
                 }
             }
             // 7-day strip (Weather.forecast): today + the next six days
@@ -120,6 +124,7 @@ ColumnLayout {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 font.weight: Font.DemiBold
+                                textFormat: Text.PlainText
                             }
                             Icon {
                                 Layout.alignment: Qt.AlignHCenter
@@ -135,6 +140,7 @@ ColumnLayout {
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
                                 font.features: { "tnum": 1 }
+                                textFormat: Text.PlainText
                             }
                             Text {
                                 Layout.fillWidth: true
@@ -144,6 +150,7 @@ ColumnLayout {
                                 color: Theme.faint
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("caption")
+                                textFormat: Text.PlainText
                             }
                         }
                     }
@@ -175,6 +182,7 @@ ColumnLayout {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("caption")
                                     font.features: { "tnum": 1 }
+                                    textFormat: Text.PlainText
                                 }
                                 Text {
                                     width: Theme.px(36)
@@ -184,6 +192,7 @@ ColumnLayout {
                                     font.family: Theme.font
                                     font.pixelSize: Theme.type("small")
                                     font.features: { "tnum": 1 }
+                                    textFormat: Text.PlainText
                                 }
                             }
                         }
