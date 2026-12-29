@@ -37,9 +37,27 @@ def test_add_list_remove(tmp_path):
     assert len(listed["keys"]) == 1
     assert listed["keys"][0]["type"] == "ssh-ed25519"
     assert listed["keys"][0]["comment"] == "test@host"
-    got = _run(["remove", "--index", "0"], tmp_path)
+    got = _run(["remove", "--blob", listed["keys"][0]["blob"]], tmp_path)
     assert got["ok"] is True
     assert _run(["list"], tmp_path)["keys"] == []
+
+
+def test_remove_takes_the_key_picked_even_if_the_file_changed(tmp_path):
+    """Listed A, B, C; A removed elsewhere (an editor, ssh-copy-id elsewhere);
+    then Remove on B. By position that revoked C and left B authorized."""
+    ssh = tmp_path / ".ssh"
+    ssh.mkdir(mode=0o700)
+    keys = {n: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI%s%s key-%s" % (n * 30, "x" * 13, n) for n in "ABC"}
+    (ssh / "authorized_keys").write_text("".join(k + "\n" for k in keys.values()))
+    listed = {k["comment"]: k["blob"] for k in _run(["list"], tmp_path)["keys"]}
+    (ssh / "authorized_keys").write_text(keys["B"] + "\n" + keys["C"] + "\n")
+    got = _run(["remove", "--blob", listed["key-B"]], tmp_path)
+    assert got["ok"] is True
+    assert [k["comment"] for k in _run(["list"], tmp_path)["keys"]] == ["key-C"]
+    # a key no longer there is refused, nothing else touched
+    got = _run(["remove", "--blob", listed["key-A"]], tmp_path)
+    assert got["ok"] is False
+    assert [k["comment"] for k in _run(["list"], tmp_path)["keys"]] == ["key-C"]
 
 
 def test_rejects_bad_key(tmp_path):

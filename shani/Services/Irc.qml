@@ -114,6 +114,8 @@ Singleton {
         if (msg.event === "status") {
             root.status = msg.status || "disconnected";
             root.error = msg.error || "";
+            // the nick the server took: nick_ when the one asked for was in use
+            if (msg.nick) root.nick = msg.nick;
             root.busy = false;
             root.note = root.status === "connected" ? Tr.t("Connected to %1", root.server) : "";
             if (root.status === "disconnected" || root.status === "error") {

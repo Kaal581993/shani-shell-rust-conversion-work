@@ -167,9 +167,8 @@ AppWindow {
                 subtitle: said !== "" ? (special ? parts.slice(1) : parts.slice(5)).join(" ") : Tr.t("Entry %1", modelData.index + 1)
                 extra: ConfirmButton {
                     id: cronRemoveConfirm
-                    // cron entries are keyed by their position; the action keeps
-                    // using that index, and the key travels with the signal
-                    value: String(modelData.index)
+                    // a job is named by its text, not its place in the list
+                    value: String(modelData.line)
                     implicitWidth: Math.max(Theme.touchTarget, armedText.length * 8 + 28)
                     implicitHeight: Math.max(Theme.px(36), Theme.touchTarget)
                     text: Tr.t("Remove")
@@ -178,7 +177,7 @@ AppWindow {
                     interval: 4000
                     enabled: !SysServices.busy
                     Accessible.name: text + " " + modelData.line
-                    onConfirmed: SysServices.cronRemove(modelData.index)
+                    onConfirmed: SysServices.cronRemove(modelData.line)
                 }
             }
             EmptyState {

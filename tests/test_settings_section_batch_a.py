@@ -42,7 +42,8 @@ def test_account_uses_settings_sections_setting_row_and_keeps_actions():
     assert "page.setName" in s
     assert 'Tr.t("Change password…")' in s
     assert "SshKeys.add(" in s
-    assert "SshKeys.remove(index)" in s
+    # by the key's body, not its place in a list that may have changed
+    assert "SshKeys.remove(modelData.blob)" in s
     assert 'Tr.t("Add a key…")' in s
     assert "page.faceService(" in s
     assert "page.faceStart(" in s

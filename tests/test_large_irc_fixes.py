@@ -154,7 +154,12 @@ def test_connect_failure_and_nick_collision_report_errors():
     events = []
     c = irc.IrcClient(make_socket=lambda h, p: sock, out=events.append)
     c.handle({"op": "connect", "server": "irc.example", "nick": "tester"})
-    c.feed(":irc.example 433 * tester :Nickname is already in use")
+    # taken while signing in: tester_, tester__, tester___, then give up
+    for n in range(1, 4):
+        c.feed(":irc.example 433 * x :Nickname is already in use")
+        assert c.status == "connecting" and c.nick == "tester" + "_" * n
+        assert sock.sent[-1] == "NICK tester" + "_" * n + "\r\n"
+    c.feed(":irc.example 433 * x :Nickname is already in use")
     assert c.status == "error" and "in use" in c.error
     c.handle({"op": "nonsense"})
     assert events[-1]["event"] == "error"
@@ -310,3 +315,89 @@ def test_app_entry_agrees_with_shell_apps_and_describes_a_real_window():
     assert {s[1]: s[0] for s in cli.APPS.values()} == ids
     entry = cli.desktop_entry("irc")
     assert "Exec=shani app irc" in entry and "NoDisplay=true" not in entry
+
+
+# ---- 2026-12-28: raw-command injection, private messages, split characters --
+
+
+def _client():
+    sock = FakeSocket()
+    c = irc.IrcClient(make_socket=lambda h, p: sock, out=lambda _e: None)
+    c.handle({"op": "connect", "server": "irc.example", "nick": "me"})
+    sock.sent.clear()
+    return c, sock
+
+
+def test_a_line_break_in_a_message_never_becomes_a_raw_command():
+    c, sock = _client()
+    c.say("#shani", "see this:\nQUIT :pasted by accident\r\nJOIN #elsewhere")
+    assert sock.sent == [
+        "PRIVMSG #shani :see this:\r\n",
+        "PRIVMSG #shani :QUIT :pasted by accident\r\n",
+        "PRIVMSG #shani :JOIN #elsewhere\r\n",
+    ]
+
+
+def test_a_channel_or_nick_cannot_carry_a_second_command():
+    c, sock = _client()
+    c.join("#a b\r\nQUIT")
+    assert sock.sent == ["JOIN #abQUIT\r\n"]
+
+
+def test_a_long_message_is_split_to_fit_one_line_each():
+    c, sock = _client()
+    c.say("#shani", "word " * 200)
+    assert len(sock.sent) > 1
+    assert all(len(line.encode()) <= 512 for line in sock.sent)
+    assert "".join(l.split(" :", 1)[1].strip() + " " for l in sock.sent).split() == ["word"] * 200
+
+
+def test_a_private_message_is_a_conversation_and_the_reply_stays_private():
+    c, sock = _client()
+    c.feed(":alice!a@host PRIVMSG me :hi, private")
+    assert c.messages[-1]["channel"] == "alice" and "alice" in c.channels
+    c.say("alice", "reply")
+    assert sock.sent[-1] == "PRIVMSG alice :reply\r\n"
+    sock.sent.clear()
+    c.part("alice")              # closing it sends nothing to the server
+    assert sock.sent == [] and "alice" not in c.channels
+
+
+def test_text_keeps_its_leading_colon():
+    c, _ = _client()
+    c.feed(":bob!b@host PRIVMSG #shani ::) hello")
+    assert c.messages[-1]["text"] == ":) hello"
+
+
+def test_a_character_split_between_two_reads_arrives_whole():
+    word = "नमस्ते".encode()
+    sock = FakeSocket()
+    c = irc.IrcClient(make_socket=lambda h, p: sock, out=lambda _e: None)
+    c.handle({"op": "connect", "server": "irc.example", "nick": "me"})
+    sock.inbox[:] = [b":bob!b@h PRIVMSG #shani :" + word[:4], word[4:] + b"\r\n"]
+    c.read()
+    c.read()
+    assert c.messages[-1]["text"] == "नमस्ते"
+
+
+def test_tls_bytes_already_decrypted_are_read_without_waiting():
+    class Tls(FakeSocket):
+        def pending(self):
+            return len(self.inbox[0]) if self.inbox else 0
+
+    sock = Tls()
+    c = irc.IrcClient(make_socket=lambda h, p: sock, out=lambda _e: None)
+    c.handle({"op": "connect", "server": "irc.example", "nick": "me"})
+    sock.inbox[:] = [b":a!a@h PRIVMSG #s :one\r\n", b":a!a@h PRIVMSG #s :two\r\n"]
+    c.read()                     # one wake-up; the second record was already decrypted
+    assert [m["text"] for m in c.messages[-2:]] == ["one", "two"]
+
+
+def test_a_join_with_a_trailing_colon_names_the_channel_once():
+    """Real servers send "JOIN :#chan"; it once listed a second channel "#:#chan"."""
+    c, _ = _client()
+    c.join("#shani")
+    c.feed(":me!u@host JOIN :#shani")
+    assert c.channels == ["#shani"]
+    c.feed(":me!u@host PART :#shani")
+    assert c.channels == []

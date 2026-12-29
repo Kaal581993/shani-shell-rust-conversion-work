@@ -119,3 +119,6 @@ RUN pacman -Syu --noconfirm --needed wayvnc && pacman -Scc --noconfirm
 # (the bridge is otherwise only met by a stand-in that cannot tell UIDs from
 # positions - a delete once erased the wrong message, 2026-12-28)
 RUN pacman -Syu --noconfirm --needed dovecot && pacman -Scc --noconfirm
+# IRC against a real server: shell=irc-real runs UnrealIRCd in the session
+# (a pasted line break once reached the server as a raw QUIT, 2026-12-28)
+RUN pacman -Syu --noconfirm --needed unrealircd && pacman -Scc --noconfirm

@@ -73,7 +73,7 @@ MIGRATED = [
         "cronRemoveConfirm",
         'text: Tr.t("Remove")',
         'armedText: Tr.t("Tap again to remove")',
-        "onConfirmed: SysServices.cronRemove(modelData.index)",
+        "onConfirmed: SysServices.cronRemove(modelData.line)",
         ["confirmCron", "cronConfirmTimer"],
     ),
     (

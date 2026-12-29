@@ -24,7 +24,8 @@ Singleton {
     function setTab(t) { root.tab = t; root.note = "" }
     function unit(name, action) { write("unit", [action, name]) }
     function cronAdd(schedule, command) { write("cron-add", [schedule, command]) }
-    function cronRemove(index) { write("cron-remove", [String(index)]) }
+    // by the job's text, never its place: the crontab may have changed since it was listed
+    function cronRemove(line) { if (line) write("cron-remove", [String(line)]) }
 
     function run(what, args) {
         if (reader.running) { root.queue = root.queue.concat([{ what: what, args: args }]); return; }

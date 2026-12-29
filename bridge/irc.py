@@ -24,6 +24,7 @@ drive the whole protocol with a fake socket and never touch the network.
 
 from __future__ import annotations
 
+import codecs
 import json
 import select
 import socket
@@ -42,10 +43,41 @@ def _net_connect(host: str, port: int) -> socket.socket:
 
 
 def _channel(name: str) -> str:
-    name = str(name or "").strip()
+    name = _word(name)
     if not name:
         return ""
     return name if name.startswith(("#", "&", "+", "!")) else "#" + name
+
+
+def _word(text) -> str:
+    """One IRC parameter: no spaces, no line breaks, no NUL - a channel or a
+    nick can never carry a second command onto the wire."""
+    return "".join(str(text or "").split()).replace("\0", "")
+
+
+# Room for a PRIVMSG's text: a line is at most 512 bytes, and the server adds
+# ":nick!user@host " when it passes the line on; 400 leaves that room.
+MAX_TEXT_BYTES = 400
+
+
+def _chunks(text: str, limit: int = MAX_TEXT_BYTES) -> list[str]:
+    """Text as the lines a person typed, each cut to fit one PRIVMSG, never
+    splitting a character."""
+    out = []
+    for line in str(text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        line = line.replace("\0", "").rstrip()
+        while line:
+            b = line.encode("utf-8")
+            if len(b) <= limit:
+                out.append(line)
+                break
+            cut = b[:limit].decode("utf-8", "ignore")
+            sp = cut.rfind(" ")
+            if sp > limit // 2:
+                cut = cut[:sp]
+            out.append(cut)
+            line = line[len(cut):].lstrip()
+    return out
 
 
 class IrcClient:
@@ -61,7 +93,12 @@ class IrcClient:
         self.status = "disconnected"
         self.error = ""
         self.channels: list[str] = []
+        # private conversations: named by the other person's nick, no "#"
+        self.queries: set[str] = set()
         self.nicks: dict[str, list[str]] = {}
+        # bytes decoded across reads: a character split between two recv()s
+        self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
+        self._nick_tries = 0
         self.messages: list[dict] = []
         self._seq = 0
 
@@ -127,9 +164,17 @@ class IrcClient:
             self._set_status("error")
             return False
         self.sock = sock
+        self._decoder.reset()
+        self._nick_tries = 0
+        self.nick = _word(self.nick) or "shani"
         self.send("NICK " + self.nick)
         self.send("USER " + self.nick + " 0 * :" + self.nick)
         return True
+
+    def _target(self, name) -> str:
+        """Where a message goes: a private conversation by the nick, else a channel."""
+        word = _word(name)
+        return word if word in self.queries else _channel(word)
 
     def join(self, channel) -> bool:
         ch = _channel(channel)
@@ -141,20 +186,28 @@ class IrcClient:
         return self.send("JOIN " + ch)
 
     def part(self, channel) -> bool:
-        ch = _channel(channel)
+        ch = self._target(channel)
         if not ch:
             return False
         self.channels = [c for c in self.channels if c != ch]
         self.nicks.pop(ch, None)
         self._emit_channels()
+        if ch in self.queries:  # closing a private conversation: nothing to leave
+            self.queries.discard(ch)
+            return True
         return self.send("PART " + ch)
 
     def say(self, channel, text) -> bool:
-        ch, msg = _channel(channel), str(text or "").strip()
-        if not ch or not msg:
+        """Each line typed (or pasted) is its own message: a line break inside
+        one would end the PRIVMSG and send the rest as a raw command."""
+        ch, lines = self._target(channel), _chunks(text)
+        if not ch or not lines:
             return False
-        self._append(ch, self.nick, msg)
-        return self.send("PRIVMSG " + ch + " :" + msg)
+        ok = True
+        for line in lines:
+            self._append(ch, self.nick, line)
+            ok = self.send("PRIVMSG " + ch + " :" + line) and ok
+        return ok
 
     def channels_now(self) -> list[str]:
         self._emit_channels()
@@ -185,6 +238,7 @@ class IrcClient:
         self.buffer = ""
         if not quiet:
             self.channels = []
+            self.queries = set()
             self.nicks = {}
             self._emit_channels()
 
@@ -226,15 +280,27 @@ class IrcClient:
         elif cmd == "001":
             self._set_status("connected")
         elif cmd == "433":
-            self.error = "Nickname already in use"
-            self._set_status("error")
+            # taken while signing in: try nick_, nick__, nick___ as clients do
+            if self.status != "connected" and self._nick_tries < 3:
+                self._nick_tries += 1
+                self.nick = self.nick + "_"
+                self.send("NICK " + self.nick)
+                self._set_status("connecting")
+            else:
+                self.error = "Nickname already in use"
+                self._set_status("error")
+        elif cmd == "NICK":
+            if nick and nick.lower() == self.nick.lower() and args:
+                self.nick = args[0].lstrip(":")
+                self._set_status(self.status)
         elif cmd == "JOIN":
-            ch = _channel(args[0] if args else "")
+            # servers send "JOIN :#chan" (a trailing parameter): the colon is not the name
+            ch = _channel((args[0] if args else "").lstrip(":"))
             if ch and ch not in self.channels:
                 self.channels.append(ch)
                 self._emit_channels()
         elif cmd == "PART":
-            ch = _channel(args[0] if args else "")
+            ch = _channel((args[0] if args else "").lstrip(":"))
             self.channels = [c for c in self.channels if c != ch]
             self.nicks.pop(ch, None)
             self._emit_channels()
@@ -252,9 +318,19 @@ class IrcClient:
                 self._emit({"event": "nicks", "channel": ch, "nicks": names})
                 self._emit_channels()
         elif cmd == "PRIVMSG":
-            ch = _channel(args[0] if args else "")
+            target = args[0] if args else ""
+            if target and target.lower() == self.nick.lower():
+                # to me: a private conversation, named by who sent it
+                ch = nick
+                if ch and ch not in self.queries:
+                    self.queries.add(ch)
+                    if ch not in self.channels:
+                        self.channels.append(ch)
+                        self._emit_channels()
+            else:
+                ch = _channel(target)
             if ch and len(args) > 1:
-                self._append(ch, nick, " ".join(args[1:]).lstrip(":"))
+                self._append(ch, nick, " ".join(args[1:])[1:] if args[1].startswith(":") else " ".join(args[1:]))
 
     def read(self) -> None:
         """Read what is waiting on the socket; never block."""
@@ -271,7 +347,14 @@ class IrcClient:
             self.close()
             self._set_status("disconnected")
             return
-        self.buffer += data.decode("utf-8", "replace")
+        # TLS: what is already decrypted does not wake select() again - take it now
+        pending = getattr(self.sock, "pending", None)
+        while pending and pending() > 0:
+            more = self.sock.recv(pending())
+            if not more:
+                break
+            data += more
+        self.buffer += self._decoder.decode(data)
         while "\n" in self.buffer:
             line, self.buffer = self.buffer.split("\n", 1)
             self.feed(line)

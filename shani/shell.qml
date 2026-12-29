@@ -516,7 +516,7 @@ ShellRoot {
         function servicesClose() { Ui.servicesApp = false; }
         function servicesUnit(name: string, action: string) { SysServices.unit(name, action); }
         function servicesCronAdd(schedule: string, command: string) { SysServices.cronAdd(schedule, command); }
-        function servicesCronRemove(index: string) { SysServices.cronRemove(index); }
+        function servicesCronRemove(line: string) { SysServices.cronRemove(line); }
         // the zero-argument spellings: Quickshell's IPC reflection skips a
         // function whose parameter has no type, and a typed one cannot have a
         // default, so "open it with nothing" is its own name
@@ -592,6 +592,9 @@ ShellRoot {
         function backupTab(tab: string) { Backup.tab = tab; }
         function backupToggle() { const was = Ui.backup; Ui.closeAll(); Ui.backup = !was; }
         function ircOpen() { Ui.closeAll(); Ui.irc = true; }
+        function ircConnect(server: string, port: int, nick: string) { Irc.server = server; Irc.port = port; Irc.nick = nick; Irc.tls = false; Irc.connect(); }
+        function ircJoin(channel: string) { Irc.join(channel); }
+        function ircSay(channel: string, text: string) { Irc.say(channel, text); }
         function cloudSyncOpen() { Ui.closeAll(); Ui.cloudSync = true; }
         function cloudSyncClose() { Ui.cloudSync = false; }
         function ircClose() { Ui.irc = false; }
@@ -1420,6 +1423,7 @@ ShellRoot {
                 netToolsShown: Ui.netTools, databaseBrowserShown: Ui.databaseBrowser, startupManagerShown: Ui.settingsOpen && Ui.settingsCat === "apps",
                 gatewayShown: Ui.nearby, pasteHistoryShown: Ui.pasteHistory,
                 ircShown: Ui.irc, ircStatus: Irc.status, ircChannels: Irc.channels, ircMessages: Irc.messages.length, ircError: Irc.error,
+                ircNick: Irc.nick, ircLast: Irc.messages.length ? Irc.messages[Irc.messages.length - 1] : null,
                 cloudSyncShown: Ui.cloudSync,
                 playerVolume: Media.current && Media.current.volumeSupported ? Math.round(Media.current.volume * 100) : -1,
                 playerShuffle: Media.current ? Media.current.shuffle : false,

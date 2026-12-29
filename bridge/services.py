@@ -7,7 +7,7 @@ No root: everything here is `systemctl --user` or the person's own crontab.
     services.py cron                    [{"index", "line"}]
     services.py unit <action> <name>    start | stop | restart | enable | disable
     services.py cron-add <schedule> <command>
-    services.py cron-remove <index>
+    services.py cron-remove <line>   the job's exact text, as listed
 
 Unit names are matched strictly: only letters, digits and @._- are accepted,
 and no command is ever built with a shell. A new cron line cannot contain a
@@ -70,11 +70,25 @@ def cmd_timers():
     return rows
 
 
-def crontab_lines():
+# A crontab is the person's file: comments, blank lines and settings such as
+# MAILTO= are kept exactly as written. Only job lines are listed, and a job is
+# removed by its text, not by its place in a list that may have changed since
+# (the old writer kept only the job lines and erased every comment, 2026-12-28).
+_SETTING = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=")
+
+
+def crontab_text():
     out, _e, code = run(CRONTAB, "-l")
-    if code != 0:
-        return []
-    return [l for l in out.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    return out if code == 0 else ""   # no crontab yet: an empty one
+
+
+def _is_job(line):
+    s = line.strip()
+    return bool(s) and not s.startswith("#") and not _SETTING.match(s)
+
+
+def crontab_lines():
+    return [l.strip() for l in crontab_text().splitlines() if _is_job(l)]
 
 
 def cmd_cron():
@@ -97,21 +111,21 @@ def cmd_cron_add(schedule, command):
     if "\n" in schedule or "\n" in command:
         return ok("one entry cannot contain a newline")
     line = f"{schedule} {command}"
-    lines = crontab_lines()
-    if line in lines:
+    raw = crontab_text().splitlines()
+    if line in [l.strip() for l in raw if _is_job(l)]:
         return ok("that entry is already there")
-    return cron_write(lines + [line])
+    return cron_write(raw + [line])
 
 
-def cmd_cron_remove(index):
-    try:
-        i = int(index)
-    except Exception:
+def cmd_cron_remove(line):
+    line = (line or "").strip()
+    if not line:
         return ok("which entry?")
-    lines = crontab_lines()
-    if i < 0 or i >= len(lines):
-        return ok("no such entry")
-    return cron_write([l for j, l in enumerate(lines) if j != i])
+    raw = crontab_text().splitlines()
+    keep = [l for l in raw if not (_is_job(l) and l.strip() == line)]
+    if len(keep) == len(raw):
+        return ok("that entry is no longer there")
+    return cron_write(keep)
 
 
 def cmd_unit(action, name):

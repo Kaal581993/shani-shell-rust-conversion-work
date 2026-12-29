@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """sshkeys — the keys in ~/.ssh/authorized_keys, read and edited as the person.
 
-    sshkeys.py list                 JSON: {"path", "keys":[{index,type,comment,fingerprint,options}], "note"}
+    sshkeys.py list                 JSON: {"path", "keys":[{line,type,blob,comment,fingerprint,options}], "note"}
     sshkeys.py add --key TEXT       append one public key line
-    sshkeys.py remove --index N     remove key N (0-based in the listed keys)
+    sshkeys.py remove --blob B64    remove the key with this body (every line of it)
+
+A key is removed by its body (the base64 part), never by its place in the
+list: the file can change after the list was read (ssh-copy-id, an editor),
+and a position then names a different key - the one meant to be revoked
+stayed authorized (2026-12-28). The body is public and needs no ssh-keygen.
 
 No root, no pkexec: authorized_keys is the user's own file. A continued line
 (trailing backslash) is refused for editing because rewriting it safely is not
@@ -107,7 +112,6 @@ def cmd_list(_a):
         note = fp_note
     for i, k in enumerate(keys):
         k["fingerprint"] = fps[i] if i < len(fps) else ""
-        k.pop("blob", None)
         k.pop("raw", None)
     return {"path": p, "exists": os.path.exists(p), "keys": keys, "note": note,
             "editable": not _has_continuation(lines)}
@@ -161,11 +165,12 @@ def cmd_remove(a):
     lines = _read_lines(p)
     if _has_continuation(lines):
         return {"ok": False, "error": "This file has a continued line and cannot be edited here."}
-    # find the nth key line
-    key_lines = [i for i, l in enumerate(lines) if _parse_key(l)]
-    if a.index < 0 or a.index >= len(key_lines):
+    blob = (a.blob or "").strip()
+    gone = [i for i, l in enumerate(lines) if blob and (_parse_key(l) or {}).get("blob") == blob]
+    if not gone:
         return {"ok": False, "error": "That key is no longer there."}
-    del lines[key_lines[a.index]]
+    for i in reversed(gone):
+        del lines[i]
     with open(p, "w", encoding="utf-8") as f:
         text = "\n".join(lines)
         f.write(text.rstrip("\n") + ("\n" if text.strip() else ""))
@@ -179,7 +184,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     a = sub.add_parser("add"); a.add_argument("--key", required=True)
-    r = sub.add_parser("remove"); r.add_argument("--index", type=int, required=True)
+    r = sub.add_parser("remove"); r.add_argument("--blob", required=True)
     args = ap.parse_args()
     fn = {"list": cmd_list, "add": cmd_add, "remove": cmd_remove}[args.cmd]
     json.dump(fn(args), sys.stdout)

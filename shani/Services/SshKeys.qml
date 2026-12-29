@@ -56,10 +56,13 @@ Singleton {
         onExited: code => { if (code !== 0 && root.busy) { root.busy = false; root.error = Tr.t("Could not add that key."); } }
     }
 
-    function remove(index) {
+    // by the key's body, not its place in the list: the file may have changed
+    // since it was listed, and a place would then name another key
+    function remove(blob) {
+        if (!blob) return;
         root.error = "";
         root.busy = true;
-        rmProc.command = ["python3", root.tool, "remove", "--index", String(index)];
+        rmProc.command = ["python3", root.tool, "remove", "--blob", String(blob)];
         rmProc.running = true;
     }
     Process {

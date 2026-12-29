@@ -56,7 +56,7 @@ def test_cron_remove_uses_confirm_button():
     assert 'kind: "danger"' in s
     assert "interval: 4000" in s
     assert 'Accessible.name: text + " " + modelData.line' in s
-    assert "onConfirmed: SysServices.cronRemove(modelData.index)" in s
+    assert "onConfirmed: SysServices.cronRemove(modelData.line)" in s
     assert "property int confirmCron" not in s and "cronConfirmTimer" not in s
 
 

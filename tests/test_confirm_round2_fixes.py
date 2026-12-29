@@ -87,8 +87,8 @@ def test_window_layout_delete_uses_confirm_button():
 def test_cron_confirm_carries_its_key():
     s = read("shani/Modules/Services/ServicesWindow.qml")
     b = confirm_block(s, "cronRemoveConfirm")
-    assert "value: String(modelData.index)" in b
-    assert "onConfirmed: SysServices.cronRemove(modelData.index)" in b
+    assert "value: String(modelData.line)" in b
+    assert "onConfirmed: SysServices.cronRemove(modelData.line)" in b
 
 
 def test_process_end_uses_confirm_button_keyed_by_pid():

@@ -81,21 +81,45 @@ def test_a_systemctl_failure_is_reported_not_raised(monkeypatch):
 # ---- cron: the C and D -----------------------------------------------------
 
 
+def _tab(monkeypatch, text):
+    """A crontab as `crontab -l` gives it; returns what gets written back."""
+    written = []
+    monkeypatch.setattr(sv, "crontab_text", lambda: text)
+    monkeypatch.setattr(
+        sv, "cron_write", lambda new: written.append(new) or {"ok": True, "error": ""}
+    )
+    return written
+
+
+PERSONAL = (
+    "# nightly backup - do not remove, see ticket 42\n"
+    "MAILTO=me@example.com\n"
+    "0 3 * * * /usr/local/bin/backup\n"
+    "\n"
+    "# weekly report\n"
+    "0 9 * * 1 /usr/local/bin/report\n"
+)
+
+
 def test_cron_add_writes_the_line(monkeypatch):
-    lines = []
-
-    def fake_crontab_lines():
-        return list(lines)
-
-    def fake_write(new):
-        lines[:] = new
-        return {"ok": True, "error": ""}
-
-    monkeypatch.setattr(sv, "crontab_lines", fake_crontab_lines)
-    monkeypatch.setattr(sv, "cron_write", fake_write)
+    written = _tab(monkeypatch, "")
     got = sv.cmd_cron_add("0 9 * * 1-5", "notify-send morning")
     assert got["ok"] is True
-    assert lines == ["0 9 * * 1-5 notify-send morning"]
+    assert written == [["0 9 * * 1-5 notify-send morning"]]
+
+
+def test_adding_a_job_keeps_comments_settings_and_blank_lines(monkeypatch):
+    written = _tab(monkeypatch, PERSONAL)
+    assert sv.cmd_cron_add("*/5 * * * *", "/usr/bin/true")["ok"] is True
+    assert written == [PERSONAL.splitlines() + ["*/5 * * * * /usr/bin/true"]]
+
+
+def test_a_setting_is_not_listed_as_a_job(monkeypatch):
+    _tab(monkeypatch, PERSONAL)
+    assert [j["line"] for j in sv.cmd_cron()] == [
+        "0 3 * * * /usr/local/bin/backup",
+        "0 9 * * 1 /usr/local/bin/report",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -113,28 +137,23 @@ def test_a_bad_cron_entry_is_refused(schedule, command):
 
 
 def test_a_duplicate_cron_entry_is_refused(monkeypatch):
-    line = "0 9 * * * true"
-    monkeypatch.setattr(sv, "crontab_lines", lambda: [line])
+    _tab(monkeypatch, "0 9 * * * true\n")
     got = sv.cmd_cron_add("0 9 * * *", "true")
     assert got["ok"] is False and "already" in got["error"]
 
 
-def test_cron_remove_drops_only_that_line(monkeypatch):
-    lines = ["0 9 * * * a", "0 10 * * * b", "0 11 * * * c"]
-    monkeypatch.setattr(sv, "crontab_lines", lambda: list(lines))
-    written = []
-    monkeypatch.setattr(
-        sv, "cron_write", lambda new: written.append(new) or {"ok": True, "error": ""}
-    )
-    got = sv.cmd_cron_remove(1)
+def test_cron_remove_drops_only_that_job_and_keeps_the_rest(monkeypatch):
+    written = _tab(monkeypatch, PERSONAL)
+    got = sv.cmd_cron_remove("0 3 * * * /usr/local/bin/backup")
     assert got["ok"] is True
-    assert written == [["0 9 * * * a", "0 11 * * * c"]]
+    assert written == [[l for l in PERSONAL.splitlines() if l != "0 3 * * * /usr/local/bin/backup"]]
 
 
-@pytest.mark.parametrize("index", ["-1", "9", "abc"])
-def test_an_out_of_range_cron_index_is_refused(monkeypatch, index):
-    monkeypatch.setattr(sv, "crontab_lines", lambda: ["0 9 * * * a"])
-    assert sv.cmd_cron_remove(index)["ok"] is False
+@pytest.mark.parametrize("line", ["", "0 4 * * * gone", "MAILTO=me@example.com", "# weekly report"])
+def test_a_job_that_is_not_there_is_refused(monkeypatch, line):
+    written = _tab(monkeypatch, PERSONAL)
+    assert sv.cmd_cron_remove(line)["ok"] is False
+    assert written == []
 
 
 def test_cron_reads_the_persons_crontab_only(monkeypatch):

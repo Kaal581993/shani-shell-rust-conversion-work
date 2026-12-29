@@ -893,6 +893,7 @@ ColumnLayout {
     // ---- SSH keys: what can sign in to this machine over SSH ----------------
     SettingsSection {
         Layout.fillWidth: true
+        objectName: "ssh-keys"          // Ui.openSettings("account", "ssh-keys") scrolls here
         title: Tr.t("SSH keys")
 
         Text {
@@ -934,12 +935,14 @@ ColumnLayout {
                     icon: "dialog-password"
                     title: modelData.comment || modelData.type || Tr.t("SSH key")
                     subtitle: [modelData.fingerprint, modelData.type].filter(x => x).join("  ·  ")
-                    control: Button {
+                    // revoking a key that lets a computer in: a second tap to mean it
+                    control: ConfirmButton {
                         text: Tr.t("Remove")
                         kind: "danger"
-                        flat: true
                         enabled: SshKeys.editable && !SshKeys.busy
-                        onClicked: SshKeys.remove(index)
+                        Accessible.name: Tr.t("Remove %1", modelData.comment || modelData.type || Tr.t("SSH key"))
+                        implicitWidth: Theme.px(110); implicitHeight: Theme.px(32)
+                        onConfirmed: SshKeys.remove(modelData.blob)
                     }
                 }
             }
