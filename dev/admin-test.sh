@@ -112,5 +112,20 @@ grep -q meera /etc/sudoers.d/50-shani-shell && visudo -c >/dev/null \
 out=$(echo '{"on": false}' | A guest)
 ! getent passwd guest >/dev/null && [ ! -e /etc/shani/guest ] && [ ! -d /home/guest ] \
     && result guest-off-gone PASS || result guest-off-gone FAIL "$out"
+# ---- per-account state stays per account: nothing shared through /tmp ----
+getent passwd ravi >/dev/null || useradd -m ravi
+AS() { u=$1; shift; setpriv --reuid="$u" --regid="$(id -g "$u")" --init-groups env -u SHANI_PHONE_CALL_LOG -u SHANI_ADB_FORGOTTEN -u XDG_STATE_HOME HOME="/home/$u" "$@"; }
+FORGET='import sys; sys.path.insert(0, "/work/bridge"); import android_tools as a; a._write_if_changed(a._forgotten_file(), sys.argv[1] + "\n")'
+ASK='import sys; sys.path.insert(0, "/work/bridge"); import android_tools as a; print(a._is_forgotten(sys.argv[1]))'
+AS asha python3 -c "$FORGET" ASHA-PHONE
+AS ravi python3 -c "$FORGET" RAVI-PHONE
+[ "$(AS ravi python3 -c "$ASK" RAVI-PHONE)" = True ] && [ "$(AS ravi python3 -c "$ASK" ASHA-PHONE)" = False ] \
+    && [ "$(AS asha python3 -c "$ASK" ASHA-PHONE)" = True ] && [ ! -e /tmp/shani-android-forgotten ] \
+    && result phone-forget-is-per-account PASS \
+    || result phone-forget-is-per-account FAIL "ravi own=$(AS ravi python3 -c "$ASK" RAVI-PHONE) ravi sees asha's=$(AS ravi python3 -c "$ASK" ASHA-PHONE); $(ls -l /tmp/shani-android-forgotten 2>&1)"
+rm -f /tmp/phone-call-actions
+AS asha python3 -c 'import sys; sys.path.insert(0, "/work/bridge"); import link; link._log_call_action("call-42", "decline")'
+[ ! -e /tmp/phone-call-actions ] && result call-actions-not-logged-for-everyone PASS \
+    || result call-actions-not-logged-for-everyone FAIL "$(ls -l /tmp/phone-call-actions)"
 exit $fail
 IN

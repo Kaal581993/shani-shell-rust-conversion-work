@@ -372,8 +372,13 @@ def cmd_incoming() -> dict:
 
 
 def _log_call_action(call_id: str, action: str) -> None:
-    """Leave the action where a live check can read it, even with no service."""
-    target = Path(os.environ.get("SHANI_PHONE_CALL_LOG") or "/tmp/phone-call-actions")
+    """Leave the action where a live check can read it, even with no service.
+    Only when a check asks (SHANI_PHONE_CALL_LOG): by default it went to
+    /tmp/phone-call-actions, unbounded and readable by every account."""
+    log_path = os.environ.get("SHANI_PHONE_CALL_LOG")
+    if not log_path:
+        return
+    target = Path(log_path)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "a", encoding="utf-8") as log:

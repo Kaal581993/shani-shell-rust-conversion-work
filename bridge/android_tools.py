@@ -259,7 +259,14 @@ def _bt_phones() -> list[dict]:
 
 
 def _forgotten_file() -> Path:
-    return Path(os.environ.get("SHANI_ADB_FORGOTTEN", "/tmp/shani-android-forgotten"))
+    # this person's own state: in /tmp it was one file for every account (the
+    # first one to forget a phone hid it from all, and the rest could not
+    # forget theirs), and gone at every reboot
+    env = os.environ.get("SHANI_ADB_FORGOTTEN")
+    if env:
+        return Path(env)
+    root = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    return Path(root) / "shani-shell" / "android-forgotten"
 
 
 def _is_forgotten(serial: str) -> bool:

@@ -94,8 +94,10 @@ PanelWindow {
     property string saveDir: ""
     function save() {
         if (saving >= 0) return;
-        saveDir = "/tmp/shani-whiteboard-" + Date.now();
-        Quickshell.execDetached(["mkdir", "-p", saveDir]);
+        // the pages wait in this person's runtime folder (0700): in /tmp they
+        // were readable by every account, and stayed if the PDF failed
+        saveDir = (Quickshell.env("XDG_RUNTIME_DIR") || Quickshell.env("HOME") + "/.cache") + "/shani-whiteboard-" + Date.now();
+        Quickshell.execDetached(["mkdir", "-p", "-m", "700", saveDir]);
         saving = 0;
         shownPage = page;
         page = 0;
