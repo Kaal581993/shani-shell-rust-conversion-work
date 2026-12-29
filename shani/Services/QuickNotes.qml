@@ -896,7 +896,8 @@ Singleton {
         if (i >= 0) list.splice(i, 1);
         else list.push(key);
         root.pinned = list;
-        pinnedWrite.command = ["sh", "-c", 'printf "%s\\n" "$2" > "$1"', "sh", root.pinnedFile, list.join("\n")];
+        // a temp file renamed over the list: a full disk never leaves it half written
+        pinnedWrite.command = ["sh", "-c", 'printf "%s\\n" "$2" > "$1.tmp" && mv -f "$1.tmp" "$1"', "sh", root.pinnedFile, list.join("\n")];
         pinnedWrite.running = true;
         return i < 0;
     }

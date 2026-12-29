@@ -51,7 +51,7 @@ ColumnLayout {
         const n = parseFloat(gb);
         if (isNaN(n) || n <= 0) delete o[uuid]; else o[uuid] = n;
         page.dataCaps = o;
-        capsWrite.command = ["sh", "-c", 'mkdir -p "$1"; printf "%s" "$3" > "$2"', "sh",
+        capsWrite.command = ["sh", "-c", 'mkdir -p "$1" && printf "%s" "$3" > "$2.tmp" && mv -f "$2.tmp" "$2"', "sh",
             page.capsFile.substring(0, page.capsFile.lastIndexOf("/")), page.capsFile, JSON.stringify(o)];
         capsWrite.running = true;
     }

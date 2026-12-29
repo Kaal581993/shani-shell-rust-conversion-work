@@ -99,7 +99,8 @@ def test_bridge_needs_no_new_dependency():
             imports.update(a.name.split(".")[0] for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             imports.add(node.module.split(".")[0])
-    assert imports <= {"__future__", "json", "os", "re", "sys"}
+    # atomicfile is bridge/atomicfile.py beside it, not a package
+    assert imports <= {"__future__", "json", "os", "re", "sys", "atomicfile"}
 
 
 # ---- the real bridge -------------------------------------------------------

@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 GROUPS = {
     "Pictures": {"png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif", "heic", "heif", "tif", "tiff", "ico", "raw", "cr2", "nef"},
@@ -91,7 +92,7 @@ def apply(folder: Path) -> dict:
             continue
         shutil.move(str(src), str(dst))
         done.append(m)
-        jf.write_text(json.dumps({"folder": str(folder), "moves": done}))
+        atomicfile.write_text(jf, json.dumps({"folder": str(folder), "moves": done}))
     return {"moved": len(done), "journal": str(jf)}
 
 
@@ -117,7 +118,7 @@ def undo() -> dict:
         except OSError:
             pass
     if kept:
-        jf.write_text(json.dumps({"folder": str(folder), "moves": kept}))
+        atomicfile.write_text(jf, json.dumps({"folder": str(folder), "moves": kept}))
     else:
         jf.unlink(missing_ok=True)
     return {"restored": restored, "left": len(kept)}

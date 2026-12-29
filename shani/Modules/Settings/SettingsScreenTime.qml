@@ -17,8 +17,10 @@ ColumnLayout {
     // the last seven days, oldest first: [{ day "Mon", key "YYYY-MM-DD", total }]
     readonly property var week: {
         const out = [];
+        const t = new Date();
         for (let i = 6; i >= 0; i--) {
-            const d = new Date(Date.now() - i * 86400000);
+            // calendar days, not 24 h steps (a clock change would skip or repeat one)
+            const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
             const key = Qt.formatDate(d, "yyyy-MM-dd");
             const apps = ScreenTime.days[key] || {};
             out.push({ day: Tr.date(d, "ddd"), key: key, total: Object.values(apps).reduce((a, b) => a + b, 0) });

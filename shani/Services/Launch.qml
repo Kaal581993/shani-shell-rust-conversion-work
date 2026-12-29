@@ -85,6 +85,6 @@ Singleton {
         const e = DesktopEntries.byId(terminal) || DesktopEntries.heuristicLookup(terminal);
         if (!e)
             return;
-        Quickshell.execDetached(["sh", "-c", 'd="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$d" && printf "%s.desktop\\n" "$1" > "$d/niri-xdg-terminals.list"', "sh", e.id]);
+        Quickshell.execDetached(["sh", "-c", 'd="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p "$d" && printf "%s.desktop\\n" "$1" > "$d/niri-xdg-terminals.list.tmp" && mv -f "$d/niri-xdg-terminals.list.tmp" "$d/niri-xdg-terminals.list"', "sh", e.id]);
     }
 }

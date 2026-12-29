@@ -37,6 +37,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 NOT_INSTALLED = "the phone backends are not installed"
 
@@ -550,7 +551,7 @@ def cmd_watch_connect(state: str) -> dict:
             # unchanged state writes nothing (KAAL's write-if-changed)
             if not (target.is_file() and target.read_text(encoding="utf-8") == text):
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(text, encoding="utf-8")
+                atomicfile.write_text(target, text)
         except OSError as exc:
             return {**_ok(str(exc)[:160]), "connected": current}
 

@@ -24,6 +24,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 # Recurrences live in a small sidecar instead of EDS: there is no VTODO RRULE
 # field that the other clients agree on. Completing a repeating task spawns
@@ -45,7 +46,7 @@ def _load_repeats() -> dict:
 
 def _save_repeats(data: dict) -> None:
     REPEATS.parent.mkdir(parents=True, exist_ok=True)
-    REPEATS.write_text(json.dumps(data))
+    atomicfile.write_text(REPEATS, json.dumps(data))
 
 
 def bindings():

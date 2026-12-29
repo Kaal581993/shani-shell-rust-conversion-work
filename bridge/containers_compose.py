@@ -23,6 +23,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 COMPOSE = shlex.split(os.environ.get("SHANI_COMPOSE", "podman-compose"))
 SYSTEMCTL = shlex.split(os.environ.get("SHANI_SYSTEMCTL", "systemctl"))
@@ -136,8 +137,7 @@ def _service_create(args: list[str]):
         lines += ["Environment=" + e for e in envs]
         if opts.get("--gpu"):
             lines += ["Device=nvidia.com/gpu=all", "SecurityOpt=label=disable"]
-        with open(path, "w") as f:
-            f.write("\n".join(lines) + "\n")
+        atomicfile.write_text(path, "\n".join(lines) + "\n")
     except OSError as e:
         return {"error": str(e)}
     print(json.dumps({"line": "Wrote %s.container" % name}), flush=True)

@@ -75,6 +75,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 MAX_COMPARE_BYTES = (
     16 * 1024 * 1024
@@ -1910,14 +1911,13 @@ def bookmark(path, add=True):
     try:
         with open(f, encoding="utf-8") as fh:
             lines = [l.rstrip("\n") for l in fh if l.strip()]
-    except OSError:
+    except FileNotFoundError:  # only a missing file is empty: never write over one we could not read
         lines = []
     lines = [l for l in lines if l.partition(" ")[0] != uri]
     if add:
         lines.append(uri)
     os.makedirs(os.path.dirname(f), exist_ok=True)
-    with open(f, "w", encoding="utf-8") as fh:
-        fh.write("".join(l + "\n" for l in lines))
+    atomicfile.write_text(f, "".join(l + "\n" for l in lines))
     return {"bookmarks": bookmarks()}
 
 

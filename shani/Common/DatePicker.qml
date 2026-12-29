@@ -10,6 +10,7 @@ ColumnLayout {
     property string value: Qt.formatDate(new Date(), "yyyy-MM-dd")
     property string label: ""
     signal picked(string date)
+    function tomorrow() { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); }
 
     Layout.fillWidth: true
     spacing: Theme.px(6)
@@ -160,10 +161,12 @@ ColumnLayout {
             }
         }
         Choice {
+            // the next calendar day: now + 24 h is two days ahead in the last
+            // hour before a spring-forward clock change
             text: Tr.t("Tomorrow")
-            selected: root.value === Qt.formatDate(new Date(Date.now() + 86400000), "yyyy-MM-dd")
+            selected: root.value === Qt.formatDate(root.tomorrow(), "yyyy-MM-dd")
             onClicked: {
-                const d = new Date(Date.now() + 86400000);
+                const d = root.tomorrow();
                 root.value = Qt.formatDate(d, "yyyy-MM-dd");
                 root.picked(root.value);
                 root.current = d;
@@ -171,7 +174,7 @@ ColumnLayout {
         }
         Choice {
             text: Tr.t("Other…")
-            selected: root.value !== Qt.formatDate(new Date(), "yyyy-MM-dd") && root.value !== Qt.formatDate(new Date(Date.now() + 86400000), "yyyy-MM-dd")
+            selected: root.value !== Qt.formatDate(new Date(), "yyyy-MM-dd") && root.value !== Qt.formatDate(root.tomorrow(), "yyyy-MM-dd")
             onClicked: customDate.forceActiveFocus()
         }
     }

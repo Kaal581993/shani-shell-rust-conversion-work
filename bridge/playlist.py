@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 URL = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 
@@ -104,8 +105,7 @@ def main(argv: list[str]) -> int:
             data = json.loads(argv[3])
             entries = data.get("entries", []) if isinstance(data, dict) else data
             text = render_m3u(entries)
-            with open(target, "w", encoding="utf-8") as f:
-                f.write(text)
+            atomicfile.write_text(target, text)
             result = {
                 "ok": True,
                 "count": sum(

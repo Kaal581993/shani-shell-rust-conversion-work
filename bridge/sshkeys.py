@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 KEY_TYPES = ("ssh-", "ecdsa-sha2-", "sk-ssh-", "sk-ecdsa-")
 B64 = re.compile(r"[A-Za-z0-9+/]+={0,2}$")
@@ -154,9 +155,9 @@ def cmd_add(a):
     if new_lines and new_lines[-1].strip():
         new_lines.append("")
     new_lines.append(line)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write("\n".join(new_lines).rstrip("\n") + "\n")
-    os.chmod(p, 0o600)
+    # whole or not at all: a half-written authorized_keys can lock you out
+    os.makedirs(os.path.dirname(p), mode=0o700, exist_ok=True)
+    atomicfile.write_text(p, "\n".join(new_lines).rstrip("\n") + "\n", mode=0o600)
     return {"ok": True}
 
 
@@ -171,11 +172,8 @@ def cmd_remove(a):
         return {"ok": False, "error": "That key is no longer there."}
     for i in reversed(gone):
         del lines[i]
-    with open(p, "w", encoding="utf-8") as f:
-        text = "\n".join(lines)
-        f.write(text.rstrip("\n") + ("\n" if text.strip() else ""))
-    if os.path.exists(p):
-        os.chmod(p, 0o600)
+    text = "\n".join(lines)
+    atomicfile.write_text(p, text.rstrip("\n") + ("\n" if text.strip() else ""), mode=0o600)
     return {"ok": True}
 
 

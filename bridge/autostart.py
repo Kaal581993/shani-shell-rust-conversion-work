@@ -20,6 +20,7 @@ import json
 import os
 import shutil
 import sys
+import atomicfile  # replace whole or not at all (bridge/atomicfile.py)
 
 SYSTEM = "/etc/xdg/autostart"
 
@@ -91,8 +92,7 @@ def cmd_set(user, arg):
         lines[-1] += "\n"
     if not o.get("on"):
         lines.append("Hidden=true\n")
-    with open(p, "w", encoding="utf-8") as fh:
-        fh.writelines(lines)
+    atomicfile.write_text(p, "".join(lines))
     return emit({"ok": True})
 
 
