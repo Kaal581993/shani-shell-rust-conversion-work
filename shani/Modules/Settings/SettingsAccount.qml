@@ -582,7 +582,14 @@ ColumnLayout {
         spacing: Theme.px(6)
         Button { text: enroll.running ? Tr.t("Enrolling…") : Tr.t("Add %1", page.fingerLabel(page.finger).toLowerCase()); enabled: !enroll.running && page.unsaved.length > 0; onClicked: page.startEnroll() }
         Button { visible: enroll.running; text: Tr.t("Cancel"); onClicked: enroll.running = false }
-        Button { visible: page.enrolled.length > 1 && !enroll.running; kind: "danger"; text: Tr.t("Remove all"); onClicked: page.forgetFinger("") }
+        ConfirmButton {
+            visible: page.enrolled.length > 1 && !enroll.running
+            kind: "danger"
+            text: Tr.t("Remove all")
+            armedText: Tr.t("Tap again to remove every fingerprint")
+            Accessible.name: Tr.t("Remove all fingerprints")
+            onConfirmed: page.forgetFinger("")
+        }
     }
 
     // security key

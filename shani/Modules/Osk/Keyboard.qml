@@ -447,12 +447,20 @@ PanelWindow {
                         subtitle: Tr.t("A capital to start a sentence; two spaces type \". \"")
                         onClicked: Osk.toggleAutoCaps()
                     }
+                    // it cannot be undone: the first tap arms, the second forgets
                     ListRow {
+                        id: forgetRow
+                        property bool armed: false
                         width: menuCol.width
                         icon: "edit-clear-history"
-                        title: Tr.t("Forget learned words")
+                        title: armed ? Tr.t("Tap again to forget learned words") : Tr.t("Forget learned words")
                         subtitle: Tr.t("What the keyboard learned from your typing, on this computer")
-                        onClicked: { Osk.forgetLearned(); win.oskMenu = false; }
+                        onClicked: {
+                            if (!armed) { armed = true; forgetDisarm.restart(); return; }
+                            armed = false; Osk.forgetLearned(); win.oskMenu = false;
+                        }
+                        Timer { id: forgetDisarm; interval: 4000; onTriggered: forgetRow.armed = false }
+                        Connections { target: win; function onOskMenuChanged() { forgetRow.armed = false; } }
                     }
                     ListRow {
                         width: menuCol.width

@@ -495,5 +495,7 @@
  "stop it connecting, without forgetting it": "Verbinden verhindern, ohne es zu vergessen",
  "the shell and apps, 125 %": "die Oberfläche und Apps, 125 %",
  "updates waiting": "Aktualisierungen warten",
- "volume %1%": "Lautstärke %1%"
+ "volume %1%": "Lautstärke %1%",
+ "Forget %1": "%1 vergessen",
+ "Tap again to forget": "Zum Vergessen erneut tippen"
 }

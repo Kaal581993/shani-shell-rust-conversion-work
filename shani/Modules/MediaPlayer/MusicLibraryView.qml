@@ -355,7 +355,7 @@ Rectangle {
                         }
                         IconButton { icon: "media-playback-start"; tip: Tr.t("Play this playlist"); size: Theme.px(28); onClicked: PlayQueue.openPlaylist(plRow.modelData.name) }
                         IconButton { icon: "list-add"; tip: Tr.t("Add the playing file"); size: Theme.px(28); enabled: PlayQueue.current !== ""; onClicked: PlayQueue.addPlayingTo(plRow.modelData.name) }
-                        IconButton { icon: "edit-delete"; tip: Tr.t("Delete this playlist"); size: Theme.px(28); onClicked: PlayQueue.deletePlaylist(plRow.modelData.name) }
+                        ConfirmButton { icon: "edit-delete"; tip: Tr.t("Delete this playlist"); armedText: Tr.t("Tap again to delete"); size: Theme.px(28); Accessible.name: Tr.t("Delete playlist %1", plRow.modelData.name); onConfirmed: PlayQueue.deletePlaylist(plRow.modelData.name) }
                     }
                     Accessible.role: Accessible.ListItem
                     Accessible.name: plRow.modelData.name + ", " + plRow.modelData.paths.length + " " + Tr.t("items")
@@ -366,7 +366,6 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: m => { if (m.button === Qt.LeftButton) PlayQueue.openPlaylist(plRow.modelData.name); }
-                        onPressAndHold: PlayQueue.deletePlaylist(plRow.modelData.name)
                     }
                     KeyFocus { onActivated: PlayQueue.openPlaylist(plRow.modelData.name) }
                 }

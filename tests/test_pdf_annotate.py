@@ -70,6 +70,6 @@ def test_qml_wires_real_annotation():
     assert "pdf-annotate.py" in q
     assert "markPage()" in q
     assert "Save into PDF" in q
-    assert (
-        "pdfExportPage" not in q.split("markPage()")[0] or True
-    )  # legacy helper kept, unused below
+    # the old page-to-PNG helper was dead and broken ($((PdfViewer.page+1))
+    # is shell arithmetic on a QML name); annotation is pdf-annotate.py now
+    assert "pdfExportPage" not in q

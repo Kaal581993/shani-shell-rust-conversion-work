@@ -358,6 +358,6 @@ def test_earlier_feeds_contracts_still_hold_after_the_upgrade():
     assert "function leaveSearch()" in w
     assert "win.leaveSearch(); win.savedShown = false; Feeds.open(modelData.url)" in w
     assert "onClicked: { win.leaveSearch(); win.savedShown = !win.savedShown;" in w
-    assert 'onClicked: { Feeds.remove(Feeds.current); Feeds.current = "" }' in w
+    assert 'onConfirmed: { Feeds.remove(Feeds.current); Feeds.current = "" }' in w
     assert "function toggleSave(" in s and "Show read" in w
     assert "Save for later" in w and "Open episode" in w

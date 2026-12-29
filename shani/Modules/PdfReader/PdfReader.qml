@@ -147,15 +147,6 @@ AppWindow {
             }
         }
     }
-    // Export the current page to a PNG for annotation in the image Viewer
-    function pdfExportPage(path) {
-        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && pdftoppm -f $((PdfViewer.page+1)) -l $((PdfViewer.page+1)) -png "$PdfViewer.file" "${1%.png}" 2>/dev/null', "sh", path]);
-        pdfAnnoMode = false;
-        // Open the exported page in the image Viewer
-        const base = path.replace(/\.png$/, "");
-        Ui.closeAll();
-        Viewer.open(base + "-" + String(PdfViewer.page + 1).padStart(4, "0") + ".png");
-    }
     // blur behind the card, as on every shell surface (ext-background-effect)
 
     // ---- merge / split ---------------------------------------------------------

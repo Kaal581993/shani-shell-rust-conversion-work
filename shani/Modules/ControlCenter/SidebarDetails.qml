@@ -87,12 +87,15 @@ ColumnLayout {
                         else
                             wifiList.pending = modelData.name;
                     }
-                    IconButton {
+                    // forgetting drops the saved password: it asks first
+                    ConfirmButton {
                         visible: netRow.modelData.known
                         icon: "edit-delete"
                         size: Theme.px(24)
-                        Accessible.name: "Forget " + netRow.modelData.name
-                        onClicked: netRow.modelData.forget()
+                        tip: Tr.t("Forget %1", netRow.modelData.name)
+                        armedText: Tr.t("Tap again to forget")
+                        Accessible.name: Tr.t("Forget %1", netRow.modelData.name)
+                        onConfirmed: netRow.modelData.forget()
                     }
                 }
                 // a refused password: ask again, in place
@@ -272,12 +275,15 @@ ColumnLayout {
                         Accessible.name: Tr.t("Options for %1").arg(btRow.modelData.name || btRow.modelData.address)
                         onClicked: Ui.btMenuFor = btItem.menuOpen ? "" : btRow.modelData.address
                     }
-                    IconButton {
+                    // forgetting ends the pairing, redone on the device: it asks first
+                    ConfirmButton {
                         visible: btRow.modelData.paired
                         icon: "edit-delete"
                         size: Theme.px(24)
-                        Accessible.name: "Forget " + (btRow.modelData.name || btRow.modelData.address)
-                        onClicked: btRow.modelData.forget()
+                        tip: Tr.t("Forget %1", btRow.modelData.name || btRow.modelData.address)
+                        armedText: Tr.t("Tap again to forget")
+                        Accessible.name: Tr.t("Forget %1", btRow.modelData.name || btRow.modelData.address)
+                        onConfirmed: btRow.modelData.forget()
                     }
                 }
                 // the device menu: rename, trust, block, wake, and what it is

@@ -234,12 +234,13 @@ AppWindow {
                         onClicked: { Feeds.discover(addField.text.trim()); addField.text = "" }
                     }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    ConfirmButton {
                         text: Tr.t("Remove")
-                        flat: true
+                        armedText: Tr.t("Tap again to remove")
                         enabled: Feeds.current !== ""
+                        Accessible.name: Tr.t("Remove this feed")
                         // the service auto-opens another feed only when current is empty
-                        onClicked: { Feeds.remove(Feeds.current); Feeds.current = "" }
+                        onConfirmed: { Feeds.remove(Feeds.current); Feeds.current = "" }
                     }
                 }
                 TextField {

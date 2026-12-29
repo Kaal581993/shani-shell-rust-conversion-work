@@ -25,7 +25,7 @@ def test_selecting_a_feed_or_saved_leaves_the_global_search():
 
 def test_remove_clears_stale_current_so_another_feed_is_opened():
     t = FEEDS.read_text(encoding="utf-8")
-    assert 'onClicked: { Feeds.remove(Feeds.current); Feeds.current = "" }' in t
+    assert 'onConfirmed: { Feeds.remove(Feeds.current); Feeds.current = "" }' in t
     # the service only auto-opens a feed when current is empty
     assert "the service auto-opens another feed only when current is empty" in t
 

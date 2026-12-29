@@ -123,5 +123,19 @@ due_old=$(python3 "$TOOL" due | python3 -c 'import json,sys; print(json.load(sys
 [ "$due_old" = 2 ] && result feeds-stale-is-refreshed PASS || result feeds-stale-is-refreshed FAIL "$due_old refreshed"
 
 ipc feedsInterval 0
+
+# ---- Remove asks first: one tap keeps the feed, the second removes it ------
+nfeeds() { python3 -c 'import json; print(len(json.load(open("/root/.config/shani-shell/feeds.json"))["feeds"]))' 2>/dev/null; }
+if [ -f "$A11Y" ]; then
+    ipc feedsOpen; sleep 1
+    timeout 20 python3 "$A11Y" press "Example atom" >/dev/null 2>&1; sleep 0.8
+    timeout 20 python3 "$A11Y" press "button:^Remove this feed$" >/dev/null 2>&1; sleep 1.2
+    [ "$(nfeeds)" = 2 ] && result feeds-remove-asks-first PASS || result feeds-remove-asks-first FAIL "$(nfeeds) feeds after one tap"
+    timeout 20 python3 "$A11Y" press "button:^Remove this feed, Tap again to remove$" >/dev/null 2>&1
+    i=0; until [ "$(nfeeds)" = 1 ] || [ $i -ge 20 ]; do sleep 0.25; i=$((i+1)); done
+    [ "$(nfeeds)" = 1 ] && result feeds-remove-second-tap-removes PASS || result feeds-remove-second-tap-removes FAIL "$(nfeeds) feeds"
+else
+    result feeds-remove-asks-first SKIP "no accessibility client"
+fi
 ipc closeAll
 rm -f "$CONF" "$CACHE" /tmp/opml-test.opml /tmp/opml-foreign.opml
