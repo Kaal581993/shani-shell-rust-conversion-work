@@ -5,7 +5,10 @@ shani-settings enables its server and monitor).
     ups.py                    {"present": false} or
                               {"present": true, "name", "model", "onBattery", "low",
                                "charge": 0-100, "minutes": n, "load": 0-100}
-    ups.py policy             {"present", "file", "service", "monitored", "keys", "error"}
+    ups.py policy [--as-admin] {"present", "file", "service", "monitored", "keys", "error"}
+                              error "closed": only root can read upsmon.conf (it is
+                              root:nut 0640 on Arch); --as-admin reads it through
+                              shani-admin (pkexec), which asks for a password
     ups.py policy-save        JSON on stdin with the seven keys; {"ok", "error", "keys"}
                               (also {"field"} when a value is refused)
 
@@ -16,6 +19,8 @@ UPS on localhost is the one reported. SHANI_UPSC replaces `upsc` (the tests).
 The policy half reads and writes the seven shutdown directives in upsmon.conf.
 Writes go through shani-cassini-save with the new full content on stdin and a
 sha256 the helper checks; the payload is never in argv, a log or this output.
+A save that cannot read the file refuses ("unreadable"): it once built the file
+from the seven keys alone and dropped the MONITOR line, so NUT stopped watching.
 SHANI_UPSMON_CONF, SHANI_SYSTEMCTL, SHANI_SYSTEM_PKEXEC and SHANI_CASSINI_SAVE
 replace the paths and commands (the tests).
 """
@@ -48,7 +53,12 @@ SAVE = os.environ.get(
     "SHANI_SYSTEM_CASSINI_SAVE",
     os.environ.get("SHANI_CASSINI_SAVE", "/usr/local/bin/shani-cassini-save"),
 )
+ADMIN = shlex.split(
+    os.environ.get("SHANI_ADMIN_TOOL", "/usr/lib/shani-shell/shani-admin.py")
+)
 MAX_BYTES = 16384
+NOT_CONFIGURED = "NUT is not configured (no upsmon.conf)"
+CLOSED = "closed"
 
 # The seven directives the policy editor owns, in the order it shows them.
 POLICY = {
@@ -123,14 +133,36 @@ def read() -> dict:
 # ---- upsmon.conf policy: plain functions returning data ---------------------
 
 
-def read_conf() -> tuple[str | None, str]:
+def read_conf(as_admin: bool = False) -> tuple[str | None, str]:
+    """(text, "") or (None, why): NOT_CONFIGURED when there is no file,
+    CLOSED when only root may read it and as_admin was not asked for."""
     try:
         with open(UPSMON_CONF, encoding="utf-8", errors="replace", newline="") as fh:
             return fh.read(), ""
     except FileNotFoundError:
-        return None, "NUT is not configured (no upsmon.conf)"
+        return None, NOT_CONFIGURED
+    except PermissionError:
+        return read_as_admin() if as_admin else (None, CLOSED)
     except OSError as exc:
         return None, f"could not read upsmon.conf: {exc}"[:200]
+
+
+def read_as_admin() -> tuple[str | None, str]:
+    """upsmon.conf through shani-admin's upsmon-get (root; it holds a password)."""
+    if not PKEXEC or not shutil.which(PKEXEC[0]):
+        return None, f"{PKEXEC[0] if PKEXEC else 'pkexec'} is not available"
+    try:
+        p = subprocess.run(
+            PKEXEC + ADMIN + ["upsmon-get"], input=b"{}", capture_output=True, timeout=120
+        )
+        answer = json.loads(p.stdout.decode("utf-8", "replace") or "{}")
+    except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+        return None, f"could not read upsmon.conf: {exc}"[:200]
+    if not answer.get("ok"):
+        return None, str(answer.get("error") or "could not read upsmon.conf")[:200]
+    if not answer.get("present"):
+        return None, NOT_CONFIGURED
+    return str(answer.get("text", "")), ""
 
 
 def split_directive(line: str) -> tuple[str, str]:
@@ -180,9 +212,9 @@ def service_state() -> str:
     return "unknown"
 
 
-def policy() -> dict:
+def policy(as_admin: bool = False) -> dict:
     """The seven values, the monitor and the service state, as plain data."""
-    text, error = read_conf()
+    text, error = read_conf(as_admin)
     values: dict[str, str] = {}
     monitored = ""
     if text is not None:
@@ -297,7 +329,10 @@ def policy_save(body: bytes) -> dict:
             "error": "expected exactly the seven upsmon keys",
             "field": "",
         }
-    text, _ = read_conf()
+    text, read_error = read_conf(as_admin=True)
+    if text is None and read_error != NOT_CONFIGURED:
+        # never write a file that could not be read: the rest of it would go
+        return {"ok": False, "error": "unreadable", "detail": read_error, "field": ""}
     _, counts = directives(text) if text is not None else ({}, {})
     field, error = validate(values, counts)
     if error:
@@ -313,7 +348,7 @@ def policy_save(body: bytes) -> dict:
     saved = shanios_upsmon_save(content, hashlib.sha256(content).hexdigest())
     if not saved["ok"]:
         return {"ok": False, "error": saved["error"], "keys": {}}
-    after, read_error = read_conf()
+    after, read_error = read_conf(as_admin=True)
     if after is None:
         return {"ok": False, "error": read_error, "keys": {}}
     found, _ = directives(after)
@@ -328,10 +363,11 @@ def main(argv: list[str]) -> int:
         print(json.dumps(read()))
         return 0
     verb = argv[1] if len(argv) > 1 else ""
-    if len(argv) != 2 or verb not in ("policy", "policy-save"):
-        print(json.dumps({"error": "usage: ups.py [policy|policy-save]"}))
+    as_admin = argv[2:] == ["--as-admin"] and verb == "policy"
+    if verb not in ("policy", "policy-save") or (len(argv) != 2 and not as_admin):
+        print(json.dumps({"error": "usage: ups.py [policy [--as-admin]|policy-save]"}))
         return 2
-    result = policy() if verb == "policy" else policy_save(sys.stdin.buffer.read())
+    result = policy(as_admin) if verb == "policy" else policy_save(sys.stdin.buffer.read())
     print(json.dumps(result))
     return 0
 

@@ -35,7 +35,12 @@ Singleton {
     Component.onCompleted: refresh()
     Timer { interval: 60000; repeat: true; running: root.present; onTriggered: root.refresh() }
 
-    function loadPolicy() { if (!policyRead.running) policyRead.running = true; }
+    function loadPolicy() { if (!policyRead.running) { policyRead.asAdmin = false; policyRead.running = true; } }
+    // upsmon.conf is root-only on an install (it holds the UPS password): read
+    // it through shani-admin, which asks for a password - on a click, not on open
+    function loadPolicyAsAdmin() { if (!policyRead.running) { policyRead.asAdmin = true; policyRead.running = true; } }
+    // the file is there but this account cannot read it (policy.error "closed")
+    readonly property bool policyClosed: policyLoaded && policy.error === "closed"
     function savePolicy(obj) {
         if (policyWrite.running) return;
         policyBusy = true;
@@ -46,7 +51,8 @@ Singleton {
     }
     Process {
         id: policyRead
-        command: ["python3", root.tool, "policy"]
+        property bool asAdmin: false
+        command: asAdmin ? ["python3", root.tool, "policy", "--as-admin"] : ["python3", root.tool, "policy"]
         stdout: StdioCollector {
             onStreamFinished: {
                 let p;
@@ -72,6 +78,8 @@ Singleton {
             root.policyNoteOk = code === 0 && r.ok === true;
             root.policyNote = root.policyNoteOk
                 ? Tr.t("Shutdown policy saved")
+                : r.error === "unreadable"
+                ? Tr.t("Nothing was saved: the current settings could not be read, and saving without them would lose the rest of the file.")
                 : Tr.t("Could not save the shutdown policy. Check the values and try again.");
             if (root.policyNoteOk) root.loadPolicy();
         }

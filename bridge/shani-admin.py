@@ -21,6 +21,9 @@ one on stdout ({"ok": true} or {"ok": false, "error": "..."}).
      shani-admin.py smb-share-set      {"text", "sha256"}
      shani-admin.py pam-config-set     {"target": "fido2"|"yubico", "text", "sha256"}
      shani-admin.py pkcs11-mapping-set {"text", "sha256"}
+     shani-admin.py upsmon-get         {} -> {"text", "present"}: NUT's upsmon.conf
+                                       is root:nut 0640 (it holds the UPS password),
+                                       so bridge/ups.py reads it here to edit it
 
 Staged text travels on stdin with its SHA-256, never in argv. The file is
 pre-checked on a temp file in its own directory, installed with os.replace,
@@ -986,6 +989,20 @@ def _hosts_ips(text: str) -> set:
         except ValueError:
             continue
     return ips
+
+
+UPSMON_CONF = Path(os.environ.get("SHANI_UPSMON_CONF", "/etc/nut/upsmon.conf"))
+
+
+def upsmon_get(_req: dict) -> dict:
+    """The file as it is, for the shutdown policy editor; nothing is changed."""
+    try:
+        data = UPSMON_CONF.read_bytes()
+    except FileNotFoundError:
+        return {"text": "", "present": False}
+    if len(data) > 65536:
+        raise Refused("upsmon.conf too large")
+    return {"text": data.decode("utf-8", "replace"), "present": True}
 
 
 def hosts_get(_req: dict) -> dict:
@@ -2298,6 +2315,7 @@ COMMANDS = {
     "faillock-set": faillock_set,
     "hosts-get": hosts_get,
     "hosts-set": hosts_set,
+    "upsmon-get": upsmon_get,
     "sudoers-get": sudoers_get,
     "sudoers-rows-get": sudoers_rows_get,
     "sudoers-set": sudoers_set,

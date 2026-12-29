@@ -131,12 +131,28 @@ ColumnLayout {
             title: Tr.t("UPS being watched")
             subtitle: Ups.policy.monitored || Tr.t("None")
         }
+        // only root and NUT read upsmon.conf: it holds the UPS password
         InfoBanner {
             Layout.fillWidth: true
-            visible: Ups.policyLoaded && (!Ups.policy.present || !!Ups.policy.error)
+            visible: Ups.policyClosed
+            tone: "info"
+            title: Tr.t("Only an administrator can see the shutdown settings")
+            text: Tr.t("Show them to change them. This asks for a password.")
+        }
+        Button {
+            visible: Ups.policyClosed
+            text: Tr.t("Show the shutdown settings")
+            Accessible.name: Tr.t("Show the shutdown settings; needs administrator rights")
+            onClicked: Ups.loadPolicyAsAdmin()
+        }
+        InfoBanner {
+            Layout.fillWidth: true
+            visible: Ups.policyLoaded && !Ups.policyClosed && (!Ups.policy.present || !!Ups.policy.error)
             tone: "warn"
             title: Tr.t("The shutdown settings could not be read")
-            text: Tr.t("You can still choose values and save them.")
+            text: Ups.policy.error === "NUT is not configured (no upsmon.conf)"
+                ? Tr.t("NUT is not set up yet. You can choose values and save them.")
+                : Tr.t("They can be changed once they can be read.")
         }
 
         Repeater {
@@ -214,7 +230,9 @@ ColumnLayout {
                 text: Tr.t("Save shutdown policy")
                 armedText: Tr.t("Tap again to save the policy")
                 Accessible.name: Tr.t("Save shutdown policy; needs administrator rights")
+                // a file that could not be read is never saved over (the rest would go)
                 enabled: !Ups.policyBusy && page.policyValid
+                         && (Ups.policy.present === true || Ups.policy.error === "NUT is not configured (no upsmon.conf)")
                 onConfirmed: Ups.savePolicy(page.policyPayload())
             }
             Button {

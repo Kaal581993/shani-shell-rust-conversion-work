@@ -453,7 +453,9 @@ def privileges() -> dict:
     """Only action ids written in the system's own polkit rule blocks."""
     out = {"rules": [], "error": ""}
     directory = os.environ.get("SHANI_POLKIT_DIR", "/etc/polkit-1/rules.d")
-    if not os.path.isdir(directory):
+    # rules.d is root:polkitd 0750 on Arch: it is there, but listing it fails,
+    # and an empty glob read as "no rules" (say it is closed instead)
+    if not os.path.isdir(directory) or not os.access(directory, os.R_OK | os.X_OK):
         out["error"] = "polkit rules directory is not readable"
         return out
     for path in sorted(glob.glob(os.path.join(directory, "*.rules"))):
