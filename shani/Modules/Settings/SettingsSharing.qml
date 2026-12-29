@@ -59,6 +59,16 @@ ColumnLayout {
     property string sshPendingNote: ""
     property string sshStageText: ""
     property string sshStageSha: ""
+    // SHA-256 of each file as this page read it: shani-admin refuses a save
+    // ("changed") when the file is no longer that ("-": could not read it)
+    property string sshBase: "-"
+    property string nfsBase: "-"
+    function saveError(err) {
+        return err === "changed"
+            ? Tr.t("This was changed elsewhere after the page opened. It is reloaded now: check it and save again.")
+            : err;
+    }
+    function withBase(body, base) { if (base !== "-") body.base = base; return body; }
     property bool sshRefuse: false
     property string sshStageError: ""
     property var sshKept: []
@@ -101,7 +111,7 @@ ColumnLayout {
             for u in app-dev.lizardbyte.app.Sunshine.service sunshine.service; do systemctl --user cat "$u" >/dev/null 2>&1 || continue
                 echo "sun=$u"; systemctl --user is-active -q "$u" && echo sunon=yes
                 getcap "$(command -v sunshine)" 2>/dev/null | grep -q cap_sys_admin && echo suncap=yes; break; done
-            f=/etc/ssh/sshd_config.d/50-shani-shell.conf; [ -r "$f" ] && grep -iE \'^(PasswordAuthentication|PubkeyAuthentication|PermitRootLogin) \' "$f" | sed \'s/^/sshd_/\' || true
+            f=/etc/ssh/sshd_config.d/50-shani-shell.conf; if [ -r "$f" ]; then echo "sshbase=$(sha256sum < "$f" | cut -c1-64)"; grep -iE \'^(PasswordAuthentication|PubkeyAuthentication|PermitRootLogin|AllowUsers|AllowGroups|AllowTcpForwarding|X11Forwarding|MaxAuthTries) \' "$f" | sed \'s/^/sshd_/\'; elif [ ! -e "$f" ]; then echo sshbase=; fi
             command -v rygel >/dev/null && echo rygel=yes; systemctl --user is-active -q rygel && echo rygelon=yes
             command -v net >/dev/null && net usershare info 2>/dev/null']
         stdout: StdioCollector {
@@ -116,6 +126,8 @@ ColumnLayout {
                 page.inGroup = /^group=yes$/m.test(text);
                 page.groupNext = /^groupnext=yes$/m.test(text);
                 page.host = (/^host=(.*)$/m.exec(text) || [])[1] || "";
+                const sb = /^sshbase=(.*)$/m.exec(text);
+                page.sshBase = sb ? sb[1] : "-";      // "-": unreadable, no check
                 const get = k => { const m = new RegExp("^sshd_" + k + "\\s+(\\S+)", "mi").exec(text); return m ? m[1].toLowerCase() : ""; };
                 page.sshPassword = get("PasswordAuthentication") !== "no";
                 page.sshPubkey = get("PubkeyAuthentication") !== "no";
@@ -214,7 +226,7 @@ ColumnLayout {
                 page.flagNote(err || Tr.t("The login rules were not changed"));
                 return;
             }
-            writeProc.payload = JSON.stringify({ text: page.sshStageText, sha256: page.sshStageSha });
+            writeProc.payload = JSON.stringify(page.withBase({ text: page.sshStageText, sha256: page.sshStageSha }, page.sshBase));
             writeProc.running = false; writeProc.running = true;
         }
     }
@@ -232,7 +244,7 @@ ColumnLayout {
             try { d = JSON.parse(writeOut.text); } catch (e) {}
             const err = d.error || writeErr.text.trim().split("\n").pop() || "";
             if (code === 0 && d.ok !== false && err === "") page.flagNote(page.sshPendingNote, true);
-            else page.flagNote(err || Tr.t("The login rules were not saved"));
+            else page.flagNote(page.saveError(err) || Tr.t("The login rules were not saved"));
             state.running = true;
         }
     }
@@ -253,6 +265,7 @@ ColumnLayout {
                 return;
             }
             page.nfsRows = d.rows || []; page.nfsKept = d.kept || []; page.nfsUnreadable = d.unreadable || [];
+            page.nfsBase = typeof d.base === "string" ? d.base : "-";
         }
     }
     function nfsRowSummary(row) {
@@ -321,7 +334,7 @@ ColumnLayout {
                 page.nfsNoteOk = false;
                 return;
             }
-            nfsWriteProc.payload = JSON.stringify({ text: d.text, sha256: d.sha256 });
+            nfsWriteProc.payload = JSON.stringify(page.withBase({ text: d.text, sha256: d.sha256 }, page.nfsBase));
             nfsWriteProc.running = false; nfsWriteProc.running = true;
         }
     }
@@ -342,7 +355,7 @@ ColumnLayout {
                 page.flagNote(Tr.t("Folder shares saved: mode %1, owner %2", d.mode || "?", d.owner || "?"), true);
                 page.nfsNote = page.note; page.nfsNoteOk = true;
             } else {
-                page.flagNote(err || Tr.t("Folder shares were not saved"));
+                page.flagNote(page.saveError(err) || Tr.t("Folder shares were not saved"));
                 page.nfsNote = page.note; page.nfsNoteOk = false;
             }
             page.loadNfs();
@@ -408,7 +421,8 @@ ColumnLayout {
                 page.smbNoteOk = false;
                 return;
             }
-            smbWriteProc.payload = JSON.stringify({ text: d.text, sha256: d.sha256 });
+            // the stage merged the drop-in as it is now: base guards the gap until the write
+            smbWriteProc.payload = JSON.stringify(page.withBase({ text: d.text, sha256: d.sha256 }, typeof d.base === "string" ? d.base : "-"));
             smbWriteProc.running = false; smbWriteProc.running = true;
         }
     }
@@ -429,7 +443,7 @@ ColumnLayout {
                 page.flagNote(Tr.t("Share saved: mode %1, owner %2", d.mode || "?", d.owner || "?"), true);
                 page.smbNote = page.note; page.smbNoteOk = true;
             } else {
-                page.flagNote(err || Tr.t("The share was not saved"));
+                page.flagNote(page.saveError(err) || Tr.t("The share was not saved"));
                 page.smbNote = page.note; page.smbNoteOk = false;
             }
             page.loadSmb();

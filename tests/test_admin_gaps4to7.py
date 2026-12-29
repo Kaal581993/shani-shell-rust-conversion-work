@@ -22,6 +22,7 @@ def load(tmp_path, monkeypatch):
     spec.loader.exec_module(sa)
     sa.SSHD_DROPIN = tmp_path / "sshd.d" / "50-shani-shell.conf"
     sa.SUDOERS_DROPIN = tmp_path / "sudoers.d" / "50-shani-shell"
+    sa.SUDOERS_MIRROR = tmp_path / "lib" / "sudoers-50-shani-shell"
     sa.HOSTS_FILE = tmp_path / "hosts"
     sa.EXPORTS_FILE = tmp_path / "exports.d" / "50-shani-shell.exports"
     sa.SMB_DROPIN = tmp_path / "smb.conf.d" / "50-shani-shell.conf"

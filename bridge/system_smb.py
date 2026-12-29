@@ -28,6 +28,7 @@ TIMEOUT = 30
 PRIV_TIMEOUT = 120
 
 HEADER = "# Managed by this system"
+DROPIN = os.environ.get("SHANI_SMB_DROPIN", "/etc/samba/smb.conf.d/50-shani-shell.conf")
 RESERVED = {"global", "homes", "printers", "print$", "ipc$", "admin$", "c$", "d$"}
 NAME_MAX = 32
 
@@ -42,6 +43,31 @@ _USERSHARE_PARAM_RE = re.compile(r"^(?P<key>[A-Za-z0-9 _-]+?)\s*=\s*(?P<value>.*
 
 
 # --- parsers ---------------------------------------------------------------
+
+
+def read_dropin():
+    """The drop-in's text and SHA-256 (shani-admin's "base"): ("", "") when
+    there is none, (None, None) when it cannot be read."""
+    try:
+        with open(DROPIN, "rb") as fh:
+            data = fh.read()
+    except FileNotFoundError:
+        return "", ""
+    except OSError:
+        return None, None
+    return data.decode("utf-8", "replace"), hashlib.sha256(data).hexdigest()
+
+
+def dropin_sections(text):
+    """[(name, lines)] of each [share] in the drop-in, lines as written."""
+    out = []
+    for line in text.splitlines():
+        m = _SECTION_RE.match(line.strip())
+        if m:
+            out.append((m.group(1).strip(), [line]))
+        elif out:
+            out[-1][1].append(line)
+    return out
 
 
 def parse_testparm(text):
@@ -248,6 +274,8 @@ def state():
         "units": units,
         "usershares": _usershares(usershare_dir),
         "configPath": config_path,
+        "dropinPath": DROPIN,
+        "base": read_dropin()[1],
         "error": "; ".join(errors),
     }
 
@@ -311,7 +339,19 @@ def stage(req):
             }
         )
 
+    # the drop-in holds every share made here: keep the others as written
+    # (it was rewritten with the new share alone, deleting the rest)
+    current, base = read_dropin()
+    if current is None:
+        return refuse("dropin_unreadable")
+    names = {share["name"].lower() for share in validated}
     lines = [HEADER]
+    for name, block in dropin_sections(current):
+        if name.lower() in names:
+            continue
+        while block and not block[-1].strip():
+            block.pop()
+        lines.extend(block + [""])
     for share in validated:
         lines.extend(
             [
@@ -328,6 +368,7 @@ def stage(req):
         text=text,
         sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
         shares=validated,
+        base=base,
     )
     return out
 
@@ -382,7 +423,8 @@ def set_shares(req):
             "state": state(),
         }
     result = shani_admin_write(
-        "smb-share-set", {"text": staged["text"], "sha256": staged["sha256"]}
+        "smb-share-set",
+        {"text": staged["text"], "sha256": staged["sha256"], "base": staged["base"]},
     )
     if not result["ok"]:
         return {

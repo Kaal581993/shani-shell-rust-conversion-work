@@ -15,6 +15,7 @@ def load_admin(tmp_path, monkeypatch):
     sa.PWQUALITY = tmp_path / "pwquality.conf"
     sa.FAILLOCK_CONF = tmp_path / "faillock.conf"
     sa.SUDOERS_DROPIN = tmp_path / "sudoers.d" / "50-shani-shell"
+    sa.SUDOERS_MIRROR = tmp_path / "lib" / "sudoers-50-shani-shell"
     sa.SUDOERS_DROPIN.parent.mkdir(parents=True, exist_ok=True)
     sa.MODPROBE_DROPIN = tmp_path / "modprobe.d" / "50-shani-shell.conf"
     sa.MODULES_LOAD_DROPIN = tmp_path / "modules-load.d" / "50-shani-shell.conf"

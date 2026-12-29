@@ -17,6 +17,10 @@ ColumnLayout {
     property bool pwNoteOk: false
     property bool pwBusy: false
     property string hostsText: ""
+    // SHA-256 of each file as read: shani-admin refuses a save ("changed")
+    // when the file is no longer that, so an open page cannot undo a hand edit
+    property string hostsBase: ""
+    property string sudoersBase: ""
     property string hostsNote: ""
     property bool hostsNoteOk: false
     property bool hostsBusy: false
@@ -92,7 +96,12 @@ ColumnLayout {
     // A refusal is printed as JSON on stdout by both helpers. Read the plain
     // message instead of guessing a tone from the wording.
     function errorFromJson(text) {
-        try { const d = JSON.parse(text); if (d && d.error) return String(d.error); } catch (e) {}
+        try {
+            const d = JSON.parse(text);
+            if (d && d.error === "changed")
+                return Tr.t("This was changed elsewhere after the page opened. It is reloaded now: check it and save again.");
+            if (d && d.error) return String(d.error);
+        } catch (e) {}
         return "";
     }
     function knownAccounts() {
@@ -169,7 +178,17 @@ ColumnLayout {
         pwSave.running = true;
     }
 
-    Process { id: hostsRead; command: ["cat", "/etc/hosts"]; stdout: StdioCollector { onStreamFinished: { page.hostsText = text; hostsEdit.text = text; } } }
+    // first line the file's SHA-256 ("-" when unreadable), then the file
+    Process {
+        id: hostsRead
+        command: ["sh", "-c", 'f=/etc/hosts; if [ -r "$f" ]; then sha256sum < "$f" | cut -c1-64; cat "$f"; else echo -; fi']
+        stdout: StdioCollector { onStreamFinished: {
+            const cut = text.indexOf("\n");
+            page.hostsBase = cut < 0 ? text.trim() : text.slice(0, cut);
+            const body = cut < 0 ? "" : text.slice(cut + 1);
+            page.hostsText = body; hostsEdit.text = body;
+        } }
+    }
     function loadHosts() { hostsRead.running = false; hostsRead.running = true; }
     Process {
         id: hostsSaveProc
@@ -182,12 +201,11 @@ ColumnLayout {
             stdinEnabled = true; page.hostsBusy = false; page.hostsNoteOk = code === 0;
             page.hostsNote = code === 0 ? Tr.t("Hosts saved")
                 : (page.errorFromJson(hostsOut.text) || hostsErr.text.trim().split("\n").pop() || Tr.t("Could not save"));
-            if (code === 0) page.loadHosts();
+            if (code === 0 || page.errorFromJson(hostsOut.text) !== "") page.loadHosts();
         }
     }
-    function saveHosts() { page.hostsBusy = true; page.hostsNote = ""; hostsSaveProc.payload = JSON.stringify({ text: page.hostsText }); hostsSaveProc.command = page.adminCmd.concat(["hosts-set"]); hostsSaveProc.running = true; }
+    function saveHosts() { page.hostsBusy = true; page.hostsNote = ""; hostsSaveProc.payload = JSON.stringify(page.hostsBase === "-" ? { text: page.hostsText } : { text: page.hostsText, base: page.hostsBase }); hostsSaveProc.command = page.adminCmd.concat(["hosts-set"]); hostsSaveProc.running = true; }
 
-    Process { id: sudoersRead; command: ["sh","-c","cat /etc/sudoers.d/50-shani-shell 2>/dev/null || true"]; stdout: StdioCollector { onStreamFinished: { page.sudoersText = text; sudoersEdit.text = text; } } }
     Process { id: auditdRead; command: ["sh","-c","systemctl is-active auditd 2>/dev/null || true"]; stdout: StdioCollector { onStreamFinished: { page.auditdOn = text.trim() === "active"; page.auditdLoaded = true; } } }
     Process { id: auditdSet; stdinEnabled: true; property string payload: ""; onStarted: { write(payload + "\n"); stdinEnabled = false; } onExited: code => { stdinEnabled = true; auditdRead.running = false; auditdRead.running = true; SecurityInfo.refresh(); if (code !== 0) page.aaNote = Tr.t("Could not change auditd"); } }
     Process {
@@ -295,6 +313,9 @@ ColumnLayout {
             onStreamFinished: {
                 let d = {};
                 try { d = JSON.parse(text) || {}; } catch (e) {}
+                // /etc/sudoers.d is root-only: the tool reads shani-admin's copy
+                page.sudoersText = String(d.text || ""); sudoersEdit.text = page.sudoersText;
+                page.sudoersBase = String(d.base || "");
                 page.sudoersRows = Array.isArray(d.rows) ? d.rows : [];
                 page.sudoersOther = Array.isArray(d.other) ? d.other : [];
                 page.sudoersUnreadable = Array.isArray(d.unreadable) ? d.unreadable : [];
@@ -302,7 +323,6 @@ ColumnLayout {
         }
     }
     function loadSudoers() {
-        sudoersRead.running = false; sudoersRead.running = true;
         sudoersParsedRead.running = false; sudoersParsedRead.running = true;
     }
     Process {
@@ -317,14 +337,14 @@ ColumnLayout {
                 page.formSaving = false;
                 if (code !== 0) page.sudoersRows = page.rowsSnapshot;
             }
-            if (code === 0) page.loadSudoers();
+            if (code === 0 || page.errorFromJson(sudoersOut.text) !== "") page.loadSudoers();
         }
     }
     property bool formSaving: false
     function saveSudoers() {
         page.formSaving = false;
         page.sudoersBusy = true; page.sudoersNote = "";
-        sudoersSaveProc.payload = JSON.stringify({ text: page.sudoersText });
+        sudoersSaveProc.payload = JSON.stringify({ text: page.sudoersText, base: page.sudoersBase });
         sudoersSaveProc.command = page.adminCmd.concat(["sudoers-set"]);
         sudoersSaveProc.running = true;
     }
@@ -348,7 +368,7 @@ ColumnLayout {
                 page.sudoersNote = reason || (d.refuse ? String(d.refuse) : "") || d.error || Tr.t("Could not check the sudo rules");
                 return;
             }
-            sudoersSaveProc.payload = JSON.stringify({ text: d.text, sha256: d.sha256 });
+            sudoersSaveProc.payload = JSON.stringify({ text: d.text, sha256: d.sha256, base: page.sudoersBase });
             sudoersSaveProc.command = page.adminCmd.concat(["sudoers-set"]);
             sudoersSaveProc.running = true;
         }

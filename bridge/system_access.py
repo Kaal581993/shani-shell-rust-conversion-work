@@ -91,6 +91,18 @@ def _text(path: str) -> str | None:
         return None
 
 
+def _base(path: str) -> str | None:
+    """SHA-256 of the file as read now, for shani-admin's "base" check: ""
+    when there is no file, None when it cannot be read (then no check)."""
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except FileNotFoundError:
+        return ""
+    except OSError:
+        return None
+
+
 def _run(cmd: list[str], *args: str, timeout: int = 10):
     try:
         return subprocess.run(
@@ -325,6 +337,7 @@ def smartcard() -> dict:
     mapping_path = os.environ.get("SHANI_PKCS11_MAP", "/etc/pam_pkcs11/subject_mapping")
     out["mappingPath"] = mapping_path
     out["mappingMode"], out["mappingOwner"] = _stat_info(mapping_path)
+    out["mappingBase"] = _base(mapping_path)
     mapping_text = _text(mapping_path)
     if mapping_text is None:
         out["error"] = out["error"] or "smartcard mapping file is not readable"
@@ -514,8 +527,17 @@ def sudoers_rows(text: str) -> dict:
 def sudoers() -> dict:
     """The one drop-in the Security page also reads; absent means empty."""
     path = os.environ.get("SHANI_SUDOERS", "/etc/sudoers.d/50-shani-shell")
+    base = _base(path)
+    if base is None or (base == "" and not os.access(os.path.dirname(path), os.X_OK)):
+        # /etc/sudoers.d is root-only: shani-admin keeps a copy for wheel
+        path = os.environ.get(
+            "SHANI_SUDOERS_MIRROR", "/var/lib/shani-shell/sudoers-50-shani-shell"
+        )
+        base = _base(path)
     text = _text(path) or ""
-    out = {"path": path, "text": text, "error": ""}
+    # base "" when nothing could be read either: a save is then refused once
+    # if the drop-in exists, and that refusal refreshes the copy
+    out = {"path": path, "text": text, "error": "", "base": base or ""}
     out.update(sudoers_rows(text))
     return out
 
@@ -695,6 +717,7 @@ def sshd() -> dict:
     )
     out = {"path": path, "settings": {}, "error": "", "kept": [], "unreadable": []}
     out["mode"], out["owner"] = _stat_info(path)
+    out["base"] = _base(path)
     text = _text(path)
     if text is None:
         return out

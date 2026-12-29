@@ -105,7 +105,7 @@ if [ -f "$A11Y" ]; then
     timeout 20 python3 "$A11Y" press "radio button:^Images$" >/dev/null 2>&1
     sleep 0.4
     timeout 20 python3 "$A11Y" press "button:^Search$" >/dev/null 2>&1
-    waitfor "len(d['containersSearch']) >= 2" 8 && result containers-search PASS || result containers-search FAIL "$(q "['containersSearch']")"
+    waitfor "len(d['containersSearch']) >= 2" 8 && result containers-search PASS || { shot app-containers-search 0.2; result containers-search FAIL "$(q "['containersSearch']") calls: $(tail -2 /tmp/fake-podman/calls | tr '\n' ';')"; }
     timeout 20 python3 "$A11Y" press "button:^Fetch$" >/dev/null 2>&1
     waitfor "d['containersDone'].startswith('pull ')" 8 && grep -q -- "podman pull " /tmp/fake-podman/calls && result containers-pull PASS || result containers-pull FAIL "$(q "['containersDone']")"
 

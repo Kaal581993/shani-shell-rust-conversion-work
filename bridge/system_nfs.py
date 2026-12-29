@@ -173,10 +173,14 @@ def exports():
         "kept": [],
         "unreadable": [],
         "error": "",
+        # what shani-admin's "base" check compares: "" means no file
+        "base": "",
     }
     try:
-        with open(EXPORTS_FILE, encoding="utf-8", errors="replace") as fh:
-            raws = fh.read().splitlines()
+        with open(EXPORTS_FILE, "rb") as fh:
+            data = fh.read()
+        result["base"] = hashlib.sha256(data).hexdigest()
+        raws = data.decode("utf-8", "replace").splitlines()
     except FileNotFoundError:
         return result
     except OSError as exc:

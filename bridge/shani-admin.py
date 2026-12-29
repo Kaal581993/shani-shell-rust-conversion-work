@@ -26,6 +26,13 @@ Staged text travels on stdin with its SHA-256, never in argv. The file is
 pre-checked on a temp file in its own directory, installed with os.replace,
 then checked live; a failed live check restores the old bytes.
 
+Every *-set above also takes "base": the SHA-256 of the file as the page read
+it ("" when there was none). If the file is no longer that, the write is
+refused with the error "changed": a page left open must not put back what was
+removed by hand meanwhile (a revoked sudo grant came back that way). Each
+answer carries the new "base". The sudoers drop-in sits in a directory only
+root can read, so a copy of it is kept at SUDOERS_MIRROR for the wheel group.
+
 polkit (shani-desktop-niri's 50-shani-admin.rules) asks a wheel member for an
 administrator's password for the user-* commands, and their own for the
 others — the same tiers as ShaniOS's 99-shani.rules.
@@ -156,6 +163,22 @@ def _verify_digest(req: dict, text: str, required: bool = True) -> None:
         return
     if hashlib.sha256(text.encode("utf-8")).hexdigest() != str(sha).lower():
         raise Refused("SHA-256 does not match the content")
+
+
+def _base(path: Path) -> str:
+    """SHA-256 of the file's bytes; "" when there is no file."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except FileNotFoundError:
+        return ""
+
+
+def _check_base(req: dict, path: Path) -> None:
+    """Refuse when the file is not the one the page read (see the docstring)."""
+    if "base" not in req:
+        return
+    if str(req.get("base") or "").lower() != _base(path):
+        raise Refused("changed")
 
 
 def _install_atomic(path: Path, content: str, mode: int, precheck=None) -> bytes | None:
@@ -791,6 +814,7 @@ def remote_access_set(req: dict) -> dict:
     else:
         content = _remote_access_content(req)
     available = bool(shutil.which(SSHD_TOOL))
+    _check_base(req, SSHD_DROPIN)
 
     def precheck(tmp: str) -> None:
         if not available:
@@ -813,6 +837,7 @@ def remote_access_set(req: dict) -> dict:
     run([SYSTEMCTL_TOOL, "reload-or-restart", "sshd"])
     out = remote_access_get(req)
     out.update(_file_meta(SSHD_DROPIN))
+    out["base"] = _base(SSHD_DROPIN)
     return out
 
 
@@ -999,12 +1024,43 @@ def hosts_set(req: dict) -> dict:
             + ", ".join(sorted(str(ip) for ip in missing))
         )
     path = _hosts_path()
+    _check_base(req, path)
     path.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
     os.chmod(path, 0o644)
-    return hosts_get(req)
+    out = hosts_get(req)
+    out["base"] = _base(path)
+    return out
 
 
 SUDOERS_DROPIN = Path("/etc/sudoers.d/50-shani-shell")
+# /etc/sudoers.d is root-only (0750), so the pages read this copy instead
+SUDOERS_MIRROR = Path(
+    os.environ.get("SHANI_SUDOERS_MIRROR", "/var/lib/shani-shell/sudoers-50-shani-shell")
+)
+
+
+def _mirror_sudoers() -> None:
+    """Copy the drop-in where a wheel member can read it (0640 root:wheel)."""
+    try:
+        data = SUDOERS_DROPIN.read_bytes()
+    except FileNotFoundError:
+        SUDOERS_MIRROR.unlink(missing_ok=True)
+        return
+    SUDOERS_MIRROR.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(SUDOERS_MIRROR.parent, 0o755)
+    fd, tmp = tempfile.mkstemp(prefix=".sudoers.", dir=str(SUDOERS_MIRROR.parent))
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        try:
+            os.chown(tmp, 0, grp.getgrnam(ADMIN_GROUP).gr_gid)
+            os.chmod(tmp, 0o640)
+        except (KeyError, PermissionError):
+            os.chmod(tmp, 0o600)
+        os.replace(tmp, SUDOERS_MIRROR)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 SUDOERS_TAGS = ("NOPASSWD", "PASSWD", "EXEC", "NOEXEC")
 SUDOERS_PRINCIPAL = re.compile(r"^[%A-Za-z0-9._-]{1,64}$")
 SUDOERS_RUNAS = re.compile(r"^[A-Za-z0-9._%:-]{0,64}$")
@@ -1125,7 +1181,7 @@ def sudoers_get(_req: dict) -> dict:
         text = SUDOERS_DROPIN.read_text(encoding="utf-8", errors="replace")
     except OSError:
         text = ""
-    return {"text": text, "path": str(SUDOERS_DROPIN)}
+    return {"text": text, "path": str(SUDOERS_DROPIN), "base": _base(SUDOERS_DROPIN)}
 
 
 def sudoers_set(req: dict) -> dict:
@@ -1157,6 +1213,11 @@ def sudoers_set(req: dict) -> dict:
             "\n".join(text.splitlines()).rstrip("\n") + "\n" if text.strip() else ""
         )
         other_lines = []
+    try:
+        _check_base(req, SUDOERS_DROPIN)
+    except Refused:
+        _mirror_sudoers()  # so the page's reload shows what is really there
+        raise
 
     def precheck(tmp: str) -> None:
         r = subprocess.run(
@@ -1175,6 +1236,7 @@ def sudoers_set(req: dict) -> dict:
         # rollback
         _restore(SUDOERS_DROPIN, old, 0o440)
         raise Refused("sudoers check failed after write; rolled back")
+    _mirror_sudoers()
     out = sudoers_get(req)
     out.update(_file_meta(SUDOERS_DROPIN))
     if by_rows:
@@ -1214,6 +1276,7 @@ def _staged_install(req: dict, path: Path, mode: int, postcheck=None) -> dict:
     if not isinstance(text, str):
         raise Refused("text required")
     _verify_digest(req, text)
+    _check_base(req, path)
     old = _install_atomic(path, text, mode)
     check = postcheck(path, text) if postcheck is not None else None
     if check is not None:
@@ -1222,7 +1285,7 @@ def _staged_install(req: dict, path: Path, mode: int, postcheck=None) -> dict:
         except BaseException:
             _restore(path, old, mode)
             raise
-    out = {"text": text, "ok": True}
+    out = {"text": text, "ok": True, "base": _base(path)}
     out.update(_file_meta(path))
     return out
 

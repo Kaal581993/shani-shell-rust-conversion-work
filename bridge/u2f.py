@@ -439,13 +439,16 @@ def stage_text(target, settings, current):
     return "".join(out)
 
 
-def shanios_pam_config_set(target, text, digest):
+def shanios_pam_config_set(target, text, digest, base=None):
     """The one call to the ShaniOS-only privileged helper: text and digest on stdin."""
     pkexec = tool("SHANI_SYSTEM_PKEXEC", "pkexec")
     admin = tool("SHANI_ADMIN_TOOL", "/usr/lib/shani-shell/shani-admin.py")
     if not pkexec or shutil.which(pkexec[0]) is None:
         return False, "pkexec is not available"
-    request = json.dumps({"target": target, "text": text, "sha256": digest})
+    req = {"target": target, "text": text, "sha256": digest}
+    if base is not None:
+        req["base"] = base
+    request = json.dumps(req)
     try:
         p = subprocess.run(
             pkexec + admin + ["pam-config-set"],
@@ -493,10 +496,12 @@ def config_set(request):
         return answer(False, error)
     path = conf_path(target)
     try:
-        with open(path) as f:
-            current = f.read()
+        with open(path, "rb") as f:
+            data = f.read()
+        current = data.decode("utf-8", "replace").replace("\r\n", "\n")
+        base = hashlib.sha256(data).hexdigest()
     except FileNotFoundError:
-        current = ""
+        current, base = "", ""
     except OSError as exc:
         return answer(
             False, f"cannot read {os.path.basename(path)}: {exc.strerror or 'error'}"
@@ -506,7 +511,8 @@ def config_set(request):
         return answer(False, error, needs)
     text = stage_text(target, settings, current)
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    ok, error = shanios_pam_config_set(target, text, digest)
+    # base: refused if the file changed while the new text was being built
+    ok, error = shanios_pam_config_set(target, text, digest, base)
     if not ok:
         return answer(False, error)
     return answer(True)

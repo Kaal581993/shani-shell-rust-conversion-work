@@ -415,7 +415,8 @@ ColumnLayout {
                 return;
             }
             adminProc.action = "sudoers";
-            adminProc.payload = JSON.stringify({ text: r.text, sha256: r.sha256 });
+            // base: the drop-in as this page read it; refused ("changed") if not
+            adminProc.payload = JSON.stringify({ text: r.text, sha256: r.sha256, base: String((page.results.sudoers || {}).base || "") });
             adminProc.gotReply = false;
             adminProc.command = page.adminCmd.concat(["sudoers-set"]);
             adminProc.running = true;
@@ -441,7 +442,10 @@ ColumnLayout {
                 return;
             }
             adminProc.action = "mapping";
-            adminProc.payload = JSON.stringify({ text: r.text, sha256: r.sha256 });
+            const sc = page.results.smartcard || {};
+            const body = { text: r.text, sha256: r.sha256 };
+            if (typeof sc.mappingBase === "string") body.base = sc.mappingBase;
+            adminProc.payload = JSON.stringify(body);
             adminProc.gotReply = false;
             adminProc.command = page.adminCmd.concat(["pkcs11-mapping-set"]);
             adminProc.running = true;
@@ -462,11 +466,17 @@ ColumnLayout {
         stdout: StdioCollector { onStreamFinished: {
             adminProc.gotReply = true;
             const r = page.reply(text);
+            const granting = adminProc.action === "sudoers";
             if (!r.ok) {
+                if (r.error === "changed") {
+                    page.setNote(false, Tr.t("This was changed elsewhere after the page opened. It is reloaded now: check it and save again."));
+                    if (granting) { sudoersProc.running = false; sudoersProc.running = true; }
+                    else { smartcardProc.running = false; smartcardProc.running = true; }
+                    return;
+                }
                 page.setNote(false, String(r.error || Tr.t("The change was not saved")));
                 return;
             }
-            const granting = adminProc.action === "sudoers";
             page.setNote(true, granting ? Tr.t("Grant saved.") : Tr.t("Card sign-in mapping saved."));
             page.addingGrant = false;
             page.mappingAdding = false;

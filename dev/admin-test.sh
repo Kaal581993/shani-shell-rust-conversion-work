@@ -88,6 +88,27 @@ systemctl start "user-runtime-dir@$a.service"; systemctl stop "user-runtime-dir@
 sleep 1
 [ "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillOnlyUsers)" = 'as 1 "guest"' ] \
     && result guest-programs-end-with-the-session PASS || result guest-programs-end-with-the-session FAIL "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillOnlyUsers 2>&1)"
+# ---- sudo grants: a page left open must not undo a hand edit ---------------
+# /etc/sudoers.d is root-only, so the person reads the grants through
+# shani-admin's copy; every save carries the base the page read.
+P() { setpriv --reuid=asha --regid="$(id -g asha)" --init-groups env HOME=/home/asha python3 /work/bridge/system_access.py sudoers; }
+field() { python3 -c 'import json, sys; d = json.load(sys.stdin); print(d.get(sys.argv[1]) if not isinstance(d.get(sys.argv[1]), list) else len(d[sys.argv[1]]))' "$1"; }
+[ "$(stat -c %a /etc/sudoers.d)" = 750 ] && result sudoers-dir-root-only PASS || result sudoers-dir-root-only FAIL "$(stat -c %a /etc/sudoers.d)"
+out=$(printf '%s' '{"text": "asha ALL=(ALL) /usr/bin/true\n", "base": ""}' | A sudoers-set)
+seen=$(P)
+[ "$(echo "$seen" | field rows)" = 1 ] && [ "$(stat -c '%a %U:%G' /var/lib/shani-shell/sudoers-50-shani-shell)" = "640 root:wheel" ] \
+    && result sudoers-person-reads-the-grants PASS || result sudoers-person-reads-the-grants FAIL "$out / $seen"
+base=$(echo "$seen" | field base)
+printf 'asha ALL=(ALL) /usr/bin/id\n' > /etc/sudoers.d/50-shani-shell      # by hand, the page still open
+out=$(printf '{"text": "asha ALL=(ALL) /usr/bin/true\\nmeera ALL=(ALL) ALL\\n", "base": "%s"}' "$base" | A sudoers-set || true)
+echo "$out" | grep -q '"error": "changed"' && ! grep -q meera /etc/sudoers.d/50-shani-shell \
+    && result sudoers-stale-page-refused PASS || result sudoers-stale-page-refused FAIL "$out $(cat /etc/sudoers.d/50-shani-shell)"
+P | grep -q '/usr/bin/id' && result sudoers-reload-shows-the-hand-edit PASS || result sudoers-reload-shows-the-hand-edit FAIL "$(P)"
+base=$(P | field base)
+out=$(printf '{"text": "asha ALL=(ALL) /usr/bin/id\\nmeera ALL=(ALL) /usr/bin/true\\n", "base": "%s"}' "$base" | A sudoers-set)
+grep -q meera /etc/sudoers.d/50-shani-shell && visudo -c >/dev/null \
+    && result sudoers-current-page-saves PASS || result sudoers-current-page-saves FAIL "$out"
+
 out=$(echo '{"on": false}' | A guest)
 ! getent passwd guest >/dev/null && [ ! -e /etc/shani/guest ] && [ ! -d /home/guest ] \
     && result guest-off-gone PASS || result guest-off-gone FAIL "$out"
