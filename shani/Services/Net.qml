@@ -74,16 +74,16 @@ Singleton {
             wifiDevice.scannerEnabled = on;
     }
     function setAirplane(on) {
-        Quickshell.execDetached(["rfkill", on ? "block" : "unblock", "all"]);
+        airplaneCmd.run(["rfkill", on ? "block" : "unblock", "all"], on ? "airplane-on" : "airplane-off");
     }
     // the chosen name (hotspotName empty: <hostname>-hotspot) and band
     function setHotspot(on) {
         if (on) {
             const name = Settings.data.hotspotName.trim() || (Quickshell.env("HOSTNAME") || "shani") + "-hotspot";
             const band = Settings.data.hotspotBand === "bg" ? ["band", "bg"] : Settings.data.hotspotBand === "a" ? ["band", "a"] : [];
-            Quickshell.execDetached(["nmcli", "device", "wifi", "hotspot", "ssid", name].concat(band));
+            hotspotCmd.run(["nmcli", "device", "wifi", "hotspot", "ssid", name].concat(band), "hotspot-on");
         } else
-            Quickshell.execDetached(["nmcli", "connection", "down", "Hotspot"]);
+            hotspotCmd.run(["nmcli", "connection", "down", "Hotspot"], "hotspot-off");
     }
     // random MAC for every saved Wi-Fi network (NM: 802-11-wireless.cloned-mac-address)
     function setMacRandom(on) {
@@ -98,8 +98,64 @@ Singleton {
     }
     Process { id: wolCmd }
     function setVpn(name, on) {
-        Quickshell.execDetached(["nmcli", "connection", on ? "up" : "down", name]);
+        vpnCmd.subject = name;
+        vpnCmd.run(["nmcli", "connection", on ? "up" : "down", name], on ? "vpn-on" : "vpn-off");
     }
+
+    // ---- a switch that could not move says why ------------------------------
+    // The state is read back either way (rfkill and nmcli monitor), so a refused
+    // change only sprang back - nothing said that the Wi-Fi card cannot host a
+    // hotspot, or that the VPN wants its password. The reason goes out as a
+    // notification, nmcli's own line under it for whoever reports the bug.
+    property string lastFailure: ""          // the last reason said (the tests read it)
+    function actionFailure(what, raw, subject) {
+        const r = String(raw || "");
+        if (what === "hotspot-on") {
+            if (/AP mode|not support|doesn.t support/i.test(r))
+                return Tr.t("This Wi-Fi card can't share a connection");
+            if (/no suitable device|no wi-?fi device|not available|unavailable/i.test(r))
+                return Tr.t("No Wi-Fi card is free to share a connection from");
+            return Tr.t("Couldn't start the hotspot");
+        }
+        if (what === "hotspot-off")
+            return Tr.t("Couldn't stop the hotspot");
+        if (what === "vpn-on") {
+            if (/secret|password|passphrase/i.test(r))
+                return Tr.t("%1 needs its password — open it in Network settings", subject);
+            if (/time ?out|timed out|no response/i.test(r))
+                return Tr.t("%1 didn't answer — try again later", subject);
+            return Tr.t("Couldn't connect to %1", subject);
+        }
+        if (what === "vpn-off")
+            return Tr.t("Couldn't disconnect from %1", subject);
+        if (what === "airplane-on" || what === "airplane-off")
+            return /not permitted|permission|denied/i.test(r) ? Tr.t("Airplane mode isn't allowed to switch the radios here")
+                : Tr.t("Couldn't switch airplane mode");
+        if (what === "mobile-on" || what === "mobile-off")
+            return Tr.t("Couldn't switch mobile data");
+        return Tr.t("That didn't work");
+    }
+    function report(what, raw, subject) {
+        const reason = root.actionFailure(what, raw, subject);
+        root.lastFailure = reason;
+        const detail = String(raw || "").trim().split("\n").pop() || "";
+        Quickshell.execDetached(["notify-send", "-a", Tr.t("Network"), "-i", "dialog-warning", reason, detail]);
+    }
+    component Act: Process {
+        property string what: ""
+        property string subject: ""
+        function run(cmd, kind) { what = kind; command = cmd; running = true; }
+        stderr: StdioCollector {}
+        stdout: StdioCollector {}
+        onExited: code => {
+            if (code !== 0)
+                root.report(what, stderr.text || stdout.text, subject);
+        }
+    }
+    Act { id: airplaneCmd }
+    Act { id: hotspotCmd }
+    Act { id: vpnCmd }
+    Act { id: mobileCmd }
     // a network that does not broadcast its name; the password goes in on
     // nmcli's stdin (--ask), never on a command line other users can read
     property string hiddenStatus: ""     // "", "connecting", "failed: <friendly>", "connected"
@@ -157,7 +213,7 @@ Singleton {
         }
     }
     function setMobile(on) {
-        Quickshell.execDetached(["nmcli", "radio", "wwan", on ? "on" : "off"]);
+        mobileCmd.run(["nmcli", "radio", "wwan", on ? "on" : "off"], on ? "mobile-on" : "mobile-off");
         wwanRecheck.restart();
     }
     Timer { id: wwanRecheck; interval: 1500; onTriggered: wwan.running = true }

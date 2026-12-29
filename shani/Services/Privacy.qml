@@ -6,6 +6,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.Common
 import "../Common/ToolPath.js" as ToolPath
 
 Singleton {
@@ -16,8 +17,34 @@ Singleton {
     readonly property bool micInUse: Audio.micInUse
 
     function toggleCamera() {
-        Quickshell.execDetached(["pkexec", "modprobe", cameraEnabled ? "-r" : "", "uvcvideo"].filter(a => a !== ""));
-        recheck.restart();
+        cameraCmd.turningOff = cameraEnabled;
+        cameraCmd.command = ["pkexec", "modprobe", cameraEnabled ? "-r" : "", "uvcvideo"].filter(a => a !== "");
+        cameraCmd.running = true;
+    }
+    // a switch that sprang back said nothing: the prompt closed, or an app holds
+    // the camera ("Module uvcvideo is in use") - say which
+    property string lastFailure: ""
+    function cameraFailure(code, raw) {
+        if (code === 126)
+            return Tr.t("Camera left as it was — the password prompt was closed");
+        if (code === 127)
+            return Tr.t("Camera left as it was — this account isn't allowed to change it");
+        if (/in use/i.test(String(raw || "")))
+            return Tr.t("An app is using the camera — close it first");
+        return Tr.t("Couldn't switch the camera");
+    }
+    Process {
+        id: cameraCmd
+        property bool turningOff: false
+        stderr: StdioCollector {}
+        onExited: code => {
+            recheck.restart();
+            if (code === 0)
+                return;
+            root.lastFailure = root.cameraFailure(code, stderr.text);
+            Quickshell.execDetached(["notify-send", "-a", Tr.t("Privacy"), "-i", "camera-disabled-symbolic",
+                root.lastFailure, String(stderr.text || "").trim().split("\n").pop() || ""]);
+        }
     }
 
     Timer { id: recheck; interval: 1500; onTriggered: state.running = true }

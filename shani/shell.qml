@@ -402,6 +402,9 @@ ShellRoot {
         function kbdBacklightToggle() { KbdBacklight.toggle(); }
         function touchpad() { Settings.data.touchpadOff = !Settings.data.touchpadOff; }
         function airplane() { Net.setAirplane(!Net.airplane); }
+        function hotspotSet(on: bool) { Net.setHotspot(on); }
+        function vpnSet(name: string, on: bool) { Net.setVpn(name, on); }
+        function cameraSwitch() { Privacy.toggleCamera(); }
         function brightnessDown() { Brightness.step(-0.05); }
         function dnd() { Notifs.setDnd(!Notifs.dnd); }
         function caffeine() { Idle.setCaffeine(!Idle.caffeine); }
@@ -1353,7 +1356,7 @@ ShellRoot {
                 lockSecure: Lock.secure, lockBusy: Ui.lockBusy,
                 dnd: Notifs.dnd,
                 notifications: Notifs.count, notifApps: Notifs.list.map(n => n.appName),
-                notificationSummaries: Notifs.list.map(n => n.summary),
+                notificationSummaries: Notifs.list.map(n => n.summary), netFailure: Net.lastFailure, privacyFailure: Privacy.lastFailure,
                 popupSummaries: Notifs.popups.map(n => n.summary),
                 popups: Notifs.popups.length,
                 caffeine: Idle.caffeine, idleAwake: Idle.awake, cornerHold: Idle.cornerHold,
