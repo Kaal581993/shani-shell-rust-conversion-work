@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -40,7 +41,7 @@ Singleton {
         if (!base) return false
         return p === base || p.indexOf(base + "/") === 0
     }
-    function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/") }
+    function fileUrl(p) { return FilePaths.fileUrl(p) }
 
     Process {
         id: agent

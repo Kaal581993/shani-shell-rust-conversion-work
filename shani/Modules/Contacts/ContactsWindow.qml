@@ -6,6 +6,7 @@
 // person already uses (vdirsyncer, Nextcloud, iCloud, Dropbox).
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -761,7 +762,7 @@ AppWindow {
                         Image {
                             anchors.fill: parent
                             visible: !!modelData.avatar
-                            source: modelData.avatar ? ("file://" + modelData.avatar) : ""
+                            source: modelData.avatar ? (FilePaths.fileUrl(modelData.avatar)) : ""
                             fillMode: Image.PreserveAspectCrop
                         }
                         Text {
@@ -931,7 +932,7 @@ AppWindow {
                         Image {
                             anchors.fill: parent
                             visible: !!detailCol.c.avatar
-                            source: detailCol.c.avatar ? ("file://" + detailCol.c.avatar) : ""
+                            source: detailCol.c.avatar ? (FilePaths.fileUrl(detailCol.c.avatar)) : ""
                             fillMode: Image.PreserveAspectCrop
                         }
                         Text {

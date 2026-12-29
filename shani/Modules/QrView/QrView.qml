@@ -2,6 +2,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -58,7 +59,7 @@ PanelWindow {
                     id: qrImage
                     anchors.fill: parent
                     anchors.margins: Theme.px(10)
-                    source: Qr.image ? "file://" + Qr.image + "?" + Qr.rev : ""
+                    source: Qr.image ? FilePaths.fileUrl(Qr.image) + "?" + Qr.rev : ""
                     smooth: false
                     fillMode: Image.PreserveAspectFit
                     Accessible.role: Accessible.Graphic

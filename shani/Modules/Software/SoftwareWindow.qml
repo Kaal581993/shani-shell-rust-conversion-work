@@ -10,6 +10,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -605,7 +606,7 @@ AppWindow {
                     anchors.fill: parent
                     anchors.margins: Theme.px(8)
                     spacing: Theme.px(10)
-                    Image { visible: !card.isSnap; Layout.preferredWidth: Theme.px(48); Layout.preferredHeight: Theme.px(48); source: card.modelData.icon ? "file://" + card.modelData.icon : ""; sourceSize: Qt.size(96, 96); fillMode: Image.PreserveAspectFit; asynchronous: true }
+                    Image { visible: !card.isSnap; Layout.preferredWidth: Theme.px(48); Layout.preferredHeight: Theme.px(48); source: card.modelData.icon ? FilePaths.fileUrl(card.modelData.icon) : ""; sourceSize: Qt.size(96, 96); fillMode: Image.PreserveAspectFit; asynchronous: true }
                     AppIcon { visible: card.isSnap; implicitSize: Theme.px(48); icon: ""; name: card.modelData.name || "" }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -657,7 +658,7 @@ AppWindow {
                     Layout.fillWidth: true
                     spacing: Theme.px(12)
                     IconButton { icon: "go-previous"; size: Theme.px(28); tip: Tr.t("Back"); onClicked: win.app = null }
-                    Image { width: Theme.px(72); height: Theme.px(72); source: appCol.a.icon ? "file://" + appCol.a.icon : ""; sourceSize: Qt.size(144, 144); fillMode: Image.PreserveAspectFit }
+                    Image { width: Theme.px(72); height: Theme.px(72); source: appCol.a.icon ? FilePaths.fileUrl(appCol.a.icon) : ""; sourceSize: Qt.size(144, 144); fillMode: Image.PreserveAspectFit }
                     ColumnLayout {
                         width: Math.max(Theme.px(140), Math.min(Theme.px(320), parent.width - Theme.px(160)))
                         spacing: 0
@@ -937,7 +938,7 @@ AppWindow {
                 spacing: Theme.px(10)
                 Accessible.role: Accessible.ListItem
                 Accessible.name: irow.modelData.name + (irow.modelData.update ? " — " + Tr.t("update available") : "")
-                Image { Layout.preferredWidth: Theme.px(32); Layout.preferredHeight: Theme.px(32); source: irow.modelData.icon ? "file://" + irow.modelData.icon : ""; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectFit }
+                Image { Layout.preferredWidth: Theme.px(32); Layout.preferredHeight: Theme.px(32); source: irow.modelData.icon ? FilePaths.fileUrl(irow.modelData.icon) : ""; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectFit }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0

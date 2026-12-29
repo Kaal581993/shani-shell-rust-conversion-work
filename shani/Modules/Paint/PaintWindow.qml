@@ -5,6 +5,7 @@
 // the commands from the launcher, the Image Viewer, Files and the IPC.
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -94,7 +95,7 @@ AppWindow {
             win.later(() => { const c = win.ctx(); c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); win.shown_(); });
         }
         function onOpenRequested(path) {
-            const url = "file://" + path.split("/").map(encodeURIComponent).join("/");
+            const url = FilePaths.fileUrl(path);
             win.pendingOpen = { path: path, url: url };
             probe.source = url;               // its size first, then the canvas takes it
         }

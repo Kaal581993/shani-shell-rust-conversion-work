@@ -6,6 +6,7 @@ pragma Singleton
 // is the window's: a raster canvas, with undo.
 import Quickshell
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -50,7 +51,7 @@ Singleton {
         root.newRequested(W, H);
     }
     function open(path) {
-        const p = String(path || "").replace(/^file:\/\//, "");
+        const p = FilePaths.fromUrl(path || "");
         if (p === "") { root.show(); return; }
         if (!root.formats.test(p)) { root.error = Tr.t("Paint opens PNG, JPEG, WebP and BMP pictures"); return; }
         root.error = ""; root.saved = "";

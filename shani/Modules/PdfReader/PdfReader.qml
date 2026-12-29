@@ -7,6 +7,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -543,7 +544,7 @@ AppWindow {
                                             Image {
                                                 anchors.fill: parent
                                                 anchors.margins: Theme.px(5)
-                                                source: "file://" + modelData.split("/").map(encodeURIComponent).join("/")
+                                                source: FilePaths.fileUrl(modelData)
                                                 fillMode: Image.PreserveAspectFit
                                                 smooth: true
                                                 cache: true
@@ -699,7 +700,7 @@ AppWindow {
                             y: m
                             width: (rightPageImage.visible ? parent.width / 2 : parent.width) - 2 * m
                             height: parent.height - 2 * m
-                            source: PdfViewer.spreadLeftPath !== "" ? "file://" + PdfViewer.spreadLeftPath.split("/").map(encodeURIComponent).join("/") : ""
+                            source: PdfViewer.spreadLeftPath !== "" ? FilePaths.fileUrl(PdfViewer.spreadLeftPath) : ""
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             cache: false
@@ -716,7 +717,7 @@ AppWindow {
                             y: m
                             width: (leftPageImage.visible ? parent.width / 2 : parent.width) - 2 * m
                             height: parent.height - 2 * m
-                            source: PdfViewer.spreadRightPath !== "" ? "file://" + PdfViewer.spreadRightPath.split("/").map(encodeURIComponent).join("/") : ""
+                            source: PdfViewer.spreadRightPath !== "" ? FilePaths.fileUrl(PdfViewer.spreadRightPath) : ""
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             cache: false
@@ -730,7 +731,7 @@ AppWindow {
                             visible: !PdfViewer.facingActive && PdfViewer.current !== ""
                             anchors.fill: parent
                             anchors.margins: PdfViewer.fitMode === "width" ? 2 : 10
-                            source: PdfViewer.current !== "" ? "file://" + PdfViewer.current.split("/").map(encodeURIComponent).join("/") : ""
+                            source: PdfViewer.current !== "" ? FilePaths.fileUrl(PdfViewer.current) : ""
                             fillMode: PdfViewer.fitMode === "actual" ? Image.PreserveAspectFit : Image.PreserveAspectFit
                             smooth: true
                             cache: false
@@ -988,7 +989,7 @@ AppWindow {
                                     width: Math.min(Theme.px(640), Math.max(0, contFlick.width - Theme.px(16)))
                                     height: width * 1.25
                                     x: 8
-                                    source: "file://" + PdfViewer.shownPage(modelData).split("/").map(encodeURIComponent).join("/")
+                                    source: FilePaths.fileUrl(PdfViewer.shownPage(modelData))
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
                                     cache: false

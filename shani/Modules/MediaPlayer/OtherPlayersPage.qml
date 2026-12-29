@@ -12,6 +12,7 @@ import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -99,7 +100,7 @@ Item {
         if (!path)
             return;
         if (win.player && win.player.openUri)
-            win.player.openUri("file://" + path.split("/").map(s => encodeURIComponent(s)).join("/"));
+            win.player.openUri(FilePaths.fileUrl(path));
         else
             Quickshell.execDetached(["xdg-open", path]);
     }
@@ -108,7 +109,7 @@ Item {
         if (i >= 0 && win.queue[i] && win.queue[i].path)
             return win.queue[i].path;
         const url = (win.player && win.player.metadata && win.player.metadata["xesam:url"]) || "";
-        return url ? url.replace(/^file:\/\//, "") : "";
+        return url ? FilePaths.fromUrl(url) : "";
     }
     function openTrim() {
         const p = win.trimPath();
@@ -155,7 +156,7 @@ Item {
         sourceComponent: FolderDialog {
             title: Tr.t("Choose a music folder")
             onAccepted: {
-                win.musicFolder = selectedFolder.toString().replace(/^file:\/\//, "");
+                win.musicFolder = FilePaths.fromUrl(selectedFolder);
                 win.refreshQueue();
             }
         }

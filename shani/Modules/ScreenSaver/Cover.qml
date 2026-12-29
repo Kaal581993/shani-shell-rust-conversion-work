@@ -8,6 +8,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import Qt.labs.folderlistmodel
 import qs.Common
 import qs.Services
@@ -42,7 +43,7 @@ Variants {
                 id: wall
                 visible: !cover.photos
                 anchors.fill: parent
-                source: Theme.wallpaper ? "file://" + Theme.wallpaper : ""
+                source: Theme.wallpaper ? FilePaths.fileUrl(Theme.wallpaper) : ""
                 sourceSize: Qt.size(parent.width, parent.height)
                 fillMode: Image.PreserveAspectCrop
                 opacity: 0.45
@@ -57,7 +58,7 @@ Variants {
             // ---- photos: the Pictures folder, cross-faded every 12 s
             FolderListModel {
                 id: pics
-                folder: "file://" + (Quickshell.env("XDG_PICTURES_DIR") || Quickshell.env("HOME") + "/Pictures")
+                folder: FilePaths.fileUrl((Quickshell.env("XDG_PICTURES_DIR") || Quickshell.env("HOME") + "/Pictures"))
                 nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                 showDirs: false
             }

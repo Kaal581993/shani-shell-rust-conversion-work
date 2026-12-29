@@ -44,7 +44,7 @@ def test_quantizer_encodes_every_url_segment():
         if "ColorQuantizer" not in line
         and "source: Settings.data.accentFromWallpaper" in line
     )
-    assert 'split("/").map(encodeURIComponent).join("/")' in source
+    assert "FilePaths.fileUrl(String(root.wallpaper))" in source
     assert ".replace(/ /g" not in source
 
 

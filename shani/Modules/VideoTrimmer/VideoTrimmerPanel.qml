@@ -5,6 +5,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -50,7 +51,7 @@ AppWindow {
         sourceComponent: FileDialog {
             title: Tr.t("Choose a video to trim")
             nameFilters: [Tr.t("Video files") + " (*.mp4 *.webm *.mov *.mkv *.avi)"]
-            onAccepted: VideoTrimmer.open(selectedFile.toString().replace(/^file:\/\//, ""))
+            onAccepted: VideoTrimmer.open(FilePaths.fromUrl(selectedFile))
         }
     }
 

@@ -8,6 +8,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/ServiceRun.js" as ServiceRun
 import "../Common/Time.js" as Time
@@ -564,7 +565,7 @@ Singleton {
     readonly property string mprisTool: ToolPath.of(Quickshell.env("SHANI_MPRIS_TOOL"), "mpris-player.py")
     function mprisState() {
         return JSON.stringify({ status: current === "" ? Tr.t("Stopped") : playing ? Tr.t("Playing") : Tr.t("Paused"), title: name,
-            url: current !== "" ? (isStream ? current : "file://" + current.split("/").map(encodeURIComponent).join("/")) : "",
+            url: current !== "" ? (isStream ? current : FilePaths.fileUrl(current)) : "",
             length: duration, position: position, volume: muted ? 0 : volume, rate: rate,
             canNext: queue.length > 1, canPrevious: queue.length > 1,
             loop: repeat === "one" ? "Track" : repeat === "all" ? "Playlist" : "None", shuffle: shuffle }) + "\n";

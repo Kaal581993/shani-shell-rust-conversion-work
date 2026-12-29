@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -83,7 +84,7 @@ PanelWindow {
                     anchors.margins: Theme.px(8)
                     // only once grim has written it: a load attempted at capture
                     // start fails on the missing file and is never retried
-                    source: Lens.phase === "ready" && Lens.image !== "" ? "file://" + Lens.image : ""
+                    source: Lens.phase === "ready" && Lens.image !== "" ? FilePaths.fileUrl(Lens.image) : ""
                     fillMode: Image.PreserveAspectFit
                     cache: false
                 }

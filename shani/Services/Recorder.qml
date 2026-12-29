@@ -4,6 +4,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/Time.js" as Time
 
@@ -107,7 +108,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const a = text.trim();
-                if (a === "open") Qt.openUrlExternally("file://" + saved.file);
+                if (a === "open") Qt.openUrlExternally(FilePaths.fileUrl(saved.file));
                 else if (a === "gif") root.toGif(saved.file);
                 else if (a === "small") root.shrink(saved.file);
                 else if (a === "trim") { Ui.closeAll(); VideoTrimmer.open(saved.file); }

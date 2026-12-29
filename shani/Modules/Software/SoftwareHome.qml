@@ -6,6 +6,7 @@
 // Every shelf is one `category` ask of the same bridge, nothing new.
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 
@@ -87,7 +88,7 @@ Flickable {
             Image {
                 anchors { right: parent.right; rightMargin: -Theme.px(30); verticalCenter: parent.verticalCenter }
                 width: Theme.px(260); height: width
-                source: banner.a.icon ? "file://" + banner.a.icon : ""
+                source: banner.a.icon ? FilePaths.fileUrl(banner.a.icon) : ""
                 sourceSize: Qt.size(256, 256)
                 opacity: 0.18
                 fillMode: Image.PreserveAspectFit
@@ -100,7 +101,7 @@ Flickable {
                     Layout.preferredWidth: Theme.px(112); Layout.preferredHeight: Theme.px(112)
                     radius: Theme.px(26)
                     color: Theme.alpha(Theme.bg, 0.55)
-                    Image { anchors.centerIn: parent; width: Theme.px(88); height: width; source: banner.a.icon ? "file://" + banner.a.icon : ""; sourceSize: Qt.size(176, 176); fillMode: Image.PreserveAspectFit }
+                    Image { anchors.centerIn: parent; width: Theme.px(88); height: width; source: banner.a.icon ? FilePaths.fileUrl(banner.a.icon) : ""; sourceSize: Qt.size(176, 176); fillMode: Image.PreserveAspectFit }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -184,7 +185,7 @@ Flickable {
                     border.color: Theme.stroke
                     scale: tileArea.pressed ? 0.96 : 1
                     Behavior on scale { NumberAnimation { duration: Theme.anim / 2 } }
-                    Image { visible: !tile.isSnap; anchors.centerIn: parent; width: parent.width * 0.62; height: width; source: tile.modelData.icon ? "file://" + tile.modelData.icon : ""; sourceSize: Qt.size(160, 160); fillMode: Image.PreserveAspectFit; asynchronous: true }
+                    Image { visible: !tile.isSnap; anchors.centerIn: parent; width: parent.width * 0.62; height: width; source: tile.modelData.icon ? FilePaths.fileUrl(tile.modelData.icon) : ""; sourceSize: Qt.size(160, 160); fillMode: Image.PreserveAspectFit; asynchronous: true }
                     // no picture (a snap, an app without one): its initial on a colour, as stores show those
                     AppIcon { visible: tile.isSnap || !tile.modelData.icon; anchors.centerIn: parent; implicitSize: parent.width * 0.62; icon: ""; name: tile.modelData.name || "" }
                     Rectangle {

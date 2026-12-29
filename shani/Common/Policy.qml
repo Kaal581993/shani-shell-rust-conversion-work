@@ -25,6 +25,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "FilePaths.js" as FilePaths
 import Qt.labs.folderlistmodel
 
 Singleton {
@@ -127,7 +128,7 @@ Singleton {
     }
     FolderListModel {
         id: dropIns
-        folder: "file://" + root.dir
+        folder: FilePaths.fileUrl(root.dir)
         nameFilters: ["*.json"]
         showDirs: false
         showHidden: false

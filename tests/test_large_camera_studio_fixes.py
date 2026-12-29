@@ -265,7 +265,7 @@ def test_last_capture_has_open_share_copy_and_reveal():
         in SVC
     )
     assert "if (/\\.(png|jpg|jpeg|webp)$/i.test(path)) Viewer.open(path);" in SVC
-    assert 'else Qt.openUrlExternally("file://" + path)' in SVC
+    assert 'else Qt.openUrlExternally(FilePaths.fileUrl(path))' in SVC
     assert "Share.open(captureRow.modelData.path)" in PANEL
 
 

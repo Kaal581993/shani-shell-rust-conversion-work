@@ -7,6 +7,7 @@
 // In the QrView PanelWindow pattern.
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -31,7 +32,7 @@ AppWindow {
         sourceComponent: FileDialog {
             title: Tr.t("Choose signature")
             nameFilters: [Tr.t("Signature images") + " (*.png *.jpg *.jpeg)", Tr.t("All files") + " (*)"]
-            onAccepted: PdfSigner.setSignature(selectedFile.toString().replace(/^file:\/\//, ""))
+            onAccepted: PdfSigner.setSignature(FilePaths.fromUrl(selectedFile))
         }
     }
     Loader {
@@ -40,7 +41,7 @@ AppWindow {
         function open() { active = true; item.open(); }
         sourceComponent: FileDialog {
             title: Tr.t("Import bookmarks")
-            onAccepted: PdfSigner.importBookmarks(selectedFile.toString().replace(/^file:\/\//, ""))
+            onAccepted: PdfSigner.importBookmarks(FilePaths.fromUrl(selectedFile))
         }
     }
 
@@ -110,7 +111,7 @@ AppWindow {
                         id: pageImage
                         anchors.fill: parent
                         anchors.margins: Theme.px(10)
-                        source: PdfViewer.current !== "" ? "file://" + PdfViewer.current : ""
+                        source: PdfViewer.current !== "" ? FilePaths.fileUrl(PdfViewer.current) : ""
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                         cache: false
@@ -124,7 +125,7 @@ AppWindow {
                         y: PdfSigner.y
                         width: 180 * PdfSigner.scale
                         height: 70 * PdfSigner.scale
-                        source: PdfSigner.signature !== "" ? "file://" + PdfSigner.signature : ""
+                        source: PdfSigner.signature !== "" ? FilePaths.fileUrl(PdfSigner.signature) : ""
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                         cache: false

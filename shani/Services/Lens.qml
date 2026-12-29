@@ -7,6 +7,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -61,7 +62,7 @@ Singleton {
         Smart.translate(text.trim().slice(0, 2000));
     }
     function openImage() {
-        Qt.openUrlExternally("file://" + image);
+        Qt.openUrlExternally(FilePaths.fileUrl(image));
     }
     function save() {
         Quickshell.execDetached(["sh", "-c", 'd="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"; mkdir -p "$d" && cp "$1" "$d/Lens-$(date +%F-%H%M%S).png"', "sh", image]);

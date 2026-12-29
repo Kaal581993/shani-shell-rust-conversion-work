@@ -13,6 +13,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import QtQuick.Effects
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -221,7 +222,7 @@ Scope {
             Image {
                 id: lockWall
                 anchors.fill: parent
-                source: "file://" + Theme.wallpaper
+                source: FilePaths.fileUrl(Theme.wallpaper)
                 sourceSize: Qt.size(parent.width / 2, parent.height / 2)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
@@ -375,7 +376,7 @@ Scope {
                     height: Theme.px(72)
                     fillMode: Image.PreserveAspectCrop
                     sourceSize: Qt.size(192, 144)
-                    source: root.lockPhotos.length ? "file://" + root.lockPhotos[root.lockPhotos.length - 1] : ""
+                    source: root.lockPhotos.length ? FilePaths.fileUrl(root.lockPhotos[root.lockPhotos.length - 1]) : ""
                     Accessible.role: Accessible.Graphic
                     Accessible.name: Tr.t("The photo just taken")
                 }

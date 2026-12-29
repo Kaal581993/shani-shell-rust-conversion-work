@@ -7,6 +7,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -27,7 +28,7 @@ PanelWindow {
     Image {
         id: screenshot
         anchors.fill: parent
-        source: Ruler.image !== "" ? "file://" + Ruler.image : ""
+        source: Ruler.image !== "" ? FilePaths.fileUrl(Ruler.image) : ""
         fillMode: Image.PreserveAspectFit
         smooth: false
         cache: false

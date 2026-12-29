@@ -10,6 +10,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/ToolPath.js" as ToolPath
 
@@ -78,7 +79,7 @@ Singleton {
         root.save();
     }
     function clearFinished() { root.items = root.items.filter(i => i.state !== "done"); root.save(); }
-    function open(id) { const i = root.find(id); if (i && i.path) Qt.openUrlExternally("file://" + i.path); }
+    function open(id) { const i = root.find(id); if (i && i.path) Qt.openUrlExternally(FilePaths.fileUrl(i.path)); }
     function showInFolder(id) {
         const i = root.find(id);
         if (i) Files.show(i.path ? i.path.replace(/\/[^\/]*$/, "") : i.dir);
@@ -170,7 +171,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const a = text.trim();
-                if (a === "open" && notify.path) Qt.openUrlExternally("file://" + notify.path);
+                if (a === "open" && notify.path) Qt.openUrlExternally(FilePaths.fileUrl(notify.path));
                 else if (a === "folder" && notify.path) Files.show(notify.path.replace(/\/[^\/]*$/, ""));
             }
         }

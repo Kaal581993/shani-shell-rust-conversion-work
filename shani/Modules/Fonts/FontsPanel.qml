@@ -6,6 +6,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -191,7 +192,7 @@ AppWindow {
         sourceComponent: FileDialog {
             title: Tr.t("Install a font file")
             nameFilters: [Tr.t("Font files") + " (*.ttf *.otf *.ttc *.pfb)"]
-            onAccepted: win.installFont(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")))
+            onAccepted: win.installFont(FilePaths.fromUrl(selectedFile))
         }
     }
 
@@ -250,7 +251,7 @@ AppWindow {
                 color: Theme.surface1
                 border.width: 1
                 border.color: Theme.stroke
-                FontLoader { id: fileFont; source: Ui.fontFile !== "" ? "file://" + Ui.fontFile : "" }
+                FontLoader { id: fileFont; source: Ui.fontFile !== "" ? FilePaths.fileUrl(Ui.fontFile) : "" }
                 readonly property bool ready: fileFont.status === FontLoader.Ready
                 readonly property bool installed: ready && win.familyNames[fileFont.name] === true
                 Binding { target: Ui; property: "fontFileFamily"; value: fileCard.ready ? fileFont.name : (fileFont.status === FontLoader.Error ? "!" : "") }

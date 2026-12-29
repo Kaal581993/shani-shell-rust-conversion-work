@@ -26,8 +26,8 @@ def test_wallpaper_empty_clears_both_images():
 def test_wallpaper_stale_load_guard():
     t = read(WALLPAPER)
     # a late Ready from an older source must not replace the current wallpaper
-    assert 'wallpaperWin.wanted ? "file://" + wallpaperWin.wanted : ""' in t
-    assert "status === Image.Ready && String(source) === want" in t
+    assert 'wallpaperWin.wanted ? FilePaths.fileUrl(wallpaperWin.wanted) : ""' in t
+    assert "status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted" in t
 
 
 def test_wallpaper_error_handling_hides_broken_image():
@@ -66,5 +66,5 @@ def test_wallpaper_ready_guard_uses_loose_url_comparison():
     comparison against the wanted file:// string match, so a late Ready
     from an older source still cannot replace the current wallpaper."""
     t = read(WALLPAPER)
-    assert "status === Image.Ready && String(source) === want" in t
+    assert "status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted" in t
     assert "source === want" not in t

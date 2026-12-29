@@ -58,5 +58,5 @@ def test_player_global_play_pause_and_seek_keys():
 def test_player_queue_path_encodes_special_characters():
     """File URIs must encode # and ? so queue items with them open correctly."""
     qml = read("shani/Modules/MediaPlayer/OtherPlayersPage.qml")
-    assert 'path.split("/").map(s => encodeURIComponent(s)).join("/")' in qml
+    assert 'win.player.openUri(FilePaths.fileUrl(path))' in qml
     assert "encodeURI(path)" not in qml

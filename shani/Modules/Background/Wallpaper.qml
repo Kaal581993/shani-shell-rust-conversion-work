@@ -11,6 +11,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtMultimedia
 import qs.Common
 import qs.Services
@@ -36,7 +37,7 @@ Variants {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize: Qt.size(parent.width, parent.height)
-                source: Theme.wallpaper ? "file://" + Theme.wallpaper : ""
+                source: Theme.wallpaper ? FilePaths.fileUrl(Theme.wallpaper) : ""
                 visible: status !== Image.Error
             }
         }
@@ -140,19 +141,19 @@ Variants {
             }
         }
         function swap() {
-            const src = wallpaperWin.wanted ? "file://" + wallpaperWin.wanted : "";
+            const src = wallpaperWin.wanted ? FilePaths.fileUrl(wallpaperWin.wanted) : "";
             if (!src) {
                 a.opacity = 0; b.opacity = 0;
                 a.source = ""; b.source = "";
                 return;
             }
             const next = a.opacity > 0.5 ? b : a;
-            if (next.source == src) {
+            if (FilePaths.fromUrl(String(next.source)) === wallpaperWin.wanted) {
                 // the hidden image already holds that exact file: assigning the
                 // same source is a no-op and Ready never fires again — clear it
                 // first so the toggle always completes (and fades)
                 next.source = "";
-                Qt.callLater(() => { if (wallpaperWin.wanted) next.source = "file://" + wallpaperWin.wanted; });
+                Qt.callLater(() => { if (wallpaperWin.wanted) next.source = FilePaths.fileUrl(wallpaperWin.wanted); });
             } else {
                 next.source = src;
             }
@@ -176,8 +177,9 @@ Variants {
             sourceSize: Qt.size(parent.width, parent.height)
             opacity: 0
             onStatusChanged: {
-                const want = wallpaperWin.wanted ? "file://" + wallpaperWin.wanted : "";
-                if (status === Image.Ready && String(source) === want) { opacity = 1; b.opacity = 0; releaseOld.restart(); }
+                // the path, not the URL text: Qt writes a space back unescaped
+                // ("beach #2.png" came back "beach %232.png", not "beach%20%232.png")
+                if (status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted) { opacity = 1; b.opacity = 0; releaseOld.restart(); }
                 else if (status === Image.Error) { opacity = 0; source = ""; }
             }
             Behavior on opacity { NumberAnimation { duration: Theme.anim * 4 } }
@@ -190,8 +192,9 @@ Variants {
             sourceSize: Qt.size(parent.width, parent.height)
             opacity: 0
             onStatusChanged: {
-                const want = wallpaperWin.wanted ? "file://" + wallpaperWin.wanted : "";
-                if (status === Image.Ready && String(source) === want) { opacity = 1; a.opacity = 0; releaseOld.restart(); }
+                // the path, not the URL text: Qt writes a space back unescaped
+                // ("beach #2.png" came back "beach %232.png", not "beach%20%232.png")
+                if (status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted) { opacity = 1; a.opacity = 0; releaseOld.restart(); }
                 else if (status === Image.Error) { opacity = 0; source = ""; }
             }
             Behavior on opacity { NumberAnimation { duration: Theme.anim * 4 } }
@@ -208,7 +211,7 @@ Variants {
                 onWhyChanged: why === "" ? player.play() : player.pause()
                 MediaPlayer {
                     id: player
-                    source: "file://" + LiveWallpaper.video.split("/").map(encodeURIComponent).join("/")
+                    source: FilePaths.fileUrl(LiveWallpaper.video)
                     videoOutput: out
                     loops: MediaPlayer.Infinite
                     audioOutput: AudioOutput { muted: true }

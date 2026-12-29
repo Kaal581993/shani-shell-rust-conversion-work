@@ -1256,7 +1256,7 @@ Singleton {
     // the formats GNOME Files and GTK apps read: a copy is text/uri-list, a cut is
     // x-special/gnome-copied-files ("cut" and the URIs), so files go both ways
     // (a path a listing being replaced no longer has: none, and left out by the callers)
-    function uriOf(p) { return typeof p === "string" && p !== "" ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
+    function uriOf(p) { return typeof p === "string" && p !== "" ? FilePaths.fileUrl(p) : ""; }
     function toClipboard(mode, paths) {
         const ps = paths && paths.length ? paths : root.selected.slice();
         if (!ps.length) return;

@@ -60,7 +60,7 @@ def test_quicklook_pdf_page_url_is_percent_encoded():
     PDF page was concatenated raw, so '#'/'?' in a cache path broke it."""
     q = read(QUICK)
     assert (
-        'function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/"); }'
+        'function fileUrl(p) { return FilePaths.fileUrl(p); }'
         in q
     )
     assert (

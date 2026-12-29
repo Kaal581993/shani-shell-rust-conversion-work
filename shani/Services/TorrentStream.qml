@@ -8,6 +8,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/ToolPath.js" as ToolPath
 
@@ -34,7 +35,7 @@ Singleton {
         return /^magnet:\?/i.test(t) || /\.torrent$/i.test(t);
     }
     function start(source) {
-        const s = String(source || "").trim().replace(/^file:\/\//, "");
+        const s = FilePaths.fromUrl(String(source || "").trim());
         if (bridge.running) { root.restartWith = s; root.stop(); return; }
         Object.assign(root, { phase: "finding", name: "", url: "", peers: 0, speed: 0, buffered: 0,
                               complete: false, error: "", kept: "" });

@@ -9,6 +9,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -608,7 +609,7 @@ AppWindow {
                             anchors.fill: parent
                             visible: tile.inside
                             asynchronous: true
-                            source: win.ready[tile.file] ? "file://" + tile.file : ""
+                            source: win.ready[tile.file] ? FilePaths.fileUrl(tile.file) : ""
                             onStatusChanged: recount.restart()
                         }
                     }

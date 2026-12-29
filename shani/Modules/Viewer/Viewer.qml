@@ -5,6 +5,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -184,7 +185,7 @@ AppWindow {
                     height: parent.height
                     x: Viewer.panX
                     y: Viewer.panY
-                    source: Viewer.shownFile !== "" ? "file://" + Viewer.shownFile.split("/").map(encodeURIComponent).join("/") : ""
+                    source: Viewer.shownFile !== "" ? FilePaths.fileUrl(Viewer.shownFile) : ""
                     fillMode: Image.PreserveAspectFit
                     smooth: true
                     cache: false
@@ -356,7 +357,7 @@ AppWindow {
                         Image {
                             anchors.fill: parent
                             anchors.margins: Theme.px(6)
-                            source: "file://" + modelData.split("/").map(encodeURIComponent).join("/")
+                            source: FilePaths.fileUrl(modelData)
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             cache: true
@@ -584,7 +585,7 @@ AppWindow {
                         Image {
                             anchors.fill: parent
                             anchors.margins: Theme.px(4)
-                            source: "file://" + modelData.split("/").map(encodeURIComponent).join("/")
+                            source: FilePaths.fileUrl(modelData)
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             cache: true

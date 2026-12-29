@@ -37,7 +37,7 @@ def test_pathfor_behaviour():
     assert "function pathFor(" in text
     assert "if (!entry)" in text and 'return "";' in text
     assert 'name.startsWith("/")' in text
-    assert 'return "file://" + name;' in text
+    assert 'return FilePaths.fileUrl(name);' in text   # a # or ? in the path stays in the name
     assert "Quickshell.iconPath(name, fallback)" in text
 
 

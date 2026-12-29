@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -129,7 +130,7 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: Theme.px(14)
             Image {
-                source: Theme.wallpaper ? "file://" + Theme.wallpaper : ""
+                source: Theme.wallpaper ? FilePaths.fileUrl(Theme.wallpaper) : ""
                 Layout.preferredWidth: Theme.px(96)
                 Layout.preferredHeight: Theme.px(60)
                 fillMode: Image.PreserveAspectCrop

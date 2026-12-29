@@ -5,6 +5,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -1314,7 +1315,7 @@ AppWindow {
                             asynchronous: true
                             cache: true
                             sourceSize: Qt.size(160, 160)
-                            source: "file://" + modelData.path.split("/").map(encodeURIComponent).join("/")
+                            source: FilePaths.fileUrl(modelData.path)
                         }
                         Rectangle {
                             anchors.fill: parent
@@ -1393,7 +1394,7 @@ AppWindow {
                                         asynchronous: true
                                         cache: true
                                         sourceSize: Qt.size(300, 300)
-                                        source: "file://" + tile.modelData.path.split("/").map(encodeURIComponent).join("/")
+                                        source: FilePaths.fileUrl(tile.modelData.path)
                                     }
                                     Rectangle { anchors.fill: parent; color: "transparent"; radius: parent.radius; border.width: win.selected.indexOf(tile.modelData.path) >= 0 ? 3 : (tileArea.containsMouse ? 2 : 0); border.color: Theme.accent }
                                     Rectangle {
@@ -1697,7 +1698,7 @@ AppWindow {
             Image {
                 anchors.fill: parent
                 anchors.bottomMargin: Theme.px(64)
-                source: win.slidePath !== "" ? "file://" + win.slidePath.split("/").map(encodeURIComponent).join("/") : ""
+                source: win.slidePath !== "" ? FilePaths.fileUrl(win.slidePath) : ""
                 fillMode: Image.PreserveAspectFit
                 cache: true
                 asynchronous: true

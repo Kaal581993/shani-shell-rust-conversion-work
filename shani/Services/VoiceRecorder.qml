@@ -11,6 +11,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/Time.js" as Time
 
@@ -306,7 +307,7 @@ while True:
             return;
         lastPlayed = path;
         const p = Media.current;
-        const uri = path.startsWith("file://") ? path : "file://" + encodeURI(path);
+        const uri = path.startsWith("file://") ? path : FilePaths.fileUrl(encodeURI(path));
         if (p && p.openUri)
             p.openUri(uri);
         else

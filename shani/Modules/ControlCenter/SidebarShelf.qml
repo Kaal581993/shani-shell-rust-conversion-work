@@ -8,6 +8,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -45,7 +46,7 @@ ColumnLayout {
                     color: Theme.hover
                     Image {
                         anchors.fill: parent
-                        source: "file://" + shelfItem.modelData.path
+                        source: FilePaths.fileUrl(shelfItem.modelData.path)
                         sourceSize: Qt.size(240, 144)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -62,7 +63,7 @@ ColumnLayout {
                     Drag.active: shelfArea.drag.active
                     Drag.dragType: Drag.Automatic
                     Drag.supportedActions: Qt.CopyAction
-                    Drag.mimeData: { "text/uri-list": "file://" + shelfItem.modelData.path }
+                    Drag.mimeData: { "text/uri-list": FilePaths.fileUrl(shelfItem.modelData.path) }
                     MouseArea {
                         id: shelfArea
                         anchors.fill: parent
@@ -76,12 +77,12 @@ ColumnLayout {
                         // right-click: what to do with it (convert, shrink, read, share, ask Chronoa)
                         onClicked: e => {
                             if (Hold.swallowed(held) || e.button === Qt.RightButton) { Ui.closeAll(); FileActions.offer([shelfItem.modelData.path]); }
-                            else Qt.openUrlExternally("file://" + shelfItem.modelData.path);
+                            else Qt.openUrlExternally(FilePaths.fileUrl(shelfItem.modelData.path));
                         }
                     }
                     KeyFocus {
                         name: shelfItem.modelData.name || shelfItem.modelData.path
-                        onActivated: Qt.openUrlExternally("file://" + shelfItem.modelData.path)
+                        onActivated: Qt.openUrlExternally(FilePaths.fileUrl(shelfItem.modelData.path))
                         menuable: true
                         onMenu: { Ui.closeAll(); FileActions.offer([shelfItem.modelData.path]); }
                     }
@@ -97,7 +98,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 icon: modelData.parked ? "user-bookmarks" : /\.(mp4|mkv|webm)$/i.test(modelData.name) ? "video-x-generic" : "text-x-generic"
                 title: modelData.name
-                onClicked: Qt.openUrlExternally("file://" + modelData.path)
+                onClicked: Qt.openUrlExternally(FilePaths.fileUrl(modelData.path))
                 IconButton {
                     visible: shelfFile.modelData.parked
                     icon: "window-close-symbolic"

@@ -5,6 +5,7 @@
 // rest of the list after it. Services/MusicLibrary holds the songs.
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -38,7 +39,7 @@ Rectangle {
     readonly property var albumsShown: MusicLibrary.albums.filter(a => (artist === "" || a.artist === artist)
         && (q === "" || (a.title + " " + a.artist).toLowerCase().indexOf(q) >= 0 || a.songs.some(hit)))
     readonly property var songsShown: MusicLibrary.songs.filter(hit)
-    function fileUrl(p) { return p ? "file://" + p.split("/").map(encodeURIComponent).join("/") : ""; }
+    function fileUrl(p) { return p ? FilePaths.fileUrl(p) : ""; }
 
     // looked at again each time it opens: songs added since are there, and a
     // second look reads only what changed (the scanner keeps the rest)

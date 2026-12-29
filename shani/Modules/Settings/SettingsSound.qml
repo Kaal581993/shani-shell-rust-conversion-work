@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -23,7 +24,7 @@ ColumnLayout {
         sourceComponent: FileDialog {
             title: Tr.t("Choose a file")
             onAccepted: {
-                const p = selectedFile.toString().replace(/^file:\/\//, "");
+                const p = FilePaths.fromUrl(selectedFile);
                 if (page.fileTarget === "autoeq") page.autoEqPath = p;
                 else if (page.fileTarget === "ir") page.d.fxIr = p;
             }

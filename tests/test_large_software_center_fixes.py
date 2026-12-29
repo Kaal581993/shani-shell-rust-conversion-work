@@ -210,7 +210,7 @@ def test_all_commands_still_in_the_existing_bridge_contract():
         verbs |= set(re.findall(r'"([a-z-]+)"', group))
     used = set(re.findall(r'(?:win\.ask|ask|runJob)\(\["([a-z-]+)"', QML))
     assert used <= verbs, "unknown bridge commands: %s" % sorted(used - verbs)
-    assert QML.count("import ") == 7  # the original six, plus its own folder (SoftwareCliTools): no new dependency
+    assert QML.count("import ") == 8  # the original six, its own folder (SoftwareCliTools) and Common/FilePaths.js: no new dependency
 
 
 # ---- executed: the non-trivial branches -----------------------------------------------

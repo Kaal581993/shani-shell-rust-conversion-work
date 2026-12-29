@@ -11,6 +11,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Controls
 import Qt.labs.folderlistmodel
 import qs.Common
@@ -685,7 +686,7 @@ PanelWindow {
                         drop.pinDrag = false;
                         if (!cell.modelData.entry)
                             return;
-                        const files = d.urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, "")));
+                        const files = d.urls.map(u => FilePaths.fromUrl(u));
                         Ui.openFilesWith(cell.modelData.entry.id, files);
                         bounce.restart();
                     }
@@ -979,7 +980,7 @@ PanelWindow {
             onActivated: Qt.openUrlExternally("trash:///")
             readonly property string trashDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/Trash/files"
             // made first: a FolderListModel on a folder that is not there lists / instead
-            Process { running: true; command: ["mkdir", "-p", trashTile.trashDir]; onExited: trashFiles.folder = "file://" + trashTile.trashDir }
+            Process { running: true; command: ["mkdir", "-p", trashTile.trashDir]; onExited: trashFiles.folder = FilePaths.fileUrl(trashTile.trashDir) }
             FolderListModel {
                 id: trashFiles
                 showHidden: true

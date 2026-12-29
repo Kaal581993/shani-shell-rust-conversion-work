@@ -5,6 +5,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -109,7 +110,7 @@ AppWindow {
         Keys.onEscapePressed: Ui.converter = false
         DropArea {
             anchors.fill: parent
-            onDropped: drop => { if (drop.hasUrls) win.add(drop.urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, "")))); }
+            onDropped: drop => { if (drop.hasUrls) win.add(drop.urls.map(u => FilePaths.fromUrl(u))); }
         }
 
         ColumnLayout {
@@ -234,7 +235,7 @@ AppWindow {
                     iconName: "document-save-as"
                     title: Tr.t("Nothing to convert yet")
                     text: Tr.t("Add or drop videos, songs or pictures")
-                    onFileDropped: url => win.add([decodeURIComponent(String(url).replace(/^file:\/\//, ""))])
+                    onFileDropped: url => win.add([FilePaths.fromUrl(url)])
                     Button { flat: true; text: Tr.t("Add files…"); onClicked: win.pick() }
                 }
             }

@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import "FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -71,7 +72,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Math.min(180, sourceSize.height)
                         visible: root.win !== null && WindowPreview.shown
-                        source: WindowPreview.shown ? "file://" + WindowPreview.path : ""
+                        source: WindowPreview.shown ? FilePaths.fileUrl(WindowPreview.path) : ""
                         fillMode: Image.PreserveAspectFit
                         cache: false
                         sourceSize: Qt.size(360, 220)
@@ -94,7 +95,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Math.min(180, 180)
                         visible: root.win === null && peekCol.imageFile
-                        source: peekCol.imageFile ? "file://" + root.path.split("/").map(encodeURIComponent).join("/") : ""
+                        source: peekCol.imageFile ? FilePaths.fileUrl(root.path) : ""
                         fillMode: Image.PreserveAspectFit
                         cache: false
                         sourceSize: Qt.size(360, 180)

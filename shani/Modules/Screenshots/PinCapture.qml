@@ -6,6 +6,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -30,7 +31,7 @@ PanelWindow {
     readonly property int minH: Theme.px(180)
 
     // encode each path segment so '#', '?' or '%' in a filename still loads
-    function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/"); }
+    function fileUrl(p) { return FilePaths.fileUrl(p); }
     function close() { Screenshots.pinned = false; Screenshots.pinnedPath = ""; }
 
     // keyboard: Esc closes the pin

@@ -9,6 +9,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -291,7 +292,7 @@ AppWindow {
                             Image {
                                 anchors.fill: parent
                                 anchors.margins: Theme.px(6)
-                                source: /\.(png|jpg)$/i.test(Camera.last) ? "file://" + Camera.last : ""
+                                source: /\.(png|jpg)$/i.test(Camera.last) ? FilePaths.fileUrl(Camera.last) : ""
                                 fillMode: Image.PreserveAspectFit
                                 visible: /\.(png|jpg)$/i.test(Camera.last)
                             }
@@ -322,7 +323,7 @@ AppWindow {
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
-                        Choice { text: Tr.t("Open folder"); onClicked: { Qt.openUrlExternally("file://" + (Camera.last ? Camera.last.substring(0, Camera.last.lastIndexOf("/")) : Camera.photosDir)); capturePane.open = false; } }
+                        Choice { text: Tr.t("Open folder"); onClicked: { Qt.openUrlExternally(FilePaths.fileUrl((Camera.last ? Camera.last.substring(0, Camera.last.lastIndexOf("/")) : Camera.photosDir))); capturePane.open = false; } }
                         Choice { text: Tr.t("Open"); enabled: Camera.last !== ""; onClicked: { Camera.openCapture(Camera.last); capturePane.open = false; } }
                         Choice { text: Tr.t("Share"); enabled: Camera.last !== ""; onClicked: { Share.open(Camera.last); capturePane.open = false; } }
                         Choice { text: Tr.t("Copy path"); enabled: Camera.last !== ""; onClicked: { Camera.copyPath(Camera.last); capturePane.open = false; } }

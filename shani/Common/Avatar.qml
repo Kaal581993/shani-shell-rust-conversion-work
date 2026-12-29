@@ -3,6 +3,7 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
+import "FilePaths.js" as FilePaths
 
 Item {
     id: root
@@ -14,7 +15,7 @@ Item {
 
     // first one that loads wins
     readonly property var candidates: [
-        root.home !== "" && root.user === (Quickshell.env("USER") || "") ? "file://" + root.home + "/.face" : "",
+        root.home !== "" && root.user === (Quickshell.env("USER") || "") ? FilePaths.fileUrl(root.home + "/.face") : "",
         "file:///var/lib/AccountsService/icons/" + root.user
     ].filter(x => x !== "")
     property int tried: 0

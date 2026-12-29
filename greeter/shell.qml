@@ -13,6 +13,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Greetd
 import Quickshell.Services.UPower
 import QtQuick
+import "Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 
@@ -340,7 +341,7 @@ ShellRoot {
 
             Image {
                 anchors.fill: parent
-                source: root.wallpaper === "" ? "" : "file://" + root.wallpaper
+                source: root.wallpaper === "" ? "" : FilePaths.fileUrl(root.wallpaper)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }

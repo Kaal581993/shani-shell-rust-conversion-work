@@ -9,6 +9,7 @@ pragma Singleton
 // black or white by its lightness.
 import Quickshell
 import QtQuick
+import "FilePaths.js" as FilePaths
 import "ThemeFade.js" as Fade
 import "Contrast.js" as Contrast
 import "Shape.js" as Shape
@@ -49,7 +50,7 @@ Singleton {
     readonly property color brand: "#ff7f50"
     ColorQuantizer {
         id: quant
-        source: Settings.data.accentFromWallpaper && root.wallpaper ? ("file://" + String(root.wallpaper).split("/").map(encodeURIComponent).join("/")) : ""
+        source: Settings.data.accentFromWallpaper && root.wallpaper ? (FilePaths.fileUrl(String(root.wallpaper))) : ""
         depth: 3                        // 8 candidates
         rescaleSize: 96
     }

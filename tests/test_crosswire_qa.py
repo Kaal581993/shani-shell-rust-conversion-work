@@ -264,7 +264,7 @@ def test_shell_ipc_open_files_with_wraps_a_single_file():
 
 def test_dock_drop_decodes_file_urls_before_open_files_with():
     s = read(DOCK)
-    assert "decodeURIComponent(" in s
+    assert "FilePaths.fromUrl(u)" in s   # decodes: Qt writes # as %23
     assert "Ui.openFilesWith(cell.modelData.entry.id, files);" in s
 
 

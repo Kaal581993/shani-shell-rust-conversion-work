@@ -4378,11 +4378,11 @@ AppWindow {
         sourceComponent: FileDialog {
             title: Tr.t("Save folder tree as text…")
             fileMode: FileDialog.SaveFile
-            currentFolder: "file://" + win.treeSaveDir
-            selectedFile: "file://" + win.treeSaveDir.replace(/\/$/, "") + "/folder-tree.txt"
+            currentFolder: FilePaths.fileUrl(win.treeSaveDir)
+            selectedFile: FilePaths.fileUrl(win.treeSaveDir.replace(/\/$/, "") + "/folder-tree.txt")
             nameFilters: [Tr.t("Text files") + " (*.txt)", Tr.t("All files") + " (*)"]
             onAccepted: {
-                const path = selectedFile.toString().replace(/^file:\/\//, "");
+                const path = FilePaths.fromUrl(selectedFile);
                 Files.saveTree(win.treeSaveDir, path);
                 win.treeSaveDir = "";
             }

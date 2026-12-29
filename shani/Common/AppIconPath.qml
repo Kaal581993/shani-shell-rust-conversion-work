@@ -4,6 +4,7 @@ pragma Singleton
 // Used by AppIcon.qml (visual) and by modules that only need the name/path.
 import Quickshell
 import QtQuick
+import "FilePaths.js" as FilePaths
 
 QtObject {
     // nameFor: the icon name to show, or `fallback` (a name, "" for none).
@@ -24,7 +25,7 @@ QtObject {
         if (!name)
             return "";
         if (name.startsWith("/"))
-            return "file://" + name;
+            return FilePaths.fileUrl(name);
         return Quickshell.iconPath(name, fallback);
     }
 }

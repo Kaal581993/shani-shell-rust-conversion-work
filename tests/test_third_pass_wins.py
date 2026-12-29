@@ -29,7 +29,7 @@ def test_disk_usage_clears_marks_on_navigation():
 
 def test_font_install_decodes_path():
     s = read("shani/Modules/Fonts/FontsPanel.qml")
-    assert "decodeURIComponent(selectedFile.toString()" in s
+    assert "FilePaths.fromUrl(selectedFile)" in s
 
 
 def test_maps_route_uses_typed_start():

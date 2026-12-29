@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/Time.js" as Time
 
@@ -177,7 +178,7 @@ PY
     function openCapture(path) {
         if (!path) return;
         if (/\.(png|jpg|jpeg|webp)$/i.test(path)) Viewer.open(path);
-        else Qt.openUrlExternally("file://" + path);
+        else Qt.openUrlExternally(FilePaths.fileUrl(path));
     }
     function reveal(path) { if (path) Files.show(path.substring(0, path.lastIndexOf("/"))); }
 
@@ -275,7 +276,7 @@ PY
             onStreamFinished: {
                 const a = text.trim();
                 if (a === "open")
-                    Qt.openUrlExternally("file://" + root.last);
+                    Qt.openUrlExternally(FilePaths.fileUrl(root.last));
                 else if (a === "lens")
                     Lens.readFile(root.last);
             }

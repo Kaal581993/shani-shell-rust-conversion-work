@@ -8,6 +8,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -46,6 +47,6 @@ Singleton {
     onLightChanged: if (light && light !== seenLight) { seenLight = light; write("picture-uri", light); }
     onDarkChanged: if (dark && dark !== seenDark) { seenDark = dark; write("picture-uri-dark", dark); }
     function write(key, p) {
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.background", key, "file://" + p]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.background", key, FilePaths.fileUrl(p)]);
     }
 }

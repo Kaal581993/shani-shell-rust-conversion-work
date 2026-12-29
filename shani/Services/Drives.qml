@@ -5,6 +5,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -13,7 +14,7 @@ Singleton {
     property bool available: false
 
     function mount(d) { Quickshell.execDetached(["udisksctl", "mount", "-b", d.dev]); }
-    function open(d) { Qt.openUrlExternally("file://" + d.mount); }
+    function open(d) { Qt.openUrlExternally(FilePaths.fileUrl(d.mount)); }
     // unmount every partition of the disk, then power it off: safe to pull
     // an encrypted one is locked again first
     // when the unmount is refused (target is busy), say which programs hold it

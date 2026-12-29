@@ -23,7 +23,7 @@ def test_received_paths_reject_absolute_traversal():
 def test_open_urls_are_percent_encoded():
     s = src()
     assert "function fileUrl(p)" in s
-    assert 'p.split("/").map(encodeURIComponent).join("/")' in s
+    assert "FilePaths.fileUrl(p)" in s
     assert "Qt.openUrlExternally(root.fileUrl(done.path))" in s
     assert '"file://" + done.path' not in s
 

@@ -15,6 +15,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import QtQuick.Effects
 import qs.Common
@@ -215,7 +216,7 @@ PanelWindow {
                     anchors.fill: parent
                     onEntered: d => d.accept(d.hasUrls ? Qt.CopyAction : Qt.IgnoreAction)
                     onDropped: d => {
-                        const files = d.urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, "")))
+                        const files = d.urls.map(u => FilePaths.fromUrl(u))
                         if (files.length)
                             FileActions.offer(files);
                     }
@@ -250,7 +251,7 @@ PanelWindow {
                     visible: Chronoa.art !== "" && status === Image.Ready
                     // a new rev forces a reload of the same path; Chronoa
                     // rewrites the file atomically, so no half frame is read
-                    source: Chronoa.art === "" ? "" : "file://" + Chronoa.art + "#" + Chronoa.artRev
+                    source: Chronoa.art === "" ? "" : FilePaths.fileUrl(Chronoa.art) + "#" + Chronoa.artRev
                     cache: false
                     asynchronous: false
                     smooth: true

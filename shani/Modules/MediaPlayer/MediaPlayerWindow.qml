@@ -11,6 +11,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import QtMultimedia
 import qs.Common
@@ -257,7 +258,7 @@ AppWindow {
     MediaPlayer {
         id: player
         source: PlayQueue.current === "" ? "" : PlayQueue.isStream ? PlayQueue.current
-                : "file://" + PlayQueue.current.split("/").map(encodeURIComponent).join("/")
+                : FilePaths.fileUrl(PlayQueue.current)
         videoOutput: video
         audioOutput: AudioOutput { volume: PlayQueue.volume; muted: PlayQueue.muted }
         playbackRate: PlayQueue.rate
@@ -509,7 +510,7 @@ AppWindow {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             sourceSize: Qt.size(520, 520)
-                            source: win.cover ? "file://" + win.cover.split("/").map(encodeURIComponent).join("/") : ""
+                            source: win.cover ? FilePaths.fileUrl(win.cover) : ""
                         }
                         Text {
                             Layout.fillWidth: true

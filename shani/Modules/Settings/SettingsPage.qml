@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -611,7 +612,7 @@ ColumnLayout {
                             Image {
                                 anchors.fill: parent
                                 anchors.margins: 2
-                                source: "file://" + parent.modelData
+                                source: FilePaths.fileUrl(parent.modelData)
                                 sourceSize: Qt.size(240, 140)
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
@@ -718,7 +719,7 @@ ColumnLayout {
                     sourceComponent: FileDialog {
                         title: Tr.t("Choose a picture")
                         nameFilters: [Tr.t("Pictures") + " (*.png *.jpg *.jpeg *.webp)"]
-                        onAccepted: page.useWallpaper(selectedFile.toString().replace(/^file:\/\//, ""))
+                        onAccepted: page.useWallpaper(FilePaths.fromUrl(selectedFile))
                     }
                 }
 

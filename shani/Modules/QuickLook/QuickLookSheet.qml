@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import QtMultimedia
 import qs.Common
@@ -25,7 +26,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Settings.blurWanted && visible ? blurArea : null
     Region { id: blurArea; item: card; radius: card.radius }
 
-    function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/"); }
+    function fileUrl(p) { return FilePaths.fileUrl(p); }
     // Open takes the same route as a double click in Files (the shell's viewer,
     // editor, player …), and Show in Files reveals the file in its folder, as
     // the other apps' reveal buttons do.

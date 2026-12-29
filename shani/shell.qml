@@ -15,6 +15,7 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
+import "Common/FilePaths.js" as FilePaths
 import qs.Common
 import qs.Services
 import qs.Modules.Bar
@@ -429,7 +430,7 @@ ShellRoot {
         function logsOpen() { Ui.closeAll(); Ui.logs = true; }
         function fontsOpen() { Ui.closeAll(); Ui.fontFile = ""; Ui.fonts = true; }
         // a font file (font-viewer parity): see it in its own type, then install it
-        function fontsOpenFile(path: string) { Ui.closeAll(); Ui.fontFile = path.replace(/^file:\/\//, ""); Ui.fonts = true; }
+        function fontsOpenFile(path: string) { Ui.closeAll(); Ui.fontFile = FilePaths.fromUrl(path); Ui.fonts = true; }
         function charactersOpen() { Ui.closeAll(); Ui.characters = true; }
         function processes() { const was = Ui.processes; Ui.closeAll(); Ui.processes = !was; }
         function toggleLogs() { const was = Ui.logs; Ui.closeAll(); Ui.logs = !was; }
@@ -783,7 +784,7 @@ ShellRoot {
         function playerOpen(path: string) {
             const p = Media.current;
             if (!path) return;
-            const uri = path.startsWith("file://") ? path : "file://" + encodeURI(path);
+            const uri = path.startsWith("file://") ? path : FilePaths.fileUrl(encodeURI(path));
             if (p && p.openUri) p.openUri(uri);
             else Quickshell.execDetached(["xdg-open", path]);
         }
@@ -1058,6 +1059,8 @@ ShellRoot {
         function viewerText(x: real, y: real, words: string) { Viewer.textAt = [x, y]; Viewer.addText(words); }
         function viewerWallpaper() { Viewer.setWallpaper(); }
         function wallpaperSet(path: string) { Settings.data.wallpaper = path; }
+        // all three: the light and dark pictures win over the general one when set
+        function wallpaperUse(path: string, light: string, dark: string) { Settings.data.wallpaper = path; Settings.data.wallpaperLight = light; Settings.data.wallpaperDark = dark; }
         function viewerPrev() { Viewer.prev(); }
         function viewerGoTo(index: int) { Viewer.goToIndex(index); }
         function viewerZoomIn() { Viewer.zoomIn(); }
@@ -1296,7 +1299,7 @@ ShellRoot {
                 calendarShown: Ui.calendar, calendarEvents: Agenda.events.length, calendarSearch: Agenda.search,
                 fontFile: Ui.fontFile, fontFileFamily: Ui.fontFileFamily, fontFileDetails: Ui.fontFileDetails, fontFileInstalled: Ui.fontFileInstalled, viewerShown: Viewer.shown, viewerLoad: Viewer.loadStatus, viewerEditing: Viewer.editing, viewerSaved: Viewer.saved, viewer: Ui.viewer, viewerFile: Viewer.file, viewerZoom: Viewer.zoom, viewerRotation: Viewer.rotation,
                 viewerSlideshow: Viewer.slideshow, viewerGrid: Viewer.gridMode, viewerThumbs: Viewer.showThumbs, viewerCopied: Viewer.lastCopied,
-                viewerAction: Viewer.lastAction, viewerFrames: Viewer.frames, wallpaperSetting: Settings.data.wallpaper || "", viewerTrash: Viewer.trashLast, exifOrientation: Viewer.exifOrientation,
+                viewerAction: Viewer.lastAction, viewerFrames: Viewer.frames, wallpaperSetting: Settings.data.wallpaper || "", wallpaperLightSetting: Settings.data.wallpaperLight || "", wallpaperDarkSetting: Settings.data.wallpaperDark || "", viewerTrash: Viewer.trashLast, exifOrientation: Viewer.exifOrientation,
                 pdfShown: PdfViewer.shown, pdfReader: Ui.pdfReader, pdfFile: PdfViewer.file, pdfPage: PdfViewer.page, pdfZoom: PdfViewer.zoom, pdfDpi: PdfViewer.dpi, pdfLoading: PdfViewer.loading, pdfPages: PdfViewer.pageCount,
                 pdfFit: PdfViewer.fitMode, pdfContinuous: PdfViewer.continuous, pdfSidebar: PdfViewer.showSidebar, pdfSearch: PdfViewer.searchText,
                 pdfSearchMatches: PdfViewer.searchMatches.length, pdfOutline: PdfViewer.outline.length, pdfError: PdfViewer.error, pdfNeedsPassword: PdfViewer.needsPassword, pdfNightShown: PdfViewer.current.endsWith(".night.png"), pdfInfo: PdfViewer.info ? PdfViewer.info.map(r => r[0] + "=" + r[1]) : [], pdfPasswordError: PdfViewer.passwordError, pdfCopy: PdfViewer.pdf, pdfFormFields: PdfViewer.formFields.length, pdfFormSaved: PdfViewer.formSaved, pdfFormError: PdfViewer.formError, pdfPrint: PdfViewer.printState,

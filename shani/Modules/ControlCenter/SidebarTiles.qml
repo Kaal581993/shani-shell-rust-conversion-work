@@ -8,6 +8,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -29,7 +30,7 @@ ColumnLayout {
         sourceComponent: FileDialog {
             title: Tr.t("Choose a picture or video to shrink")
             nameFilters: [Tr.t("Pictures and videos") + " (*.jpg *.jpeg *.png *.webp *.heic *.mp4 *.mkv *.webm *.mov *.avi)"]
-            onAccepted: FileActions.offer([selectedFile.toString().replace(/^file:\/\//, "")])
+            onAccepted: FileActions.offer([FilePaths.fromUrl(selectedFile)])
         }
     }
     required property var sidebar

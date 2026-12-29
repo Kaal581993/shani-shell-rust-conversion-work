@@ -5,6 +5,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import qs.Common
 import qs.Services as Services
@@ -207,7 +208,7 @@ AppWindow {
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     sourceSize: Qt.size(800, 800)
-                    source: visible ? "file://" + win.lastScan.split("/").map(encodeURIComponent).join("/") : ""
+                    source: visible ? FilePaths.fileUrl(win.lastScan) : ""
                 }
                 BusyNote {
                     anchors.centerIn: parent

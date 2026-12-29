@@ -9,6 +9,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -61,7 +62,7 @@ Singleton {
                     return;
                 root.version++;
                 const o = Object.assign({}, root.shots);
-                o[grab.job.id] = "file://" + root.dir + "/ws-" + grab.job.id + ".png?v=" + root.version;
+                o[grab.job.id] = FilePaths.fileUrl(root.dir + "/ws-" + grab.job.id + ".png") + "?v=" + root.version;
                 // workspaces niri has dropped take their pictures with them
                 const live = new Set(Niri.workspaces.map(w => String(w.id)));
                 for (const k of Object.keys(o))

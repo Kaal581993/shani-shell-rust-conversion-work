@@ -4,6 +4,7 @@
 // or Save it as a named theme. The state lives in Services/WallpaperStyle.
 import Quickshell
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import qs.Common
@@ -42,7 +43,7 @@ ColumnLayout {
         Image {
             id: preview
             anchors.fill: parent
-            source: WallpaperStyle.image ? "file://" + WallpaperStyle.image.split("/").map(encodeURIComponent).join("/") : ""
+            source: WallpaperStyle.image ? FilePaths.fileUrl(WallpaperStyle.image) : ""
             fillMode: Image.PreserveAspectFit
             Accessible.role: Accessible.Graphic
             Accessible.name: Tr.t("Picture being themed")
@@ -230,7 +231,7 @@ Loader {
     sourceComponent: FileDialog {
         title: Tr.t("Choose a picture")
         nameFilters: [Tr.t("Pictures") + " (*.png *.jpg *.jpeg *.webp)"]
-        onAccepted: WallpaperStyle.open(selectedFile.toString().replace(/^file:\/\//, ""))
+        onAccepted: WallpaperStyle.open(FilePaths.fromUrl(selectedFile))
     }
 }
 }

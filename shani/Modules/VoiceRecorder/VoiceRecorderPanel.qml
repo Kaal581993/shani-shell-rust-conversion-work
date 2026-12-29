@@ -6,6 +6,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import QtQuick.Layouts
 import QtMultimedia
 import qs.Common
@@ -105,7 +106,7 @@ AppWindow {
             return;
         }
         playback.stop();
-        playback.source = "file://" + encodeURI(path);
+        playback.source = FilePaths.fileUrl(encodeURI(path));
         win.inlinePlay = path;
         win.loadPeaks(path);
         playback.play();

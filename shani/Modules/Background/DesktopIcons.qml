@@ -14,6 +14,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import Qt.labs.folderlistmodel
 import qs.Common
 import qs.Services
@@ -46,7 +47,7 @@ PanelWindow {
 
     // the folder is made first (as xdg-user-dirs would): a FolderListModel on a
     // folder that is not there lists / instead
-    Process { running: true; command: ["mkdir", "-p", win.dir]; onExited: files.folder = "file://" + win.dir }
+    Process { running: true; command: ["mkdir", "-p", win.dir]; onExited: files.folder = FilePaths.fileUrl(win.dir) }
     FolderListModel {
         id: files
         showDirsFirst: true
@@ -142,7 +143,7 @@ PanelWindow {
     function activate(e) {
         if (e.type === "drive") { if (e.drive.mount) Drives.open(e.drive); else Drives.mount(e.drive); }
         else if (e.type === "stack") { stack.entry = e; stack.visible = true; }
-        else Qt.openUrlExternally("file://" + e.path);
+        else Qt.openUrlExternally(FilePaths.fileUrl(e.path));
     }
     function showInFiles(path) {
         Quickshell.execDetached(["gdbus", "call", "--session", "--dest", "org.freedesktop.FileManager1", "--object-path", "/org/freedesktop/FileManager1",
@@ -219,7 +220,7 @@ PanelWindow {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     sourceSize: Qt.size(96, 96)
-                    source: ic.modelData.image ? "file://" + ic.modelData.image : ""
+                    source: ic.modelData.image ? FilePaths.fileUrl(ic.modelData.image) : ""
                 }
                 AppIcon {
                     visible: !thumb.visible
@@ -287,7 +288,7 @@ PanelWindow {
                 Drag.active: area.drag.active && ic.modelData.type === "file"
                 Drag.dragType: Drag.Automatic
                 Drag.supportedActions: Qt.CopyAction
-                Drag.mimeData: ic.modelData.path ? { "text/uri-list": "file://" + ic.modelData.path } : {}
+                Drag.mimeData: ic.modelData.path ? { "text/uri-list": FilePaths.fileUrl(ic.modelData.path) } : {}
                 Hint {
                     text: ic.modelData.type === "stack" ? Tr.t("Click to see them") : ic.modelData.type === "drive" ? Tr.t("Double-click to open the drive")
                         : Tr.t("Double-click to open, right-click for more")
@@ -325,7 +326,7 @@ PanelWindow {
                         width: stackCol.width
                         icon: win.kinds[modelData.kind].icon
                         title: modelData.name
-                        onClicked: { stack.visible = false; Qt.openUrlExternally("file://" + modelData.path); }
+                        onClicked: { stack.visible = false; Qt.openUrlExternally(FilePaths.fileUrl(modelData.path)); }
                     }
                 }
             }
@@ -347,7 +348,7 @@ PanelWindow {
             x: 6; y: 6
             width: parent.width - 12
             Repeater {
-                model: [{ label: Tr.t("Open"), run: () => Qt.openUrlExternally("file://" + menu.target) },
+                model: [{ label: Tr.t("Open"), run: () => Qt.openUrlExternally(FilePaths.fileUrl(menu.target)) },
                         { label: Tr.t("Show in Files"), run: () => win.showInFiles(menu.target) },
                         { label: Tr.t("What to do with it…"), run: () => FileActions.offer([menu.target]) },
                         { label: Tr.t("Rename"), run: () => win.renaming = menu.target },

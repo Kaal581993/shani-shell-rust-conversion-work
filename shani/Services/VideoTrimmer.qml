@@ -11,6 +11,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 import "../Common/ToolPath.js" as ToolPath
 
@@ -408,7 +409,7 @@ Singleton {
         if (!result)
             return;
         const p = Media.current;
-        const uri = result.startsWith("file://") ? result : "file://" + encodeURI(result);
+        const uri = result.startsWith("file://") ? result : FilePaths.fileUrl(encodeURI(result));
         if (p && p.openUri)
             p.openUri(uri);
         else

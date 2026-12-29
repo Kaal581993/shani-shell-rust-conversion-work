@@ -35,7 +35,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 2
         visible: !root.isImage && root.showImage && root.thumbnail !== "" && status === Image.Ready
-        source: !root.isImage && root.showImage && root.thumbnail !== "" ? "file://" + root.thumbnail : ""
+        source: !root.isImage && root.showImage && root.thumbnail !== "" ? FilePaths.fileUrl(root.thumbnail) : ""
         fillMode: Image.PreserveAspectFit
         asynchronous: true
         sourceSize: Qt.size(Math.round(root.size * 2), Math.round(root.size * 2))

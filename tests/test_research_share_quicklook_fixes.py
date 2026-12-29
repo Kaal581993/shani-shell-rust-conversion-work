@@ -64,7 +64,7 @@ def test_pin_capture_percent_encodes_the_path():
     showing 'Screenshot not found'; encode each segment like Quick Look does."""
     q = read(PIN)
     assert (
-        'function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/"); }'
+        'function fileUrl(p) { return FilePaths.fileUrl(p); }'
         in q
     )
     assert (

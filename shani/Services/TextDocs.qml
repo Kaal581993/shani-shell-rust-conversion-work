@@ -15,6 +15,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../Common/FilePaths.js" as FilePaths
 import qs.Common
 
 Singleton {
@@ -247,7 +248,7 @@ Singleton {
         path: ""
         printErrors: false
         onLoaded: {
-            const p = String(path).replace(/^file:\/\//, "");
+            const p = FilePaths.fromUrl(path);
             if (p === "" || root.indexOf(p) >= 0)
                 return;
             const raw = text();
@@ -379,7 +380,7 @@ Singleton {
         path: ""
         printErrors: false
         onSaved: {
-            place.command = ["sh", "-c", 't=$(readlink -f -- "$2" 2>/dev/null) || t=$2; [ -e "$t" ] && chmod --reference="$t" -- "$1" 2>/dev/null; mv -f -- "$1" "$t"', "sh", String(path).replace(/^file:\/\//, ""), target];
+            place.command = ["sh", "-c", 't=$(readlink -f -- "$2" 2>/dev/null) || t=$2; [ -e "$t" ] && chmod --reference="$t" -- "$1" 2>/dev/null; mv -f -- "$1" "$t"', "sh", FilePaths.fromUrl(path), target];
             place.running = true;
         }
         onSaveFailed: root.saveDone(false)

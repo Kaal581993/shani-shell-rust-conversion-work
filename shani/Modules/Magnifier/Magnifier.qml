@@ -8,6 +8,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
+import "../../Common/FilePaths.js" as FilePaths
 import qs.Common
 import qs.Services
 import "../../Common/Gestures.js" as Hold
@@ -66,7 +67,7 @@ PanelWindow {
         visible: false
         width: win.width
         height: win.height
-        source: win.shot > 0 ? "file://" + win.path + "?" + win.shot : ""
+        source: win.shot > 0 ? FilePaths.fileUrl(win.path) + "?" + win.shot : ""
         cache: false
     }
 
