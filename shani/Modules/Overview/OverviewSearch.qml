@@ -22,9 +22,15 @@ PanelWindow {
     anchors.top: true
     margins.top: 58
     implicitWidth: Theme.px(780)
-    implicitHeight: Theme.px(64) + (spaces.visible ? spaces.implicitHeight + Theme.px(4) : 0)
-                                  + (browse.visible ? browse.implicitHeight + Theme.px(4) : 0)
-                                  + (hints.visible ? hints.implicitHeight + Theme.px(8) : 0)
+    readonly property real baseHeight: Theme.px(64) + (spaces.visible ? spaces.implicitHeight + Theme.px(4) : 0)
+                                                 + (browse.visible ? browse.implicitHeight + Theme.px(4) : 0)
+    implicitHeight: baseHeight + (hints.visible ? hints.implicitHeight + Theme.px(8) : 0)
+    // niri's overview shows the workspaces at half size (its default zoom, which
+    // the shell's niri config keeps), centred: a quarter of the screen is free
+    // above them. The hints sat over the first workspace's top on a 1080p screen
+    // and over a third of it on a 768 one - they show only where they fit.
+    readonly property real roomAbove: (screen ? screen.height : 1080) * 0.25 - margins.top
+    readonly property bool hintsFit: baseHeight + hints.implicitHeight + Theme.px(8) <= roomAbove
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "shani-overview-search"
@@ -270,7 +276,7 @@ PanelWindow {
     // right-click lists an app's windows (its middle click opens a NEW window).
     Glass {
         id: hints
-        visible: !hintsPrefs.dismissed
+        visible: !hintsPrefs.dismissed && win.hintsFit
         anchors.top: spaces.visible ? spaces.bottom : (browse.visible ? browse.bottom : pill.bottom)
         anchors.left: parent.left
         anchors.right: parent.right

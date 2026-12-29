@@ -131,7 +131,7 @@ ShellRoot {
     }
     LazyLoader { active: Ui.quickPanel; QuickPanel {} }
     Variants { model: Quickshell.screens; EdgeStrips {} }
-    LazyLoader { active: Niri.overviewOpen; OverviewSearch {} }
+    LazyLoader { id: overviewSearchLoader; active: Niri.overviewOpen; OverviewSearch {} }
     // surfaces most sessions rarely open are made on first use and dropped after:
     // 56 MB of an idle desktop (tests: perf-*); the Quick panel, overview search,
     // Backup, Lens, file actions, a pinned shot and desktop icons too (Dec 2026)
@@ -1407,7 +1407,7 @@ ShellRoot {
                 fileActions: FileActions.actions.map(x => x.id), fileActionLast: FileActions.last,
                 notifLastSound: Notifs.lastSound,
                 scratchpad: Scratchpads.last,
-                overviewSearch: Niri.overviewOpen && !Ui.launcher, launcherQuery: Ui.launcherQuery,
+                overviewSearch: Niri.overviewOpen && !Ui.launcher, overviewSearchHeight: overviewSearchLoader.item ? overviewSearchLoader.item.implicitHeight + overviewSearchLoader.item.margins.top : 0, overviewRoomAbove: overviewSearchLoader.item ? overviewSearchLoader.item.roomAbove + overviewSearchLoader.item.margins.top : 0, launcherQuery: Ui.launcherQuery,
                 lockPhotos: lockScreen.lockPhotos.length,
                 appsBlocked: AppFilter.blocked, appCount: AppFilter.blocked.length >= 0 ? DesktopEntries.applications.values.filter(a => !a.noDisplay && AppFilter.allowed(a.id)).length : 0,
                 launcherEntries: LauncherEntries.entries, launcherEntryReady: LauncherEntries.ready,

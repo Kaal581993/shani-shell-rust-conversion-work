@@ -18,6 +18,10 @@ ipc closeAll; sleep 0.4
 niri msg action open-overview; sleep 1.2
 waitfor "d['overview']" 5 && result look-overview PASS || result look-overview FAIL "$(q "['overview']")"
 shot look-overview 0.5
+# the search, tools and hints stay above the half-size workspaces
+waitfor "d['overviewSearchHeight'] > 0 and d['overviewSearchHeight'] <= d['overviewRoomAbove']" 3 \
+    && result look-overview-clears-workspaces PASS "$(q "['overviewSearchHeight'], d['overviewRoomAbove']")" \
+    || result look-overview-clears-workspaces FAIL "$(q "['overviewSearchHeight'], d['overviewRoomAbove']")"
 niri msg action close-overview; sleep 0.6
 
 for cat in "" sound about; do
