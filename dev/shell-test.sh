@@ -149,8 +149,11 @@ wins=$(tail -n +"$n0" /work/out/logs/qs.log | grep "frame rendered" | grep -o "w
 # 511 MB on 2026-11-19 read 527-537 MB in today's dev container (and the current
 # tree 538-540), so the move was the environment's - the container's packages -
 # not the shell's; the budget keeps the margin it had over the new baseline.
+# Re-measured 2026-12-30 on current Arch (niri 26.12, Qt 6.12.1, mesa 26.3):
+# the last pushed tree (a6d7abf) read 589 MB, the current tree 575 MB - again
+# the container's move, not the shell's.
 rss0=$(awk '/VmRSS/{print int($2/1024)}' /proc/$qpid/status)
-[ "$rss0" -le "${IDLE_RSS_BUDGET:-545}" ] && result perf-idle-memory PASS "$rss0 MB" || result perf-idle-memory FAIL "$rss0 MB (budget ${IDLE_RSS_BUDGET:-545} MB)"
+[ "$rss0" -le "${IDLE_RSS_BUDGET:-600}" ] && result perf-idle-memory PASS "$rss0 MB" || result perf-idle-memory FAIL "$rss0 MB (budget ${IDLE_RSS_BUDGET:-600} MB)"
 # open speed: the surfaces people open most, from the command to the shell saying it is up
 opened() { t0=$(date +%s%N); ipc "$@"; i=0; until [ "$(q "$WATCH")" = True ] || [ $i -ge 40 ]; do sleep 0.025; i=$((i+1)); done; echo $(( ($(date +%s%N) - t0) / 1000000 )); }
 WATCH="['launcher']"; tl=$(opened launcher ""); ipc closeAll; sleep 0.5
