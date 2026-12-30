@@ -861,6 +861,7 @@ AppWindow {
                     font.pixelSize: Theme.type("heading")
                     font.weight: Font.DemiBold
                     Accessible.role: Accessible.Button
+                    Accessible.onPressAction: win.goToday()
                     Accessible.name: Tr.t("Back to today")
                     MouseArea { anchors.fill: parent; onClicked: win.goToday() }
                     KeyFocus { onActivated: win.goToday() }
@@ -1078,6 +1079,7 @@ AppWindow {
                                         Drag.hotSpot.x: width / 2
                                         Drag.hotSpot.y: height / 2
                                         Accessible.role: Accessible.Button
+                                        Accessible.onPressAction: win.viewEvent(modelData)
                                         Accessible.name: modelData.summary + " · " + Tr.t("All day") + " — " + Tr.t("drag to another day")
                                         Rectangle {
                                             anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 1; topMargin: 1; bottomMargin: 1 }
@@ -1191,6 +1193,7 @@ AppWindow {
                                                     Drag.hotSpot.x: width / 2
                                                     Drag.hotSpot.y: height / 2
                                                     Accessible.role: Accessible.Button
+                                                    Accessible.onPressAction: win.viewEvent(modelData)
                                                     Accessible.name: modelData.summary + " " + win.zoneTime(modelData.start) + (modelData.calendar ? " · " + modelData.calendar : "") + " — " + Tr.t("drag to another day or hour")
                                                     Rectangle {
                                                         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 1; topMargin: 1; bottomMargin: 1 }
@@ -1233,11 +1236,13 @@ AppWindow {
                                                 font.pixelSize: Theme.type("caption")
                                                 Accessible.role: Accessible.Button
                                                 Accessible.name: text
+                                                Accessible.onPressAction: win.openDayFromWeek(hourCell.index)
                                                 MouseArea {
                                                     anchors.fill: parent
                                                     cursorShape: Qt.PointingHandCursor
                                                     onClicked: win.openDayFromWeek(hourCell.index)
                                                 }
+                                                KeyFocus { onActivated: win.openDayFromWeek(hourCell.index) }
                                                 textFormat: Text.PlainText
                                             }
                                         }
@@ -1320,6 +1325,7 @@ AppWindow {
                                             radius: Theme.px(3)
                                             color: Theme.alpha(calColor, 0.45)
                                             Accessible.role: Accessible.Button
+                                            Accessible.onPressAction: win.viewEvent(modelData)
                                             Accessible.name: modelData.summary + " " + win.zoneTime(modelData.start)
                                             Rectangle {
                                                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 1; topMargin: 1; bottomMargin: 1 }

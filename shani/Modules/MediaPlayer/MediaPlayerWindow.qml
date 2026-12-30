@@ -550,6 +550,8 @@ AppWindow {
                                 onClicked: win.infoShown = !win.infoShown
                                 Accessible.role: Accessible.Button
                                 Accessible.name: Tr.t("Media properties")
+                                Accessible.onPressAction: win.infoShown = !win.infoShown
+                                KeyFocus { name: Tr.t("Media properties"); onActivated: win.infoShown = !win.infoShown }
                             }
                             textFormat: Text.PlainText
                         }

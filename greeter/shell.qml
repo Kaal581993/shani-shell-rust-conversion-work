@@ -550,6 +550,7 @@ ShellRoot {
                                 color: chosen ? Theme.accentSoft : (pick.containsMouse ? Theme.hover : "transparent")
                                 border.color: chosen ? Theme.accent : "transparent"
                                 Accessible.role: Accessible.Button
+                                Accessible.onPressAction: { root.otherUser = false; userField.text = who.modelData.name; pending = ""; pendingSet = false; passField.input.clear(); passField.input.forceActiveFocus(); root.faceTried = false; root.lookForFace(); }
                                 Accessible.name: Tr.t("Sign in as %1", modelData.fullname || modelData.name)
                                 Column {
                                     anchors.centerIn: parent

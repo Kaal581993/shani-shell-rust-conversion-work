@@ -422,6 +422,7 @@ ColumnLayout {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     Accessible.role: Accessible.Button
+                    Accessible.onPressAction: page.setPicture(modelData)
                     Accessible.name: Tr.t("Use %1", modelData.split("/").pop())
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.setPicture(parent.modelData) }
                     KeyFocus { onActivated: page.setPicture(parent.modelData) }

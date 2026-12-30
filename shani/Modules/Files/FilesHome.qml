@@ -49,6 +49,7 @@ Flickable {
             border.width: 1
             border.color: Theme.cardBorder
             Accessible.role: Accessible.Button
+            Accessible.onPressAction: home.searchRequested()
             Accessible.name: Tr.t("Search your files")
             RowLayout {
                 anchors.fill: parent
@@ -82,6 +83,7 @@ Flickable {
                     required property var modelData
                     implicitHeight: tileCol.implicitHeight + Theme.space(2)
                     Accessible.role: Accessible.Button
+                    Accessible.onPressAction: home.opened(tile.modelData.path)
                     Accessible.name: modelData.label
                     ColumnLayout {
                         id: tileCol

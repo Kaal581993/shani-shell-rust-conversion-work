@@ -384,6 +384,7 @@ ColumnLayout {
                 radius: Theme.radius
                 color: catArea.containsMouse ? Theme.surface3 : Theme.surface2
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: Ui.settingsCat = catTile.modelData.id
                 Accessible.name: modelData.label
                 Accessible.description: (page.modified[modelData.id] || 0) + Tr.t(" customised")
                 // amber dot: this section differs from the defaults
@@ -2029,6 +2030,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(12)
                 SettingsWindows { Layout.fillWidth: true }
+                SettingsWorkspaceProfiles { Layout.fillWidth: true }
             }
         }
     }
@@ -2245,6 +2247,7 @@ ColumnLayout {
                 ListRow { Layout.fillWidth: true; icon: "preferences-desktop-screensaver"; title: Tr.t("Screen time and break reminders"); trailing: Tr.t("Open"); onClicked: Ui.settingsCat = "screentime" }
 
                 SettingsPowerKeys { Layout.fillWidth: true; active: page.cat === "power" }
+                SettingsFans { Layout.fillWidth: true; active: page.cat === "power" }
                 SectionTitle { Layout.fillWidth: true; text: Tr.t("When idle") }
                 Text { Layout.fillWidth: true; text: Tr.t("Plugged in"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
                 Repeater {

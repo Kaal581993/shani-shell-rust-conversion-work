@@ -247,6 +247,7 @@ AppWindow {
                 enabled: Camera.available && Camera.phase === "idle"
                 opacity: enabled ? 1 : 0.5
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: Camera.shutter()
                 Accessible.name: shutterText.text
                 MouseArea { anchors.fill: parent; enabled: parent.enabled; onClicked: Camera.shutter() }
                 KeyFocus { enabled: parent.enabled; onActivated: Camera.shutter() }

@@ -308,6 +308,7 @@ AppWindow {
                     MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.copy(row.modelData) }
                     KeyFocus { name: (row.modelData.issuer || row.modelData.account) + ", " + row.modelData.code; onActivated: win.copy(row.modelData) }
                     Accessible.role: Accessible.Button
+                    Accessible.onPressAction: win.copy(row.modelData)
                     Accessible.name: (row.modelData.issuer || row.modelData.account) + ": " + row.modelData.code.split("").join(" ") + ", " + Tr.p(row.secondsLeft, "%1 second left", "%1 seconds left")
                     RowLayout {
                         anchors { fill: parent; leftMargin: Theme.px(14); rightMargin: Theme.px(8) }

@@ -250,6 +250,7 @@ PanelWindow {
                             MouseArea { anchors.fill: parent; onClicked: modelData.run() }
                             KeyFocus { name: modelData.label; onActivated: modelData.run() }
                             Accessible.role: Accessible.Button
+                            Accessible.onPressAction: modelData.run()
                             Accessible.name: modelData.label
                         }
                     }

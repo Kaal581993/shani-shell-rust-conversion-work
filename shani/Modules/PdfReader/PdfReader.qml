@@ -567,6 +567,7 @@ AppWindow {
                                                 onClicked: PdfViewer.goTo(index)
                                             }
                                             Accessible.role: Accessible.Button
+                                            Accessible.onPressAction: PdfViewer.goTo(index)
                                             Accessible.name: Tr.t("Page %1", index + 1)
                                             KeyFocus { onActivated: PdfViewer.goTo(index) }
                                         }
@@ -609,6 +610,7 @@ AppWindow {
                                                     onClicked: PdfViewer.goToOutline(index)
                                                 }
                                                 Accessible.role: Accessible.Button
+                                                Accessible.onPressAction: PdfViewer.goToOutline(index)
                                                 Accessible.name: modelData.title
                                                 KeyFocus { onActivated: PdfViewer.goToOutline(index) }
                                                 textFormat: Text.PlainText
@@ -888,6 +890,7 @@ AppWindow {
                                             border.color: Theme.accent
                                             MouseArea { anchors.fill: parent; onClicked: win.penColor = modelData.c }
                                             Accessible.role: Accessible.Button
+                                            Accessible.onPressAction: win.penColor = modelData.c
                                             Accessible.name: modelData.n
                                             Accessible.checked: win.penColor === modelData.c
                                             KeyFocus { onActivated: win.penColor = modelData.c }
@@ -1180,6 +1183,7 @@ AppWindow {
                                                 elide: Text.ElideRight
                                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: PdfViewer.goTo(modelData.page) }
                                                 Accessible.role: Accessible.Button
+                                                Accessible.onPressAction: PdfViewer.goTo(modelData.page)
                                                 Accessible.name: Tr.t("Bookmark page %1", modelData.page + 1) + " · " + modelData.title
                                                 KeyFocus { onActivated: PdfViewer.goTo(modelData.page) }
                                                 textFormat: Text.PlainText
@@ -1211,6 +1215,7 @@ AppWindow {
                                         }
                                         MouseArea { id: linkArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: PdfViewer.followLink(modelData) }
                                         Accessible.role: Accessible.Button
+                                        Accessible.onPressAction: PdfViewer.followLink(modelData)
                                         Accessible.name: modelData.kind === "uri" ? modelData.uri
                                             : modelData.kind === "goto" ? Tr.t("Page %1", modelData.target) : modelData.name
                                         KeyFocus { onActivated: PdfViewer.followLink(modelData) }
@@ -1270,6 +1275,7 @@ AppWindow {
                                                 wrapMode: Text.Wrap
                                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: PdfViewer.goTo(modelData.page) }
                                                 Accessible.role: Accessible.Button
+                                                Accessible.onPressAction: PdfViewer.goTo(modelData.page)
                                                 Accessible.name: modelData.type + " · " + Tr.t("page %1", modelData.page + 1)
                                                 KeyFocus { onActivated: PdfViewer.goTo(modelData.page) }
                                                 textFormat: Text.PlainText

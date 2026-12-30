@@ -320,7 +320,9 @@ PanelWindow {
                         border.color: Theme.accent
                         Accessible.role: Accessible.Button
                         Accessible.name: Tr.t("Ink %1", win.inkNames[win.inks.indexOf(modelData)]) + (!win.erasing && String(win.ink) === Qt.color(modelData).toString() ? " " + Tr.t("selected") : "")
+                        Accessible.onPressAction: { win.ink = modelData; win.erasing = false; }
                         MouseArea { anchors.fill: parent; onClicked: { win.ink = parent.modelData; win.erasing = false; } }
+                        KeyFocus { onActivated: { win.ink = parent.modelData; win.erasing = false; } }
                     }
                 }
                 Rectangle { width: 1; height: Theme.px(36); color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
@@ -334,7 +336,9 @@ PanelWindow {
                         Rectangle { anchors.centerIn: parent; width: Theme.px(parent.modelData) + 2; height: width; radius: width / 2; color: Theme.text }
                         Accessible.role: Accessible.Button
                         Accessible.name: Tr.t("Line width %1 px", modelData) + (Math.abs(win.thickness - Theme.px(modelData)) < 0.5 ? " " + Tr.t("selected") : "")
+                        Accessible.onPressAction: { win.thickness = Theme.px(modelData); win.erasing = false; }
                         MouseArea { anchors.fill: parent; onClicked: { win.thickness = Theme.px(parent.modelData); win.erasing = false; } }
+                        KeyFocus { onActivated: { win.thickness = Theme.px(parent.modelData); win.erasing = false; } }
                     }
                 }
                 Rectangle { width: 1; height: Theme.px(36); color: Theme.border; anchors.verticalCenter: parent.verticalCenter }

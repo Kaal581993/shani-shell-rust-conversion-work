@@ -302,6 +302,7 @@ PanelWindow {
                         radius: Theme.radiusSmall
                         color: on ? Theme.accent : (chipMouse.containsMouse ? Theme.hover : "transparent")
                         Accessible.role: Accessible.Button
+                        Accessible.onPressAction: { win.openMenu = chip.on ? -1 : chip.index; win.expanded = ({}); }
                         Accessible.name: modelData.label
                         Text {
                             id: chipText

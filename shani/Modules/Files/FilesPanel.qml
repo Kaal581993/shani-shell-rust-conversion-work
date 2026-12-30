@@ -1215,6 +1215,7 @@ AppWindow {
                                             }
                                             // keys and a controller: a folder up the path, as the click
                                             Accessible.role: Accessible.Button
+                                            Accessible.onPressAction: Files.open(modelData.path)
                                             Accessible.name: modelData.name
                                             KeyFocus { onActivated: Files.open(modelData.path) }
                                             textFormat: Text.PlainText
@@ -1681,6 +1682,7 @@ AppWindow {
                                             }
                                         }
                                         Accessible.role: Accessible.Button
+                                        Accessible.onPressAction: { Files.splitPath = modelData.path; splitDir.reload(); }
                                         Accessible.name: modelData.name
                                         KeyFocus { onActivated: { Files.splitPath = modelData.path; splitDir.reload(); } }
                                         textFormat: Text.PlainText

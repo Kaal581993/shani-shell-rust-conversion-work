@@ -289,6 +289,7 @@ PanelWindow {
                     onWheel: w => win.step(w.angleDelta.y < 0 ? 1 : -1)
                 }
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: { win.sel = cell.index; win.commit(); }
                 Accessible.focused: index === win.sel
                 Accessible.name: cell.title + (cell.isGroup && cell.windowCount > 1 ? ", " + Tr.t("%1 windows", cell.windowCount) : "")
                 KeyFocus {
