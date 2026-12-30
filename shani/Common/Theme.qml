@@ -271,8 +271,28 @@ Singleton {
     // All 0 with reduce motion.
     readonly property int animEnter: Settings.lessMotion ? 0 : Math.round(300 * pace)
     readonly property int animExit: Settings.lessMotion ? 0 : Math.round(160 * pace)
-    // Ad-hoc durations use this so every animation honours reduce motion and the pace.
+    // One scale of durations, not a new number per animation (26 had grown):
+    // a press 90, a small change 140, the usual 220, a surface 320, a page 380,
+    // a whole scene 600. Something leaving takes 0.7 of its arrival (exit()).
+    // tests/test_motion_tokens.py keeps new animations on it.
+    readonly property var dur: ({ micro: 90, small: 140, medium: 220, large: 320, page: 380, scene: 600 })
+    readonly property int durMicro: mot(dur.micro)
+    readonly property int durSmall: mot(dur.small)
+    readonly property int durMedium: mot(dur.medium)
+    readonly property int durLarge: mot(dur.large)
+    readonly property int durPage: mot(dur.page)
+    readonly property int durScene: mot(dur.scene)
+    function exit(ms) { return Math.round(ms * 0.7); }
+    // Movement: honours reduce motion (0: it jumps) and the pace.
     function mot(ms) { return Settings.lessMotion ? 0 : Math.round(ms * pace); }
+    // A fade (opacity only): with reduce motion it stays, short (at most 140 ms)
+    // - nothing moves, but nothing pops either (Apple's and GNOME's reading of
+    // "reduce motion"); a software-rendered session still gets none.
+    function fade(ms) {
+        if (!Settings.lessMotion) return Math.round(ms * pace);
+        return Settings.data.reduceMotion && !Rendering.lite ? Math.min(Math.round(ms), dur.small) : 0;
+    }
+    readonly property var standard: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]              // the default: eases out
     readonly property var emphasized: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]           // decelerate: arriving
     readonly property var emphasizedExit: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]       // accelerate: leaving
 

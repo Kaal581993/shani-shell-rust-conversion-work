@@ -20,7 +20,7 @@ Rectangle {
     opacity: 0
     Behavior on opacity {
         NumberAnimation {
-            duration: Theme.anim * 2
+            duration: Theme.fade(Theme.dur.large)
             easing.type: Easing.InOutQuad
             onFinished: if (root.opacity === 0) root._live = false
         }

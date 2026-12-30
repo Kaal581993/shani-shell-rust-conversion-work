@@ -36,7 +36,7 @@ def test_dim_fade_respects_reduce_motion():
     dim = source(DIM)
     fade = block(dim, "Behavior on opacity")
     assert "NumberAnimation" in fade
-    assert "Theme.mot(1200)" in fade
+    assert "Theme.fade(1200)" in fade
     # Behavior.enabled disables the animation so the opacity snaps instead of
     # fading when the accessibility setting is on
     assert "enabled: !Settings.lessMotion" in fade, fade

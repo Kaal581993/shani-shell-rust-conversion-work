@@ -247,9 +247,9 @@ PanelWindow {
         border.width: 1
         border.color: Theme.stroke
         scale: win.visible ? 1 : 0.6
-        Behavior on scale { NumberAnimation { duration: Theme.mot(140); easing.type: Easing.OutBack } }
-        Behavior on x { NumberAnimation { duration: Theme.mot(160); easing.type: Easing.OutCubic } }
-        Behavior on y { NumberAnimation { duration: Theme.mot(160); easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutBack } }
+        Behavior on x { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
 
         // the centre: what the highlighted slice is
         Rectangle {
@@ -297,9 +297,9 @@ PanelWindow {
             color: isHot ? Theme.accent : Theme.hover
             border.width: modelData.children ? 1 : 0
             border.color: isHot ? Theme.accentInk : Theme.accentLine
-            Behavior on width { NumberAnimation { duration: Theme.mot(110) } }
-            Behavior on x { NumberAnimation { duration: Theme.mot(160); easing.type: Easing.OutCubic } }
-            Behavior on y { NumberAnimation { duration: Theme.mot(160); easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
+            Behavior on y { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
 
             Icon {
                 visible: !slice.modelData.app

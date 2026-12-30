@@ -171,7 +171,7 @@ PanelWindow {
             }
         }
         opacity: Ui.controlCenter ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.controlCenter ? Theme.animEnter / 2 : Theme.animExit } }
+        Behavior on opacity { NumberAnimation { duration: Ui.controlCenter ? Theme.fade(Theme.dur.small) : Theme.fade(Theme.exit(Theme.dur.medium)); easing.type: Easing.InOutQuad } }
         focus: Ui.controlCenter
         Keys.onEscapePressed: Ui.closeAll()
         Keys.onPressed: (e) => {

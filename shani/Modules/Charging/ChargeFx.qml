@@ -67,7 +67,7 @@ PanelWindow {
         Accessible.name: Math.round(win.level * 100) + "% " + (Power.full ? Tr.t("Full") : Tr.t("Charging"))
         opacity: win.shown ? 1 : 0
         scale: win.shown ? 1 : 0.86
-        Behavior on opacity { NumberAnimation { duration: Theme.animEnter * 0.6; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.medium); easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: Theme.animEnter; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized } }
 
         Shape {

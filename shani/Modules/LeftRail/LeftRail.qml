@@ -75,7 +75,7 @@ Scope {
             Rectangle {
                 id: card
                 anchors { left: parent.left; leftMargin: rail.shown ? Theme.px(6) : -width - Theme.px(6); verticalCenter: parent.verticalCenter }
-                Behavior on anchors.leftMargin { NumberAnimation { duration: Theme.mot(180); easing.type: Easing.OutCubic } }
+                Behavior on anchors.leftMargin { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
                 width: parent.width - Theme.px(12)
                 height: Math.min(column.implicitHeight + Theme.px(12), rail.height - Theme.px(24))
                 radius: Theme.radiusLarge

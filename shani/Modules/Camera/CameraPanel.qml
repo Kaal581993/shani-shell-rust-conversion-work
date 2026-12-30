@@ -163,7 +163,7 @@ AppWindow {
                 Rectangle { id: flashLayer; anchors.fill: parent; color: "white"; opacity: 0; z: 6; Accessible.ignored: true }
                 SequentialAnimation {
                     id: flashAnim
-                    NumberAnimation { target: flashLayer; property: "opacity"; from: 0.85; to: 0; duration: Theme.mot(220) }
+                    NumberAnimation { target: flashLayer; property: "opacity"; from: 0.85; to: 0; duration: Theme.durMedium; easing.type: Easing.OutCubic }
                 }
                 Connections { target: Camera; function onFlashTickChanged() { if (Camera.flash) flashAnim.restart(); } }
                 EmptyState {

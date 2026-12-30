@@ -110,7 +110,7 @@ Rectangle {
         border.color: Theme.alpha(Theme.accent, 0.8)
         visible: root.highlighted
         active: root.highlighted
-        duration: Theme.mot(420)
+        duration: Theme.durPage
         z: 10
     }
 }

@@ -68,7 +68,7 @@ PanelWindow {
             NumberAnimation { target: glow; property: "opacity"; to: glow.peak; duration: Settings.data.reduceMotion ? 0 : 120 }
             NumberAnimation { target: glow; property: "opacity"; to: Settings.data.reduceMotion ? glow.peak : 0.15; duration: Settings.data.reduceMotion ? 900 : 220 }
             NumberAnimation { target: glow; property: "opacity"; to: glow.peak; duration: Settings.data.reduceMotion ? 0 : 120 }
-            NumberAnimation { target: glow; property: "opacity"; to: 0; duration: Theme.mot(400) }
+            NumberAnimation { target: glow; property: "opacity"; to: 0; duration: Theme.durPage }
         }
     }
 }

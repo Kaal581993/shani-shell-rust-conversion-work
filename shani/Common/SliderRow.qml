@@ -58,7 +58,7 @@ RowLayout {
                 height: parent.height
                 radius: Theme.px(4)
                 color: Theme.alpha(Theme.accent, 0.35)
-                Behavior on width { NumberAnimation { duration: Theme.mot(60) } }
+                Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
             }
             Rectangle {
                 width: Math.max(height, parent.width * Math.max(0, Math.min(1, root.value)))

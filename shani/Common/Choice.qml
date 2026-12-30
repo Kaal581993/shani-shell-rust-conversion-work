@@ -65,6 +65,6 @@ Rectangle {
         visible: root.highlighted
         z: 10
         active: root.highlighted
-        duration: Theme.mot(420)
+        duration: Theme.durPage
     }
 }

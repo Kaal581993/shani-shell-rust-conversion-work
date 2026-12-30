@@ -124,7 +124,7 @@ Flickable {
                         required property int index
                         width: index === home.heroAt ? Theme.px(18) : Theme.px(6); height: Theme.px(6); radius: height / 2
                         color: index === home.heroAt ? Theme.text : Theme.alpha(Theme.text, 0.35)
-                        Behavior on width { NumberAnimation { duration: Theme.anim } }
+                        Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                         MouseArea { anchors.fill: parent; anchors.margins: -Theme.px(4); onClicked: home.heroAt = parent.index }
                     }
                 }
@@ -184,7 +184,7 @@ Flickable {
                     border.width: 1
                     border.color: Theme.stroke
                     scale: tileArea.pressed ? 0.96 : 1
-                    Behavior on scale { NumberAnimation { duration: Theme.anim / 2 } }
+                    Behavior on scale { NumberAnimation { duration: Theme.anim / 2; easing.type: Easing.OutCubic } }
                     Image { visible: !tile.isSnap; anchors.centerIn: parent; width: parent.width * 0.62; height: width; source: tile.modelData.icon ? FilePaths.fileUrl(tile.modelData.icon) : ""; sourceSize: Qt.size(160, 160); fillMode: Image.PreserveAspectFit; asynchronous: true }
                     // no picture (a snap, an app without one): its initial on a colour, as stores show those
                     AppIcon { visible: tile.isSnap || !tile.modelData.icon; anchors.centerIn: parent; implicitSize: parent.width * 0.62; icon: ""; name: tile.modelData.name || "" }

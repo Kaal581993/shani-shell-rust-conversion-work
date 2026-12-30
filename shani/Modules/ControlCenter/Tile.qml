@@ -32,7 +32,7 @@ Rectangle {
     Accessible.onPressAction: root.activate()
     Accessible.onToggleAction: root.activate()
     opacity: editing && hiddenNow ? 0.45 : 1
-    Behavior on opacity { NumberAnimation { duration: Theme.anim } }
+    Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.small); easing.type: Easing.InOutQuad } }
 
     implicitHeight: Math.max(Theme.px(58), Theme.touchTarget)
     height: parent && parent.tileHeight !== undefined ? parent.tileHeight : implicitHeight

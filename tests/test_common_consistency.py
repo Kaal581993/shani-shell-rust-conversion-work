@@ -175,9 +175,10 @@ def test_confirm_button_reuses_the_named_button():
 def test_shared_animations_honour_reduce_motion():
     for name in ("Choice.qml", "ListRow.qml", "SwitchRow.qml", "Spinner.qml"):
         text = src(name)
-        assert "reduceMotion" in text or "Fade {" in text or "Theme.mot(" in text, name
+        assert "reduceMotion" in text or "Fade {" in text or "Theme.mot(" in text or "Theme.dur" in text, name
+    # Theme.dur* and Theme.fade go through Theme.mot: reduce motion and the pace
     for name in ("Button.qml", "IconButton.qml", "SegmentedTabs.qml"):
-        assert "Theme.mot(" in src(name) or "Theme.anim" in src(name), name
+        assert any(t in src(name) for t in ("Theme.mot(", "Theme.anim", "Theme.dur", "Theme.fade(")), name
 
 
 def test_busy_note_is_one_wrapping_row_not_a_contradiction():

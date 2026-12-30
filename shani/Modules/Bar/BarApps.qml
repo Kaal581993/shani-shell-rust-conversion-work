@@ -73,7 +73,7 @@ Row {
                 height: Theme.px(3)
                 radius: height / 2
                 color: app.front ? Theme.accent : Theme.dim
-                Behavior on width { NumberAnimation { duration: Theme.anim } }
+                Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
             }
             MouseArea {
                 id: area

@@ -37,7 +37,7 @@ def test_listrow_uses_fade_for_flash_ring():
     assert "Fade {" in LISTROW
     assert "id: flashRing" in LISTROW
     assert "active: root.highlighted" in LISTROW
-    assert "duration: Theme.mot(420)" in LISTROW
+    assert "duration: Theme.durPage" in LISTROW
     assert "SequentialAnimation on opacity" not in LISTROW
 
 

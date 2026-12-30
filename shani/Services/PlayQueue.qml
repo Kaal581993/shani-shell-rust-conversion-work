@@ -92,7 +92,7 @@ Singleton {
     property bool playing: false
     property bool hasVideo: false
     property real position: 0             // seconds
-    property real duration: Theme.mot(0)
+    property real duration: 0
     property string error: ""
     // ---- uniform service status contract ---------------------------------
     // Additive: run() opens the single in-flight guard, finished() closes it

@@ -80,7 +80,7 @@ Glass {
         id: slideIn
         // in from the screen edge, settling on the emphasized curve
         NumberAnimation { target: slide; property: "x"; from: 90; to: 0; duration: Theme.animEnter; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.emphasized }
-        NumberAnimation { target: root; property: "opacity"; from: 0; to: 1; duration: Theme.animEnter * 0.5 }
+        NumberAnimation { target: root; property: "opacity"; from: 0; to: 1; duration: Theme.fade(Theme.dur.small); easing.type: Easing.OutCubic }
     }
 
     function dismissCard() {
@@ -484,7 +484,7 @@ Glass {
             height: parent.height
             radius: parent.radius
             color: Theme.accent
-            Behavior on width { NumberAnimation { duration: 180 } }
+            Behavior on width { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
         }
     }
 

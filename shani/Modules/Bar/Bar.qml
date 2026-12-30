@@ -182,9 +182,9 @@ Variants {
             // hidden, it slides out over the edge it sits on
             transform: Translate {
                 y: bar.shown ? 0 : (bar.edge === "bottom" ? 1 : -1) * (Theme.barHeight + 12)
-                Behavior on y { NumberAnimation { duration: Theme.mot(200); easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
             }
-            Behavior on opacity { NumberAnimation { duration: Theme.mot(160) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.small); easing.type: Easing.InOutQuad } }
             // click-through unused bar space (borrow from Noctalia)
             MouseArea {
                 anchors.fill: parent
@@ -404,7 +404,7 @@ Variants {
                             color: modelData.is_active ? Theme.accent : (wsArea.containsMouse ? Theme.hover : "transparent")
                             border.width: modelData.is_urgent ? 1 : 0
                             border.color: Theme.red
-                            Behavior on implicitWidth { NumberAnimation { duration: Theme.anim } }
+                            Behavior on implicitWidth { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
                             TextInput {
                                 visible: parent.renaming
@@ -641,7 +641,7 @@ Variants {
                             spacing: 2
                             Layout.alignment: Qt.AlignVCenter
                             opacity: titleHover.hovered ? 1 : 0.55
-                            Behavior on opacity { NumberAnimation { duration: Theme.anim } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.small); easing.type: Easing.InOutQuad } }
                             // by the focused id, not the window looked up from it: the lookup can be
                             // empty for a moment while niri reports a layout change (seen under load)
                             IconButton { size: Theme.px(22); icon: "window-minimize-symbolic"; tip: Tr.t("Minimise (Super+M)"); onClicked: if (Niri.focusedWindowId !== null) Niri.minimise(Niri.focusedWindowId) }

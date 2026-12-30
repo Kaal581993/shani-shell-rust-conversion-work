@@ -116,7 +116,7 @@ def test_size_and_opacity_change_the_keyboard_itself():
     assert "Osk.compact ? 232 : 300" in KEYBOARD
     assert "opacity: Osk.panelOpacity" in KEYBOARD
     assert "Behavior on opacity" in KEYBOARD
-    assert "Theme.mot(140)" in KEYBOARD  # reduce motion turns the fade off
+    assert "Theme.fade(Theme.dur.small)" in KEYBOARD  # reduce motion keeps it short
     assert "Theme.px(Osk.compact ? 6 : 10)" in KEYBOARD
     assert (
         "Osk.compact ? 1 : 2" in WRITEPAD

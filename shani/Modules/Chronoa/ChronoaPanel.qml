@@ -303,7 +303,7 @@ PanelWindow {
         // Qt5Compat. The border and the wallpaper's own colour are enough.
 
         // slide up + fade in when the panel opens
-        Behavior on opacity { NumberAnimation { duration: Theme.animEnter; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.large); easing.type: Easing.OutCubic } }
         transform: Translate {
             y: open ? 0 : 24
             Behavior on y { NumberAnimation { duration: Theme.animEnter; easing.type: Easing.OutCubic } }
@@ -592,7 +592,7 @@ PanelWindow {
                                     anchors.verticalCenter: parent.verticalCenter
                                     anchors.leftMargin: -3
                                     height: Math.min(24, asstText.implicitHeight)
-                                    Behavior on height { NumberAnimation { duration: Theme.anim } }
+                                    Behavior on height { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                                 }
                                 Text {
                                     id: asstText
@@ -681,7 +681,7 @@ PanelWindow {
                                     anchors.verticalCenter: parent.verticalCenter
                                     anchors.leftMargin: -3
                                     height: Math.min(32, approvalCol.implicitHeight)
-                                    Behavior on height { NumberAnimation { duration: Theme.anim } }
+                                    Behavior on height { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                                 }
 
                                 Column {

@@ -53,9 +53,9 @@ Rectangle {
         radius: width / 2
         color: Theme.text
         opacity: area.pressed ? 0.20 : 0
-        Behavior on width { NumberAnimation { duration: Theme.mot(260); easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: Theme.mot(260); easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: Theme.mot(260); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.medium); easing.type: Easing.OutCubic } }
         // centre on the press point (or the button when idle); grows outward
         x: (area.pressed ? area.mouseX : parent.width / 2) - width / 2
         y: (area.pressed ? area.mouseY : parent.height / 2) - height / 2
@@ -67,8 +67,8 @@ Rectangle {
         origin.y: area.pressed ? area.mouseY : height / 2
         xScale: area.pressed ? 0.94 : 1
         yScale: area.pressed ? 0.94 : 1
-        Behavior on xScale { NumberAnimation { duration: Theme.mot(120) } }
-        Behavior on yScale { NumberAnimation { duration: Theme.mot(120) } }
+        Behavior on xScale { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
+        Behavior on yScale { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
     }
 
     Icon {

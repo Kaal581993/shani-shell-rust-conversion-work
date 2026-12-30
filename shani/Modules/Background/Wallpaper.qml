@@ -182,7 +182,7 @@ Variants {
                 if (status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted) { opacity = 1; b.opacity = 0; releaseOld.restart(); }
                 else if (status === Image.Error) { opacity = 0; source = ""; }
             }
-            Behavior on opacity { NumberAnimation { duration: Theme.anim * 4 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade(640); easing.type: Easing.InOutQuad } }
         }
         Image {
             id: b
@@ -197,7 +197,7 @@ Variants {
                 if (status === Image.Ready && FilePaths.fromUrl(String(source)) === wallpaperWin.wanted) { opacity = 1; a.opacity = 0; releaseOld.restart(); }
                 else if (status === Image.Error) { opacity = 0; source = ""; }
             }
-            Behavior on opacity { NumberAnimation { duration: Theme.anim * 4 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade(640); easing.type: Easing.InOutQuad } }
         }
 
         // the live wallpaper (Services/LiveWallpaper): made only when one is chosen,
@@ -223,7 +223,7 @@ Variants {
                     anchors.fill: parent
                     fillMode: VideoOutput.PreserveAspectCrop
                     opacity: player.position > 0 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.anim * 4 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.fade(640); easing.type: Easing.InOutQuad } }
                 }
             }
         }

@@ -24,6 +24,7 @@ AS_IS = {
     "Playback speed %1 times", "%1 copies of %2",
     "%1 of %2 checks passed", "System health: %1 of %2 checks passed",
     "Showing the first %1 events; the rest are in the audit log",
+    "%1 needs its password — open it in Network settings",   # %1 names the connection
 }
 
 

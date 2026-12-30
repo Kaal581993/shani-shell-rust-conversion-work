@@ -304,7 +304,7 @@ Scope {
                         width: armed ? sure.implicitWidth + 64 : 48
                         height: Theme.px(48)
                         radius: Theme.px(24)
-                        Behavior on width { NumberAnimation { duration: Theme.anim } }
+                        Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                         Timer { running: powerKey.armed; interval: 4000; onTriggered: powerKey.armed = false }
                         // hold for two seconds to act; letting go early cancels.
                         // Press-twice below stays for keys, the controller and AT-SPI.

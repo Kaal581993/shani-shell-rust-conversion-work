@@ -160,10 +160,10 @@ PanelWindow {
         border.width: 1
         border.color: win.mode === "approval" ? Theme.alpha(Theme.red, 0.45) : win.working ? Theme.alpha(Chronoa.color, 0.45) : Theme.stroke
         clip: true
-        Behavior on width { NumberAnimation { duration: Theme.mot(220); easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: Theme.mot(220); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
         // fade so mode changes feel like a shape, not a jump
-        Behavior on opacity { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.small); easing.type: Easing.OutCubic } }
         onWidthChanged: reportTimer.restart()
         onHeightChanged: reportTimer.restart()
 
@@ -202,7 +202,7 @@ PanelWindow {
                 implicitWidth: Theme.px(30)
                 implicitHeight: Theme.px(30)
                 scale: win.mascotScale
-                Behavior on scale { NumberAnimation { duration: Theme.mot(160); easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
 
                 // happy jump: the mascot leaps when a task finishes
                 transform: Translate {
@@ -234,7 +234,7 @@ PanelWindow {
                     opacity: win.working ? 0.9 : 0.35
                     // with a voice, the level drives it; otherwise it breathes
                     scale: win.level > 0 ? 1 + win.level * 0.35 : 1
-                    Behavior on scale { enabled: win.level > 0; NumberAnimation { duration: Theme.mot(60) } }
+                    Behavior on scale { enabled: win.level > 0; NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
                     SequentialAnimation on scale {
                         running: win.working && win.level === 0 && !Settings.lessMotion
                         loops: Animation.Infinite
@@ -296,8 +296,8 @@ PanelWindow {
                             height: orb.blink || Chronoa.state === "offline" ? 1 : 6
                             radius: 2
                             color: Theme.accentInk
-                            Behavior on height { NumberAnimation { duration: Theme.mot(120) } }
-                            Behavior on x { NumberAnimation { duration: Theme.mot(120) } }
+                            Behavior on height { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
+                            Behavior on x { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
                         }
                     }
                     // blinks while someone is there - 20 s without a key or the
@@ -554,19 +554,19 @@ PanelWindow {
     }
     SequentialAnimation {
         running: win.happyJump
-        NumberAnimation { target: jump; property: "y"; to: -14; duration: Theme.mot(120) }
-        NumberAnimation { target: jump; property: "y"; to: 8; duration: Theme.mot(120) }
-        NumberAnimation { target: jump; property: "y"; to: 0; duration: Theme.mot(180); easing.type: Easing.OutBounce }
+        NumberAnimation { target: jump; property: "y"; to: -14; duration: Theme.durSmall }
+        NumberAnimation { target: jump; property: "y"; to: 8; duration: Theme.durSmall }
+        NumberAnimation { target: jump; property: "y"; to: 0; duration: Theme.durMedium; easing.type: Easing.OutBounce }
         onRunningChanged: if (!running) win.happyJump = false
     }
 
     // wave animation: mascot bobs side to side when Chronoa greets
     SequentialAnimation {
         running: win.wave
-        NumberAnimation { target: mascot; property: "x"; to: 5; duration: Theme.mot(110) }
-        NumberAnimation { target: mascot; property: "x"; to: -5; duration: Theme.mot(110) }
-        NumberAnimation { target: mascot; property: "x"; to: 5; duration: Theme.mot(110) }
-        NumberAnimation { target: mascot; property: "x"; to: 0; duration: Theme.mot(110) }
+        NumberAnimation { target: mascot; property: "x"; to: 5; duration: Theme.durMicro }
+        NumberAnimation { target: mascot; property: "x"; to: -5; duration: Theme.durMicro }
+        NumberAnimation { target: mascot; property: "x"; to: 5; duration: Theme.durMicro }
+        NumberAnimation { target: mascot; property: "x"; to: 0; duration: Theme.durMicro }
         onRunningChanged: if (!running) win.wave = false
     }
 }

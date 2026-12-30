@@ -340,8 +340,8 @@ PanelWindow {
         radius: height * 0.32
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.shown ? parent.height - height - 10 : parent.height + 4
-        Behavior on y { NumberAnimation { duration: Theme.mot(200); easing.type: Easing.OutCubic } }
-        Behavior on width { NumberAnimation { duration: Theme.mot(90) } }
+        Behavior on y { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
         // the gaps between tiles and the base's ends: the wheel moves along the apps there too
         WheelHandler {
             enabled: win.overflow
@@ -535,7 +535,7 @@ PanelWindow {
                 readonly property real size: win.sizeAt(restCenter)
                 width: size
                 height: size
-                Behavior on width { NumberAnimation { duration: Theme.mot(120); easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
 
                 AppIcon {
                     id: icon
@@ -550,8 +550,8 @@ PanelWindow {
                     SequentialAnimation {
                         id: bounce
                         loops: 2
-                        NumberAnimation { target: lift; property: "y"; to: -10; duration: Theme.mot(180); easing.type: Easing.OutQuad }
-                        NumberAnimation { target: lift; property: "y"; to: 0; duration: Theme.mot(200); easing.type: Easing.OutCubic }
+                        NumberAnimation { target: lift; property: "y"; to: -10; duration: Theme.durMedium; easing.type: Easing.OutQuad }
+                        NumberAnimation { target: lift; property: "y"; to: 0; duration: Theme.durMedium; easing.type: Easing.OutCubic }
                     }
                 }
                 // a download's or a copy's progress, as the app reports it
@@ -569,7 +569,7 @@ PanelWindow {
                         height: parent.height
                         radius: parent.radius
                         color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: Theme.anim } }
+                        Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                     }
                 }
                 // kept open by Close all (Services/AppLocks): a small lock, as on Android's card
@@ -1088,7 +1088,7 @@ PanelWindow {
             anchors.centerIn: parent
             implicitSize: win.base * (tileArea.pressed ? 0.94 : 1)
             source: tile.themed
-            Behavior on implicitSize { NumberAnimation { duration: Theme.anim } }
+            Behavior on implicitSize { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
         }
         // on (the overview open, the desktop shown): a pip below, like a running app
         Rectangle {
@@ -1115,7 +1115,7 @@ PanelWindow {
             border.color: tile.on ? Theme.accent : Theme.alpha(Theme.text, 0.08)
             scale: tileArea.pressed ? 0.94 : 1
             Behavior on color { ColorAnimation { duration: Theme.anim } }
-            Behavior on scale { NumberAnimation { duration: Theme.anim } }
+            Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
         }
         MouseArea {
             id: tileArea

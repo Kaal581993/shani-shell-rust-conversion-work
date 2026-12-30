@@ -311,7 +311,7 @@ PanelWindow {
                 const want = Math.max(0, Math.min(contentHeight - height, s.y - Theme.px(12)));
                 contentY = want;
             }
-            Behavior on contentY { NumberAnimation { duration: Theme.mot(180); easing.type: Easing.OutCubic } }
+            Behavior on contentY { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
             Column {
                 id: column
                 width: list.width
@@ -372,7 +372,7 @@ PanelWindow {
                                 border.width: here ? Theme.px(3) : 1
                                 border.color: here ? Theme.accent : Theme.border
                                 scale: here ? 1.06 * (pulse ? 1.28 : 1) : 1.0
-                                Behavior on scale { NumberAnimation { duration: Theme.mot(120) } }
+                                Behavior on scale { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
                                 // grab-and-drag reorder (the mouse): a horizontal
                                 // flick of the card moves it in its shelf
                                 DragHandler {

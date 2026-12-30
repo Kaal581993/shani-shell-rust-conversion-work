@@ -268,7 +268,7 @@ Scope {
                         height: parent.height
                         radius: Theme.px(3)
                         color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: Theme.mot(90) } }
+                        Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
                     }
                 }
 
@@ -298,7 +298,7 @@ Scope {
                         height: Theme.px(16)
                         radius: Theme.px(8)
                         color: Theme.text
-                        Behavior on x { NumberAnimation { duration: Theme.mot(120) } }
+                        Behavior on x { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
                     }
                 }
 

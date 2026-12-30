@@ -202,7 +202,7 @@ AppWindow {
                     height: parent.height
                     radius: Theme.px(4)
                     color: VoiceRecorder.level > 0.9 ? Theme.red : Theme.accent
-                    Behavior on width { NumberAnimation { duration: Theme.mot(90) } }
+                    Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
                 }
             }
 

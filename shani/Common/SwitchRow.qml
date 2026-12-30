@@ -83,7 +83,7 @@ Item {
                 y: 3
                 x: root.checked ? parent.width - width - 3 : 3
                 color: root.checked ? Theme.accentInk : Theme.text
-                Behavior on x { NumberAnimation { duration: Theme.anim } }
+                Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
             }
             MouseArea {
                 anchors.fill: parent
@@ -116,6 +116,6 @@ Item {
         visible: root.highlighted
         z: 10
         active: root.highlighted
-        duration: Theme.mot(420)
+        duration: Theme.durPage
     }
 }

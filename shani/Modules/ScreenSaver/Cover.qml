@@ -71,8 +71,8 @@ Variants {
                 onA = !onA;
             }
             Timer { interval: 12000; repeat: true; running: cover.visible && cover.photos; triggeredOnStart: true; onTriggered: stage.nextPhoto() }
-            Image { id: a; visible: cover.photos; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(parent.width, parent.height); opacity: stage.onA ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.mot(2000) } } }
-            Image { id: b; visible: cover.photos; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(parent.width, parent.height); opacity: stage.onA ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.mot(2000) } } }
+            Image { id: a; visible: cover.photos; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(parent.width, parent.height); opacity: stage.onA ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Theme.fade(2000); easing.type: Easing.InOutQuad } } }
+            Image { id: b; visible: cover.photos; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(parent.width, parent.height); opacity: stage.onA ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fade(2000); easing.type: Easing.InOutQuad } } }
             Rectangle { visible: cover.photos; anchors.fill: parent; gradient: Gradient { GradientStop { position: 0.6; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.55) } } }
 
             // ---- the clock: large, or small in a corner over photos; it moves

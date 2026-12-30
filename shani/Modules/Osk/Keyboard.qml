@@ -388,11 +388,11 @@ PanelWindow {
         anchors.bottom: parent.bottom
         anchors.topMargin: Theme.px(8)
         anchors.bottomMargin: Theme.px(6)
-        Behavior on width { NumberAnimation { duration: Theme.mot(140) } }
-        Behavior on x { NumberAnimation { duration: Theme.mot(140) } }
+        Behavior on width { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.durSmall; easing.type: Easing.OutCubic } }
         radius: Theme.radiusLarge
         opacity: Osk.panelOpacity
-        Behavior on opacity { NumberAnimation { duration: Theme.mot(140) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.dur.small); easing.type: Easing.InOutQuad } }
 
         Glass {
             visible: win.oskMenu
@@ -891,7 +891,7 @@ PanelWindow {
         border.color: Theme.accent
         scale: Osk.padDriven && win.cursor === key ? 1.06 : 1
         z: Osk.padDriven && win.cursor === key ? 1 : 0
-        Behavior on scale { NumberAnimation { duration: Theme.anim / 2 } }
+        Behavior on scale { NumberAnimation { duration: Theme.anim / 2; easing.type: Easing.OutCubic } }
         Icon {
             visible: key.icon !== ""
             anchors.centerIn: parent

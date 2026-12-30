@@ -47,7 +47,7 @@ PanelWindow {
         border.width: 2
         border.color: Theme.alpha(Theme.accent, 0.8)
         scale: touchArea.pressed && !touchArea.moved ? 0.92 : 1.0
-        Behavior on scale { NumberAnimation { duration: Theme.mot(80) } }
+        Behavior on scale { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
         Rectangle {
             anchors.centerIn: parent; width: Theme.px(26); height: Theme.px(26); radius: Theme.px(13)
             color: Theme.alpha(Theme.accent, 0.85)
