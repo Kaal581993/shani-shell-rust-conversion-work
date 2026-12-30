@@ -581,6 +581,7 @@ Singleton {
             property var deskPos: ({})
             property bool widgetsLocked: false         // stop accidental drags moving a desktop widget card
             property bool overAmplify: false          // volume up to 150 %
+            property bool onePlayer: true             // a player that starts pauses the others
             property int audioBalance: 0               // left/right, −100 … 100 (Audio)
             property bool reduceTransparency: false    // the chrome opaque (Accessibility)
             property bool reduceTransparencyOnBattery: false  // …and make it opaque while on battery (glass is pixel-heavy)

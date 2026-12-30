@@ -56,6 +56,7 @@ ColumnLayout {
     SettingsSection {
         title: Tr.t("Sound")
         SwitchRow { setting: "overAmplify"; Layout.fillWidth: true; text: Tr.t("Allow volume above 100 %"); hint: Tr.t("for quiet speakers — loud audio may distort"); checked: page.d.overAmplify; onToggled: on => page.d.overAmplify = on }
+        SwitchRow { setting: "onePlayer"; Layout.fillWidth: true; text: Tr.t("One player at a time"); hint: Tr.t("a player that starts pauses the others"); checked: page.d.onePlayer !== false; onToggled: page.d.onePlayer = checked }
     Picks {
         label: Tr.t("Volume keys change it by")
         options: [{ label: "2 %", value: 2 }, { label: "5 %", value: 5 }, { label: "10 %", value: 10 }]

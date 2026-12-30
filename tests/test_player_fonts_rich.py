@@ -63,8 +63,11 @@ def test_media_service_is_unchanged():
     t = read("shani/Services/Media.qml")
     assert "readonly property var current" in t
     assert "function cycle()" in t
-    # the small handle — a queue/audition in here would be a service rewrite
-    assert len(t.split("\n")) < 40
+    # the small handle — a queue/audition in here would be a service rewrite;
+    # the one-player-at-a-time watcher (a player starting pauses the others) is
+    # the only thing added since
+    assert "onIsPlayingChanged" in t and "Settings.data.onePlayer" in t
+    assert len(t.split("\n")) < 65
     assert "tracklist" not in t and "shuffle" not in t
 
 
