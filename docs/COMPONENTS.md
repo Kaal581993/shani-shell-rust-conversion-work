@@ -151,6 +151,11 @@ and a `Theme.touchTarget` hit area (pinned by
 ### StatusPill.qml / StatusGlyph.qml / StatusRing.qml / Sparkline.qml / Avatar / Ribbon
 - Status indicators and small data marks. `Ribbon.qml` is the bar's tool ribbon
   (catalog-driven by `Ribbon.js`); `Avatar.qml` the user badge.
+### KeyedList.qml  ·  a Repeater model that keeps its delegates.
+- `keys` (a list of strings); rows are moved, added and removed in place, so a
+  delegate lives as long as its key does (a plain JS array model rebuilds them
+  all on every change).
+  The delegate takes `required property string k` and looks its data up by key.
 
 ## Pure JS catalogs (`pragma library`)
 

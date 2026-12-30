@@ -109,19 +109,27 @@ Glass {
             root.done();
     }
     HoverHandler { id: hover }
+    // a soft spring home: a touch past, then rest (Sinty's "snappy", as a curve)
+    NumberAnimation {
+        id: springBack
+        target: slide; property: "x"; to: 0
+        duration: Theme.durLarge
+        easing.type: Easing.OutBack; easing.overshoot: 0.9
+        onStarted: Notifs.swipeReturns++
+    }
     DragHandler {
         id: swipe
         target: null
         xAxis.enabled: true
         yAxis.enabled: false
-        onTranslationChanged: slide.x = translation.x
+        onTranslationChanged: { springBack.stop(); slide.x = translation.x; }
         onActiveChanged: {
             if (active)
                 return;
             if (Math.abs(slide.x) > root.width / 3) {
                 root.dismissCard();
             } else {
-                slide.x = 0;
+                springBack.restart();         // let go short of the line: it settles back (it jumped)
             }
         }
     }
