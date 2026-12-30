@@ -8,6 +8,7 @@ var ids = {
     "Dictionary": "dev.shani.Dictionary",
     "Podcasts": "dev.shani.Podcasts",
     "Teleprompter": "dev.shani.Teleprompter",
+    "Games": "dev.shani.Games",
     "Network Tools": "dev.shani.NetTools",
     "Database browser": "dev.shani.DatabaseBrowser",
     "Paste history": "dev.shani.PasteHistory",

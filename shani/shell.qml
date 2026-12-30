@@ -75,6 +75,8 @@ import qs.Modules.Notes
 import qs.Modules.TextEditor
 import qs.Modules.Scanner
 import qs.Modules.Kundali
+import qs.Modules.Games
+import qs.Modules.Emergency
 import qs.Modules.Models
 import qs.Modules.Studio
 import qs.Modules.PdfSigner
@@ -222,8 +224,11 @@ ShellRoot {
     LazyLoader { active: (Ui.dictionary) && source !== ""; source: (Ui.dictionary) ? "Modules/Dictionary.qml" : "" }
     LazyLoader { active: (Ui.podcasts) && source !== ""; source: (Ui.podcasts) ? "Modules/MediaPlayer/PodcastWindow.qml" : "" }
     LazyLoader { active: (Ui.teleprompter) && source !== ""; source: (Ui.teleprompter) ? "Modules/Teleprompter.qml" : "" }
+    LazyLoader { active: (Ui.games) && source !== ""; source: (Ui.games) ? "Modules/Games/GamesWindow.qml" : "" }
     LazyLoader { active: (Ui.crashDetails) && source !== ""; source: (Ui.crashDetails) ? "Modules/CrashDetails.qml" : "" }
     LazyLoader { active: (Ui.shortcutsSheet) && source !== ""; source: (Ui.shortcutsSheet) ? "Modules/ShortcutsSheet.qml" : "" }
+    LazyLoader { active: (Ui.gameOverlay) && source !== ""; source: (Ui.gameOverlay) ? "Modules/GameOverlay.qml" : "" }
+    LazyLoader { active: (Ui.emergency) && source !== ""; source: (Ui.emergency) ? "Modules/Emergency/EmergencyWindow.qml" : "" }
     LazyLoader { active: (Ui.netTools) && source !== ""; source: (Ui.netTools) ? "Modules/NetTools.qml" : "" }
     LazyLoader { active: (Ui.databaseBrowser) && source !== ""; source: (Ui.databaseBrowser) ? "Modules/DatabaseBrowser.qml" : "" }
     LazyLoader { active: (Ui.pasteHistory) && source !== ""; source: (Ui.pasteHistory) ? "Modules/PasteHistoryWindow.qml" : "" }
@@ -570,6 +575,13 @@ ShellRoot {
         function podcastsClose() { Ui.podcasts = false; }
         function teleprompterOpen() { Ui.closeAll(); Ui.teleprompter = true; }
         function teleprompterClose() { Ui.teleprompter = false; }
+        function launchApp(id: string) { Launch.app(id); }
+        function problemsRefresh() { Problems.refresh(); }
+        function gamesOpen() { Ui.closeAll(); Ui.games = true; }
+        function gamesClose() { Ui.games = false; }
+        function gamesPick(name: string) { Ui.gamesPick = name; }
+        function emergency() { Ui.closeAll(); Ui.emergency = true; }
+        function gameOverlay() { const was = Ui.gameOverlay; Ui.closeAll(); Ui.gameOverlay = !was; }
         function shortcuts() { const was = Ui.shortcutsSheet; Ui.closeAll(); Ui.shortcutsSheet = !was; }
         function netToolsOpen() { Ui.closeAll(); Ui.netTools = true; }
         function netToolsClose() { Ui.netTools = false; }
@@ -1362,7 +1374,7 @@ ShellRoot {
                 notifications: Notifs.count, notifApps: Notifs.list.map(n => n.appName),
                 notificationSummaries: Notifs.list.map(n => n.summary), netFailure: Net.lastFailure, privacyFailure: Privacy.lastFailure,
                 popupSummaries: Notifs.popups.map(n => n.summary),
-                popups: Notifs.popups.length, rulesThrough: Notifs.rulesThrough, invertColours: NightLight.inverted, gammaSaid: NightLight.gammaSaid, shortcutsSheet: Ui.shortcutsSheet, shortcutsDesktop: Ui.shortcutsDesktopListed, shortcutsApp: Ui.shortcutsAppListed, crashDetails: Ui.crashDetails, crashReport: Crashes.report ? (Crashes.report.report || Crashes.report.error || '') : '', safeMode: SafeMode.on, launcherStaggered: Ui.launcherStaggered, playersPlaying: Media.players.filter(p => p.isPlaying).map(p => p.identity), pausedForOthers: Media.pausedForOthers, controlCenterDrag: Ui.controlCenterDrag, swipeReturns: Notifs.swipeReturns, centreCardsBuilt: Notifs.centreCardsBuilt, dockCellsBuilt: Ui.dockCellsBuilt, popupCardsBuilt: Notifs.popupCardsBuilt,
+                popups: Notifs.popups.length, gameOverlay: Ui.gameOverlay, wsProfile: WorkspaceProfiles.focusedProfile, wsKey: WorkspaceLayout.keyOf(WorkspaceLayout.focusedWs), notificationBodies: Notifs.list.map(n => n.body), launchHow: Launch.lastHow, fansListed: Ui.fansListed, fansSaved: Ui.fansSaved, emergencyShown: Ui.emergency, emergencyCalled: Ui.emergencyCalled, gameOverlayListed: Ui.gameOverlayListed, quietHeld: Notifs.suppressed.filter(s => s.reason === 'quiet').map(s => s.summary), problemsTotal: Problems.total, problemsRows: Problems.items.map(p => p.who + ': ' + p.msg + ' x' + p.count), problemsRead: Problems.read, rulesThrough: Notifs.rulesThrough, invertColours: NightLight.inverted, gammaSaid: NightLight.gammaSaid, shortcutsSheet: Ui.shortcutsSheet, shortcutsDesktop: Ui.shortcutsDesktopListed, shortcutsApp: Ui.shortcutsAppListed, crashDetails: Ui.crashDetails, crashReport: Crashes.report ? (Crashes.report.report || Crashes.report.error || '') : '', safeMode: SafeMode.on, launcherStaggered: Ui.launcherStaggered, playersPlaying: Media.players.filter(p => p.isPlaying).map(p => p.identity), pausedForOthers: Media.pausedForOthers, controlCenterDrag: Ui.controlCenterDrag, swipeReturns: Notifs.swipeReturns, centreCardsBuilt: Notifs.centreCardsBuilt, dockCellsBuilt: Ui.dockCellsBuilt, popupCardsBuilt: Notifs.popupCardsBuilt,
                 caffeine: Idle.caffeine, idleAwake: Idle.awake, cornerHold: Idle.cornerHold,
                 keptAwakeBy: Idle.keptAwakeBy, idleStagesOn: !Idle.awake,
                 niriConfigUndone: NiriConfig.undone, niriConfigPending: Object.keys(NiriConfig.pending).length,
@@ -1431,7 +1443,7 @@ ShellRoot {
                 fonts: Ui.fonts,
                 contacts: Ui.contacts,
                 modelsShown: Ui.models, studioShown: Ui.studio, disksShown: Ui.disks, terminalAppShown: Ui.terminalApp, backupShown: Ui.backup, windowLayouts: Ui.windowLayouts,
-                dictionaryShown: Ui.dictionary, scheduledShown: Ui.settingsOpen && Ui.settingsCat === "automations", podcastsShown: Ui.podcasts, teleprompterShown: Ui.teleprompter,
+                dictionaryShown: Ui.dictionary, scheduledShown: Ui.settingsOpen && Ui.settingsCat === "automations", podcastsShown: Ui.podcasts, teleprompterShown: Ui.teleprompter, gamesShown: Ui.games, gamesPick: Ui.gamesPick, gamesState: Ui.gamesState,
                 netToolsShown: Ui.netTools, databaseBrowserShown: Ui.databaseBrowser, startupManagerShown: Ui.settingsOpen && Ui.settingsCat === "apps",
                 gatewayShown: Ui.nearby, pasteHistoryShown: Ui.pasteHistory,
                 ircShown: Ui.irc, ircStatus: Irc.status, ircChannels: Irc.channels, ircMessages: Irc.messages.length, ircError: Irc.error,

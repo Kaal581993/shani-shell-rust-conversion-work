@@ -370,6 +370,13 @@ Singleton {
             property bool highContrast: false
             property bool monoAudio: false
             property bool invertColours: false        // the screen's colours reversed (bridge/gamma.py)
+            // emergency (Settings > Phone; the lock screen's Emergency card): who to
+            // call, what to tell them, and the country whose numbers to show
+            property var emergencyContacts: []          // [{ name, number }] from the address book
+            property string medicalInfo: ""             // allergies, medicines, blood group
+            property string emergencyCountry: ""        // "" = from the locale
+            // workspace profiles (Services/WorkspaceProfiles): { "<workspace key>": { profile, net } }
+            property var workspaceProfiles: ({})
             // sound effects (SoundFx): a 10-band EQ in dB, bass boost, AutoEq text,
             // an impulse response, stereo width (1 = as recorded) and crossfeed
             property bool fxEnabled: false

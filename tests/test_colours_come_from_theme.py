@@ -20,6 +20,7 @@ KEPT = {
     "Annotate/Annotate.qml": (5, "pen colours to pick from"),
     "Background/DesktopIcons.qml": (1, "label shadow over any wallpaper"),
     "Captions/CaptionBar.qml": (1, "captions' black band, as on TV"),
+    "Games/SolitaireTable.qml": (4, "a playing card's white face and red and black suits, in any theme"),
     "DiskUsage/DiskUsagePanel.qml": (2, "labels over the coloured treemap"),
     "Files/FilesPanel.qml": (5, "folder tints to pick from"),
     "Island/Island.qml": (2, "the glass highlight"),

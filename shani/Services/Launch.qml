@@ -33,6 +33,7 @@ Singleton {
     property var pending: []
     property var current: null
     property var lastLaunch: ({})
+    property string lastHow: ""          // the profile the last launch used (the tests read it)
     function pump() {
         if (root.current || !root.pending.length)
             return;
@@ -56,6 +57,12 @@ Singleton {
         if (o.action) argv.push("--action", o.action);
         for (const kv of String(o.env || "").split(/\s+/).filter(x => x.indexOf("=") > 0)) argv.push("--env", kv);
         if (o.args) argv.push("--args", o.args);
+        // the focused workspace's profile (Services/WorkspaceProfiles): a throwaway or
+        // sandboxed workspace runs what starts on it inside bubblewrap
+        const ws = WorkspaceProfiles.focused;
+        const prof = WorkspaceProfiles.profileOf(ws);
+        if (prof !== "normal") argv.push("--profile", prof, "--space", WorkspaceProfiles.spaceOf(ws), "--net", WorkspaceProfiles.netOf(ws) ? "on" : "off");
+        root.lastHow = prof;
         root.pending.push({ id: id, argv: argv.concat(o.files || []) });
         root.pump();
     }

@@ -440,7 +440,7 @@ Variants {
                                     return nm || ix;   // name_or_index
                                 }
                                 text: base + (Settings.data.wsShowPosition ? " " + (parent.index + 1) + "/" + Niri.workspacesOn(bar.output).length : "")
-                                    + (WorkspaceLayout.isFloating(modelData) ? " ◇" : "")
+                                    + (WorkspaceLayout.isFloating(modelData) ? " ◇" : "") + WorkspaceProfiles.mark(modelData)
                                 color: modelData.is_active ? Theme.accentInk : (parent.occupied ? Theme.text : Theme.dim)
                                 font.family: Theme.font
                                 font.pixelSize: Theme.type("small")
@@ -562,6 +562,7 @@ Variants {
                                     onActivated: { bar.inlineExpanded = ({}); bar.inlineMenu = bar.inlineMenu === menuLabel.index ? -1 : menuLabel.index; }
                                 }
                                 Accessible.role: Accessible.Button
+                                Accessible.onPressAction: { bar.inlineExpanded = ({}); bar.inlineMenu = bar.inlineMenu === menuLabel.index ? -1 : menuLabel.index; }
                                 Accessible.name: menuLabel.modelData.label || ""
                             }
                         }
@@ -595,6 +596,7 @@ Variants {
                                 onActivated: { bar.inlineExpanded = ({}); bar.inlineMenu = bar.inlineMenu === bar.overflowMenuIndex ? -1 : bar.overflowMenuIndex; }
                             }
                             Accessible.role: Accessible.Button
+                            Accessible.onPressAction: { bar.inlineExpanded = ({}); bar.inlineMenu = bar.inlineMenu === bar.overflowMenuIndex ? -1 : bar.overflowMenuIndex; }
                             Accessible.name: Tr.t("More menus")
                         }
                         Text {
@@ -939,7 +941,9 @@ Variants {
                         anchors.verticalCenter: parent.verticalCenter
                         Accessible.role: Accessible.Button
                         Accessible.name: Tr.t("Sign in to this network")
+                        Accessible.onPressAction: Net.openPortal()
                         MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Net.openPortal() }
+                        KeyFocus { name: Tr.t("Sign in to this network"); onActivated: Net.openPortal() }
                     }
                     Icon {
                         visible: Bluetooth.defaultAdapter !== null && Bluetooth.defaultAdapter.enabled
@@ -1035,6 +1039,7 @@ Variants {
                         color: Theme.amber
                         anchors.verticalCenter: parent.verticalCenter
                         Accessible.role: Accessible.Button
+                        Accessible.onPressAction: Updates.open()
                         Accessible.name: Tr.t("Updates available - open")
                         // a child MouseArea takes the tap before the clock's own Chip click
                         MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: Updates.open() }

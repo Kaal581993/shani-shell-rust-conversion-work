@@ -2,7 +2,8 @@
 """launch-app - start an installed app the way its desktop file asks.
 
   launch-app.py ID [--action NAME] [--gpu auto|discrete|default]
-                   [--env K=V ...] [--args "..."] [FILE ...]
+                   [--env K=V ...] [--args "..."]
+                   [--profile normal|throwaway|sandboxed --space NAME --net on|off] [FILE ...]
 
 Everything the shell starts goes through here, on GLib's desktop-file
 launcher (Gio.DesktopAppInfo - what GNOME starts apps with), so the XDG rules
@@ -18,6 +19,9 @@ startup notification. On top of it, what GLib leaves to the desktop:
   driver is loaded, else DRI_PRIME=1 when there are two render nodes. --gpu
   default never moves it.
 - --env K=V and --args: the person's own launch options for this app.
+- --profile: the workspace's profile (Services/WorkspaceProfiles): throwaway or
+  sandboxed runs the command inside bubblewrap (bridge/sandbox.py). A Flatpak
+  app keeps its own sandbox and starts as usual ("how": "flatpak").
 
 Prints one JSON line: {"ok": true, "gpu": "...", "env": {...}, "how": "..."}.
 """
@@ -154,11 +158,12 @@ def main(argv: list[str]) -> int:
         except OSError:
             pass
     action, gpu, extra_env, extra_args, files = "", "auto", {}, [], []
+    profile, space, net = "normal", "", True
     i = 0
     while i < len(rest):
         a = rest[i]
         # a trailing option with no value must not raise IndexError
-        if a in ("--action", "--gpu", "--env", "--args") and i + 1 >= len(rest):
+        if a in ("--action", "--gpu", "--env", "--args", "--profile", "--space", "--net") and i + 1 >= len(rest):
             break
         if a == "--action":
             action, i = rest[i + 1], i + 2
@@ -171,6 +176,12 @@ def main(argv: list[str]) -> int:
             i += 2
         elif a == "--args":
             extra_args, i = shlex.split(rest[i + 1]), i + 2
+        elif a == "--profile":
+            profile, i = rest[i + 1], i + 2
+        elif a == "--space":
+            space, i = rest[i + 1], i + 2
+        elif a == "--net":
+            net, i = rest[i + 1] != "off", i + 2
         else:
             files.append(rest[i])
             i += 1
@@ -222,8 +233,10 @@ def main(argv: list[str]) -> int:
         os.dup2(null, fd)
     os.close(null)
 
+    flatpak = bool(info.get_string("X-Flatpak"))
+    boxed = profile in ("throwaway", "sandboxed") and not flatpak
     try:
-        if info.get_boolean("Terminal") or extra_args:
+        if info.get_boolean("Terminal") or extra_args or boxed:
             # the command line ourselves: a terminal around it, or the person's own arguments
             cmd = info.get_commandline() or ""
             parts = [
@@ -232,25 +245,47 @@ def main(argv: list[str]) -> int:
             parts += extra_args + files
             if info.get_boolean("Terminal"):
                 parts = terminal_argv() + parts
+            if boxed:
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import sandbox
+
+                parts = sandbox.argv(profile, space, net, parts)
             wd = info.get_string("Path") or None
-            subprocess.Popen(
+            # a boxed command's errors go to a file that is already unlinked: if
+            # bubblewrap cannot start (no user namespaces), say why instead of
+            # opening nothing; a pipe would kill the app once this exits
+            import tempfile
+
+            errf = tempfile.TemporaryFile() if boxed else subprocess.DEVNULL
+            child = subprocess.Popen(
                 parts,
                 env={**os.environ, **env},
                 cwd=wd,
                 start_new_session=True,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=errf,
             )
-            how_launched = "terminal" if info.get_boolean("Terminal") else "command"
+            if boxed:
+                try:
+                    code = child.wait(timeout=1.5)
+                except subprocess.TimeoutExpired:
+                    code = None
+                if code:
+                    errf.seek(0)
+                    why = errf.read().decode("utf-8", "replace").strip().splitlines()
+                    raise OSError("the %s workspace could not start it: %s" % (profile, why[-1] if why else "exit %d" % code))
+            how_launched = profile if boxed else "terminal" if info.get_boolean("Terminal") else "command"
         elif action:
             info.launch_action(action, ctx)
             how_launched = "action"
         else:
             info.launch_uris(uris, ctx)
             how_launched = "glib"
-    except (GLib.Error, OSError) as e:
+    except (GLib.Error, OSError, ValueError) as e:
         print(json.dumps({"ok": False, "error": str(e)}), file=out, flush=True)
         return 1
+    if flatpak and profile in ("throwaway", "sandboxed"):
+        how_launched = "flatpak"
     print(json.dumps({"ok": True, "gpu": how, "env": env, "how": how_launched}), file=out, flush=True)
     return 0
 

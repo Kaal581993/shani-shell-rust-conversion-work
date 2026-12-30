@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import "../../Common/EmergencyNumbers.js" as EmergencyNumbers
 
 ColumnLayout {
     id: page
@@ -301,6 +302,59 @@ ColumnLayout {
                 onConfirmed: Lines.landlineForget()
             }
         }
+    }
+
+    // emergency: the lock screen's Emergency card and Calls > Emergency
+    SectionTitle { Layout.topMargin: Theme.px(8); text: Tr.t("Emergency") }
+    Picks {
+        label: Tr.t("Emergency numbers for")
+        setting: "emergencyCountry"
+        options: [{ label: Tr.t("Where the language says (%1)").arg(EmergencyNumbers.countryOf(Qt.locale().name) || "112"), value: "" }]
+            .concat(Object.keys(EmergencyNumbers.byCountry).sort().map(c => ({ label: c + " · " + EmergencyNumbers.byCountry[c][0].number, value: c })))
+        current: Settings.data.emergencyCountry || ""
+        onPicked: v => Settings.data.emergencyCountry = v
+    }
+    Repeater {
+        model: Array.from(Settings.data.emergencyContacts || [])
+        ListRow {
+            required property var modelData
+            required property int index
+            Layout.fillWidth: true
+            icon: "call-start"
+            title: modelData.name
+            subtitle: modelData.number
+            onClicked: Settings.data.emergencyContacts = Array.from(Settings.data.emergencyContacts).filter((_, j) => j !== index)
+            Hint { text: Tr.t("Click to take them off the emergency contacts") }
+        }
+    }
+    Picks {
+        id: iceAdd
+        readonly property var chosen: Array.from(Settings.data.emergencyContacts || []).map(c => c.number)
+        label: Contacts.contacts.length ? Tr.t("Add an emergency contact from your address book")
+                                        : Tr.t("Add people to Contacts to choose emergency contacts")
+        options: Contacts.contacts.filter(c => c.phone && iceAdd.chosen.indexOf(c.phone) < 0).slice(0, 16)
+            .map(c => ({ label: "+ " + c.name, value: JSON.stringify({ name: c.name, number: c.phone }) }))
+        current: ""
+        onPicked: v => Settings.data.emergencyContacts = Array.from(Settings.data.emergencyContacts || []).concat([JSON.parse(v)]).slice(0, 5)
+    }
+    TextField {
+        id: medField
+        Layout.fillWidth: true
+        label: Tr.t("Medical information")
+        placeholder: Tr.t("Medical information: allergies, medicines, blood group (optional)")
+        text: Settings.data.medicalInfo || ""
+        // kept on Enter and when the field is left
+        onAccepted: Settings.data.medicalInfo = text.trim()
+        Connections { target: medField.input; function onEditingFinished() { Settings.data.medicalInfo = medField.text.trim(); } }
+    }
+    Text {
+        Layout.fillWidth: true
+        text: Tr.t("The emergency contacts and medical information show on the lock screen, to anyone who presses Emergency.")
+        color: Theme.dim
+        wrapMode: Text.Wrap
+        font.family: Theme.font
+        font.pixelSize: Theme.type("caption")
+        textFormat: Text.PlainText
     }
 
     BusyNote {

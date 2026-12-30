@@ -14,6 +14,7 @@ import Quickshell.Widgets
 import QtQuick.Effects
 import QtQuick
 import "../../Common/FilePaths.js" as FilePaths
+import "../Emergency"
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -45,6 +46,7 @@ Scope {
     // (InputKinds: none, or a touchscreen), a tap on its button everywhere else -
     // a keyboard can be plugged in and still be broken
     property bool kb: false
+    property bool emergency: false       // the emergency card instead of the password
     Binding { target: Ui; property: "promptKeyboard"; value: root.kb; when: Lock.locked }
     Connections { target: Lock; function onLockedChanged() { if (Lock.locked) root.kb = InputKinds.typesOnScreen; } }
     property bool lockShotPending: false
@@ -59,7 +61,7 @@ Scope {
             }
         }
     }
-    Connections { target: Lock; function onLockedChanged() { if (!Lock.locked) root.lockPhotos = []; } }
+    Connections { target: Lock; function onLockedChanged() { if (!Lock.locked) { root.lockPhotos = []; root.emergency = false; } } }
 
     function submit(text) {
         if (text === "")
@@ -208,6 +210,10 @@ Scope {
                 id: lockKeys
                 anchors.fill: parent
                 Keys.onPressed: e => {
+                    // the emergency card steps aside for Escape or a typed password
+                    const typed = e.text && e.text.charCodeAt(0) >= 32 && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier));
+                    if (root.emergency && (e.key === Qt.Key_Escape || typed))
+                        root.emergency = false;
                     if (e.key === Qt.Key_Escape) {
                         pass.input.forceActiveFocus();
                         e.accepted = true;
@@ -466,6 +472,7 @@ Scope {
 
             Glass {
                 strong: true
+                visible: !root.emergency
                 anchors.centerIn: parent
                 // above the screen keyboard while it is up
                 anchors.verticalCenterOffset: root.kb ? -parent.height * 0.18 : parent.height * 0.1
@@ -611,6 +618,34 @@ Scope {
                                 textFormat: Text.PlainText
                             }
                         }
+                    }
+                    // emergency numbers, contacts and medical notes, without unlocking
+                    Button {
+                        Layout.alignment: Qt.AlignHCenter
+                        objectName: "lock-emergency"
+                        kind: "plain"
+                        text: Tr.t("Emergency")
+                        onClicked: root.emergency = true
+                    }
+                }
+            }
+            Glass {
+                strong: true
+                visible: root.emergency
+                anchors.centerIn: parent
+                width: Math.max(0, Math.min(Theme.px(460), surface.width - 40))
+                height: emergencyCol.implicitHeight + 40
+                radius: Theme.radiusLarge
+                ColumnLayout {
+                    id: emergencyCol
+                    anchors.fill: parent
+                    anchors.margins: Theme.px(20)
+                    spacing: Theme.px(12)
+                    EmergencyCard { Layout.fillWidth: true; onLock: true }
+                    Button {
+                        Layout.alignment: Qt.AlignRight
+                        text: Tr.t("Back")
+                        onClicked: { root.emergency = false; pass.input.forceActiveFocus(); }
                     }
                 }
             }

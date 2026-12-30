@@ -37,6 +37,8 @@ EXPECTED = {
     "battery": "Battery",
     "note": "Note",
     "clocks": "World clocks",
+    "problems": "Problems today",
+    "tip": "Tip",
 }
 
 

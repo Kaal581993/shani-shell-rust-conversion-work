@@ -151,6 +151,13 @@ and a `Theme.touchTarget` hit area (pinned by
 ### StatusPill.qml / StatusGlyph.qml / StatusRing.qml / Sparkline.qml / Avatar / Ribbon
 - Status indicators and small data marks. `Ribbon.qml` is the bar's tool ribbon
   (catalog-driven by `Ribbon.js`); `Avatar.qml` the user badge.
+### EmergencyNumbers.js  ·  emergency numbers by country.
+- `forCountry(code)` (112 when the country is not listed), `countryOf(locale)`.
+  The lock screen's Emergency card and Calls > Emergency use it.
+
+### Tips.js  ·  one tip a day for the desktop's Tip widget.
+- `forDay(date)`, `keyLabel(keys)`; every tip's key is a shipped niri bind (tests/test_tips.py).
+
 ### SafeMode.qml  ·  is this a recovery start (the shell kept crashing)?
 - `on` (SHANI_SAFE_MODE from bridge/shell-run.py), `restartNormally()`.
   Effects (Rendering.lite) and the desktop widgets go without in Safe Mode.

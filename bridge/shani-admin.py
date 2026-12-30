@@ -13,6 +13,9 @@ one on stdout ({"ok": true} or {"ok": false, "error": "..."}).
     shani-admin.py wakeup          {"path", "enabled": bool}  (a device of bridge/wakeup.py's list)
     shani-admin.py lighting        {"led", "color": "#rrggbb", "level": 0..100}  (bridge/lighting.py's)
     shani-admin.py power-limit     {"watts"}               (bridge/powerlimit.py's range)
+    shani-admin.py fan-config-set  {"fans": [{"pwm", "temp", "preset"}]}  (bridge/fans.py's;
+                                   /etc/fancontrol is built here, never sent as text)
+    shani-admin.py fan-config-off  {}                      (fancontrol off, the firmware's curves back)
      shani-admin.py remote-access-set  {"text", "sha256"} or the boolean fields
      shani-admin.py sudoers-rows-get   {}                  (parsed grants)
      shani-admin.py sudoers-set        {"rows", "other"} or {"text", "sha256"}
@@ -112,6 +115,7 @@ LED_NAME = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 SYSFS = Path("/sys")
 POWER_LIMIT_TMPFILES = Path("/etc/tmpfiles.d/50-shani-power-limit.conf")
+FANCONTROL_CONF = Path(os.environ.get("SHANI_FANCONTROL_CONF", "/etc/fancontrol"))
 LID_ACTIONS = {
     "suspend",
     "hibernate",
@@ -557,6 +561,51 @@ def lighting(req: dict) -> dict:
         )
         LIGHTING_TMPFILES.chmod(0o644)
     return {}
+
+
+def _fans_module():
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location("fans", Path(__file__).with_name("fans.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as e:
+        raise Refused("the fan backend is not available") from e
+    return mod
+
+
+def fan_config_set(req: dict) -> dict:
+    """Fan curves (bridge/fans.py's presets) through lm_sensors' fancontrol.
+    The picks are checked against the hwmon tree and the file is built here;
+    if fancontrol will not start with it, the old file comes back."""
+    fans = _fans_module()
+    picks = req.get("fans")
+    if not isinstance(picks, list) or not picks or len(picks) > 16 or not all(isinstance(p, dict) for p in picks):
+        raise Refused("fans: a list of picks")
+    try:
+        text = fans.config(picks)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+    old = _install_atomic(FANCONTROL_CONF, text, 0o644)
+    try:
+        run([SYSTEMCTL_TOOL, "enable", "fancontrol.service"])
+        run([SYSTEMCTL_TOOL, "restart", "fancontrol.service"])
+    except BaseException:
+        _restore(FANCONTROL_CONF, old, 0o644)
+        if old is None:
+            subprocess.run([SYSTEMCTL_TOOL, "disable", "--now", "fancontrol.service"], capture_output=True, timeout=30)
+        else:
+            subprocess.run([SYSTEMCTL_TOOL, "restart", "fancontrol.service"], capture_output=True, timeout=30)
+        raise
+    return {"ok": True, "current": fans.current(text)}
+
+
+def fan_config_off(req: dict) -> dict:
+    """fancontrol off: on stopping it hands each fan back to the chip's own curve."""
+    subprocess.run([SYSTEMCTL_TOOL, "disable", "--now", "fancontrol.service"], capture_output=True, timeout=30)
+    FANCONTROL_CONF.unlink(missing_ok=True)
+    return {"ok": True, "current": {}}
 
 
 def power_limit(req: dict) -> dict:
@@ -2299,6 +2348,8 @@ COMMANDS = {
     "wakeup": wakeup,
     "lighting": lighting,
     "power-limit": power_limit,
+    "fan-config-set": fan_config_set,
+    "fan-config-off": fan_config_off,
     "user-add": user_add,
     "user-remove": user_remove,
     "user-admin": user_admin,

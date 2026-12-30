@@ -74,6 +74,15 @@ Singleton {
     property bool shortcutsSheet: false      // every shortcut: the desktop's and the app in front's (Super+Shift+/)
     property int shortcutsDesktopListed: 0   // what the sheet listed (the tests read them)
     property int shortcutsAppListed: 0
+    property bool gameOverlay: false         // the game overlay over a fullscreen window (Super+G)
+    property var gameOverlayListed: []       // the waiting notifications it lists (the tests read it)
+    property bool emergency: false           // emergency numbers and contacts (Modules/Emergency)
+    property string emergencyCalled: ""      // the last emergency number pressed (the tests read it)
+    property bool games: false               // Games: Minesweeper and Solitaire (Modules/Games)
+    property string gamesPick: "mines"       // the game shown: mines | solitaire
+    property string gamesState: ""           // the game's state: playing | won | lost (the tests read it)
+    property int fansListed: 0               // fans Settings > Power could set (the tests read it)
+    property string fansSaved: ""            // what the last fan save answered (the tests read it)
     property bool netTools: false            // the Network Tools app (ping/DNS/scan)
     property bool databaseBrowser: false     // the SQLite database browser
     property bool pasteHistory: false        // the multi-slot clipboard history app
@@ -435,6 +444,9 @@ Singleton {
         teleprompter = false;
         crashDetails = false;
         shortcutsSheet = false;
+        gameOverlay = false;
+        emergency = false;
+        games = false;
         netTools = false;
         databaseBrowser = false;
         pasteHistory = false;

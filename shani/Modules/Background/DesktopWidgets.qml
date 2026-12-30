@@ -45,7 +45,9 @@ Variants {
         // board) is a floor for a card, one at the top a ceiling
         readonly property bool bottomBar: FormFactor.barEdge(modelData ? modelData.name : "") === "bottom"
         function clampPos(id, want, w, h, sw, sh) {
-            const x = Math.min(Math.max(12, want.x), Math.max(12, sw - w - 12));
+            // clear of the left rail too: it lay over a card at its default place
+            const left = 12 + (Hiding.railWidth[modelData ? modelData.name : ""] || 0);
+            const x = Math.min(Math.max(left, want.x), Math.max(left, sw - w - 12));
             const ceil = bottomBar ? 12 : Theme.barHeight + 12;
             const floor = bottomBar ? Theme.barHeight + 16 : 96;
             const y = Math.min(Math.max(ceil, want.y), Math.max(ceil, sh - h - floor));

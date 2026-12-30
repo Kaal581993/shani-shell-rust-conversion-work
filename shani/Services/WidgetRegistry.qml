@@ -84,6 +84,24 @@ Singleton {
             service: "WorldClock",
             need: "cities",
             note: Tr.n("needs cities under the calendar")
+        },
+        {
+            id: "problems",
+            label: Tr.n("Problems today"),
+            desc: Tr.n("errors the system logged since it started; opens Logs"),
+            size: { w: 280, h: 110 },
+            service: "Problems",
+            need: "always",
+            note: ""
+        },
+        {
+            id: "tip",
+            label: Tr.n("Tip"),
+            desc: Tr.n("a different shortcut or trick every day"),
+            size: { w: 280, h: 96 },
+            service: "Tips",
+            need: "always",
+            note: ""
         }
     ]
 

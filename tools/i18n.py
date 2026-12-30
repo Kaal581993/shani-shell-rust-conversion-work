@@ -269,6 +269,17 @@ def strings() -> list:
     cron = ROOT / "Common/CronText.js"
     if cron.is_file():
         out.update(m.group(1) for m in re.finditer(r'"([A-Z][^"\\]*)"', cron.read_text()))
+    # EmergencyNumbers.js: what each number is for, Tr.t()'d by the card
+    nums = ROOT / "Common/EmergencyNumbers.js"
+    if nums.is_file():
+        out.update(m.group(1) for m in re.finditer(r'\bwhat:\s*"([^"\\]*)"', nums.read_text()))
+    # Tips.js: the desktop's tip of the day, Tr.t()'d by the widget from the catalog
+    tips = ROOT / "Common/Tips.js"
+    if tips.is_file():
+        out.update(
+            json.loads('"' + m.group(1) + '"')
+            for m in re.finditer(r'\btext:\s*"((?:[^"\\]|\\.)*)"', tips.read_text())
+        )
     return sorted(out)
 
 

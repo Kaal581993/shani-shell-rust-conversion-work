@@ -5,11 +5,14 @@
 //   battery  - the charge, charging or time left, the power mode (with a battery)
 //   note     - the quick note, on the desktop; opens it to edit
 //   clocks   - the world clocks chosen for the calendar
+//   problems - this boot's errors from the journal (Services/Problems); opens Logs
+//   tip      - one tip a day (Common/Tips.js); opens all the shortcuts
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.Common
 import qs.Services
+import "../../Common/Tips.js" as Tips
 
 Variants {
     model: Quickshell.screens
@@ -26,7 +29,9 @@ Variants {
         function on(id) { return Settings.loaded && Array.from(Settings.data.desktopWidgets).indexOf(id) >= 0; }
         function place(card, id, dx, dy) {
             const want = (Settings.data.deskPos || {})[id] || { x: dx, y: dy };
-            card.x = Math.min(Math.max(12, want.x), Math.max(12, sw - card.width - 12));
+            // clear of the left rail too: it lay over a card at its default place
+            const left = 12 + (Hiding.railWidth[modelData ? modelData.name : ""] || 0);
+            card.x = Math.min(Math.max(left, want.x), Math.max(left, sw - card.width - 12));
             // clear of the bar, whichever edge it is on (a board's is at the bottom)
             const ceil = bottomBar ? 12 : Theme.barHeight + 12;
             const floor = bottomBar ? Theme.barHeight + 16 : 96;
@@ -70,6 +75,8 @@ Variants {
                 radius: Theme.radiusLarge
                 elevation: "soft"
                 Component.onCompleted: scr.place(glass, cw.key, cw.defaultX, cw.defaultY)
+                // the rail may come up (or go) after the card: step aside again
+                Connections { target: Hiding; function onRailWidthChanged() { scr.place(glass, cw.key, cw.defaultX, cw.defaultY); } }
                 Accessible.role: Accessible.Button
                 Accessible.name: cw.name
                 Accessible.description: Tr.t(cw.hint)
@@ -220,6 +227,71 @@ Variants {
                             Label { width: Theme.px(70); horizontalAlignment: Text.AlignRight; text: modelData.time; font.features: { "tnum": 1 } textFormat: Text.PlainText }
                         }
                     }
+                }
+            }
+        }
+
+        // ---- problems today: the journal's errors since boot
+        LazyLoader {
+            active: scr.on("problems")
+            Card {
+                key: "problems"
+                name: Problems.items.length === 0 ? Tr.t("No problems today, opens Logs")
+                    : Tr.p(Problems.total, "%1 problem today, opens Logs", "%1 problems today, opens Logs")
+                defaultX: 24; defaultY: 420
+                cardWidth: 280
+                cardHeight: 48 + Math.max(1, Math.min(3, Problems.items.length)) * 38
+                onOpen: { Ui.closeAll(); Ui.logs = true; }
+                Column {
+                    id: probCol
+                    anchors.fill: parent
+                    anchors.margins: Theme.px(14)
+                    spacing: Theme.px(6)
+                    Label { text: Tr.t(WidgetRegistry.labelFor("problems")) + (Problems.total > 0 ? " · " + Problems.total : ""); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                    Label { visible: Problems.items.length === 0; text: Problems.read ? Tr.t("Nothing went wrong since the computer started") : Tr.t("Reading the log…"); color: Theme.dim; textFormat: Text.PlainText }
+                    Repeater {
+                        model: Problems.items.slice(0, 3)
+                        Column {
+                            required property var modelData
+                            width: probCol.width
+                            Label { width: probCol.width; text: modelData.msg; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                            Label { width: probCol.width; text: modelData.who + (modelData.count > 1 ? " · " + Tr.t("%1 times").arg(modelData.count) : "") + " · " + Qt.formatTime(new Date(modelData.time), "HH:mm"); color: Theme.dim; font.pixelSize: Theme.type("caption"); textFormat: Text.PlainText }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- a tip a day
+        LazyLoader {
+            active: scr.on("tip")
+            Card {
+                id: tipCard
+                key: "tip"
+                property var tip: Tips.forDay(new Date())
+                name: Tr.t(tipCard.tip.text)
+                defaultX: 24; defaultY: 600
+                cardWidth: 280
+                cardHeight: tipCol.implicitHeight + Theme.px(28)
+                onOpen: { Ui.closeAll(); Ui.shortcutsSheet = true; }
+                // a new day, a new tip (checked hourly: no clock ticks for it)
+                Timer { interval: 3600000; running: true; repeat: true; onTriggered: tipCard.tip = Tips.forDay(new Date()) }
+                Column {
+                    id: tipCol
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                    anchors.margins: Theme.px(14)
+                    spacing: Theme.px(6)
+                    Label { text: Tr.t(WidgetRegistry.labelFor("tip")); color: Theme.dim; font.pixelSize: Theme.type("small"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+                    Text {
+                        width: parent.width
+                        text: Tr.t(tipCard.tip.text)
+                        color: Theme.text
+                        wrapMode: Text.Wrap
+                        font.family: Theme.font
+                        font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
+                    }
+                    Label { text: Tips.keyLabel(tipCard.tip.keys); color: Theme.accent; font.pixelSize: Theme.type("small"); font.weight: Font.Medium; textFormat: Text.PlainText }
                 }
             }
         }

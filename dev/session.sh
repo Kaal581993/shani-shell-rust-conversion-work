@@ -17,6 +17,8 @@ export SHANI_DICTATE_TOOL=/work/bridge/dictate.py SHANI_DICTATE_ENGINE=whisper-c
 # systemd-coredump-shaped JSON lines to (Services/Crashes)
 : > /tmp/fake-coredumps.jsonl
 export SHANI_CRASH_FEED="tail -n 0 -F /tmp/fake-coredumps.jsonl"
+# the journal's errors for the "Problems today" widget (dev/shell-parts/desk-extras.sh writes them)
+export SHANI_PROBLEMS_FEED="cat /tmp/fake-journal-errors.jsonl 2>/dev/null"
 export SHANI_WEBAPP_TOOL=/work/bridge/webapp.py
 export SHANI_SCREEN_SHARE_TOOL=/work/bridge/screen_share.py
 export SHANI_RENDER_TOOL=/work/bridge/render.py SHANI_RENDERER="${SHANI_RENDERER-Test GPU (harness)}"
@@ -111,6 +113,8 @@ export SHANI_WAKEUP_TOOL=/work/bridge/wakeup.py SHANI_SYSFS=/tmp/fake-sys
 # Settings > Controllers > lights: bridge/lighting.py reads SHANI_LEDS_DIR (below)
 export SHANI_LIGHTING_TOOL=/work/bridge/lighting.py SHANI_POWERLIMIT_TOOL=/work/bridge/powerlimit.py
 export SHANI_ADMIN_TOOL=/work/dev/fake-admin.sh
+# Settings > Power > Fans: a stand-in fan chip (dev/shell-parts/fans.sh makes it)
+export SHANI_FANS_TOOL=/work/bridge/fans.py SHANI_FANS_HWMON_ROOT=/tmp/fake-hwmon SHANI_FANCONTROL=true SHANI_FANCONTROL_CONF=/tmp/fake-fancontrol
 # a keyboard's Caps Lock and Num Lock lights, where the kernel keeps them
 export SHANI_LEDS_DIR=/tmp/fake-leds
 for k in capslock numlock; do mkdir -p "/tmp/fake-leds/input3::$k"; echo 0 > "/tmp/fake-leds/input3::$k/brightness"; done

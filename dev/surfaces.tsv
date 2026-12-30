@@ -123,3 +123,6 @@ WindowMenu	44-window-menu window-menu-app-menus
 WritingToolsSheet	writing-tools writing-tools-real	
 CrashDetails	crash-details	
 ShortcutsSheet	shortcuts-sheet	
+GameOverlay	game-overlay	
+EmergencyWindow	emergency	
+GamesWindow	games	

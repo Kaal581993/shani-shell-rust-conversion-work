@@ -542,6 +542,8 @@ APPS: dict[str, tuple] = {
                [], ["podcastsOpen"], None, "podcastsShown"),
     "teleprompter": ("dev.shani.Teleprompter", "Teleprompter", "Scroll a script while you speak", "accessories-text-editor", "Utility;Office;",
                [], ["teleprompterOpen"], None, "teleprompterShown"),
+    "games": ("dev.shani.Games", "Games", "Minesweeper and Solitaire", "applications-games", "Game;",
+               [], ["gamesOpen"], None, "gamesShown"),
     "network-tools": ("dev.shani.NetTools", "Network Tools", "Ping, DNS, whois and a LAN scan", "network-workgroup", "Network;System;",
                [], ["netToolsOpen"], None, "netToolsShown"),
     "database-browser": ("dev.shani.DatabaseBrowser", "Database browser", "Browse SQLite files", "office-database", "Office;Development;",
