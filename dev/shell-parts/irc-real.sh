@@ -41,7 +41,9 @@ mkdir -p /var/lib/unrealircd /var/log/unrealircd /run/unrealircd
 chown -R ircd /etc/unrealircd /var/lib/unrealircd /var/log/unrealircd /run/unrealircd
 setpriv --reuid=ircd --regid=ircd --init-groups unrealircd -F >/tmp/unrealircd.log 2>&1 &
 IRCD_PID=$!
-i=0; until python3 -c "import socket; socket.create_connection(('127.0.0.1', $IRC_PORT), 1)" 2>/dev/null || [ $i -ge 40 ]; do sleep 0.25; i=$((i+1)); done
+# the server says when it listens; it took 40 s on a busy machine, and a refused
+# connection returns at once, so a count of tries was over in 10 s
+i=0; until grep -q 'now listening' /tmp/unrealircd.log 2>/dev/null && python3 -c "import socket; socket.create_connection(('127.0.0.1', $IRC_PORT), 1)" 2>/dev/null || [ $i -ge 240 ]; do sleep 0.25; i=$((i+1)); done
 
 # a plain client: NICK $1, joins $2 if given, logs every line to $PEER.$1.log,
 # and sends whatever is written to the FIFO $PEER.$1.in
@@ -79,7 +81,9 @@ PY
 rm -f $PEER.*.log $PEER.*.in
 python3 $PEER.py alice "#shani" $IRC_PORT & ALICE=$!
 python3 $PEER.py tester "" $IRC_PORT & SQUAT=$!
-peer() { printf '%s\n' "$2" > $PEER.$1.in; }
+# a dead peer leaves its FIFO with no reader: a plain write would wait forever
+# (it hung the whole suite once), so the write gives up after 3 s
+peer() { timeout 3 sh -c 'printf "%s\n" "$2" > "$1"' sh "$PEER.$1.in" "$2" || echo "peer $1 is gone: '$2' not sent" >&2; }
 heard() { grep -aqF -- "$1" $PEER.alice.log 2>/dev/null; }
 until_heard() { i=0; until heard "$1" || [ $i -ge 40 ]; do sleep 0.25; i=$((i+1)); done; heard "$1"; }
 sleep 1

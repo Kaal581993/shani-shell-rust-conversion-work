@@ -11,6 +11,9 @@ mkdir -p "$SHOTS"     # not in git (a run's output): made here
 fail=0
 # ipc, st, q, waitfor, result, shot, settings: the helpers every harness shares
 . /work/dev/harness.sh
+# every shell a part starts again logs its render loop: feel-smooth counts those
+# frames in qs.log, and eighteen restarts that left this out made it count none
+export QT_LOGGING_RULES="qt.scenegraph.time.renderloop=true"
 # stop the shell AND its bridges, as systemd does for shani-shell.service (it kills
 # the unit's whole cgroup): killing qs alone left its plugwatch running, an orphan
 # reading the udev FIFO, and the next shell's device greetings went missing
