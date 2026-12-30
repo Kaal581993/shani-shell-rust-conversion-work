@@ -284,6 +284,9 @@ Singleton {
     readonly property int durScene: mot(dur.scene)
     function exit(ms) { return Math.round(ms * 0.7); }
     // Movement: honours reduce motion (0: it jumps) and the pace.
+    // a list coming in one item after another: 20 ms apart, the ninth and on
+    // together (a long list must not take long to arrive)
+    function stagger(i) { return mot(Math.min(Math.max(0, i), 8) * 20); }
     function mot(ms) { return Settings.lessMotion ? 0 : Math.round(ms * pace); }
     // A fade (opacity only): with reduce motion it stays, short (at most 140 ms)
     // - nothing moves, but nothing pops either (Apple's and GNOME's reading of

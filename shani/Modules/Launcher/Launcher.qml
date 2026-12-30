@@ -55,6 +55,17 @@ PanelWindow {
     // a resting cursor would otherwise steal it from the top result, so Enter
     // launched whatever happened to be under the pointer
     property bool hoverArmed: false
+    // where the pointer rested when it opened: hover arms only once it moves from
+    // there (results coming in under a still pointer send hover moves too)
+    property point restAt: Qt.point(-1, -1)
+    function pointerAt(x, y) {
+        if (Settings.data.launcherIgnoreMouse)
+            return;
+        if (restAt.x < 0)
+            restAt = Qt.point(x, y);
+        else if (Math.abs(x - restAt.x) + Math.abs(y - restAt.y) > 3)
+            hoverArmed = true;
+    }
     // the app grids' column count, the same expression the grid itself uses,
     // so Up/Down move by one real row whatever the window width is
     readonly property bool phone: FormFactor.of(win.screen ? win.screen.name : "").profile === "phone"
@@ -767,11 +778,20 @@ PanelWindow {
             Ui.askIsland();
     }
 
+    // the results come in one section after another as it opens (not as you type)
+    signal cascade()
+    // sections built just after it opens (the results arrive a moment later) join in
+    property bool cascading: false
+    Timer { id: cascadeWindow; interval: 400; onTriggered: win.cascading = false }
     onVisibleChanged: {
         searchBar = false;
         if (visible) {
             hoverArmed = false;     // a resting pointer must not steal the top result
+            restAt = Qt.point(-1, -1);
             appear.restart();
+            win.cascading = true;
+            cascadeWindow.restart();
+            win.cascade();
             search.text = Ui.launcherQuery;
             sel = 0;
             list.contentY = 0;
@@ -791,7 +811,7 @@ PanelWindow {
         // (opaque when blur is off, so text still reads on a plain compositor)
         color: searchSurface.opaque || Theme.contrast ? Theme.bg
             : Theme.alpha(Theme.bg, Settings.blurWanted ? 0.78 : 0.94)
-        MouseArea { objectName: "nav:pointer"; anchors.fill: parent; onClicked: Ui.closeAll(); hoverEnabled: !Settings.data.launcherIgnoreMouse; onPositionChanged: if (!Settings.data.launcherIgnoreMouse) win.hoverArmed = true }
+        MouseArea { objectName: "nav:pointer"; anchors.fill: parent; onClicked: Ui.closeAll(); hoverEnabled: !Settings.data.launcherIgnoreMouse; onPositionChanged: mouse => win.pointerAt(mouse.x, mouse.y) }
     }
 
     // opens with a short fade and rise (instant with reduce motion)
@@ -1040,6 +1060,23 @@ PanelWindow {
                                     readonly property int base: win.sections.slice(0, index).reduce((n, s) => n + s.items.length, 0)
                                     Layout.fillWidth: true
                                     spacing: Theme.space(2)
+                                    transform: Translate { id: rise }
+                                    Connections {
+                                        target: win
+                                        function onCascade() { enter.restart(); }
+                                    }
+                                    Component.onCompleted: if (win.cascading) enter.restart()
+                                    SequentialAnimation {
+                                        id: enter
+                                        PropertyAction { target: section; property: "opacity"; value: 0 }
+                                        PropertyAction { target: rise; property: "y"; value: Theme.mot(Theme.px(8)) > 0 ? Theme.px(8) : 0 }
+                                        PauseAnimation { duration: Theme.stagger(section.index) }
+                                        ScriptAction { script: Ui.launcherStaggered++ }
+                                        ParallelAnimation {
+                                            NumberAnimation { target: section; property: "opacity"; to: 1; duration: Theme.fade(Theme.dur.small); easing.type: Easing.OutCubic }
+                                            NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.durMedium; easing.type: Easing.OutCubic }
+                                        }
+                                    }
 
                                     Text {
                                         Accessible.role: Accessible.Heading

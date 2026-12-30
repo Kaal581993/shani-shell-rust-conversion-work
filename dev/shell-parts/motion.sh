@@ -13,3 +13,12 @@ settings '{"reduceMotion": true, "winSpeed": 1}'
 waitfor "d['motionSample'] == 0 and d['fadeSample'] == 140" 5 \
     && result motion-reduce-keeps-fades PASS || result motion-reduce-keeps-fades FAIL "$(q "['motionSample'], d['fadeSample']")"
 settings '{}'; sleep 0.5
+# the launcher's results come in one section after another as it opens -
+# and every section ends fully there (a cascade left halfway is a blank list)
+ipc closeAll; sleep 0.3
+s0=$(q "['launcherStaggered']")
+ipc toggleLauncher
+waitfor "d['launcher'] and d['launcherStaggered'] >= $s0 + 2" 3 && result motion-launcher-cascade PASS "$(( $(q "['launcherStaggered']") - s0 )) sections" \
+    || result motion-launcher-cascade FAIL "$(q "['launcherStaggered']") (was $s0)"
+sleep 0.6; shot motion-launcher-after-cascade 0
+ipc closeAll; sleep 0.3
