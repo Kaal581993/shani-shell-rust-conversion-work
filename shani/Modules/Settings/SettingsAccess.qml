@@ -498,7 +498,8 @@ ColumnLayout {
         Layout.fillWidth: true
         title: Tr.t("Access and sign-in")
         hint: Tr.t("How this computer finds accounts, signs people in and grants rights.")
-        RowLayout {
+        // wraps: six in a row ran past the card at the largest shell size (settings-fit)
+        Flow {
             Layout.fillWidth: true
             spacing: Theme.px(6)
             Repeater {

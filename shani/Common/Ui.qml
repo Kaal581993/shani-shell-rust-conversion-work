@@ -646,6 +646,16 @@ Singleton {
                 if (p.clip || p.contentY !== undefined) return true;
             return false;
         }
+        // the nearest box that clips it sideways and does not scroll sideways
+        // (a horizontal list or a wide table scrolls: what runs past it is reachable)
+        function sideways(it) {
+            for (let p = it.parent; p && p !== root; p = p.parent) {
+                const flick = p.contentX !== undefined && p.contentWidth !== undefined;
+                if (flick && p.contentWidth > p.width + 1) return null;
+                if (p.clip || flick) return p;
+            }
+            return null;
+        }
         function name(it) {
             const t = typeof it.text === "string" ? it.text.replace(/<[^>]+>/g, "").slice(0, 40) : "";
             return (t ? "\"" + t + "\" " : "") + "[" + kind(it) + " < " + kind(it.parent) + " < " + kind(it.parent && it.parent.parent) + "]";
@@ -660,8 +670,32 @@ Singleton {
             if (isText && shown(it) && it.text && it.elide === Text.ElideNone && it.wrapMode === Text.NoWrap
                 && !it.clip && it.contentWidth > it.width + 2 && it.width > 4 && !contained(it))
                 out.push("cut " + Math.round(it.contentWidth) + ">" + Math.round(it.width) + " " + name(it));
-            if (shown(it) && it !== root && it.width > 4 && it.height > 4 && !contained(it)) {
+            // text marked to read in full (objectName "fit:whole") that is cut anyway
+            if (isText && shown(it) && it.truncated && String(it.objectName) === "fit:whole")
+                out.push("cut \"" + String(it.text).slice(0, 40) + "\" " + name(it));
+            // a button's label squeezed into an ellipsis: what it does no longer reads
+            if (isText && shown(it) && it.truncated && it.parent && /Button/.test(kind(it.parent)))
+                out.push("label cut \"" + String(it.text).slice(0, 40) + "\" " + name(it.parent));
+            // a control inside a page that scrolls up and down only, or a clipped
+            // box, pushed past its right or left edge: cut off, and no scrolling
+            // brings it back (contained() let everything inside a scroller go)
+            if (shown(it) && it !== root && it.activeFocusOnTab === true && it.width > 4 && contained(it)) {
+                const box = sideways(it);
+                if (box) {
+                    const r = it.mapToItem(box, 0, 0, it.width, it.height);
+                    if (r.x < -2 || r.x + r.width > box.width + 2)
+                        out.push("cut off " + Math.round(r.x) + "+" + Math.round(r.width) + " of " + Math.round(box.width) + " " + name(it.parent || it));
+                }
+            }
+            // a bare MouseArea draws nothing (a hover zone may reach past on purpose);
+            // what it holds is still looked at
+            const drawn = kind(it) !== "QQuickMouseArea";
+            if (drawn && shown(it) && it !== root && it.width > 4 && it.height > 4 && !contained(it)) {
                 const r = it.mapToItem(root, 0, 0, it.width, it.height);
+                // wholly off its window is slid away to hide (the dock under a
+                // big window), not cut: only what is partly on it and runs past counts
+                const off = r.x >= W || r.y >= H || r.x + r.width <= 0 || r.y + r.height <= 0;
+                if (off) return;
                 if (r.x < -2 || r.y < -2 || r.x + r.width > W + 2 || r.y + r.height > H + 2) {
                     out.push("outside " + [r.x, r.y, r.width, r.height].map(Math.round).join(",") + " of " + Math.round(W) + "x" + Math.round(H) + " " + name(it));
                     return;                                      // its children go with it

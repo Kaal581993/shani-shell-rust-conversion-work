@@ -175,9 +175,14 @@ AppWindow {
                         Layout.fillWidth: true
                         spacing: Theme.px(6)
                         Text {
+                            // two lines, never "2 changed this se…": beside Undo all in
+                            // the narrow column at the largest shell size it was cut
+                            objectName: "fit:whole"
                             Layout.fillWidth: true
                             text: Tr.t("%1 changed this session", changed.keys.length)
                             color: Theme.dim
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: Theme.type("small")
