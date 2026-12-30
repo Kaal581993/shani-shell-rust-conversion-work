@@ -37,12 +37,18 @@ for kind, ev in (("down", "TouchDownEvent"), ("up", "TouchUpEvent"), ("motion", 
     s = s.replace(head, head + "        self.on_touch_%s_inner::<I>(evt);\n        self.harness_touch_frame();\n    }\n"
                   "    fn on_touch_%s_inner<I: InputBackend>(&mut self, evt: I::%s) {\n" % (kind, kind, ev))
 # the nested output draws flipped (its transform is Flipped180, how winit
-# renders), and niri turned touch by it too: a finger at the top came down at
-# the bottom. A nested window's touch is in window coordinates already.
+# renders). niri maps the nested window's own input to no output for that
+# reason, but touch then falls back to the output - and turned by its flip: a
+# finger at the top came down at the bottom. Only that fallback skips the flip;
+# a device that names its output (wayvnc's virtual pointer) corrects for the
+# flip itself, and skipping it there mirrored a screen-share viewer's clicks.
+old = "        let output = output.as_ref().or(fallback_output)?;\n"
+assert s.count(old) == 1, "fallback"
+s = s.replace(old, "        let from_fallback = output.is_none();\n" + old)
 old = "        let transform = output.current_transform();\n"
 assert s.count(old) == 1, "transform"
 s = s.replace(old, "        // dev/niri-touch-frames.sh: the nested output's flip is how it draws, not where a finger is\n"
-              "        let transform = if output.name() == \"winit\" { Transform::Normal } else { output.current_transform() };\n")
+              "        let transform = if from_fallback && output.name() == \"winit\" { Transform::Normal } else { output.current_transform() };\n")
 frame = "    fn on_touch_frame<I: InputBackend>(&mut self, _evt: I::TouchFrameEvent) {\n"
 assert s.count(frame) == 1
 s = s.replace(frame, "    // dev/niri-touch-frames.sh: the nested backend sends no frames\n"

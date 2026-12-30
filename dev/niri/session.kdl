@@ -11,6 +11,11 @@ hotkey-overlay {
 }
 
 input {
+    // the harness runs niri nested, where Mod is Alt by default; since niri 26.12
+    // a virtual keyboard's keys reach niri's binds, so the shell's own Alt+Left
+    // (Back, to an app) became Mod+Left - focus-column-left - and never reached
+    // the app. Super, as on a real session (only applies nested)
+    mod-key-nested "Super"
     keyboard {
         // no layout named: niri asks systemd-localed — the system keymap (localectl set-x11-keymap) unless the person chose layouts in
         // the shell (the include below)
