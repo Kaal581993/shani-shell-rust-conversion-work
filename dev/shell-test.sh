@@ -1746,11 +1746,14 @@ waitfor "int(d['bg'][5:7],16) > int(d['bg'][3:5],16)" 8 && result palette-follow
 
 # ---- mouse and touchpad details, Num Lock, middle-click paste -------------------------
 settings '{"tpAccel": "flat", "tpClick": "button-areas", "tpScrollMethod": "edge", "tpOffWithMouse": true, "numlock": false, "mouseAccel": "flat", "middlePaste": false}'
-sleep 1.5
 f=/root/.config/niri/shani-input.kdl
+# written 300 ms after the change and checked by niri first: in a long run that
+# took longer than a fixed 1.5 s, so wait for the file (up to 8 s)
+i=0; until grep -q 'scroll-method "edge"' $f 2>/dev/null && [ "$(grep -c 'accel-profile "flat"' $f)" = 3 ] || [ $i -ge 32 ]; do sleep 0.25; i=$((i+1)); done
 grep -q 'click-method "button-areas"' $f && grep -q 'scroll-method "edge"' $f && grep -q 'disabled-on-external-mouse' $f && ! grep -q '^ *numlock$' $f \
     && [ "$(grep -c 'accel-profile "flat"' $f)" = 3 ] && niri validate -c /work/dev/niri/session.kdl >/dev/null 2>&1 && [ "$(g gtk-enable-primary-paste)" = false ] \
-    && result pointer-details-reach-niri PASS || result pointer-details-reach-niri FAIL "$(niri validate -c /work/dev/niri/session.kdl 2>&1 | tail -1)"
+    && result pointer-details-reach-niri PASS \
+    || result pointer-details-reach-niri FAIL "click:$(grep -c 'click-method "button-areas"' $f) edge:$(grep -c 'scroll-method "edge"' $f) offWithMouse:$(grep -c disabled-on-external-mouse $f) numlock:$(grep -c '^ *numlock$' $f) flat:$(grep -c 'accel-profile "flat"' $f)/3 primaryPaste:$(g gtk-enable-primary-paste) valid:$(niri validate -c /work/dev/niri/session.kdl >/dev/null 2>&1 && echo yes || echo no)"
 
 # ---- a drawing tablet and a touchscreen on one screen ------------------------------------
 settings '{"tabletOutput": "winit", "tabletLeftHanded": true, "touchOutput": "winit"}'
