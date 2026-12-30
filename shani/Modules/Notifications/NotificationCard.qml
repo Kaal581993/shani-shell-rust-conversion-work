@@ -367,11 +367,19 @@ Glass {
 
         // suggested replies (SmartReplies: Chronoa writes three), one click sends one
         Flow {
+            id: replyChips
             Layout.fillWidth: true
             spacing: Theme.px(6)
             visible: !root.hideContent && root.notification && root.notification.hasInlineReply && replies.length > 0
             readonly property var replies: root.notification ? SmartReplies.forId(root.notification.id) : []
-            Component.onCompleted: if (root.notification && !root.hideContent) SmartReplies.suggest(root.notification)
+            // asked when the card has its notification - a kept card gets it a moment
+            // after it is made (KeyedList), so not only on completion; suggest() asks once
+            function ask() { if (root.notification && !root.hideContent) SmartReplies.suggest(root.notification); }
+            Component.onCompleted: ask()
+            Connections {
+                target: root
+                function onNotificationChanged() { replyChips.ask(); }
+            }
             Repeater {
                 model: parent.replies
                 Choice {
