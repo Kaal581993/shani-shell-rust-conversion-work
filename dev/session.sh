@@ -165,7 +165,9 @@ L=/work/out/logs
 # SHANI_WIDTH=412 SHANI_SCREEN=915 is a phone, so portrait can be tested at the
 # width a phone really has - the form-factor profile only changes the scale, and
 # every other check here assumes the 1920x1080 default
-weston --backend=headless-backend.so --shell=kiosk-shell.so --width="${SHANI_WIDTH:-1920}" --height="${SHANI_SCREEN:-1080}" \
+# weston's test plugin, when the image has it: dev/vtouch.py's finger
+WMODS=; [ -f /usr/lib/weston/test-plugin.so ] && WMODS=--modules=test-plugin.so
+weston --backend=headless-backend.so --shell=kiosk-shell.so $WMODS --width="${SHANI_WIDTH:-1920}" --height="${SHANI_SCREEN:-1080}" \
     --socket=wayland-parent --idle-time=0 --no-config >$L/weston.log 2>&1 &
 sleep 1.5
 # The phone service is chrono-services' (checked out beside this repo and

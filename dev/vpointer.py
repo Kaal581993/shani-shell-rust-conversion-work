@@ -20,8 +20,8 @@ directly (the image has no wlrctl and no pywayland).
     vpointer.py move 120 24 double
 
 The layout's size comes from niri. The pointer stays where it was put.
-A touchpad or a touch screen cannot be made this way (niri offers no virtual
-touch or gesture device): those are the settings' and the unit tests' to check.
+A touch screen cannot be made this way (niri offers no virtual touch device):
+dev/vtouch.py is the finger. A touchpad's gestures still cannot be faked.
 """
 import json
 import os

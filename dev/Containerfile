@@ -126,3 +126,19 @@ RUN pacman -Syu --noconfirm --needed unrealircd && pacman -Scc --noconfirm
 # dev/admin-test.sh reads the shell's grants back as a person, through
 # shani-admin's copy (the page once read nothing there, 2026-12-29)
 RUN pacman -Syu --noconfirm --needed sudo && pacman -Scc --noconfirm
+# a finger for the session (dev/vtouch.py): weston's test plugin, built last
+# against the very weston this image has (a newer one's plugin crashes it),
+# and the build tools taken out again in the same layer; dev/session.sh loads it
+COPY weston-test-plugin.sh /tmp/weston-test-plugin.sh
+RUN pacman -Qq | sort > /tmp/pk-before && sh /tmp/weston-test-plugin.sh /usr/lib/weston \
+    && pacman -Qq | sort > /tmp/pk-after && added=$(comm -13 /tmp/pk-before /tmp/pk-after) \
+    && { [ -z "$added" ] || pacman -Rns --noconfirm $added; } \
+    && rm -rf /src /tmp/weston-test-plugin.sh /tmp/pk-* && pacman -Scc --noconfirm
+# niri passes a nested window's touch on broken (no frames, a press's y off,
+# every touch upside down - dev/niri-touch-frames.sh): the image's niri
+# version, rebuilt with those three fixed; the build tools leave again
+COPY niri-touch-frames.sh /tmp/niri-touch-frames.sh
+RUN pacman -Qq | sort > /tmp/pk-before && sh /tmp/niri-touch-frames.sh \
+    && pacman -Qq | sort > /tmp/pk-after && added=$(comm -13 /tmp/pk-before /tmp/pk-after) \
+    && { [ -z "$added" ] || pacman -Rns --noconfirm $added; } \
+    && rm -rf /src-niri /root/.cargo /tmp/niri-touch-frames.sh /tmp/pk-* && pacman -Scc --noconfirm

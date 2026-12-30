@@ -156,6 +156,17 @@ PanelWindow {
                             - (narrow ? 0 : bottomBar ? (barGone ? Theme.px(10) : Theme.barHeight + 18) : 10))
         x: narrow ? 0 : (Ui.controlCenter ? parent.width - width - 10 : parent.width + 10)
         radius: Theme.radiusLarge
+        // a finger swiping it away: it follows the finger to the right, then goes
+        // or settles back (it only reacted on release, and jumped)
+        property real dragX: 0
+        transform: Translate { x: slide.dragX }
+        onDragXChanged: Ui.controlCenterDrag = dragX
+        NumberAnimation {
+            id: dragHome
+            target: slide; property: "dragX"; to: 0
+            duration: Theme.durLarge
+            easing.type: Easing.OutBack; easing.overshoot: 0.9
+        }
         Behavior on x {
             NumberAnimation {
                 duration: Ui.controlCenter ? Theme.animEnter : Theme.animExit
@@ -232,8 +243,22 @@ PanelWindow {
             xAxis.enabled: true
             yAxis.enabled: false
             acceptedDevices: PointerDevice.TouchScreen
-            onActiveChanged: if (!active && G.dismissed("right", translation.x, translation.y, Theme.px(80))) Ui.closeAll()
+            // measured on the screen, not in the panel: the panel moves with the
+            // finger, so its own coordinates would cancel the drag out
+            readonly property real pulled: active ? centroid.scenePosition.x - centroid.scenePressPosition.x : 0
+            onPulledChanged: if (active) { dragHome.stop(); slide.dragX = Math.max(0, pulled); }
+            onActiveChanged: {
+                if (active) return;
+                if (G.dismissed("right", slide.dragX, 0, Theme.px(80))) {
+                    // it leaves from where the finger let go; the offset goes once it is out
+                    Ui.closeAll();
+                    dragReset.restart();
+                } else {
+                    dragHome.restart();
+                }
+            }
         }
+        Timer { id: dragReset; interval: Theme.animExit + 60; onTriggered: { dragHome.stop(); slide.dragX = 0; } }
 
         Flickable {
             id: flick
