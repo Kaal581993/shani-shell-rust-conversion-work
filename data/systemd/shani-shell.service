@@ -7,6 +7,10 @@ After=shani-chronoa-bridge.service
 PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
+# a shell that cannot start at all is not restarted for ever: six tries in two
+# minutes (Safe Mode is the fourth start of a crash loop)
+StartLimitIntervalSec=120
+StartLimitBurst=6
 
 [Service]
 # the icon theme apps use (Settings > Personalisation writes it), for the
@@ -17,7 +21,10 @@ Requisite=graphical-session.target
 # and no Qt window decoration: the shell's windows draw their own header in
 # its colours (Common/AppWindow) - Qt's is a white Adwaita bar (QT_WAYLAND_DECORATION
 # in niri's environment is for other Qt apps)
-ExecStart=/bin/sh -c 'f="$${XDG_CONFIG_HOME:-$$HOME/.config}/user-dirs.dirs"; [ -r "$$f" ] && { set -a; . "$$f"; set +a; }; t=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null); t=$${t#?}; t=$${t%%?}; QS_ICON_THEME="$${t:-Adwaita}" QT_WAYLAND_DISABLE_WINDOWDECORATION=1 exec /usr/bin/qs -c shani'
+ExecStart=/bin/sh -c 'f="$${XDG_CONFIG_HOME:-$$HOME/.config}/user-dirs.dirs"; [ -r "$$f" ] && { set -a; . "$$f"; set +a; }; t=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null); t=$${t#?}; t=$${t%%?}; QS_ICON_THEME="$${t:-Adwaita}" QT_WAYLAND_DISABLE_WINDOWDECORATION=1 exec /usr/bin/python3 /usr/lib/shani-shell/shell-run.py run'
+# a crash is counted when it stops; three in five minutes and the next start
+# is Safe Mode (shell-run.py) - Settings says so and offers a normal restart
+ExecStopPost=/usr/bin/python3 /usr/lib/shani-shell/shell-run.py stopped
 Restart=on-failure
 RestartSec=2
 

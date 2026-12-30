@@ -74,7 +74,8 @@ Singleton {
                 const a = (r.action || "block").toLowerCase();
                 if (a === "mute" || a === "hide") return "hide";
                 if (a === "silence") return "hide";
-                return a;  // "block" or custom
+                if (a === "through") return "through";   // always pops up: through Focus, DND, quiet hours
+                return a === "block" ? "block" : "";    // an action this version does not know: no effect
             }
         }
         return "";  // no match: allow notification

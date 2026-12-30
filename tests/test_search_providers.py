@@ -154,8 +154,10 @@ def test_the_object_path_is_handed_back(providers):
 # ---- the command line --------------------------------------------------------
 
 
-def test_query_answers_json():
-    """With nothing to ask, the answer is an empty list - never a traceback."""
+def test_query_answers_json(tmp_path):
+    """With nothing to ask, the answer is an empty list - never a traceback.
+    (No providers: an empty data dir, so the desktop's own apps are not asked.)"""
+    import os
     import subprocess
 
     out = subprocess.run(
@@ -163,6 +165,7 @@ def test_query_answers_json():
         capture_output=True,
         text=True,
         timeout=90,
+        env=dict(os.environ, XDG_DATA_DIRS=str(tmp_path)),
     )
     assert out.returncode == 0
     assert isinstance(json.loads(out.stdout), list)

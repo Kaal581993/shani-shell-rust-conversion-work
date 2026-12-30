@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.Common
+import "../Common/ToolPath.js" as ToolPath
 
 Singleton {
     id: root
@@ -34,9 +35,25 @@ Singleton {
         // custom: -S is when the day starts (warmth ends), -s when the evening does
         return ["wlsunset", "-t", t, "-S", Settings.data.nightLightTo, "-s", Settings.data.nightLightFrom];
     }
+    // inverted colours (Settings > Accessibility): bridge/gamma.py holds the
+    // outputs' gamma instead of wlsunset - only one program can - and takes
+    // night light's warmth along whenever night light would be on
+    readonly property bool inverted: Settings.loaded && Settings.data.invertColours === true
+    readonly property bool warmNow: root.mode === "hold" || (root.mode !== "" && root.scheduledNow)
+    readonly property var gammaCommand: ["python3", ToolPath.of(Quickshell.env("SHANI_GAMMA_TOOL"), "gamma.py"), "--invert",
+                                         "--temp", String(root.warmNow ? Settings.data.nightLightTemp : 6500)]
+    property string gammaSaid: ""        // what gamma.py answered (the tests read it)
+    Process {
+        id: gamma
+        running: root.inverted
+        command: root.gammaCommand
+        stdout: SplitParser { onRead: line => root.gammaSaid = line }
+        stderr: SplitParser { onRead: line => root.gammaSaid = "error: " + line }
+        onCommandChanged: if (running) { running = false; Qt.callLater(() => running = Qt.binding(() => root.inverted)); }
+    }
     Process {
         id: sunset
-        running: root.mode !== "" && root.available
+        running: root.mode !== "" && root.available && !root.inverted
         command: root.command
         // a new schedule: restart with it
         onCommandChanged: if (running) { running = false; Qt.callLater(() => running = Qt.binding(() => root.mode !== "" && root.available)); }

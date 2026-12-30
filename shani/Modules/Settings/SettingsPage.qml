@@ -1390,7 +1390,7 @@ ColumnLayout {
                     current: page.d.snoozeMinutes
                     onPicked: v => page.d.snoozeMinutes = v
                 }
-                // rules: what to keep from popping up, or drop altogether
+                // rules: what to keep from popping up, drop altogether, or always let through
                 Text { Layout.fillWidth: true; Layout.topMargin: Theme.px(6); text: Tr.t("Rules"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("caption"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                 Repeater {
                     model: NotifsRules.rules
@@ -1398,9 +1398,9 @@ ColumnLayout {
                         required property var modelData
                         required property int index
                         Layout.fillWidth: true
-                        icon: modelData.action === "block" ? "action-unavailable" : "notifications-disabled"
+                        icon: modelData.action === "block" ? "action-unavailable" : modelData.action === "through" ? "notification-active" : "notifications-disabled"
                         title: "“" + modelData.pattern + "”"
-                        subtitle: modelData.action === "block" ? Tr.t("dropped") : Tr.t("kept in the sidebar, no pop-up")
+                        subtitle: modelData.action === "block" ? Tr.t("dropped") : modelData.action === "through" ? Tr.t("always pops up, even in Focus or Do not disturb") : Tr.t("kept in the sidebar, no pop-up")
                         onClicked: NotifsRules.remove(index)
                         Hint { text: Tr.t("Click to remove this rule") }
                     }
@@ -1408,7 +1408,7 @@ ColumnLayout {
                 Picks {
                     id: ruleAction
                     label: Tr.t("A notification mentioning…")
-                    options: [{ label: Tr.t("No pop-up"), value: "hide" }, { label: Tr.t("Drop it"), value: "block" }]
+                    options: [{ label: Tr.t("No pop-up"), value: "hide" }, { label: Tr.t("Drop it"), value: "block" }, { label: Tr.t("Always pop up"), value: "through" }]
                     current: "hide"
                     onPicked: v => current = v
                 }
@@ -1523,6 +1523,7 @@ ColumnLayout {
                 SwitchRow { setting: "screenReader"; Layout.fillWidth: true; text: Tr.t("Screen reader"); hint: Tr.t("Orca; the shell's own controls are labelled for it"); checked: page.d.screenReader; onToggled: on => page.d.screenReader = on }
                 SwitchRow { setting: "largeText"; Layout.fillWidth: true; text: Tr.t("Large text"); hint: Tr.t("the shell and apps, 125 %"); checked: page.d.largeText; onToggled: on => page.d.largeText = on }
                 SwitchRow { setting: "highContrast"; Layout.fillWidth: true; text: Tr.t("High contrast"); checked: page.d.highContrast; onToggled: on => page.d.highContrast = on }
+                SwitchRow { setting: "invertColours"; Layout.fillWidth: true; text: Tr.t("Invert colours"); hint: Tr.t("light text on dark, everywhere"); checked: page.d.invertColours === true; onToggled: on => page.d.invertColours = on }
                 SwitchRow { setting: "reduceMotion"; Layout.fillWidth: true; text: Tr.t("Reduce motion"); hint: Tr.t("minimise animations"); checked: page.d.reduceMotion; onToggled: on => page.d.reduceMotion = on }
                 RowLayout {
                     Layout.fillWidth: true

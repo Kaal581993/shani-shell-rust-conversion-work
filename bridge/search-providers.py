@@ -7,8 +7,8 @@ Calculator … find, the way GNOME's overview does.
     search-providers.py activate BUS PATH ID TERMS...
 
 Providers are the *.ini files in */gnome-shell/search-providers/ whose desktop
-entry is installed. Each is asked with a short timeout; a slow or absent one
-is skipped, never waited on.
+entry is installed. They are asked together, with one deadline for all; a
+slow or absent one is left out, never waited on.
 """
 
 from __future__ import annotations
@@ -65,50 +65,62 @@ def providers():
             yield app, s["BusName"], s["ObjectPath"]
 
 
-def query(terms):
+DEADLINE_MS = 1500     # the whole query: providers are asked together, not in turn
+
+
+def query(terms, deadline_ms=DEADLINE_MS):
+    """Ask every provider at once; take what has come back by the deadline.
+
+    They were asked one after another, each with 1.5 s: one slow provider (an
+    app starting for its search service) held every result behind it, and
+    two slow ones made a keystroke wait 3 s. Results keep the providers' order.
+    """
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-    out = []
-    for app, name, path in providers():
-        try:
-            ids = bus.call_sync(
-                name,
-                path,
-                IFACE,
-                "GetInitialResultSet",
-                GLib.Variant("(as)", (terms,)),
-                GLib.VariantType("(as)"),
-                Gio.DBusCallFlags.NONE,
-                1500,
-                None,
-            ).unpack()[0][:5]
+    loop = GLib.MainLoop()
+    found = {}                     # provider index -> [result dicts]
+    pending = set()
+
+    def done(i):
+        pending.discard(i)
+        if not pending:
+            loop.quit()
+
+    def call(i, name, path, method, arg, rtype, then):
+        bus.call(name, path, IFACE, method, arg, GLib.VariantType(rtype),
+                 Gio.DBusCallFlags.NONE, deadline_ms, None, then, i)
+
+    plist = list(providers())
+    for i, (app, name, path) in enumerate(plist):
+        pending.add(i)
+
+        def got_metas(source, res, i, app=app, name=name, path=path):
+            try:
+                metas = source.call_finish(res).unpack()[0]
+            except GLib.Error:
+                return done(i)
+            icon = app.get_icon().to_string() if app.get_icon() else ""
+            found[i] = [{"app": app.get_name(), "icon": icon, "bus": name, "path": path,
+                         "id": m.get("id", ""), "name": m.get("name", ""),
+                         "description": m.get("description", "")} for m in metas]
+            done(i)
+
+        def got_ids(source, res, i, name=name, path=path, got_metas=got_metas):
+            try:
+                ids = source.call_finish(res).unpack()[0][:5]
+            except GLib.Error:
+                return done(i)
             if not ids:
-                continue
-            metas = bus.call_sync(
-                name,
-                path,
-                IFACE,
-                "GetResultMetas",
-                GLib.Variant("(as)", (ids,)),
-                GLib.VariantType("(aa{sv})"),
-                Gio.DBusCallFlags.NONE,
-                1500,
-                None,
-            ).unpack()[0]
-        except GLib.Error:
-            continue
-        icon = app.get_icon().to_string() if app.get_icon() else ""
-        for m in metas:
-            out.append(
-                {
-                    "app": app.get_name(),
-                    "icon": icon,
-                    "bus": name,
-                    "path": path,
-                    "id": m.get("id", ""),
-                    "name": m.get("name", ""),
-                    "description": m.get("description", ""),
-                }
-            )
+                return done(i)
+            call(i, name, path, "GetResultMetas", GLib.Variant("(as)", (ids,)), "(aa{sv})", got_metas)
+
+        call(i, name, path, "GetInitialResultSet", GLib.Variant("(as)", (terms,)), "(as)", got_ids)
+
+    if pending:
+        GLib.timeout_add(deadline_ms, loop.quit)
+        loop.run()
+    out = []
+    for i in range(len(plist)):
+        out.extend(found.get(i, []))
     return out
 
 

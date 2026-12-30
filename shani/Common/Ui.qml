@@ -70,6 +70,10 @@ Singleton {
     property bool dictionary: false          // the offline Dictionary/Thesaurus app
     property bool podcasts: false            // the Podcasts app
     property bool teleprompter: false        // the Teleprompter app
+    property bool crashDetails: false        // what happened to an app that crashed (Services/Crashes)
+    property bool shortcutsSheet: false      // every shortcut: the desktop's and the app in front's (Super+Shift+/)
+    property int shortcutsDesktopListed: 0   // what the sheet listed (the tests read them)
+    property int shortcutsAppListed: 0
     property bool netTools: false            // the Network Tools app (ping/DNS/scan)
     property bool databaseBrowser: false     // the SQLite database browser
     property bool pasteHistory: false        // the multi-slot clipboard history app
@@ -429,6 +433,8 @@ Singleton {
         dictionary = false;
         podcasts = false;
         teleprompter = false;
+        crashDetails = false;
+        shortcutsSheet = false;
         netTools = false;
         databaseBrowser = false;
         pasteHistory = false;

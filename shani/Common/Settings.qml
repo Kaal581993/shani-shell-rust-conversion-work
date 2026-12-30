@@ -369,6 +369,7 @@ Singleton {
             property bool largeText: false
             property bool highContrast: false
             property bool monoAudio: false
+            property bool invertColours: false        // the screen's colours reversed (bridge/gamma.py)
             // sound effects (SoundFx): a 10-band EQ in dB, bass boost, AutoEq text,
             // an impulse response, stereo width (1 = as recorded) and crossfeed
             property bool fxEnabled: false

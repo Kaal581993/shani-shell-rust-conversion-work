@@ -98,8 +98,9 @@ import qs.Modules.Whiteboard
 ShellRoot {
     Wallpaper {}
     ScreenCorners {}
-    DesktopWidgets {}
-    MoreWidgets {}
+    // Safe Mode (Common/SafeMode: it kept crashing) leaves the desktop widgets out
+    LazyLoader { active: !SafeMode.on; DesktopWidgets {} }
+    LazyLoader { active: !SafeMode.on; MoreWidgets {} }
     // A LazyLoader given a file builds its component - compiling the whole
     // file - when the loader is made, opened or not: each loader below names its
     // file only while it is wanted (compiled once; kept in memory after), and
@@ -221,6 +222,8 @@ ShellRoot {
     LazyLoader { active: (Ui.dictionary) && source !== ""; source: (Ui.dictionary) ? "Modules/Dictionary.qml" : "" }
     LazyLoader { active: (Ui.podcasts) && source !== ""; source: (Ui.podcasts) ? "Modules/MediaPlayer/PodcastWindow.qml" : "" }
     LazyLoader { active: (Ui.teleprompter) && source !== ""; source: (Ui.teleprompter) ? "Modules/Teleprompter.qml" : "" }
+    LazyLoader { active: (Ui.crashDetails) && source !== ""; source: (Ui.crashDetails) ? "Modules/CrashDetails.qml" : "" }
+    LazyLoader { active: (Ui.shortcutsSheet) && source !== ""; source: (Ui.shortcutsSheet) ? "Modules/ShortcutsSheet.qml" : "" }
     LazyLoader { active: (Ui.netTools) && source !== ""; source: (Ui.netTools) ? "Modules/NetTools.qml" : "" }
     LazyLoader { active: (Ui.databaseBrowser) && source !== ""; source: (Ui.databaseBrowser) ? "Modules/DatabaseBrowser.qml" : "" }
     LazyLoader { active: (Ui.pasteHistory) && source !== ""; source: (Ui.pasteHistory) ? "Modules/PasteHistoryWindow.qml" : "" }
@@ -567,6 +570,7 @@ ShellRoot {
         function podcastsClose() { Ui.podcasts = false; }
         function teleprompterOpen() { Ui.closeAll(); Ui.teleprompter = true; }
         function teleprompterClose() { Ui.teleprompter = false; }
+        function shortcuts() { const was = Ui.shortcutsSheet; Ui.closeAll(); Ui.shortcutsSheet = !was; }
         function netToolsOpen() { Ui.closeAll(); Ui.netTools = true; }
         function netToolsClose() { Ui.netTools = false; }
         function databaseBrowserOpen() { Ui.closeAll(); Ui.databaseBrowser = true; }
@@ -1358,7 +1362,7 @@ ShellRoot {
                 notifications: Notifs.count, notifApps: Notifs.list.map(n => n.appName),
                 notificationSummaries: Notifs.list.map(n => n.summary), netFailure: Net.lastFailure, privacyFailure: Privacy.lastFailure,
                 popupSummaries: Notifs.popups.map(n => n.summary),
-                popups: Notifs.popups.length, launcherStaggered: Ui.launcherStaggered, playersPlaying: Media.players.filter(p => p.isPlaying).map(p => p.identity), pausedForOthers: Media.pausedForOthers, controlCenterDrag: Ui.controlCenterDrag, swipeReturns: Notifs.swipeReturns, centreCardsBuilt: Notifs.centreCardsBuilt, dockCellsBuilt: Ui.dockCellsBuilt, popupCardsBuilt: Notifs.popupCardsBuilt,
+                popups: Notifs.popups.length, rulesThrough: Notifs.rulesThrough, invertColours: NightLight.inverted, gammaSaid: NightLight.gammaSaid, shortcutsSheet: Ui.shortcutsSheet, shortcutsDesktop: Ui.shortcutsDesktopListed, shortcutsApp: Ui.shortcutsAppListed, crashDetails: Ui.crashDetails, crashReport: Crashes.report ? (Crashes.report.report || Crashes.report.error || '') : '', safeMode: SafeMode.on, launcherStaggered: Ui.launcherStaggered, playersPlaying: Media.players.filter(p => p.isPlaying).map(p => p.identity), pausedForOthers: Media.pausedForOthers, controlCenterDrag: Ui.controlCenterDrag, swipeReturns: Notifs.swipeReturns, centreCardsBuilt: Notifs.centreCardsBuilt, dockCellsBuilt: Ui.dockCellsBuilt, popupCardsBuilt: Notifs.popupCardsBuilt,
                 caffeine: Idle.caffeine, idleAwake: Idle.awake, cornerHold: Idle.cornerHold,
                 keptAwakeBy: Idle.keptAwakeBy, idleStagesOn: !Idle.awake,
                 niriConfigUndone: NiriConfig.undone, niriConfigPending: Object.keys(NiriConfig.pending).length,

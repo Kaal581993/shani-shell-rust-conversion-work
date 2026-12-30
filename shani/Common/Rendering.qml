@@ -15,7 +15,8 @@ Singleton {
     property string renderer: ""
     property bool software: false
     // the person asked for the effects anyway
-    readonly property bool lite: software && !Settings.data.effectsWithoutGpu
+    // ...and Safe Mode (the shell kept crashing) always goes without them
+    readonly property bool lite: (software && !Settings.data.effectsWithoutGpu) || SafeMode.on
 
     Process {
         running: true

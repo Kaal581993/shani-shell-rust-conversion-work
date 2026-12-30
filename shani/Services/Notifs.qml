@@ -35,6 +35,7 @@ Singleton {
         return e && e.icon ? Quickshell.iconPath(e.icon, true) : "";
     }
 
+    property int rulesThrough: 0          // notifications an "Always pop up" rule let through (the tests read it)
     function _filterNotification(appName, summary, body) {
         return NotifsRules ? NotifsRules.evaluate(appName, summary, body) : "";
     }
@@ -327,7 +328,10 @@ Singleton {
             const throughDnd = Array.from(Settings.data.dndAllowedApps).indexOf(app) >= 0;
             const lockedOut = Settings.data.dndWhileLocked && Lock.locked && !throughDnd;
             const focusOut = !Focus.allows(app);
-            if (n.urgency === NotificationUrgency.Critical
+            // a rule that lets it through (a code, a person's name): pops up whatever holds the rest back
+            const through = verdict === "through";
+            if (through) root.rulesThrough++;
+            if (n.urgency === NotificationUrgency.Critical || through
                 || (!silent && !root.quiet && !lockedOut && (root.dnd ? throughDnd : !focusOut)))
             {
                 root.popups = root.popups.concat([n]).slice(-4);

@@ -258,6 +258,20 @@ AppWindow {
                     text: "← " + Tr.t("Categories")
                     onClicked: winRoot.showingPage = false
                 }
+                // Safe Mode: say why things are missing, and the way back
+                InfoBanner {
+                    objectName: "safe-mode-banner"
+                    visible: SafeMode.on
+                    Layout.fillWidth: true
+                    tone: "warn"
+                    iconName: "dialog-warning-symbolic"
+                    title: Tr.t("Recovery session")
+                    text: Tr.t("The desktop stopped working several times, so it started with effects and desktop widgets off.")
+                    Button {
+                        text: Tr.t("Restart normally")
+                        onClicked: SafeMode.restartNormally()
+                    }
+                }
                 // breadcrumb: Settings › category [› subpage]. The "Settings"
                 // crumb goes back one level to the categories; Escape still
                 // closes the whole window (Keys.onEscapePressed above).
