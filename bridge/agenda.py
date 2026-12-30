@@ -136,7 +136,12 @@ def calendars() -> list[dict]:
     return sorted(out, key=lambda c: c["name"].lower())
 
 
-def events(start: float, end: float, timeout: int = 10) -> list[dict]:
+# Reading needs only what the calendar service already holds: it waits 1 s for
+# a remote calendar to come online, not 10. Waiting 10 s cost every read 10 s per
+# online account whenever the network was down or slow - and froze the shell's
+# agenda queue behind it. (0 is not "do not wait": a read then never returned.)
+# The service keeps syncing in the background.
+def events(start: float, end: float, timeout: int = 1) -> list[dict]:
     out: list[dict] = []
     for name, client in _clients(timeout):
 

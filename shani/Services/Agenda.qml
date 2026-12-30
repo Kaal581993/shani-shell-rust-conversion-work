@@ -227,6 +227,15 @@ Singleton {
         return day + (e.allDay ? "" : " · " + Qt.formatTime(s, "HH:mm"));
     }
 
+    // a read that hangs (the calendar service waiting on an account's first sync)
+    // held every later one in the queue: the agenda froze. It is stopped after
+    // 20 s and the queue goes on; the count is for the tests
+    property int readsStopped: 0
+    Timer {
+        interval: 20000
+        running: read.running
+        onTriggered: { root.readsStopped++; read.running = false; }
+    }
     Process {
         id: read
         command: ["python3", root.tool, "7"]

@@ -32,7 +32,7 @@ if command -v radicale >/dev/null; then
     t=$(date -d '+2 days' +%Y%m%d)
     printf 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//shani//test//EN\r\nBEGIN:VEVENT\r\nUID:invite-1@shani\r\nDTSTAMP:%sT090000Z\r\nDTSTART:%sT140000Z\r\nDTEND:%sT150000Z\r\nSUMMARY:Invitation from a file\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n' $t $t $t > /tmp/invite.ics
     SHANI_QS_CONFIG=/work/shani python3 /work/bin/shani app calendar /tmp/invite.ics >/dev/null 2>&1
-    waitfor "d['calendarImported'] == '1 event added' and 'Invitation from a file' in d['agenda']" 30 && result calendar-import-ics PASS || result calendar-import-ics FAIL "$(q "['calendarImported'], d['agenda']")"
+    waitfor "d['calendarImported'] == '1 event added' and 'Invitation from a file' in d['agenda']" 30 && result calendar-import-ics PASS || result calendar-import-ics FAIL "$(q "['calendarImported'], d['agenda'], d['agendaReadsStopped']")"
     ipc closeAll; rm -f /tmp/invite.ics
     kill $rpid 2>/dev/null; ipc closeAll; rm -f /tmp/cal-pw
 else

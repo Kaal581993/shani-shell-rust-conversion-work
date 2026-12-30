@@ -1309,7 +1309,7 @@ ShellRoot {
                 converted: Recorder.converted, converting: Recorder.converting,
                 cpuTemp: SysStats.temp,
                 gpus: Gpu.gpus.length,
-                agenda: Agenda.events.map(e => e.summary), calendars: Agenda.calendarNames, calendarsHidden: Agenda.hidden,
+                agenda: Agenda.events.map(e => e.summary), calendars: Agenda.calendarNames, agendaReadsStopped: Agenda.readsStopped, calendarsHidden: Agenda.hidden,
                 modem: Modem.modem ? Modem.modem.state + "/" + (Modem.modem.locked || "unlocked") + "/" + Modem.modem.operator : "",
                 modemCall: Modem.call ? Modem.call.state + ":" + Modem.call.number : "",
                 modemDialog: Ui.modemDialog, phoneNumber: Ui.phoneNumber,
