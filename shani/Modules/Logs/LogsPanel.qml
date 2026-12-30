@@ -53,12 +53,14 @@ AppWindow {
             return "user";
         return "app";
     }
+    // syslog priorities: 0 emerg, 1 alert, 2 crit, 3 err, 4 warning, 5 notice,
+    // 6 info, 7 debug (3 was shown as a warning and 4 as a notice)
     function priLabel(p) {
-        return p === "0" || p === "1" || p === "2" ? "error" : p === "3" ? "warning"
-            : p === "4" ? "notice" : p === "5" || p === "6" ? "info" : "debug";
+        return p === "0" || p === "1" || p === "2" || p === "3" ? "error" : p === "4" ? "warning"
+            : p === "5" ? "notice" : p === "6" ? "info" : "debug";
     }
     function priColor(p) {
-        return p === "0" || p === "1" || p === "2" ? Theme.red : p === "3" ? Theme.amber : Theme.dim;
+        return p === "0" || p === "1" || p === "2" || p === "3" ? Theme.red : p === "4" ? Theme.amber : Theme.dim;
     }
     function fmtTime(e) {
         const us = Number(e.__REALTIME_TIMESTAMP || 0);
