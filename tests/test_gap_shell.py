@@ -53,7 +53,7 @@ def test_grouped_notification_stacks():
     assert "showApp: !pc.inGroup" in s
     assert "NumberAnimation on life" in s
     assert (
-        "model: stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items"
+        "model: KeyedList { keys: (stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items).map(n => String(n.id)) }"
         in s
     )
 

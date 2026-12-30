@@ -94,6 +94,8 @@ Singleton {
     // a sound for each notification that comes through (the freedesktop theme;
     // critical ones get the alarm); silenced apps and DND never alert, so never sound
     property int sounds: 0
+    property int centreCardsBuilt: 0     // the same in the control centre's list (a rebuilt card loses a half-typed reply)
+    property int popupCardsBuilt: 0      // popup cards made so far (a stack that rebuilds its cards replays their slide-in)
     property string lastSound: ""      // the file the last alert played (the tests)
     onAlerted: n => {
         if (!Settings.data.notifSound)

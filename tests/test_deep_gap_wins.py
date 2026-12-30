@@ -56,7 +56,7 @@ def test_notification_progress_bar():
     s = read("shani/Modules/Notifications/NotificationCard.qml")
     assert "notification.progress >= 0" in s
     assert "notification.progress <= 1" in s
-    assert "width: parent.width * notification.progress" in s
+    assert "width: parent.width * (notification ? notification.progress : 0)" in s
 
 
 def test_window_menu_lists_all_workspaces():

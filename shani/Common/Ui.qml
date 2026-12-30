@@ -728,6 +728,7 @@ Singleton {
         if (w && navWindows.indexOf(w) < 0)
             navWindows.push(w);
     }
+    property int dockCellsBuilt: 0           // dock cells made so far: a focus change must not make them again
     property int navAuditWindows: 0          // how many showing windows the last navAuditAll looked into
     function navAuditAll() {
         navAuditWindows = 0;

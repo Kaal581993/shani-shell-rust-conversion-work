@@ -1358,7 +1358,7 @@ ShellRoot {
                 notifications: Notifs.count, notifApps: Notifs.list.map(n => n.appName),
                 notificationSummaries: Notifs.list.map(n => n.summary), netFailure: Net.lastFailure, privacyFailure: Privacy.lastFailure,
                 popupSummaries: Notifs.popups.map(n => n.summary),
-                popups: Notifs.popups.length,
+                popups: Notifs.popups.length, centreCardsBuilt: Notifs.centreCardsBuilt, dockCellsBuilt: Ui.dockCellsBuilt, popupCardsBuilt: Notifs.popupCardsBuilt,
                 caffeine: Idle.caffeine, idleAwake: Idle.awake, cornerHold: Idle.cornerHold,
                 keptAwakeBy: Idle.keptAwakeBy, idleStagesOn: !Idle.awake,
                 niriConfigUndone: NiriConfig.undone, niriConfigPending: Object.keys(NiriConfig.pending).length,

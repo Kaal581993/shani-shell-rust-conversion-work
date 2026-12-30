@@ -505,6 +505,7 @@ PanelWindow {
                 id: cell
                 required property var modelData
                 required property int index
+                Component.onCompleted: Ui.dockCellsBuilt++
                 readonly property bool menuOpen: win.menuFor >= 0        // the dock's (HoverPeek has its own `win`)
                 // the pinned list's index, not the visible row's: a pin with no
                 // desktop entry (uninstalled) or one AppFilter hides is skipped

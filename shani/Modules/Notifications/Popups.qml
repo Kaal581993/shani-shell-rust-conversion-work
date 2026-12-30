@@ -45,6 +45,10 @@ PanelWindow {
 
     // one expanded stack per app key; a card on its own shows as before
     property var expanded: ({})
+    // the stacks, and each by its key: the Repeaters below hold only keys
+    // (Common/KeyedList), so a card stays the same card while others come and go
+    readonly property var groups: groupPopups()
+    readonly property var groupMap: { const m = {}; for (const g of groups) m[g.key] = g; return m; }
 
     // The key is the one Notifs.qml:30 builds for Notifs.perApp: the desktop
     // entry when the app gave one, else its name, lowercased. Grouping by it
@@ -114,7 +118,8 @@ PanelWindow {
     // a popup card, shared by a lone notification and one inside an open stack
     component PopupCard: NotificationCard {
         id: pc
-        required property var modelData
+        required property string k               // the notification's id (KeyedList)
+        property var modelData: null
         property bool inGroup: false
         Layout.fillWidth: true
         notification: modelData
@@ -131,20 +136,23 @@ PanelWindow {
             paused: running && (hover.hovered || pc.interacting)
             from: 1
             to: 0
-            duration: pc.modelData.expireTimeout > 0 ? pc.modelData.expireTimeout * 1000 : Settings.data.popupSeconds * 1000
+            duration: pc.modelData && pc.modelData.expireTimeout > 0 ? pc.modelData.expireTimeout * 1000 : Settings.data.popupSeconds * 1000
             onFinished: Notifs.dropPopup(pc.modelData)
         }
     }
 
-    ColumnLayout {
+    // a Column, not a layout: when a popup goes, the ones below slide up into
+    // its place (a layout has no move transition: they jumped)
+    Column {
         id: list
         width: parent.width
         spacing: Theme.px(8)
+        move: Transition { NumberAnimation { properties: "y"; duration: Theme.durMedium; easing.type: Easing.OutCubic } }
         // two or more waiting: one press clears them all, including the critical
         // ones that never leave on their own
         Glass {
             visible: Notifs.popups.length > 1
-            Layout.fillWidth: true
+            width: list.width
             implicitHeight: clearRow.implicitHeight + Theme.px(6)
             radius: Theme.radiusLarge
             RowLayout {
@@ -171,11 +179,14 @@ PanelWindow {
             }
         }
         Repeater {
-            model: win.groupPopups()
+            model: KeyedList { keys: win.groups.map(g => g.key) }
             delegate: ColumnLayout {
                 id: stack
-                required property var modelData
-                Layout.fillWidth: true
+                required property string k
+                // gone from the stacks a moment before its row goes
+                readonly property var modelData: win.groupMap[stack.k] || ({ key: stack.k, name: "", icon: "", desktopEntry: "", items: [] })
+                readonly property var itemMap: { const m = {}; for (const n of stack.modelData.items) m[String(n.id)] = n; return m; }
+                width: list.width
                 spacing: Theme.px(4)
                 readonly property bool multi: stack.modelData.items.length > 1
                 readonly property bool open: !!win.expanded[stack.modelData.key]
@@ -261,8 +272,8 @@ PanelWindow {
                 }
                 Repeater {
                     // a lone card shows directly; a stack shows its cards once opened
-                    model: stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items
-                    delegate: PopupCard { inGroup: stack.multi }
+                    model: KeyedList { keys: (stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items).map(n => String(n.id)) }
+                    delegate: PopupCard { inGroup: stack.multi; modelData: stack.itemMap[k] || null }
                 }
             }
         }

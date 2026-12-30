@@ -67,9 +67,10 @@ ColumnLayout {
         font.pixelSize: Theme.type("body")
         textFormat: Text.PlainText
     }
-    // grouped by app, newest group first; the app is named once
-    Repeater {
-        model: {
+    // grouped by app, newest group first; the app is named once. The rows hold
+    // keys (Common/KeyedList): a card stays the same card - its open state and
+    // a half-typed reply - while others arrive and go
+    readonly property var groups: {
             const q = filter.toLowerCase();
             const groups = [];
             const byKey = {};
@@ -85,10 +86,15 @@ ColumnLayout {
                 g.items.push(n);
             }
             return groups;
-        }
+    }
+    readonly property var groupMap: { const m = {}; for (const g of groups) m[g.key] = g; return m; }
+    Repeater {
+        model: KeyedList { keys: groups.map(g => g.key) }
         ColumnLayout {
             id: group
-            required property var modelData
+            required property string k
+            readonly property var modelData: groupMap[group.k] || ({ key: group.k, app: "", items: [] })
+            readonly property var itemMap: { const m = {}; for (const n of group.modelData.items) m[String(n.id)] = n; return m; }
             Layout.fillWidth: true
             spacing: Theme.px(6)
             RowLayout {
@@ -112,11 +118,11 @@ ColumnLayout {
                 }
             }
             Repeater {
-                model: group.modelData.items
+                model: KeyedList { keys: group.modelData.items.map(n => String(n.id)) }
                 NotificationCard {
-                    required property var modelData
+                    required property string k
                     Layout.fillWidth: true
-                    notification: modelData
+                    notification: group.itemMap[k] || null
                     showApp: group.modelData.items.length === 1
                 }
             }

@@ -137,7 +137,7 @@ def test_grouping_key_and_critical_exception_are_preserved():
     assert '"critical:" + n.id' in POPUPS
     assert "return out.filter(g => g.items.length > 0);" in POPUPS
     assert (
-        "model: stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items"
+        "model: KeyedList { keys: (stack.multi ? (stack.open ? stack.modelData.items : []) : stack.modelData.items).map(n => String(n.id)) }"
         in POPUPS
     )
     grouping = section(POPUPS, "function groupPopups()", "function clearPopups()")

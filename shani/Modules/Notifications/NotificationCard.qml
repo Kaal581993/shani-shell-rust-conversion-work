@@ -75,7 +75,7 @@ Glass {
 
     // a popup slides in from the edge it lives on
     transform: Translate { id: slide }
-    Component.onCompleted: if (popup) slideIn.start()
+    Component.onCompleted: if (popup) { Notifs.popupCardsBuilt++; slideIn.start(); } else Notifs.centreCardsBuilt++
     ParallelAnimation {
         id: slideIn
         // in from the screen edge, settling on the emphasized curve
@@ -480,7 +480,7 @@ Glass {
         radius: 2
         color: Theme.alpha(Theme.accent, 0.2)
         Rectangle {
-            width: parent.width * notification.progress
+            width: parent.width * (notification ? notification.progress : 0)   // null a moment as a popup goes
             height: parent.height
             radius: parent.radius
             color: Theme.accent
