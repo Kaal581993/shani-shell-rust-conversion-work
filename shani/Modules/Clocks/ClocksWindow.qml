@@ -19,7 +19,7 @@ AppWindow {
     implicitWidth: Theme.px(460)
     implicitHeight: Theme.px(520)
 
-    property string tab: Ui.clocksTab || "world"      // world | alarms | stopwatch | timer
+    property string tab: Ui.clocksTab || "world"      // world | alarms | stopwatch | timer | sleep
     onTabChanged: Ui.clocksTab = tab
     property string alarmTime: Qt.formatTime(new Date(Date.now() + 3600000), "HH:mm")
     property string alarmLabel: ""
@@ -45,7 +45,7 @@ AppWindow {
     readonly property bool textFocus: labelField.activeFocus || groupField.activeFocus
         || zoneSearch.activeFocus || convFrom.activeFocus || convTo.activeFocus
         || convTime.activeFocus || timerName.activeFocus || timerCustom.activeFocus
-    readonly property var tabs: ["world", "alarms", "stopwatch", "timer"]
+    readonly property var tabs: ["world", "alarms", "stopwatch", "timer", "sleep"]
     function navTab(delta) {
         const i = Math.max(0, win.tabs.indexOf(win.tab));
         win.tab = win.tabs[Math.min(win.tabs.length - 1, Math.max(0, i + delta))];
@@ -120,7 +120,7 @@ AppWindow {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
                 Repeater {
-                    model: [["world", Tr.t("World")], ["alarms", Tr.t("Alarms")], ["stopwatch", Tr.t("Stopwatch")], ["timer", Tr.t("Timer")]]
+                    model: [["world", Tr.t("World")], ["alarms", Tr.t("Alarms")], ["stopwatch", Tr.t("Stopwatch")], ["timer", Tr.t("Timer")], ["sleep", Tr.t("Sleep")]]
                     Choice {
                         required property var modelData
                         text: modelData[1]
@@ -616,6 +616,71 @@ AppWindow {
                         textFormat: Text.PlainText
                     }
                 }
+            }
+
+            // ---- sleep timer: what happens, and when (Services/SleepTimer) ----
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: win.tab === "sleep"
+                spacing: Theme.px(10)
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: SleepTimer.running ? SleepTimer.label : Tr.t("Off")
+                    color: SleepTimer.running ? Theme.accent : Theme.dim
+                    font.family: Theme.mono
+                    font.pixelSize: Theme.px(48) * Theme.fontScale
+                    font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
+                }
+                SectionTitle { text: Tr.t("When the time is up") }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.px(6)
+                    Repeater {
+                        model: SleepTimer.choices
+                        Choice {
+                            required property var modelData
+                            text: modelData[1]
+                            selected: SleepTimer.then === modelData[0]
+                            onClicked: SleepTimer.then = modelData[0]
+                        }
+                    }
+                }
+                SectionTitle { text: Tr.t("After") }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.px(6)
+                    Repeater {
+                        model: [15, 30, 45, 60, 90, 120, 180]
+                        Choice {
+                            required property int modelData
+                            text: Tr.t("%1 min", modelData)
+                            selected: SleepTimer.running && SleepTimer.total === modelData * 60
+                            onClicked: SleepTimer.start(modelData)
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: SleepTimer.running
+                    spacing: Theme.px(6)
+                    Button { Layout.fillWidth: true; text: Tr.t("15 more minutes"); onClicked: SleepTimer.more(15) }
+                    Button { Layout.fillWidth: true; kind: "danger"; text: Tr.t("Turn off the sleep timer"); onClicked: SleepTimer.stop() }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: SleepTimer.then === "music" ? Tr.t("Whatever is playing pauses.")
+                        : SleepTimer.then === "poweroff" ? Tr.t("You are told a minute before. Your apps are asked to close first, so unsaved work stops it.")
+                        : Tr.t("You are told a minute before. What is playing pauses first.")
+                    color: Theme.faint
+                    wrapMode: Text.Wrap
+                    font.family: Theme.font
+                    font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
+                }
+                Item { Layout.fillHeight: true }
             }
 
             // ---- timer: pick how long, no typing ----

@@ -14,8 +14,11 @@ REC = (ROOT / "shani/Modules/VoiceRecorder/VoiceRecorderPanel.qml").read_text()
 
 def test_camera_shutter_is_gated_and_capture_is_reported():
     # the shutter cannot be pressed while no camera is ready or a shot is in
-    # flight: the visual, mouse and keyboard paths are all gated the same way
-    assert 'enabled: Camera.available && Camera.phase === "idle"' in CAM
+    # flight (it does stop a recording or a scan): the visual, mouse and keyboard paths are all gated the same way
+    assert (
+        'enabled: Camera.available && (Camera.phase === "idle" || Camera.phase === "recording" || Camera.phase === "scanning")'
+        in CAM
+    )
     assert CAM.count("enabled: parent.enabled") == 2
     assert "opacity: enabled ? 1 : 0.5" in CAM
     # the header says what is happening, including the otherwise silent

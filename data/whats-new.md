@@ -24,6 +24,13 @@ a glance away, and when you are not using it, it costs almost nothing.
   you allow the keys.
 - **Work and university Wi-Fi** — sign in with your account, or open the
   profile file your organisation gives you.
+- **Several mail accounts** — add one in Mail with your address and password;
+  the servers are found for you, and a click switches accounts.
+- **Parental controls** — pick the apps an account may open, in
+  Settings > Users.
+- **Super+P switches screens** — extend, the same on both, or only one.
+- **A sleep timer** in Clocks, for the music or the whole computer.
+- **The Camera reads codes** — QR codes and barcodes, with what to do next.
 - **New in the apps** — undo and redo in Text Editor; contacts and calendar
   edits that keep the fields you can't see; a fuller Weather report; host
   testing and key import in Terminal; Reply and Forward in Mail; live app

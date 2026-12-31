@@ -26,7 +26,7 @@ CaptionBar	61-captions captions
 CharactersPanel	app-characters	
 ChargeFx	26h-charging	
 ChronoaSurface	chronoa-panel-idle chronoa-panel-speaking chronoa-panel-thinking	
-ClocksWindow	app-clocks app-clocks-stopwatch clocks-alarms clocks-stopwatch clocks-timer	
+ClocksWindow	app-clocks sleep-timer app-clocks-stopwatch clocks-alarms clocks-stopwatch clocks-timer	
 CloudPanel	app-cloud-sync files-cloud	
 ContactsWindow	app-contacts	
 ContainersWindow	app-containers	
@@ -40,6 +40,7 @@ Dim	-	a whole-screen fade to black: the idle part checks d.dimmed, a picture sho
 DiskUsagePanel	app-disk-usage diskusage-dupes	
 DisksWindow	app-disks	
 DisplayConfirm	85-display-confirm display-confirm	
+DisplaySwitch	display-switch display-switch-one	
 PhoneNav	desktop	
 HomeBar	phone-bar phone-gestures-home	
 Dock	26-dock-menu 26a-dock-badge 26c-dock-progress 26e-dock-workspaces 26o-dock-stepped-aside dock-menu	

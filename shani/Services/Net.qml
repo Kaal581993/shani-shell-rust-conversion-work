@@ -162,7 +162,11 @@ Singleton {
     // nmcli's stdin (--ask), never on a command line other users can read
     property string hiddenStatus: ""     // "", "connecting", "failed: <friendly>", "connected"
     property string hiddenRaw: ""        // last nmcli stderr line, for the "Show error details" row
+    // a network read from a code: joined the same way, and told of in a notification
+    property string joining: ""
+    function joinScanned(ssid, psk) { connectHidden(ssid, psk); joining = ssid; }
     function connectHidden(ssid, psk) {
+        joining = "";
         hiddenStatus = "connecting";
         hiddenRaw = "";
         // written to nmcli's stdin by the Process: an argument (even to sh,
@@ -195,6 +199,10 @@ Singleton {
             const raw = hiddenErr.text.trim().split("\n").pop() || "";
             root.hiddenRaw = code === 0 ? "" : raw;
             root.hiddenStatus = code === 0 ? "connected" : "failed: " + root.hiddenFailure(raw);
+            if (root.joining !== "")
+                Quickshell.execDetached(["notify-send", "-a", Tr.t("Network"), "-i", code === 0 ? "network-wireless" : "dialog-warning",
+                    code === 0 ? Tr.t("Connected to %1", root.joining) : Tr.t("Couldn't join %1", root.joining), code === 0 ? "" : root.hiddenFailure(raw)]);
+            root.joining = "";
         }
     }
     // mobile data: a cellular modem (ModemManager) as NetworkManager sees it

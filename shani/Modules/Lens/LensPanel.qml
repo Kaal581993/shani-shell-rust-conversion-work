@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "../../Common/FilePaths.js" as FilePaths
+import "../../Common/CodeText.js" as CodeText
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
@@ -96,9 +97,10 @@ PanelWindow {
                     required property string modelData
                     Layout.fillWidth: true
                     icon: /^https?:\/\//.test(modelData) ? "web-browser" : "edit-paste"
-                    title: modelData
-                    subtitle: /^https?:\/\//.test(modelData) ? Tr.t("QR code · open link") : Tr.t("Code · copy")
-                    onClicked: Ui.openLink(modelData) || (Quickshell.clipboardText = modelData)
+                    readonly property var said: CodeText.read(modelData)
+                    title: said.kind === "wifi" || said.kind === "signin" ? said.name : modelData
+                    subtitle: /^WIFI:/.test(modelData) ? Tr.t("Wi-Fi network · join") : /^https?:\/\//.test(modelData) ? Tr.t("QR code · open link") : Tr.t("Code · copy")
+                    onClicked: if (said.kind === "wifi" && !said.work) { Net.joinScanned(said.name, said.password); Lens.close(); } else Ui.openLink(modelData) || (Quickshell.clipboardText = modelData)
                 }
             }
 

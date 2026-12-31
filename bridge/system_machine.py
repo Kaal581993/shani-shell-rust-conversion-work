@@ -4,6 +4,9 @@
     system_machine.py graphics           {"have": {"lspci": bool},
                                           "devices": [{"name", "driver", "vendor"}],
                                           "render": ["/dev/dri/renderD128"], "gl": ""}
+    system_machine.py devices            {"have": {"lspci": bool}, "devices": [{"name",
+                                          "maker", "kind", "bus", "driver", "modules",
+                                          "missing"}], "missing": int}
     system_machine.py etc-list           {"ok", "changes": [{"path", "kind", "protected",
                                           "secret", "pending"}], "pending", "done", "error"}
     system_machine.py etc-diff PATH      {"ok", "diff", "hidden", "binary", "error"}
@@ -38,6 +41,8 @@ GLXINFO = shlex.split(os.environ.get("SHANI_GLXINFO", "glxinfo"))
 ETC = shlex.split(
     os.environ.get("SHANI_ETC_CHANGES", "pkexec /usr/local/bin/shani-etc-changes")
 )
+USB_DIR = os.environ.get("SHANI_SYSTEM_USB_DIR", "/sys/bus/usb/devices")
+USB_IDS = os.environ.get("SHANI_USB_IDS", "/usr/share/hwdata/usb.ids")
 DRI_DIR = os.environ.get("SHANI_SYSTEM_DRI_DIR", "/dev/dri")
 MOUNTINFO = os.environ.get("SHANI_MOUNTINFO", "/proc/self/mountinfo")
 DATA_DIR = os.environ.get("SHANI_DATA_DIR", "/data")
@@ -129,6 +134,141 @@ def graphics() -> dict:
         "devices": _devices(_run(LSPCI, "-nnk").stdout) if have else [],
         "render": sorted(glob.glob(os.path.join(DRI_DIR, "renderD*"))),
         "gl": _gl(),
+    }
+
+
+# ---- every device and the driver it runs on ------------------------------------------
+# what a class is for a person, and whether the device does nothing without a
+# driver (a host bridge has none and needs none)
+KINDS = (
+    (r"VGA|3D controller|Display controller", "graphics", True),
+    (r"Network controller|Ethernet|Wireless", "network", True),
+    (r"Audio|Multimedia", "sound", True),
+    (r"Non-Volatile|SATA|RAID|IDE|SCSI|Mass storage", "storage", True),
+    (r"USB controller", "usb", True),
+    (r"SD Host|Card reader", "storage", True),
+)
+# a USB device's own class, else its interfaces' (bInterfaceClass)
+USB_KINDS = {
+    "01": "sound",
+    "02": "network",
+    "03": "input",
+    "07": "printer",
+    "08": "storage",
+    "0e": "camera",
+    "e0": "bluetooth",
+}
+
+
+def _pci(text: str) -> list[dict]:
+    out = []
+    for block in re.split(r"\n\s*\n", text):
+        f: dict[str, list[str]] = {}
+        for line in block.splitlines():
+            key, sep, value = line.partition(":\t")
+            if sep:
+                f.setdefault(key, []).append(value.strip())
+        if "Class" not in f or "Device" not in f:
+            continue
+        kind, needs = "other", False
+        for pattern, k, n in KINDS:
+            if re.search(pattern, f["Class"][0]):
+                kind, needs = k, n
+                break
+        driver = f.get("Driver", [""])[0]
+        out.append(
+            {
+                "name": f["Device"][0],
+                "maker": f.get("Vendor", [""])[0],
+                "kind": kind,
+                "bus": "pci",
+                "driver": driver,
+                "modules": f.get("Module", []),
+                "missing": needs and not driver,
+            }
+        )
+    return out
+
+
+def _read(*parts: str) -> str:
+    try:
+        with open(os.path.join(*parts), encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _usb_names(ids: set[tuple[str, str]]) -> dict[tuple[str, str], tuple[str, str]]:
+    """(maker, name) from hwdata's list, for devices that do not say their own."""
+    out: dict[tuple[str, str], tuple[str, str]] = {}
+    maker, vendor = "", ""
+    try:
+        with open(USB_IDS, encoding="utf-8", errors="replace") as f:
+            for line in f if ids else ():
+                if line.startswith("C "):  # the classes, after every vendor
+                    break
+                if re.match(r"[0-9a-f]{4}  ", line):
+                    vendor, maker = line[:4], line[6:].strip()
+                elif line.startswith("\t") and (vendor, line[1:5]) in ids:
+                    out[(vendor, line[1:5])] = (maker, line[7:].strip())
+    except OSError:
+        pass
+    return out
+
+
+def _usb() -> list[dict]:
+    out = []
+    unnamed = {
+        (_read(d, "idVendor"), _read(d, "idProduct"))
+        for d in glob.glob(os.path.join(USB_DIR, "*"))
+        if _read(d, "idVendor") and not _read(d, "product")
+    }
+    listed = _usb_names(unnamed)
+    for d in sorted(glob.glob(os.path.join(USB_DIR, "*"))):
+        own = _read(d, "bDeviceClass")
+        if not _read(d, "idVendor") or own == "09":  # 09: a hub
+            continue
+        classes, drivers = [own], []
+        known = listed.get((_read(d, "idVendor"), _read(d, "idProduct")), ("", ""))
+        for i in sorted(glob.glob(os.path.join(d, "*:*"))):
+            classes.append(_read(i, "bInterfaceClass"))
+            link = os.path.join(i, "driver")
+            if os.path.islink(link):
+                drivers.append(os.path.basename(os.readlink(link)))
+        out.append(
+            {
+                "name": _read(d, "product")
+                or known[1]
+                or f"USB {_read(d, 'idVendor')}:{_read(d, 'idProduct')}",
+                "maker": _read(d, "manufacturer") or known[0],
+                "kind": next((USB_KINDS[c] for c in classes if c in USB_KINDS), "other"),
+                "bus": "usb",
+                "driver": ", ".join(dict.fromkeys(drivers)),
+                "modules": [],
+                # a fingerprint reader or a phone is an app's to talk to: no
+                # kernel driver there is no fault
+                "missing": False,
+            }
+        )
+    return out
+
+
+def devices() -> dict:
+    have = _have(LSPCI)
+    found = (_pci(_run(LSPCI, "-Dvmmk").stdout) if have else []) + _usb()
+    # what does not work first, then what a person knows it by
+    order = [k for _, k, _ in KINDS] + ["camera", "bluetooth", "input", "printer"]
+    found.sort(
+        key=lambda x: (
+            not x["missing"],
+            order.index(x["kind"]) if x["kind"] in order else 99,
+            x["name"].lower(),
+        )
+    )
+    return {
+        "have": {"lspci": have},
+        "devices": found,
+        "missing": sum(x["missing"] for x in found),
     }
 
 
@@ -292,6 +432,8 @@ def main(argv: list[str]) -> int:
     try:
         if cmd == "graphics":
             out = graphics()
+        elif cmd == "devices":
+            out = devices()
         elif cmd == "etc-list":
             out = etc_list()
         elif cmd == "etc-diff" and len(args) == 1:

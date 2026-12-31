@@ -51,7 +51,7 @@ Singleton {
         { id: "firmware", label: Tr.n("Firmware updates"), words: "firmware updates devices lvfs capsule bios apply check install", icon: "computer" },
         { id: "health", label: Tr.n("System health"), words: "health checks verify diagnose problems report machine", icon: "dialog-ok" },
         { id: "maintenance", label: Tr.n("Maintenance"), words: "maintenance cleanup system space old updates report factory reset", icon: "system-run" },
-        { id: "graphics", label: Tr.n("Graphics & drivers"), words: "graphics gpu driver render node pci mesa vulkan card monitor", icon: "video-display" },
+        { id: "graphics", label: Tr.n("Hardware & drivers"), words: "graphics gpu driver render node pci mesa vulkan card monitor", icon: "video-display" },
         { id: "appversions", label: Tr.n("App versions"), words: "app versions installed flatpak snap os deployment package", icon: "system-software-install" },
         { id: "etcchanges", label: Tr.n("System changes"), words: "system changes etc overlay diff restore file back config", icon: "document-edit" },
         { id: "persistence", label: Tr.n("Persistence"), words: "persistence survives slot switch data var bind mount state", icon: "drive-harddisk" },

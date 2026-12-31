@@ -12,6 +12,7 @@ import qs.Services
 import "../../Common/Highlight.js" as Highlight
 import "../../Common/FileIcons.js" as FileIcons
 import "../../Common/Time.js" as Time
+import "../../Common/Csv.js" as Csv
 
 PanelWindow {
     id: win
@@ -46,7 +47,35 @@ PanelWindow {
     }
     readonly property string url: QuickLook.path ? fileUrl(QuickLook.path) : ""
     readonly property var tints: Theme.syntax
+    property bool asText: false           // a table shown as the text it is
+    readonly property bool tableShown: QuickLook.table !== null && !asText
 
+    component SheetRow: Row {
+        id: sheetRow
+        property var cells: []
+        property var columns: []
+        property bool bold: false
+        Repeater {
+            model: sheetRow.columns
+            Text {
+                required property var modelData
+                required property int index
+                width: modelData.width
+                padding: Theme.px(6)
+                leftPadding: Theme.px(12)
+                rightPadding: Theme.px(12)
+                text: String(sheetRow.cells[index] || "").replace(/\s*\n\s*/g, " ")
+                horizontalAlignment: modelData.number ? Text.AlignRight : Text.AlignLeft
+                elide: Text.ElideRight
+                color: Theme.text
+                font.family: Theme.font
+                font.pixelSize: Theme.type("body")
+                font.weight: sheetRow.bold ? Font.DemiBold : Font.Normal
+                textFormat: Text.PlainText
+                Accessible.ignored: true
+            }
+        }
+    }
     onVisibleChanged: {
         if (!visible) { player.stop(); win.metaShown = false; }
         else win.loadMeta();
@@ -152,6 +181,12 @@ PanelWindow {
                     text: Tr.t("Define selection")
                     Accessible.name: text
                     onClicked: win.defineSelection()
+                }
+                Button {
+                    visible: QuickLook.table !== null
+                    flat: true
+                    text: win.asText ? Tr.t("Show as a table") : Tr.t("Show as text")
+                    onClicked: win.asText = !win.asText
                 }
                 Button { kind: "primary"; text: Tr.t("Open"); onClicked: win.openIt() }
                 IconButton { icon: "window-close"; tip: Tr.t("Close") + " (Space)"; onClicked: QuickLook.close() }
@@ -350,11 +385,55 @@ PanelWindow {
                         }
                     }
                 }
+                // a table: the first line stays on top, numbers line up on the right
+                Loader {
+                    anchors.fill: parent
+                    anchors.margins: Theme.px(12)
+                    active: win.tableShown
+                    visible: active
+                    sourceComponent: Flickable {
+                        id: sheet
+                        readonly property var columns: Csv.layout(QuickLook.table).map(c => ({ number: c.number, width: Math.ceil(c.chars * digits.averageCharacterWidth) + Theme.px(24) }))
+                        contentWidth: Math.max(width, columns.reduce((n, c) => n + c.width, 0))
+                        contentHeight: height
+                        flickableDirection: Flickable.HorizontalFlick
+                        clip: true
+                        FontMetrics { id: digits; font.family: Theme.font; font.pixelSize: Theme.type("body") }
+                        ListView {
+                            width: sheet.contentWidth
+                            height: sheet.height
+                            clip: true
+                            activeFocusOnTab: true
+                            keyNavigationEnabled: true
+                            model: QuickLook.table.rows.slice(1)
+                            Accessible.role: Accessible.Table
+                            Accessible.name: Tr.p(count, "Table, %1 row", "Table, %1 rows")
+                            headerPositioning: ListView.OverlayHeader
+                            header: Rectangle {
+                                z: 2
+                                width: ListView.view.width
+                                height: heads.height
+                                color: Theme.surface3
+                                SheetRow { id: heads; cells: QuickLook.table.rows[0]; columns: sheet.columns; bold: true }
+                            }
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                width: ListView.view.width
+                                height: line.height
+                                color: ListView.isCurrentItem && ListView.view.activeFocus ? Theme.alpha(Theme.accent, 0.25) : index % 2 ? Theme.hover : "transparent"
+                                Accessible.role: Accessible.Row
+                                Accessible.name: QuickLook.table.rows[0].map((h, i) => h + ": " + (modelData[i] || "")).join(", ")
+                                SheetRow { id: line; cells: modelData; columns: sheet.columns }
+                            }
+                        }
+                    }
+                }
                 Flickable {
                     id: listingFlick
                     anchors.fill: parent
                     anchors.margins: Theme.px(12)
-                    visible: QuickLook.kind === "text" && QuickLook.text !== ""
+                    visible: QuickLook.kind === "text" && QuickLook.text !== "" && !win.tableShown
                     contentHeight: listing.implicitHeight
                     clip: true
                     TextEdit {

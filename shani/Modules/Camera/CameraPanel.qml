@@ -33,7 +33,7 @@ AppWindow {
     function shortcut(e) {
         const k = e.key;
         if (k === Qt.Key_Space) Camera.shutter();
-        else if (k === Qt.Key_C) Camera.mode = Camera.mode === "photo" ? "video" : "photo";
+        else if (k === Qt.Key_C) Camera.mode = Camera.mode === "photo" ? "video" : Camera.mode === "video" ? "code" : "photo";
         else if (k === Qt.Key_G) Camera.grid = !Camera.grid;
         else if (k === Qt.Key_F) Camera.flash = !Camera.flash;
         else if (k === Qt.Key_B) Camera.burst = !Camera.burst;
@@ -76,6 +76,7 @@ AppWindow {
                     // what is happening; the window's header names the app
                     text: Camera.phase === "recording" ? Tr.t("Recording · %1", Camera.elapsed)
                         : Camera.phase === "counting" ? Tr.t("Photo in %1…", Camera.countdown)
+                        : Camera.phase === "scanning" ? Tr.t("Looking for a code…")
                         : Camera.phase === "capturing" ? Tr.t("Saving photo…")
                         : ""
                     Accessible.name: text
@@ -102,11 +103,19 @@ AppWindow {
 
                 Text {
                     anchors.centerIn: parent
-                    text: Camera.available ? Tr.t("Live preview opens in qcam") : Tr.t("No camera found")
+                    text: Camera.available && Camera.mode === "code" ? (Camera.phase === "scanning" ? "" : Tr.t("Hold a QR code or barcode in front of the camera, then Scan")) : Camera.available ? Tr.t("Live preview opens in qcam") : Tr.t("No camera found")
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.type("body")
                     textFormat: Text.PlainText
+                }
+                // while a code is looked for: what the camera sees, a picture a second
+                Image {
+                    anchors.fill: parent
+                    visible: Camera.phase === "scanning" && Camera.scanTick > 0
+                    source: visible ? FilePaths.fileUrl(Camera.scanFile) + "?" + Camera.scanTick : ""
+                    cache: false
+                    fillMode: Image.PreserveAspectFit
                 }
                 Repeater {
                     model: 2
@@ -125,7 +134,7 @@ AppWindow {
                     Accessible.name: modeLabel.text
                     Text {
                         id: modeLabel
-                        text: Camera.mode === "video" ? Tr.t("Video mode") : Tr.t("Photo mode")
+                        text: Camera.mode === "code" ? Tr.t("Scan a code") : Camera.mode === "video" ? Tr.t("Video mode") : Tr.t("Photo mode")
                         color: "white"
                         font.family: Theme.font
                         font.pixelSize: Theme.type("small")
@@ -193,11 +202,35 @@ AppWindow {
                 }
                 Choice { text: Tr.t("Photo"); selected: Camera.mode === "photo"; onClicked: Camera.mode = "photo" }
                 Choice { text: Tr.t("Video"); selected: Camera.mode === "video"; onClicked: Camera.mode = "video" }
-                Choice { text: Tr.t("Mic"); selected: Camera.withAudio; onClicked: Camera.withAudio = !Camera.withAudio }
+                Choice { text: Tr.t("Codes"); selected: Camera.mode === "code"; onClicked: Camera.mode = "code" }
+                Choice { visible: Camera.mode === "video"; text: Tr.t("Mic"); selected: Camera.withAudio; onClicked: Camera.withAudio = !Camera.withAudio }
+            }
+
+            // what the codes in front of the camera say, each with what it is for
+            InfoBanner { Layout.fillWidth: true; visible: Camera.scanNote !== ""; tone: "info"; text: Camera.scanNote }
+            Repeater {
+                model: Camera.codes
+                ListRow {
+                    id: codeRow
+                    required property var modelData
+                    readonly property var says: ({
+                        wifi: ["network-wireless", Tr.t("Wi-Fi network · join")], web: ["web-browser", Tr.t("Link · open")],
+                        mail: ["mail-unread", Tr.t("Email address · write")], phone: ["call-start", Tr.t("Phone number · call")],
+                        contact: ["x-office-address-book", Tr.t("Contact · copy the name")], place: ["mark-location", Tr.t("Place · open in Maps")],
+                        signin: ["dialog-password", Tr.t("Two-step sign-in code: scan it with your authenticator app")], text: ["edit-paste", Tr.t("Text · copy")]
+                    })[modelData.kind]
+                    Layout.fillWidth: true
+                    icon: says[0]
+                    title: modelData.name
+                    subtitle: says[1]
+                    interactive: modelData.kind !== "signin"
+                    onClicked: Camera.useCode(modelData)
+                }
             }
 
             // capture settings: self-timer, picture format, video codec
             Flow {
+                visible: Camera.mode !== "code"
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 Text { text: Tr.t("Timer"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
@@ -221,6 +254,7 @@ AppWindow {
             // studio toggles: overlays, a three-shot strip, and the two still
             // adjustments the cam backend can apply (in the PNG step)
             Flow {
+                visible: Camera.mode !== "code"
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
                 Choice { text: Tr.t("Grid"); selected: Camera.grid; onClicked: Camera.grid = !Camera.grid }
@@ -244,7 +278,7 @@ AppWindow {
                 color: Camera.phase === "recording" ? Theme.red : Theme.accent
                 // a shutter that cannot shoot must not look pressable: the
                 // service guards too, but the person needs to see why
-                enabled: Camera.available && Camera.phase === "idle"
+                enabled: Camera.available && (Camera.phase === "idle" || Camera.phase === "recording" || Camera.phase === "scanning")
                 opacity: enabled ? 1 : 0.5
                 Accessible.role: Accessible.Button
                 Accessible.onPressAction: Camera.shutter()
@@ -254,7 +288,7 @@ AppWindow {
                 Text {
                     id: shutterText
                     anchors.centerIn: parent
-                    text: Camera.phase === "recording" ? Tr.t("Stop") : Camera.mode === "video" ? Tr.t("Record") : Tr.t("Photo")
+                    text: Camera.phase === "recording" || Camera.phase === "scanning" ? Tr.t("Stop") : Camera.mode === "code" ? Tr.t("Scan") : Camera.mode === "video" ? Tr.t("Record") : Tr.t("Photo")
                     color: "white"
                     font.family: Theme.font
                     font.pixelSize: Theme.type("heading")
@@ -264,7 +298,10 @@ AppWindow {
             }
 
             RowLayout {
+                visible: Camera.mode !== "code"
                 Layout.fillWidth: true
+                // the pane has no height of its own: the gallery sat over the picture
+                Layout.minimumHeight: capturePane.compact ? 0 : Theme.px(144)
                 spacing: Theme.px(12)
                 // the thumbnail folds into a drawer on a phone, so the quick
                 // actions below keep the whole screen width

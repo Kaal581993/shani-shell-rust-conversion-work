@@ -10,6 +10,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 import "../Common/FilePaths.js" as FilePaths
+import "../Common/CodeText.js" as CodeText
 import qs.Common
 import "../Common/Time.js" as Time
 
@@ -71,7 +72,7 @@ PY
     readonly property string videosDir: (Quickshell.env("XDG_VIDEOS_DIR") || Quickshell.env("HOME") + "/Videos") + "/Camera"
     property bool open: false               // the Camera surface (Modules/Camera)
     property int selected: -1               // camera index; -1 = first
-    property string mode: "photo"           // photo | video
+    property string mode: "photo"           // photo | video | code
     property bool withAudio: true           // record the microphone with video
     property int selfTimer: 3               // seconds before a photo; 0 = shoot now
     property string photoFormat: "png"      // png | jpg
@@ -98,12 +99,16 @@ PY
     readonly property string metaWriteCode: 'import json,sys,os\np=sys.argv[1]\nos.makedirs(os.path.dirname(p),exist_ok=True)\nopen(p,"w").write(json.dumps(json.loads(sys.argv[2])))'
 
     function shutter() {
-        if (mode === "photo") photo();
+        if (mode === "code") phase === "scanning" ? stopScan() : scan();
+        else if (mode === "photo") photo();
         else video();
     }
     // the viewfinder is a tracked process, not execDetached: its lifetime follows
     // Camera.open, and a camera change retargets it instead of orphaning qcam
-    Process { id: viewfinder }
+    Process {
+        id: viewfinder
+        onExited: if (root.viewfinderBack && root.phase === "capturing") root.captureStill()
+    }
     function openViewfinder() {
         if (!root.open || Quickshell.env("SHANI_NO_VIEWFINDER")) return;
         viewfinder.running = false;
@@ -112,7 +117,8 @@ PY
     }
     function stopViewfinder() { viewfinder.running = false; }
     function openCamera() { refresh(); scanGallery(); open = true; }
-    function closeCamera() { open = false; stopViewfinder(); }
+    function closeCamera() { stopScan(); open = false; stopViewfinder(); }
+    onModeChanged: { if (mode !== "code") { stopScan(); codes = []; scanNote = ""; } }
     onOpenChanged: if (root.open) openViewfinder()
     onSelectedChanged: if (root.open) openViewfinder()
     function scanGallery() { scanProc.running = true; }
@@ -204,8 +210,83 @@ PY
         phase = "counting";
         tick.restart();
     }
+    // ---- codes: a still every second or so until one holds a QR code or barcode -------
+    // idle | … | scanning; the pictures stay in the session's private folder
+    readonly property string scanFile: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/shani-code/scan.png"
+    property var codes: []                // [{ kind, name, … }] (Common/CodeText)
+    property string scanNote: ""
+    property int scanTries: 0
+    property int scanTick: 0              // a new picture in scanFile
+    function scan() {
+        if (phase !== "idle" || !available || !Privacy.cameraEnabled) return;
+        codes = [];
+        scanNote = "";
+        scanTries = 0;
+        stopViewfinder();                 // one program at a time has the camera
+        phase = "scanning";
+        scanOnce();
+    }
+    function scanOnce() {
+        scanTries++;
+        codeProc.command = ["sh", "-c", root.stillScript + '; c=$?; [ $c = 0 ] || exit 4; command -v zbarimg >/dev/null || exit 5; zbarimg -q "$3"; exit 0', "sh",
+            root.tool, String(root.selected >= 0 ? root.selected : (root.cameras[0] ? root.cameras[0].index : 0)), root.scanFile, "0", String(root.zoom)];
+        codeProc.running = true;
+    }
+    function stopScan() {
+        if (phase !== "scanning") return;
+        phase = "idle";
+        codeProc.running = false;
+        scanAgain.stop();
+        clearScan();
+    }
+    // what the camera saw is not kept once the looking ends
+    function clearScan() { Quickshell.execDetached(["rm", "-rf", "--", root.scanFile.slice(0, root.scanFile.lastIndexOf("/"))]); }
+    Timer { id: scanAgain; interval: 300; onTriggered: if (root.phase === "scanning") root.scanOnce() }
+    Process {
+        id: codeProc
+        stdout: StdioCollector { id: scanOut }
+        onExited: code => {
+            if (root.phase !== "scanning") return;
+            root.scanTick++;
+            const found = CodeText.split(scanOut.text).map(CodeText.read);
+            if (code === 0 && !found.length && root.scanTries < 40) { scanAgain.restart(); return; }
+            root.codes = found;
+            root.scanNote = found.length ? "" : code === 5 ? Tr.t("Reading codes needs zbar, which is not installed")
+                : code !== 0 ? Tr.t("The camera did not give a picture.") : Tr.t("No code seen. Hold it flat and close, in good light.");
+            if (found.length) SystemSounds.play("camera-shutter");
+            root.phase = "idle";
+            root.clearScan();
+        }
+    }
+    function useCode(c) {
+        if (c.kind === "wifi") {
+            closeCamera();
+            if (c.work) { Ui.closeAll(); Ui.controlCenter = true; Ui.expanded = "wifi"; WifiSignIn.begin(c.name, false); }
+            else Net.joinScanned(c.name, c.password);
+        } else if (c.kind === "phone") {      // filled in, dialled only by the person
+            closeCamera();
+            Ui.closeAll();
+            Phone.openDial(c.url);
+        } else if (c.kind === "place") {
+            closeCamera();
+            Ui.closeAll();
+            Ui.maps = true;
+            Ui.mapsQuery = c.name.split(/[;?]/)[0];
+        } else if (c.url) Ui.openLink(c.url);
+        else Quickshell.clipboardText = c.name;
+    }
     // capture the still; png first, converted to jpg afterwards if asked for
+    // the viewfinder lets go of the camera first (libcamera gives it to one program
+    // at a time) and comes back after the photo
+    property bool viewfinderBack: false
     function captureStill() {
+        if (viewfinder.running) {
+            tick.stop();
+            phase = "capturing";
+            viewfinderBack = true;
+            viewfinder.running = false;   // its onExited takes the photo
+            return;
+        }
         tick.stop();
         root.phase = "capturing";
         const seq = root.burstLeft > 1 ? " " + (root.burstCount - root.burstLeft + 1) : "";
@@ -233,6 +314,7 @@ PY
             if (code !== 0) {
                 root.burstLeft = 0;
                 root.phase = "idle";
+                root.viewfinderAgain();
                 Quickshell.execDetached(["notify-send", "-a", "Camera", "-i", "camera-photo", "No photo taken", "The camera did not give a picture."]);
                 return;
             }
@@ -251,17 +333,19 @@ PY
         id: conv
         property string out: ""
         onExited: code => {
-            if (code === 0 && root.out) {
+            if (code === 0 && conv.out) {
                 Quickshell.execDetached(["rm", "-f", "--", root.last]);   // drop the png, keep the jpg
-                root.last = root.out;
+                root.last = conv.out;
             }
             finishPhoto();
         }
     }
+    function viewfinderAgain() { if (viewfinderBack) { viewfinderBack = false; openViewfinder(); } }
     function finishPhoto() {
         root.burstLeft--;
         if (root.burstLeft > 0) { burstGap.restart(); return; }
         root.phase = "idle";
+        root.viewfinderAgain();
         root.scanGallery();
         // one notification for the strip, not one per frame
         offer.command = ["notify-send", "-a", "Camera", "-i", root.last, "-A", "open=Open", "-A", "lens=Read with Lens", "Photo taken", root.last.split("/").pop()];

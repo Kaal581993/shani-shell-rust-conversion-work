@@ -1,6 +1,6 @@
 pragma Singleton
 // Which drawing tablet is plugged in, from libwacom's own database lookup
-// (libwacom-list-local-devices). The settings already cover what niri 26.04 can
+// (libwacom-list-local-devices). The settings already cover what niri can
 // do — the output it draws on, left-handed, a calibration matrix — so this only
 // answers "which one is this", which is what a person with two tablets asks.
 import Quickshell

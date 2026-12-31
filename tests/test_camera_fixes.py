@@ -1,6 +1,7 @@
 """Static checks for the camera capture fixes: selected camera for video,
 gallery timestamps, and viewfinder lifetime."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,13 +31,13 @@ def test_gallery_timestamps_parse_the_capture_name():
 
 
 def test_viewfinder_lifetime_follows_open_and_selection():
-    assert "Process { id: viewfinder }" in SVC
+    assert re.search(r"Process \{\s*id: viewfinder\b", SVC)
     assert "function stopViewfinder()" in SVC
     block = SVC.split("function openViewfinder()", 1)[1].split("\n    }", 1)[0]
     assert "viewfinder.command" in block and "execDetached" not in block
     # retarget on a new selection, stop on close; panel close paths call closeCamera
     assert "onOpenChanged: if (root.open) openViewfinder()" in SVC
     assert "onSelectedChanged: if (root.open) openViewfinder()" in SVC
-    assert "closeCamera() { open = false; stopViewfinder(); }" in SVC
+    assert "closeCamera() { stopScan(); open = false; stopViewfinder(); }" in SVC
     assert "Camera.selected = modelData.index" in PANEL
     assert "Camera.closeCamera()" in PANEL

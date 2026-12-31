@@ -69,6 +69,16 @@ elif PROG == "ostree":
             ]
         )
     )
+elif PROG == "lspci" and "-Dvmmk" in ARGS:
+    # the same machine, one field a line (the hardware list)
+    for slot, cls, maker, name, driver in (
+        ("00:02.0", "VGA compatible controller", "Intel Corporation", "TigerLake-LP GT2 [Iris Xe Graphics]", "i915"),
+        ("00:14.0", "USB controller", "Intel Corporation", "Tiger Lake-LP USB 3.2 Gen 2x1 xHCI Host Controller", "xhci_hcd"),
+        ("01:00.0", "3D controller", "NVIDIA Corporation", "TU117M [GeForce GTX 1650 Mobile]", "nvidia"),
+        ("02:00.0", "Display controller", "Advanced Micro Devices, Inc. [AMD/ATI]", "Topaz XT [Radeon R7 M260]", ""),
+    ):
+        print(f"Slot:\t0000:{slot}\nClass:\t{cls}\nVendor:\t{maker}\nDevice:\t{name}")
+        print(f"Driver:\t{driver}\n" if driver else "Module:\tradeon\n")
 elif PROG == "lspci":
     # Blank-line separated blocks, as lspci -nnk prints them. The last display
     # controller has modules but no bound driver: never guess one from modules.

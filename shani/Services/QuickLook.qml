@@ -10,6 +10,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.Common
+import "../Common/Csv.js" as Csv
 import "../Common/FileIcons.js" as FileIcons
 import "../Common/Format.js" as Format
 
@@ -20,6 +21,7 @@ Singleton {
     property var list: []               // the files Left/Right walk, in the caller's order
     property string kind: ""            // image | video | audio | pdf | text | archive | folder | other
     property string text: ""            // a text file's start, an archive's or folder's listing
+    property var table: null            // a .csv or .tsv as { rows, columns } (Common/Csv)
     property string page: ""            // a PDF's first page, rendered
     property real size: -1
     property string modified: ""
@@ -56,6 +58,7 @@ Singleton {
     function show(p) {
         path = p;
         text = "";
+        table = null;
         page = "";
         error = "";
         size = -1;
@@ -136,6 +139,10 @@ Singleton {
                 root.kind = "other";            // not text after all
             } else {
                 root.text = readOut.text;
+                if (root.kind === "text" && /\.(csv|tsv)$/i.test(root.path)) {
+                    const t = Csv.parse(root.text, root.size > 65536);
+                    root.table = t.columns > 1 && t.rows.length > 1 ? t : null;
+                }
                 if (root.kind === "archive" && root.text.trim() === "")
                     root.error = Tr.t("Nothing could be read from this archive");
             }

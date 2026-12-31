@@ -79,7 +79,7 @@ def run_still(tmp, pixels, ev, zoom):
 def test_mode_switch_has_visible_state():
     assert 'property string mode: "photo"' in SVC
     assert (
-        'text: Camera.mode === "video" ? Tr.t("Video mode") : Tr.t("Photo mode")'
+        'Camera.mode === "video" ? Tr.t("Video mode") : Tr.t("Photo mode")'
         in PANEL
     )
     assert 'color: Camera.mode === "video" ? Theme.red : Theme.accent' in PANEL
@@ -87,7 +87,7 @@ def test_mode_switch_has_visible_state():
     assert 'Choice { text: Tr.t("Photo"); selected: Camera.mode === "photo"' in PANEL
     assert 'Choice { text: Tr.t("Video"); selected: Camera.mode === "video"' in PANEL
     assert (
-        'k === Qt.Key_C) Camera.mode = Camera.mode === "photo" ? "video" : "photo"'
+        'k === Qt.Key_C) Camera.mode = Camera.mode === "photo" ? "video" : Camera.mode === "video" ? "code" : "photo"'
         in PANEL
     )
 
@@ -344,11 +344,14 @@ def test_gallery_rows_rate_favorite_share_copy_and_open():
 
 
 def test_existing_capture_contract_is_not_broken():
-    assert 'enabled: Camera.available && Camera.phase === "idle"' in PANEL
+    assert (
+        'enabled: Camera.available && (Camera.phase === "idle" || Camera.phase === "recording" || Camera.phase === "scanning")'
+        in PANEL
+    )
     assert "visible: Camera.gallery.length === 0" in PANEL
     assert 'text: Tr.t("No captures yet")' in PANEL
     assert "function selectedPwNodeId()" in SVC
     assert "function isoOf(path)" in SVC
     assert '["gio", "trash", "--", path]' in SVC
     assert SVC.count('SystemSounds.play("camera-shutter")') >= 2
-    assert "closeCamera() { open = false; stopViewfinder(); }" in SVC
+    assert "closeCamera() { stopScan(); open = false; stopViewfinder(); }" in SVC

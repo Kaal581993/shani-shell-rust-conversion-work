@@ -32,7 +32,9 @@ Singleton {
     function apply_all(changes) {
         const all = JSON.parse(JSON.stringify(Settings.data.displays || {}));
         for (const c of changes) {
-            if (c.patch.off === true && outputs.filter(o => o.on && o.name !== c.name && !(all[o.name] || {}).off).length === 0)
+            // (one this same change turns on counts: "second screen only")
+            const coming = o => changes.some(x => x.name === o.name && x.patch.off === false);
+            if (c.patch.off === true && outputs.filter(o => o.name !== c.name && (coming(o) || o.on && !(all[o.name] || {}).off)).length === 0)
                 return;                   // never the last screen — and nothing to keep or revert
             all[c.name] = Object.assign(all[c.name] || {}, c.patch);
         }
@@ -118,7 +120,7 @@ Singleton {
                 tempScale(o.name, scale);
         }
     }
-    onOutputsChanged: if (Settings.data.displayScalePresetsAuto !== false) applyPresets()
+    onOutputsChanged: { startMirror(); if (Settings.data.displayScalePresetsAuto !== false) applyPresets() }
 
     // the output blocks InputConfig writes
     // on battery the built-in panel steps down to 60 Hz (Settings > Displays)
@@ -188,6 +190,26 @@ Singleton {
         mirror.command = ["sh", "-c", 'niri msg action focus-monitor "$1"; exec wl-mirror --fullscreen "$2"', "sh", target, source];
         mirror.running = true;
     }
+    // the display switch (Super+P, Modules/DisplaySwitch): extend | mirror | first | second
+    readonly property string arranged: DisplayModes.arranged(outputs, mirroring)
+    property var mirrorNext: null         // { target, source }: once both screens are on
+    function arrange(how) {
+        const plan = DisplayModes.arrangement(outputs, how);
+        if (!plan) return false;
+        mirrorNext = null;
+        stopMirror();
+        if (plan.changes.length) apply_all(plan.changes);
+        if (plan.mirror && canMirror) { mirrorNext = plan.mirror; startMirror(); }
+        return true;
+    }
+    function startMirror() {
+        const m = mirrorNext;
+        if (!m || ![m.target, m.source].every(n => outputs.some(o => o.name === n && o.on))) return;
+        mirrorNext = null;
+        mirrorOnto(m.target, m.source);
+    }
+    property var pretend: null            // the tests' screens, in place of niri's
+    onPretendChanged: { if (pretend) outputs = pretend; else refresh(); }
     // a monitor that arrives while the session runs (Plugged greets it); the
     // first listing is what was there at login, never news
     signal arrived(var output)
@@ -229,6 +251,7 @@ Singleton {
         command: ["niri", "msg", "-j", "outputs"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (root.pretend) return;
                 try {
                     const o = JSON.parse(text);
                     const conf = Settings.data.displays || {};

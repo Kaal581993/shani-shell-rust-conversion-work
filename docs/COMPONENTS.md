@@ -178,6 +178,11 @@ and a `Theme.touchTarget` hit area (pinned by
 - **BtNames.js** — `services(uuids)`: what a Bluetooth device can do ("Audio (A2DP)",
   "Hands-free", "Keyboard / mouse (HID)"), from the service UUIDs BlueZ lists; the
   sidebar's device menu shows them. Pure, tested in node (tests/test_bt_device_menu.py).
+- **CodeText.js** — what a scanned QR code or barcode holds (link, Wi-Fi network,
+  contact, phone number, place, sign-in code, plain text) and what to do with it.
+  The Camera's Codes mode and Lens share it.
+- **Csv.js** — CSV and TSV text to rows (quotes, the separator guessed), for the
+  table in Quick Look.
 - **ToolPath.js** — `DEFAULT_DIR` (`/usr/lib/shani-shell`) + `of(name, envKey,
   fallback)`: the one place a bridge path and its env override are resolved.
   Every service that spawns a bridge tool calls `ToolPath.of(...)`.

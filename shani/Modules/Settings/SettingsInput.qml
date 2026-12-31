@@ -371,7 +371,7 @@ ColumnLayout {
             onClicked: { page.d.touchMatrix = []; page.d.tabletMatrix = []; }
         }
     }
-    // niri 26.04 passes the pen's buttons to the app untouched (its tablet settings
+    // niri passes the pen's buttons to the app untouched (its tablet settings
     // are the screen, left-handed and a calibration matrix): no remapping to offer here
     Text {
         Layout.fillWidth: true

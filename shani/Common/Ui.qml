@@ -22,6 +22,7 @@ Singleton {
     property int ringDepth: 0           // how many rings deep (for `state`)
     signal askRequested()               // the Island opens its question field
     property bool switcher: false
+    property bool displaySwitch: false       // Super+P: extend, mirror or one screen (Modules/DisplaySwitch)
     property bool windowMenu: false
     property bool processes: false
     property bool logs: false                  // the Logs surface (Modules/Logs)
@@ -339,6 +340,7 @@ Singleton {
     signal windowMenuActionRequested(string id)
     property var windowMenuLabels: []                 // the window menu's rows, as shown (the tests read them)
     signal windowMenuAppRequested(int index)          // open one of the app's menus (IPC, the tests)
+    signal displaySwitchNext()          // Super+P again while the display switch is open
     signal switcherRequested(bool back) // Alt+Tab / Alt+Shift+Tab
     property var quickView: ({})        // Sidebar: is the opened section on screen, focus in it (the tests)
     property string expanded: ""        // control-center section: wifi | bluetooth | audio | vpn | power
@@ -467,6 +469,7 @@ Singleton {
         launcher = false;
         ring = false;
         switcher = false;
+        displaySwitch = false;
         windowMenu = false;
         magnifier = false;
         annotate = false;
@@ -487,7 +490,7 @@ Singleton {
         if (Lock.locked) return;
         if (Osk.remote) Osk.cancelRemote();
         else if (Osk.shown) Osk.toggle();
-        else if (quickPanel || dockMenu !== "" || windowMenu || ring || switcher || layoutSwitcher
+        else if (quickPanel || dockMenu !== "" || windowMenu || ring || switcher || displaySwitch || layoutSwitcher
                  || windowLayouts || launcher || controlCenter || magnifier || annotate
                  || settingsOpen || desktopMenu || tour) {
             closeAll();

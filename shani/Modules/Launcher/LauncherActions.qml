@@ -110,6 +110,9 @@ QtObject {
         { title: Tr.t("Paste as plain text"), words: "paste plain text formatting strip clean clipboard", icon: "edit-paste", run: () => Clipboard.pastePlain() },
         { title: Tr.t("Clear clipboard history"), words: "clipboard clear wipe history privacy", icon: "edit-clear", run: () => Clipboard.wipe() },
         { title: Tr.t("Notifications"), words: "notifications messages", icon: "preferences-system-notifications", run: () => Ui.toggleControlCenter("notifications") },
+        { title: Tr.t("Sleep timer"), words: "sleep timer shut down shutdown power off after minutes later music stop bedtime", icon: "alarm-symbolic", run: () => Ui.openClocks("sleep"), state: () => SleepTimer.running },
+        { title: Tr.t("Switch screens"), words: "switch screens project projector second monitor extend mirror duplicate one screen only tv", icon: "video-display", run: () => { Ui.closeAll(); Displays.refresh(); Ui.displaySwitch = true; } },
+        { title: Tr.t("Scan a code"), words: "scan qr code barcode camera wifi link", icon: "camera-web", run: () => { Ui.closeAll(); Camera.mode = "code"; Camera.openCamera(); } },
         { title: Tr.t("Switch windows"), words: "windows switch alt tab", icon: "focus-windows", run: () => Ui.switcherRequested(false) },
         // Chronoa's diff surface (wiring only: Chronoa.ask fallback, see
         // Services/Chronoa.openDiff — no direct surface-open exists).

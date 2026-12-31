@@ -180,6 +180,7 @@ ShellRoot {
     FlashAlert {}
     PairDialog {}
     LazyLoader { active: Displays.pending; DisplayConfirm {} }
+    LazyLoader { active: (Ui.displaySwitch) && source !== ""; source: (Ui.displaySwitch) ? "Modules/DisplaySwitch/DisplaySwitch.qml" : "" }
     LazyLoader { active: Leaving.active; LeavingCard {} }
     LazyLoader { active: Ui.tour || (Settings.loaded && Settings.data.tourEnabled && !Settings.data.tourSeen && !Quickshell.env("SHANI_NO_TOUR")); Tour {} }
     LazyLoader { active: (Qr.shown) && source !== ""; source: (Qr.shown) ? "Modules/QrView/QrView.qml" : "" }
@@ -440,6 +441,8 @@ ShellRoot {
         function inputMethod() { Ime.toggle(); }
         function osk() { Osk.toggle(); }
         function dictate() { Dictation.toggle(); }
+        // the sleep timer: music | suspend | poweroff after so many seconds; 0 = off
+        function sleepTimer(then: string, seconds: int) { if (then) SleepTimer.then = then; seconds > 0 ? SleepTimer.startSeconds(seconds) : SleepTimer.stop(); }
         function timer(minutes: int) { minutes > 0 ? FocusTimer.start(minutes) : FocusTimer.stop(); }
         // one of the shell's app windows, forward (`shani app` asks after opening it)
         function appRaise(id: string) { Niri.raiseApp(id); }
@@ -659,7 +662,7 @@ ShellRoot {
         // the tools that are an action, not a window (their desktop entries start these)
         function screenshotTool() { Ui.closeAll(); Niri.action("screenshot"); }
         function colorPicker() { Ui.closeAll(); Quickshell.execDetached(["sh", "-c", "c=$(niri msg pick-color | sed -n 's/^Hex: //p'); [ -n \"$c\" ] && printf %s \"$c\" | wl-copy && notify-send -a 'Color picker' -i color-select \"$c\" 'Copied'"]); }
-        // Clocks (Modules/Clocks): a tab - world | alarms | stopwatch | timer - or "" for the last one
+        // Clocks (Modules/Clocks): a tab - world | alarms | stopwatch | timer | sleep - or "" for the last one
         function clocksOpen(tab: string) { Ui.closeAll(); if (tab) Ui.clocksTab = tab; Ui.clocks = true; }
         function clocksClose() { Ui.clocks = false; }
         // Archives (Modules/Archives, Services/Archive): look inside, extract beside it or into a folder
@@ -1012,7 +1015,12 @@ ShellRoot {
             Displays.apply(name, patch);
         }
         function displayKeep() { Displays.keep(); }
+        // Super+P: open the display switch, or step to its next choice
+        function displaySwitch() { if (Ui.displaySwitch) Ui.displaySwitchNext(); else { Ui.closeAll(); Displays.refresh(); Ui.displaySwitch = true; } }
+        function displayArrange(how: string) { Displays.arrange(how); }
+        function displaysPretend(json: string) { Displays.pretend = json ? JSON.parse(json).outputs : null; }
         function photo() { Camera.photo(); }
+        function cameraMode(mode: string) { Camera.mode = mode; }
         function cameraOpen() { Ui.closeAll(); Camera.openCamera(); }
         function maps() { Ui.closeAll(); Ui.maps = true; }
         function mapsRefresh() { Location.refresh(); }
@@ -1277,6 +1285,9 @@ ShellRoot {
                 windowMenu: Ui.windowMenu, appMenus: AppMenu.menus.map(m => m.label), appMenuItems: AppMenu.menus.map(m => (m.items || []).filter(i => !i.separator).map(i => i.label + (i.shortcut ? " " + i.shortcut : "") + (i.items ? " >" : ""))), appMenuLoading: AppMenu.loading, appMenuWhy: AppMenu.why, appMenuDid: AppMenu.did, windowMenuLabels: Ui.windowMenuLabels, windowPid: Niri.focusedWindow ? (Niri.focusedWindow.pid || 0) : 0,
                 processes: TopProcesses.list.length,
                 logs: Ui.logs,
+                sleepTimerLeft: SleepTimer.left, sleepTimerThen: SleepTimer.then,
+                displaySwitch: Ui.displaySwitch, displayArranged: Displays.arranged, displayWants: Object.keys(Settings.data.displays || {}).map(k => k + ":" + (Settings.data.displays[k].off ? "off" : "on")),
+                cameraPlace: Ui.maps ? Ui.mapsQuery : "", cameraCodes: Camera.codes, cameraMode: Camera.mode, quickLookTable: QuickLook.table ? [QuickLook.table.rows.length, QuickLook.table.columns] : [],
                 timerLeft: FocusTimer.left,
                 weather: Weather.summary,
                 notesLoaded: QuickNotes.loaded, notesCount: QuickNotes.notes.length, notesCurrent: QuickNotes.current, notesLinks: QuickNotes.links(), notesNotebooks: QuickNotes.notebooks.join(" "), notesNotebook: QuickNotes.currentNotebook, notesExported: QuickNotes.lastExported, notesPrinted: QuickNotes.lastPrinted, notesSync: QuickNotes.syncState,
