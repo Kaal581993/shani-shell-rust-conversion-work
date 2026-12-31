@@ -28,6 +28,7 @@ import qs.Common
 import qs.Services
 import "../../Common/Gestures.js" as G
 import "../../Common/Time.js" as Time
+import "../../Common/Synonyms.js" as Synonyms
 
 PanelWindow {
     id: win
@@ -648,9 +649,30 @@ PanelWindow {
         const ranked = win.apps.map(a => { const s = win.appScore(a, ql); return { a: a, s: s > 0 ? s : Fuzzy.score(win.appWords[a.id], ql) }; }).filter(x => x.s > 0)
             // multiply the class score so usage only breaks ties inside a class
             .map(x => ({ a: x.a, s: x.s * 1000 + Math.min(15, used(x.a)) })).sort((x, y) => y.s - x.s).map(x => x.a);
-        if (ranked.length) {
+        // the word another system uses, or a problem in a sentence: what it is
+        // called here (Synonyms.js). First, unless an app really has that name.
+        const known = Synonyms.find(q);
+        const here = [];
+        for (const g of known.go) {
+            const app = win.apps.find(a => a.name === g);
+            if (app) { here.push(appItem(app)); continue; }
+            const act = win.actions.find(a => a.title === Tr.t(g));
+            if (act) here.push({ kind: "action", icon: act.icon, title: act.title, subtitle: "", run: act.run });
+        }
+        const guide = known.read.map(r => ({ kind: "action", icon: "help-contents", title: Tr.t(r.title), subtitle: Tr.t("In the guide"),
+            run: () => Help.show(r.page + (r.heading ? "#" + r.heading : "")) }));
+        const named = ranked.length > 0 && win.score(ranked[0].name, ql) >= 60;
+        // one row each: an app listed by its name is not repeated under another
+        const listed = named ? ranked : ranked.filter(a => !here.some(h => h.title === a.name));
+        if (named) for (const a of ranked) { const i = here.findIndex(h => h.title === a.name); if (i >= 0) here.splice(i, 1); }
+        const pushHere = () => {
+            if (here.length) out.push({ title: Tr.t("Here it is called"), group: "action", items: here });
+            if (guide.length) out.push({ title: Tr.t("Guide"), group: "action", items: guide });
+        };
+        if (!named) pushHere();
+        if (listed.length) {
             const items = [];
-            ranked.slice(0, 12).forEach((a, i) => {
+            listed.slice(0, 12).forEach((a, i) => {
                 items.push(appItem(a));
                 if (i === 0)        // the top match also offers its desktop actions
                     for (const act of a.actions)
@@ -658,16 +680,21 @@ PanelWindow {
             });
             out.push({ title: Tr.t("Apps"), group: "app", items: items });
         }
+        if (named) pushHere();
         const wins = Object.values(Niri.windows).filter(w => win.score(w.title, ql) > 0 || win.score(w.app_id, ql) > 0).slice(0, 6);
         if (wins.length)
             out.push({ title: Tr.t("Windows"), group: "window", items: wins.map(w => {
                 const e = DesktopEntries.heuristicLookup(w.app_id || "");
                 return { kind: "window", app: e ? e.icon : w.app_id, title: w.title || w.app_id, subtitle: Niri.workspaceLabel(w.workspace_id), run: () => Niri.focusWin(w) };
             }) });
-        let acts = win.actions.filter(a => win.score(a.title, ql) > 0 || win.allWords(a.title + " " + a.words, ql));
+        const fits = t => win.actions.filter(a => win.score(a.title, t) > 0 || win.allWords(a.title + " " + a.words, t));
+        let acts = fits(ql);
+        // "printer not working": nothing has all those words, so look for the ones that matter
+        if (!acts.length && known.words !== "") acts = fits(known.words);
         if (acts.length < 6)
             acts = acts.concat(win.actions.map((a, i) => ({ a: a, s: acts.indexOf(a) < 0 ? Fuzzy.score(win.actionWords[i], ql) : 0 }))
                 .filter(x => x.s > 0).sort((x, y) => y.s - x.s).map(x => x.a));
+        acts = acts.filter(a => !here.some(h => h.title === a.title));      // named above already
         // the tool: operator and the bar's "tool" chip are only for the nine built-in tools
         if (op === "tool" || q.trim().toLowerCase() === "tool") acts = acts.filter(a => /\btool\b/.test(a.words));
         // the bar's "tool" chip and the tool: operator want all nine tools, not six

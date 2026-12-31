@@ -60,9 +60,10 @@ var Qt = {{ openUrlExternally: u => external.push(u) }};
   fetch: () => 0, cached: n => n
 }};
 {clean}
+{anchor}
 {open}
 {follow}
-root.clean = clean; root.open = open;
+root.clean = clean; root.anchor = anchor; root.open = open;
 function go(h) {{ external = []; var before = root.slug; follow(h); return [root.slug !== before ? root.slug : "", external]; }}
 """
 
@@ -79,9 +80,30 @@ function go(h) {{ external = []; var before = root.slug; follow(h); return [root
     ("overview", "mailto:someone@example.org", "", []),
 ])
 def test_a_link_in_the_guide_lands_somewhere(current, href, lands, browser):
-    code = HELP_STUB.format(ui=ui_links_js(), current=current, clean=fn(HELP, "clean"), open=fn(HELP, "open"), follow=fn(HELP, "follow"))
+    code = HELP_STUB.format(ui=ui_links_js(), current=current, clean=fn(HELP, "clean"), anchor=fn(HELP, "anchor"), open=fn(HELP, "open"), follow=fn(HELP, "follow"))
     code += f"console.log(JSON.stringify(go({json.dumps(href)})));"
     assert js(code) == [lands, browser], href
+
+
+@needs_node
+@pytest.mark.parametrize("href,page,heading", [
+    ("../updates/channels.md#rolling-back", "updates/channels", "rolling-back"),
+    ("https://docs.shani.dev/doc/updates/channels/#stable-and-latest", "updates/channels", "stable-and-latest"),
+    ("#backing-up-the-luks-header", "security/keyring", "backing-up-the-luks-header"),
+    ("../updates/channels.md", "updates/channels", ""),
+])
+def test_a_link_to_a_section_keeps_its_section(href, page, heading):
+    code = HELP_STUB.format(ui=ui_links_js(), current="security/keyring", clean=fn(HELP, "clean"),
+                            anchor=fn(HELP, "anchor"), open=fn(HELP, "open"), follow=fn(HELP, "follow"))
+    code += ('root.text = "read"; root.fetch = (u, n, done) => done("# x", false);'
+             f"go({json.dumps(href)}); console.log(JSON.stringify([root.slug, root.heading]));")
+    assert js(code) == [page, heading]
+
+
+def test_a_page_asked_for_before_the_list_is_there_still_opens():
+    # a fresh start: the list arrives after the request, which used to be dropped
+    assert 'root.wanted = slug || ""; root.loadList();' in HELP
+    assert 'if (want !== "" && root.open(want)) return;' in HELP
 
 
 def test_help_reads_the_site_and_ships_nothing():

@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import "SettingsIndex.js" as SettingsIndex
+import "../../Common/Synonyms.js" as Synonyms
 import "../../Common/Accents.js" as Accents
 import "../../Common/Tools.js" as Tools
 
@@ -289,10 +290,20 @@ ColumnLayout {
         }
         return out;
     }
-    readonly property var shownCats: query.trim() === "" ? groupedCats : groupedCats.filter(c => {
-        const hay = (c.label + " " + c.words).toLowerCase();
-        return query.trim().toLowerCase().split(/\s+/).every(t => hay.split(/[\s&]+/).some(w => w.startsWith(t)));
-    })
+    readonly property var shownCats: {
+        const q = query.trim().toLowerCase();
+        if (q === "")
+            return groupedCats;
+        const has = (c, text) => {
+            const hay = (c.label + " " + c.words).toLowerCase().split(/[\s&]+/);
+            return text.split(/\s+/).every(t => hay.some(w => w.startsWith(t)));
+        };
+        // another system's name, or a problem in a sentence (Synonyms.js)
+        const known = Synonyms.find(q);
+        const names = known.go.map(g => Tr.t(g));
+        const found = groupedCats.filter(c => has(c, q) || names.indexOf(c.label) >= 0);
+        return found.length || known.words === "" ? found : groupedCats.filter(c => has(c, known.words));
+    }
     TextField {
         id: settingsSearch
         Layout.fillWidth: true

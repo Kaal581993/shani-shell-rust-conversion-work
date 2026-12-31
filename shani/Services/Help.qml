@@ -23,6 +23,10 @@ Singleton {
     }
     property string slug: ""              // the page shown
     property string text: ""              // its Markdown, front matter removed
+    property string heading: ""           // the section to bring into view ("rolling-back")
+    property string at: ""                // the section heading brought into view
+    property real scrolled: 0             // how far down the page is, for the tests
+    property string wanted: ""            // asked for before the page list was there
     property bool loading: false
     property bool offline: false          // what is shown is the saved copy
     property string error: ""
@@ -34,8 +38,8 @@ Singleton {
         Ui.closeAll();
         Ui.help = true;
         Niri.raiseApp("dev.shani.Help");
-        if (root.pages.length === 0) root.loadList();
-        if (slug) root.open(slug);
+        if (root.pages.length === 0) { root.wanted = slug || ""; root.loadList(); }
+        else if (slug) root.open(slug);
         else if (root.slug === "" && root.pages.length) root.open(root.first());
     }
     function first() {
@@ -45,13 +49,32 @@ Singleton {
     function clean(slug) {
         return String(slug || "").replace(/^\/+|\/+$|\.md$/g, "").replace(/^docs?\//, "");
     }
+    // a heading as the site addresses it: "Rolling Back" -> "rolling-back"
+    // (punctuation by its codes: Qt's engine takes \p{L} and never matches it)
+    function anchor(title) {
+        return String(title || "").toLowerCase().replace(/[!-,.\/:-@\[-^`\x7b-~\u00a1-\u00bf\u2010-\u206f]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-");
+    }
+    // what was typed elsewhere (the launcher), searched for here
+    signal asked(string query)
+    function ask(q) {
+        root.show("");
+        root.asked(String(q || "").trim());
+    }
+    // a page, or a section of one: "updates/system#rolling-back"
     function open(slug) {
-        const s = root.clean(slug);
+        const parts = String(slug || "").split("#");
+        const s = root.clean(parts[0]);
         if (!root.pages.some(p => p.slug === s)) return false;
+        root.heading = "";                       // so the same section can be asked for twice
+        const at = root.anchor(parts[1]);
+        if (s === root.slug && root.text !== "") { root.heading = at; return true; }
+        root.text = "";
         root.slug = s;
         root.fetch(root.base + "/" + s + ".md", "page-" + s + ".md", (body, saved) => {
+            if (root.slug !== s) return;         // another page was asked for meanwhile
             root.text = body.replace(/^---\n[\s\S]*?\n---\n/, "");      // the site's front matter
             root.offline = saved;
+            root.heading = at;
         });
         return true;
     }
@@ -62,7 +85,9 @@ Singleton {
         const site = /^https?:\/\/docs\.shani\.dev\/(?:docs?\/|#\/?|\?doc=)?(.*?)\/?$/i.exec(h);
         let target = site ? site[1] : (!/^[a-z]+:/i.test(h) ? h : "");
         if (target !== "") {
+            const at = target.indexOf("#") < 0 ? "" : target.slice(target.indexOf("#"));
             target = target.split("#")[0];
+            if (target === "" && at !== "") target = "/" + root.slug;      // a section of this page
             if (!site && !target.startsWith("/")) {
                 const parts = root.slug.split("/").slice(0, -1);
                 for (const part of target.split("/")) {
@@ -70,7 +95,7 @@ Singleton {
                 }
                 target = parts.join("/");
             }
-            if (root.open(target)) return;
+            if (root.open(target + at)) return;
         }
         if (/^https?:/i.test(h)) Ui.openLink(h);   // the web only: a mailto in the guide opens nothing
     }
@@ -86,7 +111,11 @@ Singleton {
     readonly property var results: {
         const q = root.query.toLowerCase();
         if (q === "") return [];
-        const head = root.pages.filter(p => (p.title + " " + p.description + " " + p.section).toLowerCase().indexOf(q) >= 0);
+        // every word typed, in any order; a title that has them all comes first
+        const words = q.split(/\s+/);
+        const has = t => words.every(w => t.toLowerCase().indexOf(w) >= 0);
+        const titled = root.pages.filter(p => has(p.title));
+        const head = titled.concat(root.pages.filter(p => titled.indexOf(p) < 0 && has(p.title + " " + p.description + " " + p.section)));
         return head.concat(root.pages.filter(p => head.indexOf(p) < 0 && root.found.indexOf(p.slug) >= 0));
     }
 
@@ -95,6 +124,9 @@ Singleton {
             try {
                 root.pages = JSON.parse(body).filter(p => !p.draft && p.slug).map(p => ({ slug: p.slug, title: p.title || p.slug,
                     section: p.section || Tr.t("Guide"), description: p.description || "" }));
+                const want = root.wanted;
+                root.wanted = "";
+                if (want !== "" && root.open(want)) return;
                 if (Ui.help && root.slug === "" && root.pages.length) root.open(root.first());
             } catch (e) { root.error = Tr.t("The guide's page list could not be read"); }
         });

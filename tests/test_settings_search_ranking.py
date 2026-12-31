@@ -28,7 +28,7 @@ def js():
     prog = "\n".join(
         l for l in body.splitlines() if not l.startswith((".pragma", ".import"))
     )
-    return "var Tools = { list: [] };\n" + prog
+    return "var Tools = { list: [] };\nvar Synonyms = { find: () => ({ go: [], read: [], words: \"\" }) };\n" + prog
 
 
 def matches(js, query):

@@ -526,3 +526,17 @@ def test_no_deferrals_round5_are_wired():
         text = (root / rel).read_text()
         for needle in needles:
             assert needle in text, (rel, needle)
+
+
+def test_no_unicode_property_classes():
+    """Qt's JavaScript engine takes \\p{L} without an error and never matches it.
+
+    Node does match it, so a test there passes while the shell does nothing:
+    searching a sentence found no words, and a line of punctuation was offered
+    for translation. Write the characters' codes instead.
+    """
+    root = Path(__file__).resolve().parents[1]
+    bad = [f"{f.relative_to(root)}:{i}" for d in ("shani", "greeter", "setup") for f in sorted((root / d).rglob("*"))
+           if f.suffix in (".qml", ".js") for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+           if re.search(r"\\[pP]\{", line.split("//")[0])]
+    assert bad == []

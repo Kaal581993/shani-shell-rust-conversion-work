@@ -33,7 +33,8 @@ Singleton {
         if (/(Traceback|Exception|Error:|error\[|FAILED|panicked at|Segmentation fault)/.test(t))
             return { icon: "dialog-question", text: Tr.t("Ask Chronoa to explain this error"), run: () => Chronoa.ask("Explain this error and how to fix it:\n" + t) };
         // mostly a non-Latin script: offer a translation
-        const letters = t.replace(/[\s\d\p{P}\p{S}]/gu, "");
+        // (punctuation and symbols by their codes: Qt's engine never matches \p{P})
+        const letters = t.replace(/[\s\d!-\/:-@\[-`{-~\u00a1-\u00bf\u2010-\u2bff\u3000-\u303f]/g, "");
         const latin = (letters.match(/[A-Za-zÀ-ɏ]/g) || []).length;
         if (letters.length >= 4 && latin / letters.length < 0.3)
             return { icon: "preferences-desktop-locale", text: Tr.t("Translate “%1”", one), run: () => root.translate(t.slice(0, 2000)) };

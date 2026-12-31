@@ -273,6 +273,11 @@ def strings() -> list:
     nums = ROOT / "Common/EmergencyNumbers.js"
     if nums.is_file():
         out.update(m.group(1) for m in re.finditer(r'\bwhat:\s*"([^"\\]*)"', nums.read_text()))
+    # Synonyms.js: the title of each guide page a search offers, Tr.t()'d by the launcher
+    said = ROOT / "Common/Synonyms.js"
+    if said.is_file():
+        for block in re.findall(r"read: \[(\[.*?\])\]", said.read_text()):
+            out.update(row[2] for row in json.loads("[" + block + "]"))
     # Tips.js: the desktop's tip of the day, Tr.t()'d by the widget from the catalog
     tips = ROOT / "Common/Tips.js"
     if tips.is_file():

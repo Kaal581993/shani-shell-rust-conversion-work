@@ -244,4 +244,6 @@ Every file in `shani/Common/` (the docs-list contract in
 - **OtpCode.js** — the one-time code in a message (4-8 digits beside a word that says it is a code), for the notification card's Copy button.
 - **Rendering.qml** — whether this session draws on the CPU (bridge/render.py); `lite` turns motion, blur and shadows down until "Effects without a graphics driver" is on.
 - **ScreenKeyboard.qml** — the on-screen keyboard.
+- **Synonyms.js** — other systems' names and plain problems, to our apps, settings
+  and guide pages; the launcher and Settings' search both ask it.
 - **WorldMap.qml** — the world map (pairs with `WorkspaceMap.js`).

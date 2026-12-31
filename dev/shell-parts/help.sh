@@ -12,13 +12,19 @@ cat > $H/docs/manifest.json <<'JSON'
 JSON
 printf -- '---\ntitle: Overview\n---\n# Shani OS\n\nRead about [the keyring](security/keyring.md).\n' > $H/docs/overview.md
 printf -- '# The keyring\n\nThe zanzibar-signing key, and [update channels](../updates/channels.md).\n' > $H/docs/security/keyring.md
-printf -- '# Update channels\n\nStable, and latest.\n' > $H/docs/updates/channels.md
+{ printf -- '# Update channels\n\nStable, and latest.\n\n'; i=0; while [ $i -lt 60 ]; do printf 'A paragraph to scroll past.\n\n'; i=$((i + 1)); done
+  printf -- '## Rolling Back\n\nThe version before.\n\n'; i=0; while [ $i -lt 60 ]; do printf 'And one after it.\n\n'; i=$((i + 1)); done; } > $H/docs/updates/channels.md
 python3 -m http.server 53380 --bind 127.0.0.1 --directory $H >/tmp/help-site.log 2>&1 &
 HELP_SITE=$!
 retry 20 sh -c 'curl -sf http://127.0.0.1:53380/docs/manifest.json >/dev/null'
 rm -f "${XDG_CACHE_HOME:-/root/.cache}"/quickshell/*/help-* 2>/dev/null
 
-ipc helpOpen
+# the very first request names a page's section: the list is not there yet, and it still opens
+ipc helpPage "updates/channels#rolling-back"
+waitfor "d['helpSlug'] == 'updates/channels' and d['helpAt'] == 'Rolling Back' and d['helpScrolled'] > 600" 10 \
+    && result help-opens-at-a-section PASS || result help-opens-at-a-section FAIL "$(qq "d['helpPages'], d['helpSlug'], d['helpAt'], d['helpScrolled'], d['helpError']")"
+sleep 0.5; shot help-section 0.3
+ipc helpPage overview
 waitfor "d['helpShown'] and d['helpPages'] == 3 and d['helpSlug'] == 'overview' and 'Shani OS' in d['helpText']" 10 \
     && result help-opens-the-guide PASS || result help-opens-the-guide FAIL "$(qq "d['helpPages'], d['helpSlug'], d['helpError'], d['helpText'][:60]")"
 qq "d['helpText']" | grep -q 'title: Overview' && result help-hides-front-matter FAIL || result help-hides-front-matter PASS
@@ -27,6 +33,9 @@ waitfor "d['helpSlug'] == 'security/keyring' and 'zanzibar' in d['helpText']" 8 
     && result help-follows-a-link PASS || result help-follows-a-link FAIL "$(qq "d['helpSlug'], d['helpError']")"
 ipc helpFollow "../updates/channels.md"
 waitfor "d['helpSlug'] == 'updates/channels'" 8 && result help-follows-a-relative-link PASS || result help-follows-a-relative-link FAIL "$(qq "d['helpSlug']")"
+# a search handed over from the launcher; the words in any order
+ipc helpAsk "channels update"
+waitfor "d['helpResults'][:1] == ['updates/channels']" 6 && result help-asked-from-outside PASS || result help-asked-from-outside FAIL "$(qq "d['helpResults']")"
 ipc helpSearch zanzibar
 waitfor "d['helpResults'] == ['security/keyring']" 6 && result help-search-finds-text PASS || result help-search-finds-text FAIL "$(qq "d['helpResults']")"
 sleep 0.5; shot help-page 0.3

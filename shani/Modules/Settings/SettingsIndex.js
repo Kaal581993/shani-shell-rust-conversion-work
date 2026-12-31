@@ -4,6 +4,7 @@
 // reset-this-section counts the same keys (scalar values only — arrays and
 // objects stay untouched, so a customised setup is never destroyed).
 .import "../../Common/Tools.js" as Tools
+.import "../../Common/Synonyms.js" as Synonyms
 .pragma library
 
 // Tools.list owns these nine rows' label, op (the deep link) and order. Only the
@@ -525,10 +526,23 @@ function _prepare() {
     });
 }
 
-// typed words → matching entries, best first (limit 8).
+// typed words → matching entries, best first (limit 8): what the words find, then
+// what another system's name or a problem means here ("bitlocker", "sleep mode").
+function matches(query) {
+    var out = _matches(query);
+    var known = Synonyms.find(query);
+    var more = entries.filter(function (e) { return known.go.indexOf(e.label) >= 0; });
+    // a sentence nothing answered: again with only the words that carry meaning
+    if (!out.length && !more.length && known.words)
+        more = _matches(known.words);
+    more.forEach(function (e) { if (out.indexOf(e) < 0) out.push(e); });
+    return out.slice(0, 8);
+}
+
+// label prefix, keyword, hint or typo, in one pass over the entries.
 // label prefix (3) > keyword (2) > hint (1) > typo (0). Every token must match;
 // an entry ranks by its weakest token, and ties keep declaration order.
-function matches(query) {
+function _matches(query) {
     var q = (query || "").trim().toLowerCase();
     if (!q)
         return [];

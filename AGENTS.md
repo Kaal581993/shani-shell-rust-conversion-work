@@ -61,5 +61,10 @@ as your task allows.
 - A width computed from the row it sits in feeds back into itself (a Flow
   whose field width came from the Flow grew without end): give the column the
   width, not the content.
+- Search words live in one place: `Common/Synonyms.js` (another system's name, or
+  a problem, to our app, setting and guide page). Renaming an app, a setting or a
+  docs heading breaks `tests/test_synonyms.py`; fix the entry, not the test.
+- Qt's JavaScript is not Node's: `\p{L}` in a regex is accepted and never
+  matches. Try a new pattern in the image's `qml` tool, not only in node.
 - The landline media engine (`bridge/phone/landline/{ua,media,video}.py`):
   move or rename imports only, never their internals.

@@ -108,6 +108,8 @@ ColumnLayout {
     }
     function modifiedKey(key) {
         const v = root.d[key];
+        if (v === undefined)            // a page or section, not a setting: nothing to differ
+            return false;
         if (!SettingsIndex.isScalar(v))
             return true;
         return JSON.stringify(v) !== JSON.stringify(root.defaults[key]);

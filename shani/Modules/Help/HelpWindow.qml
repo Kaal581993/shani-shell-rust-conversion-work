@@ -18,9 +18,29 @@ AppWindow {
     implicitHeight: Theme.px(760)
     shortcutSearch: searchField.input
     sidePane: side
-    onVisibleChanged: if (visible) { if (Help.pages.length === 0) Help.loadList(); else if (Help.slug === "") Help.open(Help.first()); }
+    onVisibleChanged: if (visible) { if (Help.pages.length === 0) Help.loadList(); else if (Help.heading !== "") Qt.callLater(win.toHeading); else if (Help.slug === "") Help.open(Help.first()); }
 
     property string openSection: ""
+    Connections {
+        target: Help
+        function onAsked(q) { searchField.text = q; }
+        function onHeadingChanged() { if (Help.heading !== "") Qt.callLater(win.toHeading); }
+    }
+    // bring the asked-for section into view: the line of the page whose heading
+    // it is (the page is one text, so the section is found by its words)
+    function toHeading() {
+        if (Help.heading === "") return;
+        let at = 0;
+        for (const line of page.getText(0, page.length).split(/[\u2029\n]/)) {
+            if (Help.anchor(line) === Help.heading) {
+                const y = page.mapToItem(reader.contentItem, 0, page.positionToRectangle(at).y).y;
+                reader.contentY = Math.max(0, Math.min(y - Theme.space(2), reader.contentHeight - reader.height));
+                Help.at = line;
+                return;
+            }
+            at += line.length + 1;
+        }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -117,8 +137,13 @@ AppWindow {
             Layout.fillHeight: true
             clip: true
             contentHeight: body.implicitHeight + Theme.space(6)
+            // a page just opened is laid out after its text arrives: look again
+            // for the section then, until the person scrolls for themselves
+            onContentHeightChanged: if (Help.heading !== "") Qt.callLater(win.toHeading)
+            onMovementStarted: Help.heading = ""
+            onContentYChanged: Help.scrolled = contentY
             boundsBehavior: Flickable.StopAtBounds
-            Connections { target: Help; function onSlugChanged() { reader.contentY = 0; } }
+            Connections { target: Help; function onSlugChanged() { reader.contentY = 0; Help.at = ""; } }
             EmptyState {
                 anchors.centerIn: parent
                 width: parent.width * 0.7
