@@ -19,9 +19,15 @@ def test_power_actions_report_failures():
     """Refused suspend/hibernate/reboot say why instead of silently doing nothing."""
     t = POWER.read_text(encoding="utf-8")
     # every action goes through one stderr-collecting Process, none is detached
-    for name in ("suspend", "hibernate", "rebootToFirmware", "reboot", "poweroff"):
+    for name in ("suspend", "hibernate"):
         line = re.search(r"function " + name + r"\([^)]*\)\s*\{([^\n]*)", t).group(1)
         assert "runAction(" in line, f"{name} is not tracked"
+    # the ones that end every app ask them to close first (Services/Leaving), then end()
+    for name, kind in (("rebootToFirmware", "firmware"), ("reboot", "reboot"), ("poweroff", "poweroff"), ("logout", "logout")):
+        line = re.search(r"function " + name + r"\([^)]*\)\s*\{([^\n]*)", t).group(1)
+        assert f'Leaving.start("{kind}")' in line, f"{name} ends the apps unasked"
+    end = t[t.index("function end(kind)"):]
+    assert end.count("root.runAction(") == 3, "each end is tracked"
     assert 'execDetached(["systemctl"' not in t, "no fire-and-forget systemctl"
     body = t[t.index("id: powerAction") : t.index("function runAction(")]
     assert "stderr: StdioCollector" in body, "stderr is captured"

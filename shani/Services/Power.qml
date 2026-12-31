@@ -276,6 +276,7 @@ Singleton {
         stderr: StdioCollector { id: powerErr }
         onExited: code => {
             if (code === 0) return;
+            Reopen.release();                 // refused: still here, apps are followed again
             const why = powerErr.text.trim().split("\n").pop();
             if (!why) return;                 // killed by the sleep itself, not refused
             Quickshell.execDetached(["notify-send", "-u", "critical", "-a", Tr.t("Power"), "-i", "dialog-error",
@@ -305,7 +306,7 @@ Singleton {
     function hibernate() { root.runAction(["systemctl", "hibernate"], Tr.t("hibernate")); }
     // into the firmware's own setup (UEFI) — where logind says it can
     property bool canFirmwareSetup: false
-    function rebootToFirmware() { root.runAction(["systemctl", "reboot", "--firmware-setup"], Tr.t("reboot to firmware setup")); }
+    function rebootToFirmware() { Leaving.start("firmware"); }
     Process {
         running: true
         command: ["sh", "-c", 'busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanRebootToFirmwareSetup 2>/dev/null']
@@ -316,7 +317,15 @@ Singleton {
         command: ["sh", "-c", 'busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate 2>/dev/null']
         stdout: StdioCollector { onStreamFinished: root.canHibernate = text.trim() === 's "yes"' }
     }
-    function reboot() { root.runAction(["systemctl", "reboot"], Tr.t("reboot")); }
-    function poweroff() { root.runAction(["systemctl", "poweroff"], Tr.t("power off")); }
-    function logout() { Niri.action("quit", "--skip-confirmation"); }
+    // these end every app: they are asked to close first (Services/Leaving)
+    function reboot() { Leaving.start("reboot"); }
+    function poweroff() { Leaving.start("poweroff"); }
+    function logout() { Leaving.start("logout"); }
+    // the end itself, once they have gone: Leaving's to call, nobody else's
+    function end(kind) {
+        if (kind === "logout") Niri.action("quit", "--skip-confirmation");
+        else if (kind === "poweroff") root.runAction(["systemctl", "poweroff"], Tr.t("power off"));
+        else if (kind === "firmware") root.runAction(["systemctl", "reboot", "--firmware-setup"], Tr.t("reboot to firmware setup"));
+        else root.runAction(["systemctl", "reboot"], Tr.t("reboot"));
+    }
 }

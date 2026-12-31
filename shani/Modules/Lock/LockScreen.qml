@@ -48,7 +48,7 @@ Scope {
     property bool kb: false
     property bool emergency: false       // the emergency card instead of the password
     Binding { target: Ui; property: "promptKeyboard"; value: root.kb; when: Lock.locked }
-    Connections { target: Lock; function onLockedChanged() { if (Lock.locked) root.kb = InputKinds.typesOnScreen; } }
+    Connections { target: Lock; function onLockedChanged() { if (Lock.locked) root.kb = InputKinds.typesOnScreen && !LockPin.usable; } }
     property bool lockShotPending: false
     function lockPhoto() { lockShotPending = true; Camera.photo(); }
     Connections {
@@ -63,9 +63,30 @@ Scope {
     }
     Connections { target: Lock; function onLockedChanged() { if (!Lock.locked) { root.lockPhotos = []; root.emergency = false; } } }
 
+    // a PIN (Settings > Privacy), asked for first; the password always works too
+    property bool pinMode: false
+    Connections { target: Lock; function onLockedChanged() { root.pinMode = Lock.locked && LockPin.usable; } }
+    function submitPin(text) {
+        if (busy) return;
+        error = false; message = ""; busy = true;
+        const asked = LockPin.check(text, a => {
+            root.busy = false;
+            if (a && a.ok) { Lock.unlocked(); return; }
+            root.error = true;
+            if (LockPin.usable)
+                root.message = LockPin.left === 1 ? Tr.t("Wrong PIN - 1 try left") : Tr.t("Wrong PIN - %1 tries left", LockPin.left);
+            else {
+                root.pinMode = false;
+                root.message = Tr.t("Too many wrong PINs - use your password");
+            }
+        });
+        if (!asked) busy = false;
+    }
+
     function submit(text) {
         if (text === "")
             return;
+        if (pinMode) { submitPin(text); return; }
         if (busy) {
             // PAM's failure delay keeps it busy for a couple of seconds after a
             // wrong password; what is typed then is kept, not dropped
@@ -162,6 +183,7 @@ Scope {
             root.pending = "";
             if (result === PamResult.Success) {
                 root.message = "";
+                LockPin.passwordUsed();
                 // through the service only: assigning lock.locked here would
                 // break its binding, and the next Lock.lock() would do nothing
                 Lock.unlocked();
@@ -203,6 +225,9 @@ Scope {
         WlSessionLockSurface {
             id: surface
             color: Theme.bg
+            readonly property bool pad: root.pinMode && (Theme.touchTarget > 0 || InputKinds.typesOnScreen)
+            // a phone on its side: the card has the height, the clock and the rest step aside
+            readonly property bool low: height < Theme.px(520)
             // everything on the lock screen is in here: a key typed while a button has the
             // focus (the arrows took it there) still goes into the password, and Escape
             // brings the focus back to it - the password is never more than a keystroke away
@@ -251,8 +276,8 @@ Scope {
             ColumnLayout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                anchors.topMargin: parent.height * 0.16
-                visible: Settings.data.lockScreenClock
+                anchors.topMargin: parent.height * (surface.pad ? 0.08 : 0.16)
+                visible: Settings.data.lockScreenClock && !surface.low
                 spacing: 2
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -414,15 +439,31 @@ Scope {
                 }
             }
 
+            // for whoever finds the computer (Settings > Privacy > Lock screen)
+            Text {
+                id: foundMessage
+                visible: Settings.data.lockScreenMessage !== "" && !surface.low
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Theme.px(24); rightMargin: Theme.px(24); bottomMargin: Theme.px(92) }
+                text: Settings.data.lockScreenMessage
+                color: Theme.text
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                font.family: Theme.font
+                font.pixelSize: Theme.type("heading")
+                textFormat: Text.PlainText
+            }
+
             // what is playing, and the controls (they work while locked, as on a phone)
             Glass {
                 id: nowPlaying
                 readonly property var player: Media.current
-                visible: Settings.data.lockScreenMedia && !!(player && (player.trackTitle || player.identity))
+                visible: Settings.data.lockScreenMedia && !!(player && (player.trackTitle || player.identity)) && !surface.low
                 strong: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: Theme.px(80)
+                anchors.bottomMargin: foundMessage.visible ? Theme.px(104) + foundMessage.height : Theme.px(80)
                 width: Math.max(0, Math.min(Theme.px(380), surface.width - 40))
                 height: Theme.px(76)
                 radius: Theme.radiusLarge
@@ -475,7 +516,7 @@ Scope {
                 visible: !root.emergency
                 anchors.centerIn: parent
                 // above the screen keyboard while it is up
-                anchors.verticalCenterOffset: root.kb ? -parent.height * 0.18 : parent.height * 0.1
+                anchors.verticalCenterOffset: root.kb ? -parent.height * 0.18 : surface.low ? 0 : surface.pad ? parent.height * 0.06 : parent.height * 0.1
                 width: Math.max(0, Math.min(Theme.px(380), surface.width - 40))
                 height: form.implicitHeight + 40
                 radius: Theme.radiusLarge
@@ -484,9 +525,10 @@ Scope {
                     id: form
                     anchors.fill: parent
                     anchors.margins: Theme.px(20)
-                    spacing: Theme.px(12)
-                    Avatar { Layout.alignment: Qt.AlignHCenter; size: Theme.px(72) }
+                    spacing: surface.low ? Theme.px(6) : Theme.px(12)
+                    Avatar { visible: !surface.pad && !surface.low; Layout.alignment: Qt.AlignHCenter; size: Theme.px(72) }
                     Text {
+                        visible: !surface.pad && !surface.low
                         Layout.alignment: Qt.AlignHCenter
                         text: Quickshell.env("USER") || ""
                         color: Theme.accent
@@ -501,8 +543,15 @@ Scope {
                         TextField {
                             id: pass
                             Layout.fillWidth: true
-                            placeholder: root.busy ? Tr.t("Checking…") : Tr.t("Password")
+                            placeholder: root.busy ? Tr.t("Checking…") : root.pinMode ? Tr.t("PIN") : Tr.t("Password")
                             secret: true
+                            mode: root.pinMode ? "digits" : ""
+                            // a letter is the start of a password; the last digit needs no Enter
+                            onTextChanged: {
+                                if (!root.pinMode || text === "") return;
+                                if (!/^[0-9]*$/.test(text)) root.pinMode = false;
+                                else if (text.length === LockPin.length && !root.busy) { const t = text; text = ""; root.submitPin(t); }
+                            }
                             onAccepted: {
                                 root.submit(text);
                                 text = "";
@@ -525,9 +574,24 @@ Scope {
                             onClicked: { root.submit(pass.text); pass.text = ""; }
                         }
                     }
+                    PinPad {
+                        Layout.alignment: Qt.AlignHCenter
+                        visible: surface.pad
+                        wide: surface.low
+                        key: wide ? Theme.px(44) : Math.min(Theme.px(52), surface.height * 0.085)
+                        onDigit: d => pass.input.insert(pass.input.length, d)
+                        onBack: pass.input.remove(pass.input.length - 1, pass.input.length)
+                    }
+                    Button {
+                        Layout.alignment: Qt.AlignHCenter
+                        visible: LockPin.usable
+                        flat: true
+                        text: root.pinMode ? Tr.t("Use the password") : Tr.t("Use the PIN")
+                        onClicked: { pass.text = ""; root.message = ""; root.pinMode = !root.pinMode; root.kb = !root.pinMode && InputKinds.typesOnScreen; pass.input.forceActiveFocus(); }
+                    }
                     Text {
                         Layout.fillWidth: true
-                        visible: LockKeys.caps
+                        visible: LockKeys.caps && !root.pinMode
                         text: Tr.t("Caps Lock is on")
                         color: Theme.amber
                         horizontalAlignment: Text.AlignHCenter
@@ -618,6 +682,19 @@ Scope {
                                 textFormat: Text.PlainText
                             }
                         }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: surface.low && Settings.data.lockScreenMessage !== ""
+                        text: Settings.data.lockScreenMessage
+                        color: Theme.dim
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        font.family: Theme.font
+                        font.pixelSize: Theme.type("body")
+                        textFormat: Text.PlainText
                     }
                     // emergency numbers, contacts and medical notes, without unlocking
                     Button {

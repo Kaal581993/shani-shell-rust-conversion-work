@@ -113,6 +113,15 @@ ColumnLayout {
 
     SettingsSection {
         title: Tr.t("Lock screen")
+        LockPinSection { Layout.fillWidth: true }
+        TextField {
+            Layout.fillWidth: true
+            label: Tr.t("Message on the lock screen")
+            placeholder: Tr.t("If found, please call… (shown while locked)")
+            text: page.d.lockScreenMessage
+            input.maximumLength: 160
+            input.onEditingFinished: page.d.lockScreenMessage = text.trim()
+        }
         SwitchRow { setting: "lockPreviews"; Layout.fillWidth: true; text: Tr.t("Show notification titles"); hint: Tr.t("off: only how many came in"); checked: page.d.lockPreviews; defaultValue: false; onToggled: on => page.d.lockPreviews = on; onReset: page.d.lockPreviews = false }
         SwitchRow { setting: "lockScreenClock"; Layout.fillWidth: true; text: Tr.t("Show the clock"); checked: page.d.lockScreenClock; defaultValue: true; onToggled: on => page.d.lockScreenClock = on; onReset: page.d.lockScreenClock = true }
         SwitchRow { setting: "lockScreenDate"; Layout.fillWidth: true; text: Tr.t("Show the date"); checked: page.d.lockScreenDate; defaultValue: true; onToggled: on => page.d.lockScreenDate = on; onReset: page.d.lockScreenDate = true }

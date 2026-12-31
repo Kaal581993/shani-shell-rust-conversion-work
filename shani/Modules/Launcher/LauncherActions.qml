@@ -122,6 +122,9 @@ QtObject {
         ...Tools.list.map(t => ({ title: Tr.t(t.label), words: t.words, icon: t.icon,
                                   run: () => Ui.openTool(t.flag) })),
         { title: Tr.t("Suspend"), words: "suspend sleep", icon: "weather-clear-night", run: () => Power.suspend() },
+        ...(Leaving.active ? [
+            { title: Tr.t("Stay signed in"), words: "stay cancel log out restart shut down", icon: "go-previous", run: () => Leaving.cancel() },
+            { title: Tr.t("Leave anyway, without saving"), words: "leave anyway log out restart shut down force", icon: "system-log-out", run: () => Leaving.go() }] : []),
         { title: Tr.t("Log out"), words: "logout log out sign out", icon: "system-log-out", run: () => Power.logout() },
         // irreversible: these open the sidebar's confirm row instead of acting
         { title: Tr.t("Restart…"), words: "reboot restart", icon: "system-reboot", run: () => Ui.toggleControlCenter("power") },

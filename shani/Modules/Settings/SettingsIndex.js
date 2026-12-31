@@ -261,6 +261,7 @@ var entries = [
     // ---- Privacy
     { key: "dimAfterBattery", label: "Dim the screen (battery)", cat: "power", hint: "dim sooner on battery", words: "dim screen battery idle power" },
     { key: "lockPreviews", label: "Show notification titles", cat: "privacy", hint: "off: only how many came in", words: "notification preview titles lock screen hide private privacy" },
+    { key: "lockScreenMessage", label: "Message on the lock screen", cat: "privacy", hint: "for whoever finds this computer", words: "message lock screen lost found contact pin unlock" },
     { key: "lockScreenClock", label: "Show the clock", cat: "privacy", hint: "the time on the lock screen", words: "clock time lock screen" },
     { key: "lockScreenDate", label: "Date on lock screen", cat: "privacy", hint: "the day under the clock", words: "date lock screen" },
     { key: "lockScreenBattery", label: "Battery on lock screen", cat: "privacy", hint: "the charge percentage", words: "battery lock screen charge" },
@@ -403,7 +404,7 @@ var groups = {
     storage: [],
     modules: [],
     automations: ["automations"],
-    privacy: ["clipPins", "lockPreviews", "lockScreenClock", "lockScreenDate", "lockScreenBattery", "lockScreenBlur", "lockScreenMedia", "rememberRecent", "trashDays", "dynamicLockDevice", "dynamicLockGrace"],
+    privacy: ["clipPins", "lockPreviews", "lockScreenMessage", "lockScreenClock", "lockScreenDate", "lockScreenBattery", "lockScreenBlur", "lockScreenMedia", "rememberRecent", "trashDays", "dynamicLockDevice", "dynamicLockGrace"],
     chronoa: ["islandActivities"],
     account: [],
     users: [],

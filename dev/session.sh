@@ -59,6 +59,7 @@ export SHANI_U2F_TOOL=/work/bridge/u2f.py SHANI_FIDO2_TOKEN=/work/dev/fake-fido2
 # the file for one without (and then says so with a udev event); tablet mode from
 # a FIFO standing in for the switch's node
 cp /work/dev/udev-db/laptop.txt /tmp/udev-db
+export SHANI_LOCK_PIN_TOOL=/work/bridge/lock-pin.py SHANI_LEAVE_COMMAND=/work/dev/fake-leave.sh
 export SHANI_INPUT_KINDS_TOOL=/work/bridge/input-kinds.py SHANI_UDEV_DB=/tmp/udev-db
 export SHANI_MOUNTS_TOOL=/work/bridge/mounts.py SHANI_GIO=/work/dev/fake-gio.sh
 export SHANI_UINPUT=/nonexistent/uinput SHANI_GAMEPAD_TOOL=/work/bridge/gamepad.py SHANI_INPUT_DEVICES=/tmp/input-devices SHANI_INPUT_DIR=/tmp/fake-input

@@ -532,6 +532,7 @@ Singleton {
             property string clipboardOutputFormat: "png"  // clipboard copy format: "" = the file's format; png | jpeg | webp
             property bool rememberRecent: true
             property bool lockPreviews: false         // notification titles on the lock screen
+            property string lockScreenMessage: ""     // for whoever finds the computer: shown while locked
             property bool lockScreenClock: true       // the clock on the lock screen
             property bool lockScreenDate: true        // the date under the clock
             property bool lockScreenBlur: true        // blur the wallpaper on the lock screen

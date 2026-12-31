@@ -82,11 +82,16 @@ Singleton {
         }
         onLoadFailed: root.decide(null)
     }
+    // Leaving closes the apps one by one: the list kept is the one from before
+    property bool held: false
+    function hold() { root.flush(); save.stop(); held = true; }
+    function release() { held = false; if (decided) save.restart(); }
     function flush() {
+        if (held) return;
         root.saved = root.openNow;
         file.setText(JSON.stringify({ session: root.session, apps: root.openNow }));
     }
-    onOpenNowChanged: if (decided) save.restart()
+    onOpenNowChanged: if (decided && !held) save.restart()
     // not on every change: as a session ends its apps close one by one, and
     // the shell is gone before the calm timer fires, so flush on the bridge's
     // logind session-exit message and, failing that, as this singleton dies

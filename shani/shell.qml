@@ -52,6 +52,7 @@ import qs.Modules.Pair
 import qs.Modules.LayoutSwitcher
 import qs.Modules.WindowLayouts
 import qs.Modules.DisplayConfirm
+import qs.Modules.Leaving
 import qs.Modules.Tour
 import qs.Modules.QrView
 import qs.Modules.Viewer as ViewerMod
@@ -176,6 +177,7 @@ ShellRoot {
     FlashAlert {}
     PairDialog {}
     LazyLoader { active: Displays.pending; DisplayConfirm {} }
+    LazyLoader { active: Leaving.active; LeavingCard {} }
     LazyLoader { active: Ui.tour || (Settings.loaded && Settings.data.tourEnabled && !Settings.data.tourSeen && !Quickshell.env("SHANI_NO_TOUR")); Tour {} }
     LazyLoader { active: (Qr.shown) && source !== ""; source: (Qr.shown) ? "Modules/QrView/QrView.qml" : "" }
     LazyLoader { active: (Calculator.shown) && source !== ""; source: (Calculator.shown) ? "Modules/Calculator/Calculator.qml" : "" }
@@ -392,6 +394,7 @@ ShellRoot {
 
         // session
         function lock() { Lock.lock(); }
+        function logout() { Power.logout(); }
         function themeReload() { Matugen.reload(); }
         // WallpaperStyle (Settings > Personalisation): theme extraction + application over Matugen
         function themeFromImage(path: string) { Ui.closeAll(); WallpaperStyle.open(path || ""); }
@@ -1306,7 +1309,7 @@ ShellRoot {
                 drives: Drives.drives.length,
                 outputs: Displays.outputs.length,
                 displays: Displays.outputs.map(o => o.name + ":" + o.scale + "@" + o.x + "," + o.y).join(" "),
-                displayPending: Displays.pending,
+                displayPending: Displays.pending, leaving: Leaving.kind, leavingFor: Leaving.slow ? Leaving.waiting : [], lockPinSet: LockPin.isSet, lockPinLeft: LockPin.left, lockPinMode: lockScreen.pinMode,
                 mediaPlaying: Mpris.players.values.some(x => x.isPlaying),
                 notifSounds: Notifs.sounds,
                 trashEmptied: Housekeeping.emptied,
