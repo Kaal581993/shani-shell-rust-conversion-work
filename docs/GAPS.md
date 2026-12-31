@@ -62,7 +62,7 @@ and against what a session needs before any app runs.
 - **Headphone virtual surround (stereo widening is done).** Implemented via the matrix_spatialiser LADSPA plugin (shipped in ladspa) as a "Stereo widening" toggle in Settings › Sound effects, behind `SoundFx.canSpatial`. The convolver-based virtual surround (KEMAR/Hesuvi HRIR) still needs HRIR wav files that no package ships; stereo widening is what is available.
 - **More setup-wizard languages** than English, मराठी, हिन्दी, Deutsch, Español,
   Français (strings.js).
-- **Translations**: about 1525 of 3699 catalog strings are translated into
+- **Translations**: about 1850 of 8590 catalog strings are translated into
   Marathi and Hindi (the bar, control centre, Settings and its pages, launcher,
   notifications, lock screen, overview, dock, window menu). The rest are the
   newer app windows and settings (Files, Archives, Quick Look, the viewers, the
@@ -84,30 +84,11 @@ UKUI's, and Cutefish's, plus each control centre's plugin/page directories.
 the side-by-side; these are the ones that are genuinely absent here, each
 checked against the tree before being written down.
 
-- **A download manager** (Deepin's, on aria2). Files has copy and move jobs,
-  not a queue with pause, retry and per-file progress.
-- **An instant offline filename index** (Deepin's *anything*). The launcher and
-  Chronoa's meaning index answer what a file *is about*; neither answers "which
-  file is called X" across the disk in milliseconds.
-- **A hardware inventory** (Deepin's device manager). SMART per disk (Models),
-  disks and partitions (Disks), processes (System Monitor) and a summary
-  (Settings › About) — but no one tree of the machine's devices.
-- **A shutdown timer** (UKUI's). The power menu has Shut down, Restart, Suspend,
-  Log out and Lock; nothing schedules one.
-- **Biometric enrolment** (UKUI's biometric manager, Deepin's authentication
-  page). The image ships fprintd; nothing enrols a finger or a face, so
-  Settings › Your account can only set a password.
-- **A display-switch popup** on Super+P (UKUI's, which also reports
-  CapsLock/NumLock). We have Displays settings and a layout switcher, not the
-  transient popup.
 - **A notification centre with the clipboard beside it** (UKUI's sidebar). We
   have notifications, the Island, and a clipboard history reachable from the
   launcher's `c` mode — not one tray panel holding both.
 - **A theme packager** (UKUI's): icons, cursors and wallpapers turned into an
   installable package.
-- **An MCP door onto the desktop** (Cutefish's computer-use): an outside agent
-  seeing the screen and driving the pointer and keyboard. Chronoa acts through
-  the shell's own tools; nothing else can.
 
 Two of Deepin's apps are deliberately not copied: clone, boot maker and recover
 manager are the installer's job on a single-image system (we have shani-backup
@@ -160,9 +141,8 @@ FEATURES.md lists these and they are built, but nothing in the suite drives them
 Settings - real devices, see below). (Hooks and sticky Ctrl/Alt were here: they
 have checks now, dev/shell-parts/hooks-sticky.sh - the dark-style and wallpaper
 hooks run, hooks off run nothing, and Ctrl tapped once, then twice, reaches a
-terminal as 01 02 03.) **Quick notes** and
-**parental controls** have unit tests only (tests/test_notes_chars_clock.py,
-tests/test_appfilter.py), not a run in the session.
+terminal as 01 02 03.) **Quick notes** have
+unit tests only (tests/test_notes_chars_clock.py), not a run in the session.
 
 ## The shell's apps: what each still lacks (Nov 2026)
 
@@ -260,6 +240,9 @@ Each needs real hardware or shani-testbed:
 - Battery charge limit (no battery in a container).
 - Hostname from first-boot setup (Docker bind-mounts /etc/hostname).
 - The polkit tiers of `50-shani-admin.rules` through pkexec with a real agent.
+- Joining a real WPA Enterprise network (the check runs against a stand-in for
+  NetworkManager), mirroring two screens with wl-mirror (not in the dev image),
+  and the camera handing over between the viewfinder and a photo.
 - The full first boot → factory reset → first boot cycle.
 - From the image's packages, each needing its device: fingerprint enrolment
   (fprintd), external monitor brightness (ddcutil, DDC/CI), Thunderbolt
@@ -409,7 +392,6 @@ our code and the upstream source/docs.
 
 ### Notes → Joplin
 
-- **[open]** Rendered Markdown preview (raw `TextArea` only; no Markdown renderer in `Common/`).
 - **[built — mass pass]** Trash / restore deleted notes (`remove()` is `rm -f`; no undo).
 - **[built — mass pass]** Version history (each autosave overwrites the file).
 - **[built — mass pass]** Formatting toolbar — bold, italic, heading, link, table, code (only Checklist and Attach today).
@@ -424,7 +406,6 @@ our code and the upstream source/docs.
 - **[built — mass pass]** Event description / notes field in the editor and popover; the bridge now reads `DESCRIPTION` back (wave 6: `a1c78da`, `test_contacts_calendar_wave6.py`).
 - **[built — mass pass]** Click-to-view detail popover before editing (currently opens the edit form directly).
 - **[open]** Quick-add natural-language field (`_parseNaturalDateTime()` exists but is only in the full form).
-- **[open]** Import `.ics` button (`agenda.py import` and `Agenda.importFile()` exist with no QML caller).
 - **[built — mass pass]** Repeat / end-repeat field for new events (only preservation is fixed).
 - **[built — mass pass]** Per-event reminders / alarms (one hard-coded 10-minute heads-up for all events).
 - **[open]** Drag to create / move events in the week and month grids.
@@ -466,7 +447,6 @@ our code and the upstream source/docs.
 - **[open]** Delete / move to trash from a tile.
 - **[built — mass pass]** Multi-select with batch delete, album add, move / copy.
 - **[built — mass pass]** Sort order control (newest / oldest / name); wave 6 added size over the one existing scan (`95d2fa2`, `test_photos_files_wave6.py`).
-- **[open]** Slideshow from the grid (Viewer has one).
 - **[built — mass pass]** EXIF details panel (our `PhotoMeta` reads only Make / Model / Date and is bound to Files' selection).
 - **[built — mass pass]** Ratings and tags persisted per photo.
 - **[open]** Import into date-based subfolders and delete from source.
@@ -504,7 +484,6 @@ our code and the upstream source/docs.
 - **[built — mass pass]** Mark unread / star / move / archive (bridge has `imap_flag` internally, exposes only `markread`).
 - **[built — mass pass]** View source.
 - **[built — mass pass]** Opt-in remote images (the bridge strips all remote content).
-- **[open]** Multiple accounts and an account editor.
 
 ### Feeds → Newsboat
 
@@ -522,7 +501,6 @@ our code and the upstream source/docs.
 - **[fixed]** Test connection button (`testConnection()` existed with no caller).
 - **[fixed]** Import key from the UI (`importKey()` existed with no caller).
 - **[fixed]** Search / filter hosts by name, address and user.
-- **[open]** Remote (`-R`) and dynamic SOCKS (`-D`) tunnels; only local `-L` today.
 - **[built — mass pass]** Import / export the hosts JSON.
 - **[built — mass pass]** Advanced per-host options — ProxyJump, agent forwarding, X11, compression, arbitrary `-o`.
 - **[built — mass pass]** Recents / last-connected and connection status.
@@ -530,14 +508,11 @@ our code and the upstream source/docs.
 
 ### Disks → GNOME Disks
 
-- **[open]** Visual partition / space-allocation bar.
-- **[open]** Detailed SMART dialog and short / extended / conveyance self-tests.
 - **[open]** Partition management — create / delete / resize / move, type and flags, filesystem label.
 - **[open]** Disk-image tools — create, restore with progress, attach as loop device.
 - **[open]** Unlock and passphrase change for encrypted volumes (creation works).
 - **[open]** Job progress and cancel UI (`Disks.busy` exists but no progress stream).
 - **[open]** Mount options dialog (noauto / ro / uid / gid).
-- **[open]** Benchmark graph.
 - Any of these need the existing two-click confirmation and polkit path preserved — destructive operations.
 
 ### Software → GNOME Software
@@ -546,19 +521,14 @@ our code and the upstream source/docs.
 - **[built — mass pass]** Ratings / reviews (ODRS) and popularity.
 - **[built — mass pass]** Featured / editorial discovery (Explore starts at a plain category grid).
 - **[open]** apt / dpkg / Snap apps alongside Flatpak (OS updates deliberately go to the old system manager).
-- **[open]** Version history / per-update changelog.
 - **[built — mass pass]** Screenshot gallery and age / content rating (first screenshot only).
-- **[open]** Repository / remote management.
-- **[open]** Optional add-ons / extensions.
 
 ### Processes → htop
 
 - **[fixed]** Search / filter by process name.
 - **[built — mass pass]** Click-to-sort by PID / name / memory / disk (fixed CPU then memory).
-- **[open]** Signal choice on kill — TERM / KILL / INT / HUP / STOP / CONT (`end()` hardcodes `-TERM`).
 - **[built — mass pass]** Process details dialog — command line, user, state, threads, open files, environment.
 - **[built — mass pass]** Renice and CPU affinity.
-- **[open]** Per-user aggregation / Users view.
 - **[open]** Configurable / persisted columns and meters.
 - **[open]** Saved views / tabs (htop's F1–F5 screens).
 
@@ -567,15 +537,12 @@ our code and the upstream source/docs.
 - **[open]** Online Accounts (already "by choice" above — needs GOA, a system daemon).
 - **[open]** ICC colour profile assign / default (niri has no colour management).
 - **[open]** WWAN beyond on/off — APN profiles, SIM PIN, roaming and data limits.
-- **[open]** Fractional scaling (125 / 150 / 175%).
-- **[open]** Removable-media defaults (what opens on inserting a disc or USB).
 - **[open]** Per-device Wacom detail — button remap, pressure curve, tablet area, monitor mapping.
 - **[open]** Per-monitor wallpaper / scale assignment.
 - **[open]** Hardware-driver / firmware section inside Settings (currently a the old system manager handoff).
 
 ### Media Player → VLC
 
-- **[open]** Audio equalizer and effects (10-band EQ, compressor, spatializer, stereo mode).
 - **[built — mass pass]** Go-to-time dialog and chapter list.
 - **[built — mass pass]** A→B loop.
 - **[open]** Video effects — crop, rotate, deinterlace, filters.
@@ -592,21 +559,15 @@ our code and the upstream source/docs.
 
 ### Camera → GNOME Snapshot
 
-- **[open]** QR / barcode scan mode (reuse Lens / zbar).
 - **[built — mass pass]** Configurable self-timer (hard-coded 3 seconds).
-- **[open]** Composition guidelines grid over the viewfinder.
 - **[built — mass pass]** Shutter sound.
-- **[open]** Audio on / off for video (always adds `pulsesrc`).
-- **[open]** Hardware encoding / H.264 MP4 option (always VP8 / WebM).
 - **[built — mass pass]** Picture format choice (always PNG).
-- **[open]** In-window gallery with photo / video viewer.
 
 ### Voice Recorder → GNOME Sound Recorder (Vocalis)
 
 - **[built — mass pass]** Waveform display — live while recording and seekable during playback.
 - **[open]** Format / codec and mono / stereo choice (Opus only, fixed).
 - **[built — mass pass]** Export recording to a chosen file / format.
-- **[open]** Skip back / forward during playback.
 - **[built — mass pass]** Friendly sequential names and per-row duration.
 - **[built — mass pass]** Cancel / discard a take.
 - **[built — mass pass]** In-app playback bar (playback is handed to another app today).
@@ -618,7 +579,6 @@ our code and the upstream source/docs.
 ### Video Trimmer → LosslessCut
 
 - **[built — mass pass]** Thumbnail timeline with a scrubbable playhead (offsets are blind numbers).
-- **[open]** Multiple segments and merge export (one cut today).
 - **[built — mass pass]** Keyboard shortcuts / frame stepping — I / O at playhead, S split.
 - **[open]** Scene / black-frame / silence detection and split.
 - **[open]** Smart cut / nearest-keyframe snapping.
@@ -628,7 +588,6 @@ our code and the upstream source/docs.
 
 ### Translate → Argos Translate
 
-- **[open]** Source-language pick, auto-detection and swap (target only today).
 - **[built — mass pass]** File / HTML translation.
 - **[open]** Model / language-package status and install UI (only error is "The local model is not running").
 - **[open]** Pivot translation through an intermediate language.
@@ -639,7 +598,6 @@ our code and the upstream source/docs.
 
 - **[fixed]** Detailed current conditions — feels like, humidity, wind, pressure, visibility, sunrise and sunset.
 - **[fixed]** Rain probability in hourly tiles (data was already fetched, not rendered).
-- **[open]** Multiple saved locations and in-app city search (single city today).
 - **[built — mass pass]** Smooth temperature graph over the hourly points.
 - **[built — mass pass]** Morning / afternoon / evening / night breakdown per day.
 - Wind is fetched and stored but not yet drawn in the hourly tiles.
@@ -791,10 +749,8 @@ still missing; **[bug]** a real defect found while verifying.
   case/whole-word/wrap search; print range and copies; form radio widgets
   (`pdfform.py` emits `radio`, the reader handles only text/checkbox/choice);
   a UI for the existing `merge()` / `split()`.
-- **[open]** Mail: Cc/Bcc; attachment preview;
-  mark unread / star / move / archive (`imap_flag()` exists, only `markread`
-  is exposed); view source; opt-in remote images; multiple accounts;
-  conversation threading (`In-Reply-To`/`References` unused); IMAP labels.
+- **[open]** Mail: attachment preview; IMAP labels; providers that sign apps in
+  only through a web page (OAuth: Outlook.com and work Microsoft accounts).
 - **[open]** Feeds: next-unread navigation; tags/categories; search/filter;
   save article for later; show-read toggle; feed auto-discovery; podcast
   enclosures; query feeds (`query:<name>:<filter>`).
@@ -825,10 +781,7 @@ still missing; **[bug]** a real defect found while verifying.
   `test_media_wave6.py`). **[open]** Still: 10-band EQ and effects; A→B loop;
   video effects (crop/rotate/deinterlace); Stop control (MPRIS stop maps to
   pause+seek(0)); MPRIS `HasTrackList` is `False`.
-- **[open]** Camera: live QR/barcode scan mode (post-capture Lens path exists);
-  self-timer choice (`countdown` is fixed); composition grid; shutter sound;
-  H.264/MP4 and hardware encoding; picture format choice; in-window gallery;
-  delete from gallery.
+- **[open]** Camera: hardware video encoding.
 - **[built — wave 6]** Voice Recorder: seekable waveform and persistent peaks
   (`2ad21b7`, `test_recorder_wave6.py`). **[open]** Still: format / mono-stereo
   choice; export; skip back/forward; sequential names and per-row duration;
@@ -1262,7 +1215,7 @@ windows was possible in this container.
 - **[open]** Color Picker: no picker *window* at all (only a headless singleton
   and a sidebar tile), recents stored but never rendered, colour wheel and
   palette generation, copy-as CSS/Qt/int, sample from an image, favourites.
-- **[open]** Lens: QR actions for `WIFI:`/`mailto:`/`geo:`/`tel:`, OCR language
+- **[open]** Lens: OCR language
   choice, editable OCR text, TSV structure, history, keyboard-driven region.
   **Bugs:** `save()` hardcodes `.png` for jpg sources, `openImage()` does not
   encode spaces, and the language probe regex assumes codes `^[a-z_]{3,}$`.
@@ -1324,7 +1277,7 @@ windows was possible in this container.
   gsettings, so the setting never reaches the new account; `tryAuto()` joins the
   first open network without asking; `onAuthMessage` answers every prompt with
   password/username, so a real second-factor prompt would get the password;
-  no hidden/enterprise Wi-Fi, proxy, restore-from-backup, disk/encryption
+  no hidden Wi-Fi, proxy, restore-from-backup, disk/encryption
   choice, USB settings import or license/telemetry page.
 - **[open]** Lock screen: wrong-password strings are raw English; `lockPhotos`
   accumulates but only the newest is shown; biometric PAM can call
@@ -1471,8 +1424,7 @@ Four new audits covered ground no earlier pass touched. Static verdicts only.
   malcontent, guest on/off, usershares, a current-grants privacy dashboard,
   and a fleet agent with inventory and signed remote exec.
 - **[open]** Screen time is advisory only — no enforced per-app or daily caps;
-  no bedtime/downtime schedule; no weekly/monthly report or export; the
-  parental filter is set outside the shell; no approval/ask-a-parent flow; no
+  no bedtime/downtime schedule; no weekly/monthly report or export; no approval/ask-a-parent flow; no
   per-user web/content filtering; no privacy access *timeline*; no bulk
   revoke or app-data deletion; no "why does this app need X?" rationale; no
   simplified/caregiver mode; guest has no rules; no kiosk/single-app mode; no
