@@ -4,7 +4,7 @@
 
 **The desktop of Shani OS — Chronoa, and everything else a desktop needs.**
 
-Sign in without typing, find anything from one launcher, 63 apps of its own, your phone built in,
+Sign in without typing, find anything from one launcher, 67 apps of its own, your phone built in,
 a desktop you can drive by keyboard, touch or game controller — and an assistant that asks before it acts.
 Built on [niri](https://github.com/YaLTeR/niri) and [Quickshell](https://quickshell.org).
 
@@ -174,7 +174,7 @@ Each of these is a real screen of the shell — the gaps the clips above leave.
 ## What makes it different
 
 - **A complete desktop, not a bar.** Sign-in and lock screens, first setup, Quick Settings, notifications,
-  a launcher, a file manager, 63 apps and Settings — one look, one set of keys.
+  a launcher, a file manager, 67 apps and Settings — one look, one set of keys.
 - **Click, don't type.** Settings are picked from choices — your city, a DNS that blocks ads, a
   shortcut you press — never values you would have to know.
 - **For everyone.** A screen reader names every control (checked through AT-SPI); large text, high

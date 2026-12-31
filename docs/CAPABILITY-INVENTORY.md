@@ -152,7 +152,7 @@ feature gaps in table order (`chronoa`, `network_monitor`, `password_policy`,
 6. done — Per-principal NOPASSWD rows with Add/Remove over `sudoers-set`, keeping its `visudo -c` pre/post checks (`access`, S, security).
 7. done — Refuse deletion of `127.0.0.1`, `127.0.1.1` and `::1` in `bridge/shani-admin.py hosts_set` (`hosts_env`, S, data-safety).
 8. done — Scan PAM stacks for `pam_oath.so`, follow `usersfile=`, report unreadable files as unknown, never read a secret (`totp`, M, security).
-9. done — NFS exports drop-in read with option parser and `no_root_squash`/`all_squash` warnings in a new `bridge/system_sharing.py` (`sharing`, M, security).
+9. done — NFS exports drop-in read with option parser and `no_root_squash`/`all_squash` warnings in a new `bridge/system_nfs.py` (`sharing`, M, security).
 10. done — `testparm -s`, `pdbedit -L -v` and port 445/139 state reads in a new `bridge/system_smb.py` (`smb`, M, security).
 11. done — Guarded NFS export write with exclusive-option checks and `exportfs -ra` re-check (`sharing`, M, security).
 12. done — Guest-denied Samba share drop-in through the helper with readback (`smb`, M, security).
