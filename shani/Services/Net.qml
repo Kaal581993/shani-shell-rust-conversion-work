@@ -44,7 +44,9 @@ Singleton {
     property string hotspotSsid: ""
     property var vpns: []           // [{ name, active }]
     readonly property bool vpnActive: vpns.some(v => v.active)
-    readonly property bool hasWifi: wifiDevice !== null
+    // wifiForced: the tests (the dev session has no Wi-Fi card)
+    property bool wifiForced: false
+    readonly property bool hasWifi: wifiForced || wifiDevice !== null
 
     readonly property string icon: {
         if (airplane)

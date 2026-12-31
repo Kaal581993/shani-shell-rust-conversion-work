@@ -19,6 +19,7 @@ export SHANI_DICTATE_TOOL=/work/bridge/dictate.py SHANI_DICTATE_ENGINE=whisper-c
 export SHANI_CRASH_FEED="tail -n 0 -F /tmp/fake-coredumps.jsonl"
 # the journal's errors for the "Problems today" widget (dev/shell-parts/desk-extras.sh writes them)
 export SHANI_PROBLEMS_FEED="cat /tmp/fake-journal-errors.jsonl 2>/dev/null"
+export SHANI_WIFI_SIGN_IN_TOOL=/work/bridge/wifi_enterprise.py
 export SHANI_WEBAPP_TOOL=/work/bridge/webapp.py
 export SHANI_SCREEN_SHARE_TOOL=/work/bridge/screen_share.py
 export SHANI_RENDER_TOOL=/work/bridge/render.py SHANI_RENDERER="${SHANI_RENDERER-Test GPU (harness)}"

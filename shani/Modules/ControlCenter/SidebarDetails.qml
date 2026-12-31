@@ -24,7 +24,7 @@ ColumnLayout {
         visible: Ui.expanded === "wifi" && Net.hasWifi
         Layout.fillWidth: true
         spacing: 2
-        onVisibleChanged: Net.scan(visible)
+        onVisibleChanged: { Net.scan(visible); if (!visible && !FilePicker.shown) WifiSignIn.close(); }
         property string pending: ""     // network waiting for a password
         property string failed: ""      // the network that failed to connect
         property string failedReason: "" // friendly copy + one next step for that failure
@@ -69,6 +69,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
                 readonly property bool secured: modelData.security !== WifiSecurityType.Open
+                // an office's or a university's: a username, not one password for everybody
+                readonly property bool enterprise: [WifiSecurityType.Wpa2Eap, WifiSecurityType.WpaEap, WifiSecurityType.Wpa3SuiteB192].indexOf(modelData.security) >= 0
                 ListRow {
                     Layout.fillWidth: true
                     icon: modelData.signalStrength > 0.75 ? "network-wireless-signal-excellent" : modelData.signalStrength > 0.5 ? "network-wireless-signal-good" : modelData.signalStrength > 0.25 ? "network-wireless-signal-ok" : "network-wireless-signal-weak"
@@ -84,6 +86,8 @@ ColumnLayout {
                             modelData.disconnect();
                         else if (modelData.known || !netRow.secured)
                             modelData.connect();
+                        else if (netRow.enterprise)
+                            WifiSignIn.begin(modelData.name, false);
                         else
                             wifiList.pending = modelData.name;
                     }
@@ -104,7 +108,9 @@ ColumnLayout {
                     function onConnectionFailed(reason) {
                         wifiList.failed = netRow.modelData.name;
                         wifiList.failedReason = wifiList.failureText(reason);
-                        if (netRow.secured)
+                        if (netRow.enterprise)
+                            WifiSignIn.begin(netRow.modelData.name, false);
+                        else if (netRow.secured)
                             wifiList.pending = netRow.modelData.name;
                     }
                 }
@@ -119,6 +125,12 @@ ColumnLayout {
                         wifiList.pending = "";
                         wifiList.failed = "";
                     }
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: !WifiSignIn.hidden && WifiSignIn.network === netRow.modelData.name
+                    visible: active
+                    source: "WifiSignInForm.qml"
                 }
             }
         }
@@ -153,12 +165,38 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: wifiList.hiddenOpen
             placeholder: Tr.t("Network name")
-            onAccepted: hiddenPsk.input.forceActiveFocus()
+            onAccepted: hiddenPsk.visible ? hiddenPsk.input.forceActiveFocus() : undefined
+            onTextChanged: if (WifiSignIn.hidden) WifiSignIn.network = text.trim()
+            // a profile file names its network
+            Connections { target: WifiSignIn; function onNetworkChanged() { if (WifiSignIn.hidden && WifiSignIn.network !== "" && WifiSignIn.network !== hiddenSsid.text.trim()) hiddenSsid.text = WifiSignIn.network; } }
+        }
+        Picks {
+            visible: wifiList.hiddenOpen
+            options: [{ label: Tr.t("One password"), value: false }, { label: Tr.t("Work or university account"), value: true }]
+            current: WifiSignIn.hidden
+            onPicked: v => { if (v) WifiSignIn.begin(hiddenSsid.text.trim(), true); else { WifiSignIn.close(); WifiSignIn.hidden = false; } }
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: wifiList.hiddenOpen && WifiSignIn.hidden
+            visible: active
+            source: "WifiSignInForm.qml"
+        }
+        Text {
+            visible: WifiSignIn.status === "saved" && WifiSignIn.message !== ""
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.px(40)
+            text: WifiSignIn.message
+            color: Theme.dim
+            wrapMode: Text.Wrap
+            font.family: Theme.font
+            font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
         }
         TextField {
             id: hiddenPsk
             Layout.fillWidth: true
-            visible: wifiList.hiddenOpen
+            visible: wifiList.hiddenOpen && !WifiSignIn.hidden
             placeholder: Tr.t("Password (empty for an open network)")
             secret: true
             onAccepted: {
