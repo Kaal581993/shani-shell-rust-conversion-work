@@ -30,6 +30,7 @@ import qs.Modules.Osd
 import qs.Modules.Lock
 import qs.Modules.Polkit
 import qs.Modules.Portal
+import qs.Modules.Mail
 import qs.Modules.Chronoa
 import qs.Modules.Dock
 import qs.Modules.PhoneNav
@@ -515,7 +516,8 @@ ShellRoot {
         function feedsNextUnread() { Feeds.nextUnread(); }
         // one article, as a click in the list shows it (its Open and episode links)
         function feedsShow(url: string, id: string) { Feeds.show(url, id); }
-        function mailOpen() { Ui.closeAll(); Ui.mail = true; Mail.state(); Mail.refresh(); }
+        function mailOpen() { Ui.closeAll(); Ui.mail = true; Mail.state(); }
+        function mailUse(id: string) { Mail.use(id); }
         function mailSearch(q: string) { Mail.search(q); }
         function mailFolder(name: string) { Mail.open(name); }
         function mailClose() { Ui.mail = false; }
@@ -1515,7 +1517,7 @@ ShellRoot {
                 healthCalories: Health.calories, healthSleepStages: Health.sleepStages.length, healthStressPoints: Health.stressSeries.length,
                 systemCat: Ui.settingsCat, systemOpen: Ui.settingsOpen, systemState: Ui.systemState,
                 linkPhone: Link.phoneName, linkBackend: Link.backend,
-                mailKind: Mail.kind, mailFolders: Mail.folders.length, mailCount: Mail.messages.length,
+                mailKind: Mail.kind, mailAccounts: Mail.accounts.map(a => a.email), mailCurrent: Mail.current, mailAddError: Mail.addError, mailFolders: Mail.folders.length, mailCount: Mail.messages.length,
                 mailSubject: Mail.subject, mailFrom: Mail.from, mailBody: Mail.body.slice(0, 80),
                 mailHtml: Mail.html.length, mailAttachments: Mail.attachments.map(a => a.name),
                 mailShowHtml: Mail.showHtml, mailQuery: Mail.query,

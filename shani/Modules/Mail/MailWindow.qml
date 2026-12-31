@@ -11,6 +11,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import qs.Common
 import qs.Services
+import qs.Modules.Mail
 
 AppWindow {
     id: win
@@ -270,6 +271,8 @@ AppWindow {
     }
     keyHandler: e => win.mailKey(e)
 
+    MailAccountForm { id: accountForm; visible: false; compact: win.compact; z: 20; anchors.centerIn: parent }
+
     // ---- compose ------------------------------------------------------------
     function startCompose(to, subject, body) {
         compose.visible = true;
@@ -292,13 +295,13 @@ AppWindow {
     function sendCompose() {
         if (toBox.text.trim() === "") return;
         if (subBox.text.trim() === "") { win.subjectWarning = true; return; }
-        Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim());
+        Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim(), compose.account);
         win.closeCompose(true);
     }
     // A second press after the warning means "yes, send it without a subject".
     function forceSend() {
         if (toBox.text.trim() === "") return;
-        Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim());
+        Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim(), compose.account);
         win.closeCompose(true);
     }
     function saveDraft() {
@@ -392,6 +395,29 @@ AppWindow {
                     spacing: Theme.px(6)
                     Text { text: Tr.t("Mail"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
                     Item { Layout.fillWidth: true }
+                    IconButton { icon: "list-add"; size: Theme.px(26); tip: Tr.t("Add a mail account"); onClicked: { foldersPane.open = false; accountForm.open(); } }
+                }
+                // whose mail: a tap switches; the one shown can be taken off
+                Repeater {
+                    model: Mail.accounts
+                    ListRow {
+                        id: accountRow
+                        required property var modelData
+                        readonly property bool shownNow: Mail.current === modelData.id
+                        Layout.fillWidth: true
+                        icon: "avatar-default"
+                        title: modelData.email
+                        subtitle: modelData.name
+                        selected: shownNow && Mail.accounts.length > 1
+                        onClicked: Mail.use(modelData.id)
+                        ConfirmButton {
+                            visible: accountRow.shownNow
+                            icon: "list-remove"
+                            size: Theme.px(24)
+                            tip: Tr.t("Take %1 off this computer; the mail stays with the provider", accountRow.modelData.email)
+                            onConfirmed: Mail.forget(accountRow.modelData.id)
+                        }
+                    }
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -439,7 +465,7 @@ AppWindow {
                 Text {
                     Layout.fillWidth: true
                     visible: Mail.folders.length === 0 && !Mail.busy
-                    text: Mail.kind === "imap" ? Tr.t("No account set up yet") : Tr.t("No mail yet")
+                    text: !Mail.hasAccount ? Tr.t("No account set up yet") : Tr.t("No mail yet")
                     color: Theme.dim
                     wrapMode: Text.Wrap
                     font.family: Theme.font
@@ -588,13 +614,13 @@ AppWindow {
             }
             EmptyState {
                 visible: !Mail.busy && win.visibleMessages().length === 0
-                icon: Mail.query !== "" ? "edit-find" : Mail.kind === "" ? "preferences-system" : "mail-read"
+                icon: Mail.query !== "" ? "edit-find" : !Mail.hasAccount ? "mail-unread" : "mail-read"
                 title: Mail.query !== "" ? Tr.t("No matches for %1", Mail.query)
-                    : Mail.kind === "" ? Tr.t("No mail account set up") : Tr.t("Nothing in this folder")
-                subtitle: Mail.kind === "" ? Tr.t("Set up an account to start reading mail")
+                    : !Mail.hasAccount ? Tr.t("No mail account set up") : Tr.t("Nothing in this folder")
+                subtitle: !Mail.hasAccount ? Tr.t("Set up an account to start reading mail")
                     : (win.filterUnread || win.filterStarred) ? Tr.t("Try clearing the quick filters") : ""
-                actionText: (win.filterUnread || win.filterStarred) ? Tr.t("Clear filters") : ""
-                onAction: win.clearFilters()
+                actionText: !Mail.hasAccount ? Tr.t("Add account") : (win.filterUnread || win.filterStarred) ? Tr.t("Clear filters") : ""
+                onAction: Mail.hasAccount ? win.clearFilters() : accountForm.open()
             }
         }
 
@@ -791,6 +817,8 @@ AppWindow {
         id: compose
         visible: false
         property string to: ""
+        property string account: ""        // sent from; "" = the one shown
+        onVisibleChanged: if (!visible) account = ""
         anchors.centerIn: parent
         width: win.compact ? parent.width - Theme.px(8) : Math.min(parent.width - 80, Theme.px(560))
         implicitHeight: col.implicitHeight + 40
@@ -806,6 +834,21 @@ AppWindow {
             spacing: Theme.px(8)
 
             Text { text: Tr.t("New message"); color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.type("heading"); font.weight: Font.DemiBold; textFormat: Text.PlainText }
+            Flow {
+                Layout.fillWidth: true
+                visible: Mail.accounts.length > 1
+                spacing: Theme.px(6)
+                Text { text: Tr.t("From"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                Repeater {
+                    model: Mail.accounts
+                    Choice {
+                        required property var modelData
+                        text: modelData.email
+                        selected: (compose.account || Mail.current) === modelData.id
+                        onClicked: compose.account = modelData.id
+                    }
+                }
+            }
             TextField { id: toBox; Layout.fillWidth: true; placeholder: Tr.t("To…"); label: Tr.t("Recipient"); text: compose.to }
             TextField { id: ccBox; Layout.fillWidth: true; placeholder: Tr.t("Cc…"); label: Tr.t("Cc recipients") }
             TextField { id: bccBox; Layout.fillWidth: true; placeholder: Tr.t("Bcc…"); label: Tr.t("Bcc recipients") }

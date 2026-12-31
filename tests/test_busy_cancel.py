@@ -1,5 +1,6 @@
 """Static wiring checks for the busy indicators and the converter's cancel."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -11,7 +12,7 @@ def read(rel):
 
 def start_body(rel):
     text = read(rel)
-    return text.split("function start(what, args, redraw) {", 1)[1].split("\n    }", 1)[
+    return re.split(r"function start\(what, args, redraw(?:, account)?\) {", text, maxsplit=1)[1].split("\n    }", 1)[
         0
     ]
 

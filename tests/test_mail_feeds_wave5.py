@@ -80,13 +80,13 @@ def test_cc_bcc_are_wired_window_to_bridge():
     assert 'label: Tr.t("Bcc recipients")' in w
     # every exit from compose carries them
     assert (
-        "Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim())"
+        "Mail.send(toBox.text.trim(), subBox.text, bodyBox.text, ccBox.text.trim(), bccBox.text.trim(), compose.account)"
         in w
     )
     assert "cc: ccBox.text.trim(), bcc: bccBox.text.trim()" in w
     assert 'ccBox.text = d.cc || "";' in w and 'bccBox.text = d.bcc || "";' in w
     # the singleton passes them as argv slots, never inside a shell string
-    assert "function send(to, subject, body, cc, bcc)" in s
+    assert "function send(to, subject, body, cc, bcc, account)" in s
     assert 'if (cc || bcc) args.push(cc || "");' in s
     assert "if (bcc) args.push(bcc);" in s
     # and the bridge accepts those slots

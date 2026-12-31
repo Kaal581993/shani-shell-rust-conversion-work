@@ -14,6 +14,54 @@ Singleton {
 
     property string kind: ""          // "imap" | "mailhog", from the bridge
     property var account: ({})        // { name, email }
+    property var accounts: []         // [{ id, name, email }]
+    property string current: ""       // the account shown
+    property bool known: false        // the bridge has said which accounts there are
+    readonly property bool hasAccount: kind === "mailhog" || accounts.length > 0
+
+    // ---- accounts (Modules/Mail/MailAccounts) ----
+    function use(id) {
+        if (id === root.current) return;
+        root.current = id;
+        root.folders = []; root.messages = []; root.folder = "INBOX"; root.query = "";
+        root.shut();
+        run("use", [id]);
+        state();
+    }
+    function forget(id) { run("remove", [id]); if (id === root.current) { root.current = ""; root.folders = []; root.messages = []; root.shut(); } state(); }
+    function shut() { openUid = ""; subject = ""; from = ""; date = ""; body = ""; html = ""; source = ""; attachments = []; }
+    property bool adding: false
+    property string addError: ""      // the bridge's word for what went wrong; "" = nothing
+    property var addNeeds: null       // the answer it came with: servers tried, the provider's note
+    signal added()
+    // { name, email, password, imap?, smtp?, user? }: the password goes in on stdin
+    function add(form) {
+        root.adding = true;
+        root.addError = "";
+        addProc.payload = JSON.stringify(form);
+        addProc.stdinEnabled = true;
+        addProc.running = true;
+    }
+    Process {
+        id: addProc
+        property string payload: ""
+        stdinEnabled: true
+        command: ["python3", root.tool, "add"]
+        onStarted: { write(payload); payload = ""; stdinEnabled = false; }
+        stdout: StdioCollector { id: addOut }
+        onExited: {
+            root.adding = false;
+            let r = {};
+            try { r = JSON.parse(addOut.text); } catch (e) { r = { error: "server" }; }
+            root.addNeeds = r;
+            root.addError = r.ok ? "" : r.error || "server";
+            if (!r.ok) return;
+            root.folders = []; root.messages = []; root.folder = "INBOX"; root.query = ""; root.shut();
+            root.current = r.id;
+            root.state();
+            root.added();
+        }
+    }
     property var folders: []          // [{ name, unread, total }]
     property string folder: "INBOX"
     property var messages: []         // [{ uid, from, subject, date, snippet, unread }]
@@ -48,7 +96,7 @@ Singleton {
     }
 
     function state() { run("state", []) }
-    function refresh() { run("folders", []) }
+    function refresh() { if (hasAccount || !known) run("folders", []) }
     function open(name) { folder = name; run("list", [name]) }
     function read(uid) { if (uid) { openUid = uid; run("read", [uid, root.folder]) } }
     // Marking read changes both the row and the folder badge. Do it locally so
@@ -68,7 +116,7 @@ Singleton {
     function restoreDeleted() {
         const l = root.undoable;
         root.undoable = [];
-        l.forEach(d => run("restore", [d.trash, d.folder, d.uid || "", d.messageId || ""]));
+        l.forEach(d => run("restore", [d.trash, d.folder, d.uid || "", d.messageId || ""], true, d.account));
     }
     function markUnread(uid) { if (uid) run("markunread", [uid, root.folder]) }
     function flag(uid, name, on) { if (uid) run("flag", [uid, name, on ? "1" : "0", root.folder]) }
@@ -77,11 +125,12 @@ Singleton {
     function saveAttachment(uid, index, path) { if (uid && path) run("saveattachment", [uid, String(index), path, root.folder]) }
     function setRemoteImages(on) { run("setremote", [on ? "1" : "0"]) }
     // cc and bcc are optional argv slots, never part of a shell string
-    function send(to, subject, body, cc, bcc) {
+    // account: the one to send from, when not the one shown
+    function send(to, subject, body, cc, bcc, account) {
         let args = [to, subject, body];
         if (cc || bcc) args.push(cc || "");
         if (bcc) args.push(bcc);
-        run("send", args);
+        run("send", args, true, account);
     }
     // a word in the sender, the subject or the body: the server looks (IMAP
     // SEARCH), or the reader does when the server cannot. An empty query must
@@ -105,19 +154,22 @@ Singleton {
 
     // one Process, reused: `what` says which answer this is, and is the
     // subcommand the bridge takes
-    function run(what, args, redraw) {
+    // account: whose mail it is about; an answer for one no longer shown is dropped
+    function run(what, args, redraw, account) {
+        const whose = account || root.current;
         if (job.running) {
-            root.pending = root.pending.concat([{ what: what, args: args, redraw: redraw !== false }]);
+            root.pending = root.pending.concat([{ what: what, args: args, redraw: redraw !== false, account: whose }]);
             return;
         }
-        start(what, args, redraw);
+        start(what, args, redraw, whose);
     }
 
-    function start(what, args, redraw) {
+    function start(what, args, redraw, account) {
         root.busy = true;
         job.what = what;
         job.redraw = redraw !== false;
-        job.command = ["python3", root.tool, what].concat(args);
+        job.account = account || "";
+        job.command = ["python3", root.tool].concat(job.account && what !== "use" && what !== "remove" ? ["--account", job.account] : [], [what], args);
         job.running = false;
         job.running = true;
     }
@@ -126,6 +178,7 @@ Singleton {
 
     function finished(what, text, code) {
         busy = false;
+        if (job.account && job.account !== root.current && ["folders", "list", "read", "search", "source"].indexOf(what) >= 0) return;
         if (code !== 0) { root.error = true; root.note = Tr.t("The mail server could not answer"); return; }
         let data = null;
         try { data = JSON.parse(text); } catch (e) { root.error = true; root.note = Tr.t("The mail server sent something unreadable"); return; }
@@ -134,6 +187,10 @@ Singleton {
             root.kind = (data && data.kind) || "";
             root.account = (data && data.account) || ({});
             root.remoteImages = !!(data && data.remoteImages);
+            root.accounts = Array.isArray(data && data.accounts) ? data.accounts : [];
+            root.current = (data && data.current) || "";
+            root.known = true;
+            root.refresh();
         } else if (what === "folders") {
             root.folders = Array.isArray(data) ? data : [];
             if (root.folders.length && !root.folders.some(f => f.name === root.folder))
@@ -161,7 +218,7 @@ Singleton {
         } else if (what === "delete") {
             if (data && data.error) { root.error = true; root.note = data.error; return; }
             if (data && data.trash) {
-                root.undoable = root.undoable.concat([data]);
+                root.undoable = root.undoable.concat([Object.assign({ account: job.account }, data)]);
                 root.note = root.undoable.length > 1 ? Tr.t("%1 messages moved to Trash", root.undoable.length)
                                                     : Tr.t("Moved to Trash");
             } else {
@@ -191,6 +248,7 @@ Singleton {
     Process {
         id: job
         property string what: ""
+        property string account: ""
         property bool redraw: true
         stdout: StdioCollector { id: out }
         onExited: code => {
@@ -198,10 +256,10 @@ Singleton {
             if (root.pending.length) {
                 const next = root.pending[0];
                 root.pending = root.pending.slice(1);
-                root.start(next.what, next.args, next.redraw);
+                root.start(next.what, next.args, next.redraw, next.account);
             }
         }
     }
 
-    Component.onCompleted: { state(); refresh() }
+    Component.onCompleted: state()          // then the folders, once it says whose
 }

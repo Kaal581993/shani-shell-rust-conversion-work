@@ -8,17 +8,28 @@ Two backends behind one set of commands:
           API, sending to its SMTP on localhost:1025 — no account, no password,
           so the whole reader can be driven by the test suite
 
-Settings in ~/.config/shani-shell/mail.json:
+Settings in ~/.config/shani-shell/mail.json: one account as below, or several,
+{"accounts": [{"id": "a1", ...the same keys...}], "current": "a1"}. `--account ID`
+before a command picks one; else it is the current one.
   {"kind": "imap"|"mailhog", "mailhog": {"url": "http://127.0.0.1:8025"},
    "imap": {"host": "", "port": 993, "user": "", "ssl": true},
    "smtp": {"host": "", "port": 587, "user": "", "ssl": true},
    "account": {"name": "", "email": ""}}
 
 The IMAP/SMTP password comes from $SHANI_MAIL_PASSWORD, else from the secret
-service (`secret-tool lookup service shani-mail`), never from this file.
+service (`secret-tool lookup service shani-mail account ID`; an account from
+before there were several has no account attribute), never from this file.
 
 Commands, one JSON answer on stdout:
-  state                 {"kind", "account": {"name","email"}}
+  state                 {"kind", "account": {"name","email"}, "accounts", "current"}
+  guess <email>         {"imap", "smtp", "user", "note"}: the provider's servers;
+                        note: app-password | no-password (it wants a web sign-in)
+  add                   {"name","email","password","user","imap","smtp"} on stdin:
+                        signs in to both servers first, saves only when both let it
+                        {"ok", "id"} or {"error": settings | password | server |
+                        certificate | unsafe | smtp | smtp-password | keyring | twice}
+  use <id>              the current account from now on
+  remove <id>           forget the account and its password; the mail stays there
   folders               [{"name", "unread", "total"}]
   list <folder>         [{"uid", "from", "subject", "date", "snippet", "unread"}]
   read <uid>            {"from", "to", "subject", "date", "text", "html", "attachments", "starred"}
@@ -42,25 +53,57 @@ import imaplib
 import json
 import os
 import re
+import shlex
 import smtplib
+import socket
 import ssl
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
 from email.header import decode_header, make_header
-from email.utils import formatdate, parsedate_to_datetime
+from email.utils import formataddr, formatdate, parsedate_to_datetime
 from pathlib import Path
+from xml.etree import ElementTree
 
 CONF = Path(os.path.expanduser("~")) / ".config/shani-shell/mail.json"
 TIMEOUT = 20
+SECRET = shlex.split(os.environ.get("SHANI_SECRET_TOOL", "secret-tool"))
+HOST = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$")
 
 
-def conf():
+ACCOUNT = ""  # --account
+
+
+def conf_all():
     try:
         with open(CONF, encoding="utf-8") as fh:
             return json.load(fh)
     except Exception:
         return {"kind": "imap", "imap": {}, "smtp": {}, "account": {}}
+
+
+def accounts(d):
+    """Every account; the single one of an older file is "main"."""
+    if "accounts" in d:
+        return d["accounts"]
+    if (d.get("imap") or {}).get("host"):
+        return [{"id": "main", **{k: d.get(k) or {} for k in ("imap", "smtp", "account")}}]
+    return []
+
+
+def conf():
+    """The settings with the chosen account's own in place."""
+    d = conf_all()
+    if "accounts" not in d:
+        return d
+    want = ACCOUNT or d.get("current", "")
+    mine = d["accounts"]
+    one = next((a for a in mine if a["id"] == want), None)
+    if one is None:
+        # never another account's mail in place of one that is gone
+        one = {} if ACCOUNT or not mine else mine[0]
+    return {"kind": "imap", "imap": {}, "smtp": {}, "account": {}, "remoteImages": d.get("remoteImages"), **one}
 
 
 def save_conf(data):
@@ -73,7 +116,7 @@ def save_conf(data):
 
 def cmd_setremote(on):
     """Opt in to remote images in HTML mail; scripts stay stripped either way."""
-    d = conf()
+    d = conf_all()
     d["remoteImages"] = bool(on)
     save_conf(d)
     return {"ok": True, "remote": bool(on)}
@@ -83,18 +126,181 @@ def password():
     pw = os.environ.get("SHANI_MAIL_PASSWORD", "")
     if pw:
         return pw
+    d = conf_all()
+    one = ACCOUNT or d.get("current") or next((a["id"] for a in accounts(d)), "main")
     try:
-        import subprocess
-
-        out = subprocess.run(
-            ["secret-tool", "lookup", "service", "shani-mail"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        return out.stdout.strip()
-    except Exception:
+        # a lookup matches on the attributes it names: "service" alone could answer
+        # with another account's password, so only a lone old account uses it
+        return secret("lookup", "account", one) or (secret("lookup") if one == "main" and len(accounts(d)) < 2 else "")
+    except (OSError, subprocess.TimeoutExpired):
         return ""
+
+
+def secret(verb, *which, value=None, label=()):
+    r = subprocess.run([*SECRET, verb, *label, "service", "shani-mail", *which],
+                       input=value, capture_output=True, text=True, timeout=5 if verb == "lookup" else 60)
+    return r.returncode == 0 if verb == "store" else r.stdout.strip()
+
+
+# ---- setting an account up ----------------------------------------------------------
+G = "app-password"
+KNOWN = {
+    "gmail.com": ("imap.gmail.com", "smtp.gmail.com", G),
+    "yahoo.com": ("imap.mail.yahoo.com", "smtp.mail.yahoo.com", G),
+    "aol.com": ("imap.aol.com", "smtp.aol.com", G),
+    "icloud.com": ("imap.mail.me.com", "smtp.mail.me.com", G),
+    "fastmail.com": ("imap.fastmail.com", "smtp.fastmail.com", G),
+    "zoho.com": ("imap.zoho.com", "smtp.zoho.com", ""),
+    "zoho.in": ("imap.zoho.in", "smtp.zoho.in", ""),
+    "gmx.com": ("imap.gmx.com", "mail.gmx.com", ""),
+    "gmx.net": ("imap.gmx.net", "mail.gmx.net", ""),
+    "outlook.com": ("outlook.office365.com", "smtp-mail.outlook.com", "no-password"),
+}
+SAME = {
+    "googlemail.com": "gmail.com", "ymail.com": "yahoo.com", "yahoo.in": "yahoo.com",
+    "yahoo.co.in": "yahoo.com", "yahoo.co.uk": "yahoo.com", "me.com": "icloud.com",
+    "mac.com": "icloud.com", "fastmail.fm": "fastmail.com", "hotmail.com": "outlook.com",
+    "live.com": "outlook.com", "msn.com": "outlook.com",
+}
+
+
+def autoconfig(xml, address):
+    """The servers in a provider's config-v1.1.xml; only encrypted ones."""
+    local, _, domain = address.partition("@")
+    out = {}
+    for kind, tag in (("imap", "incomingServer"), ("smtp", "outgoingServer")):
+        for s in ElementTree.fromstring(xml).iter(tag):
+            if s.get("type") != kind or s.findtext("socketType") not in ("SSL", "STARTTLS"):
+                continue
+            host = (s.findtext("hostname") or "").replace("%EMAILDOMAIN%", domain).strip()
+            if not HOST.match(host):
+                continue
+            out[kind] = {"host": host, "port": int(s.findtext("port") or 0)}
+            if kind == "imap":
+                user = s.findtext("username") or "%EMAILADDRESS%"
+                out["user"] = (user.replace("%EMAILADDRESS%", address)
+                               .replace("%EMAILLOCALPART%", local).replace("%EMAILDOMAIN%", domain))
+            break
+    return out if "imap" in out and "smtp" in out else None
+
+
+def _answers(host, port):
+    try:
+        socket.create_connection((host, port), 4).close()
+        return True
+    except OSError:
+        return False
+
+
+def guess(address):
+    """The servers of an address. Only its domain is ever sent anywhere."""
+    domain = address.rpartition("@")[2].lower().strip()
+    known = KNOWN.get(SAME.get(domain, domain))
+    if known:
+        return {"imap": {"host": known[0], "port": 993}, "smtp": {"host": known[1], "port": 465 if known[2] != "no-password" and "me.com" not in known[1] else 587},
+                "user": address, "note": known[2]}
+    if not HOST.match(domain) or "." not in domain:
+        return {"error": "settings"}
+    for url in (f"https://autoconfig.{domain}/mail/config-v1.1.xml",
+                f"https://autoconfig.thunderbird.net/v1.1/{domain}"):
+        try:
+            with urllib.request.urlopen(url, timeout=6) as r:
+                found = autoconfig(r.read(65536), address) if r.url.startswith("https://") else None
+            if found:
+                return {**found, "note": ""}
+        except (OSError, ValueError, ElementTree.ParseError):
+            continue
+    for host in (f"imap.{domain}", f"mail.{domain}"):
+        if _answers(host, 993):
+            smtp = next((h for h in (f"smtp.{domain}", host) if _answers(h, 465)), "")
+            return {"imap": {"host": host, "port": 993}, "user": address, "note": "",
+                    "smtp": {"host": smtp or f"smtp.{domain}", "port": 465 if smtp else 587}}
+    return {"error": "settings"}
+
+
+def try_out(c, pw):
+    """Sign in to both servers; "" when both let us in, else what went wrong."""
+    os.environ["SHANI_MAIL_PASSWORD"] = pw  # this process only
+    try:
+        imap_connect(c).logout()
+    except imaplib.IMAP4.error:
+        return "password"
+    except ssl.SSLCertVerificationError:
+        return "certificate"
+    except ValueError:
+        return "unsafe"
+    except OSError:
+        return "server"
+    try:
+        with smtp_connect(c) as s:
+            s.noop()
+    except smtplib.SMTPAuthenticationError:
+        return "smtp-password"
+    except ValueError:
+        return "unsafe"
+    except (OSError, smtplib.SMTPException):
+        return "smtp"
+    return ""
+
+
+def cmd_add(want):
+    address = (want.get("email") or "").strip()
+    pw = want.get("password") or ""
+    servers = want if (want.get("imap") or {}).get("host") else guess(address)
+    if servers.get("error"):
+        return servers
+    user = want.get("user") or servers.get("user") or address
+    one = {
+        "imap": {"host": servers["imap"]["host"], "port": int(servers["imap"].get("port") or 993), "user": user},
+        "smtp": {"host": servers["smtp"]["host"], "port": int(servers["smtp"].get("port") or 587), "user": user},
+        "account": {"name": (want.get("name") or "").strip(), "email": address},
+    }
+    d = conf_all()
+    mine = accounts(d)
+    if any((a["account"].get("email"), a["imap"].get("host")) == (address, one["imap"]["host"]) for a in mine):
+        return {"error": "twice"}
+    wrong = try_out(one, pw)
+    if wrong:
+        return {"error": wrong, "note": servers.get("note", ""), "imap": one["imap"], "smtp": one["smtp"]}
+    ids = {a["id"] for a in mine}
+    one["id"] = next(f"a{n}" for n in range(1, 1000) if f"a{n}" not in ids)
+    try:
+        if [a["id"] for a in mine] == ["main"] and not secret("lookup", "account", "main"):
+            # the account from before there were several: its password gets its name
+            old = secret("lookup")
+            secret("clear")
+            if old and not secret("store", "account", "main", value=old, label=("--label", "Mail")):
+                return {"error": "keyring"}
+        if not secret("store", "account", one["id"], value=pw, label=("--label", f"Mail: {address}")):
+            return {"error": "keyring"}
+    except (OSError, subprocess.TimeoutExpired):
+        return {"error": "keyring"}
+    save_conf({"accounts": [*mine, one], "current": one["id"], "remoteImages": bool(d.get("remoteImages"))})
+    return {"ok": True, "id": one["id"]}
+
+
+def cmd_use(one):
+    d = conf_all()
+    if not any(a["id"] == one for a in accounts(d)):
+        return {"error": "no such account"}
+    save_conf({"accounts": accounts(d), "current": one, "remoteImages": bool(d.get("remoteImages"))})
+    return {"ok": True}
+
+
+def cmd_remove(one):
+    d = conf_all()
+    left = [a for a in accounts(d) if a["id"] != one]
+    if len(left) == len(accounts(d)):
+        return {"error": "no such account"}
+    try:
+        secret("clear", *(["account", one] if left else []))  # the last one takes all
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    current = d.get("current", "")
+    if current == one or not any(a["id"] == current for a in left):
+        current = left[0]["id"] if left else ""
+    save_conf({"accounts": left, "current": current, "remoteImages": bool(d.get("remoteImages"))})
+    return {"ok": True}
 
 
 def decoded(value):
@@ -949,13 +1155,43 @@ def _recipients(*fields):
     return out
 
 
-def send(c, to, subject, body, cc="", bcc=""):
+def smtp_connect(c):
+    """The account's own SMTP server, signed in where it asks for that."""
     smtp = c.get("smtp") or {}
     host, port = smtp.get("host", ""), int(smtp.get("port", 587))
-    user = smtp.get("user", "")
-    pw = password()
+    user, pw = smtp.get("user", ""), password()
+    local = host in ("localhost", "127.0.0.1", "::1") or host.startswith("127.")
+    # Implicit TLS (SMTP_SSL) belongs on 465. Port 587/25 use STARTTLS. An
+    # explicit `ssl:true` for 465 still works; otherwise derive it from the port
+    # so a fresh config on 587 cannot silently wrap the wrong protocol.
+    if smtp.get("ssl", port == 465):
+        s = smtplib.SMTP_SSL(host, port, timeout=TIMEOUT, context=ssl.create_default_context())
+    else:
+        s = smtplib.SMTP(host, port, timeout=TIMEOUT)
+    try:
+        s.ehlo()
+        # MailHog and a local relay often have no STARTTLS at all; a remote
+        # provider must offer it, otherwise do not send credentials in clear.
+        if not isinstance(s, smtplib.SMTP_SSL):
+            if s.has_extn("starttls"):
+                s.starttls(context=ssl.create_default_context())
+                s.ehlo()
+            elif not local and user and pw:
+                raise ValueError(
+                    "The mail server does not offer STARTTLS — refusing to send the password in the clear"
+                )
+        if user and pw and (s.has_extn("auth") or not local):
+            s.login(user, pw)
+    except BaseException:
+        s.close()
+        raise
+    return s
+
+
+def send(c, to, subject, body, cc="", bcc=""):
     msg = email.message.EmailMessage()
-    msg["From"] = (c.get("account") or {}).get("email") or user
+    me = c.get("account") or {}
+    msg["From"] = formataddr((me.get("name") or "", me["email"])) if me.get("email") else (c.get("smtp") or {}).get("user", "")
     msg["To"] = to
     if cc:
         msg["Cc"] = cc
@@ -965,33 +1201,11 @@ def send(c, to, subject, body, cc="", bcc=""):
     # Bcc must reach the server but never appear in the headers recipients see.
     # Passing an explicit envelope sidesteps send_message's header-derived list.
     recipients = _recipients(to, cc, bcc)
-    local = host in ("localhost", "127.0.0.1", "::1") or host.startswith("127.")
-    # Implicit TLS (SMTP_SSL) belongs on 465. Port 587/25 use STARTTLS. An
-    # explicit `ssl:true` for 465 still works; otherwise derive it from the port
-    # so a fresh config on 587 cannot silently wrap the wrong protocol.
-    implicit = smtp.get("ssl", port == 465)
-    if implicit:
-        with smtplib.SMTP_SSL(
-            host, port, timeout=TIMEOUT, context=ssl.create_default_context()
-        ) as s:
-            if user and pw:
-                s.login(user, pw)
+    try:
+        with smtp_connect(c) as s:
             s.send_message(msg, to_addrs=recipients)
-    else:
-        with smtplib.SMTP(host, port, timeout=TIMEOUT) as s:
-            s.ehlo()
-            # MailHog and a local relay often have no STARTTLS at all; a remote
-            # provider must offer it, otherwise do not send credentials in clear.
-            if s.has_extn("starttls"):
-                s.starttls(context=ssl.create_default_context())
-                s.ehlo()
-            elif not local and user and pw:
-                return {
-                    "error": "The mail server does not offer STARTTLS — refusing to send the password in the clear"
-                }
-            if user and pw:
-                s.login(user, pw)
-            s.send_message(msg, to_addrs=recipients)
+    except ValueError as e:
+        return {"error": str(e)}
     return {"ok": True}
 
 
@@ -999,7 +1213,16 @@ def main():
     if len(sys.argv) < 2:
         print(json.dumps({"error": "usage: mail.py <command> [args]"}))
         return 2
-    cmd, args = sys.argv[1], sys.argv[2:]
+    global ACCOUNT
+    argv = sys.argv[1:]
+    if argv[0] == "--account" and len(argv) > 2:
+        ACCOUNT, argv = argv[1], argv[2:]
+    cmd, args = argv[0], argv[1:]
+    setup = {"guess": guess, "use": cmd_use, "remove": cmd_remove}
+    if cmd == "add" or (cmd in setup and args):
+        out = cmd_add(json.load(sys.stdin)) if cmd == "add" else setup[cmd](args[0])
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
     c = conf()
     kind = (c.get("kind") or "imap").lower()
     # mailhog's SMTP is local and unauthenticated; a real account uses its own
@@ -1086,6 +1309,9 @@ def main():
                 {
                     "kind": "imap",
                     "account": c.get("account") or {},
+                    "accounts": [{"id": a["id"], "name": a["account"].get("name", ""), "email": a["account"].get("email") or a["imap"].get("user", "")}
+                                 for a in accounts(conf_all())],
+                    "current": conf_all().get("current") or ("main" if accounts(conf_all()) else ""),
                     "remoteImages": bool(c.get("remoteImages")),
                 }
             )

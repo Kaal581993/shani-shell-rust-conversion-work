@@ -108,7 +108,7 @@ def test_search_operators_refine_the_list_locally():
     assert "if (win.hasOperators(win.filterText)) Mail.query = win.filterText;" in MAIL
     assert "else Mail.search(win.filterText);" in MAIL
     assert "function clearFilters() {" in MAIL
-    assert "onAction: win.clearFilters()" in MAIL
+    assert "onAction: Mail.hasAccount ? win.clearFilters() : accountForm.open()" in MAIL
 
 
 def test_multi_select_bulk_actions_and_undo():
