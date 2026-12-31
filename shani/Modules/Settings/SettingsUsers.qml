@@ -166,18 +166,19 @@ ColumnLayout {
                         font.pixelSize: Theme.type("small")
                         textFormat: Text.PlainText
                     }
+                    // what a standard account may open and install
+                    Loader {
+                        Layout.fillWidth: true
+                        active: urow.modelData.name !== page.me && !urow.modelData.admin && page.iAmAdmin && AppFilter.available
+                        visible: active
+                        sourceComponent: ParentalControls { user: urow.modelData.name }
+                    }
                     RowLayout {
                         id: removeRow
                         visible: urow.modelData.name !== page.me
                         spacing: Theme.px(6)
                         property bool confirm: false
                         onConfirmChanged: typedName.text = ""
-                        // what a standard account may run (GNOME's Parental Controls, malcontent)
-                        Button {
-                            visible: !parent.confirm && !urow.modelData.admin && page.iAmAdmin && AppFilter.canControl
-                            text: Tr.t("Parental controls")
-                            onClicked: AppFilter.openControls(urow.modelData.name)
-                        }
                         Button {
                             visible: !parent.confirm
                             kind: "danger"

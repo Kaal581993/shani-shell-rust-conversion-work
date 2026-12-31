@@ -30,3 +30,46 @@ def test_without_malcontent_says_so():
     out = subprocess.run([sys.executable, str(PATH)], capture_output=True, text=True, timeout=20).stdout
     d = json.loads(out.splitlines()[0])
     assert d["blocked"] == [] and "available" in d
+
+
+# ---- what Settings lists and stores ------------------------------------------------
+
+
+class Entry(App):
+    def __init__(self, i, exe, cmd="", flatpak=None, show=True):
+        super().__init__(i)
+        self.exe, self.cmd, self.flatpak, self.show = exe, cmd or exe, flatpak, show
+
+    def get_commandline(self): return self.cmd
+    def get_executable(self): return self.exe
+    def get_string(self, _key): return self.flatpak
+    def get_display_name(self): return self.i.split(".")[-2].title()
+    def get_icon(self): return None
+    def should_show(self): return self.show
+
+
+ENTRIES = [
+    Entry("writer.desktop", "libreoffice", "libreoffice --writer"),
+    Entry("calc.desktop", "libreoffice", "libreoffice --calc"),
+    Entry("dev.shani.Files.desktop", "shani", "shani app files"),
+    Entry("org.x.Game.desktop", "/usr/bin/flatpak", "/usr/bin/flatpak run --branch=beta --arch=aarch64 org.x.Game", "org.x.Game"),
+    Entry("hidden.desktop", "foot", show=False),
+    Entry("gone.desktop", "gone"),
+]
+
+
+def rows():
+    return af.listed(ENTRIES, lambda p: None if p == "gone" else "/usr/bin/" + p)
+
+
+def test_only_apps_that_can_be_blocked_alone_or_with_their_twins_are_listed():
+    got = {r["id"]: r for r in rows()}
+    assert set(got) == {"writer", "calc", "org.x.Game"}
+    assert got["org.x.Game"]["key"] == "app/org.x.Game/aarch64/beta"
+    assert got["writer"]["with"] == ["Calc"] and got["org.x.Game"]["with"] == []
+
+
+def test_what_the_list_does_not_name_is_kept():
+    old = ["/usr/bin/removed-app", "/usr/bin/libreoffice", "x-scheme-handler/http"]
+    assert af.new_blocklist(old, rows(), {"org.x.Game"}) == [
+        "/usr/bin/removed-app", "app/org.x.Game/aarch64/beta", "x-scheme-handler/http"]
