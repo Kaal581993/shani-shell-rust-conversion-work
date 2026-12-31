@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
+import qs.Services
 
 ColumnLayout {
     id: page
@@ -14,6 +15,7 @@ ColumnLayout {
         Ui.devicesTab = tab;
         Ui.closeAll();
         Ui.devices = true;
+        Niri.raiseApp("dev.shani.Devices");
     }
 
     SettingsSection {

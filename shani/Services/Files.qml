@@ -241,6 +241,7 @@ Singleton {
     function show(at) {
         Ui.closeAll();
         Ui.files = true;
+        Niri.raiseApp("dev.shani.Files");
         if (at)
             open(at);
         else if (path === "")
@@ -598,6 +599,10 @@ Singleton {
             QuickNotes.open(slash < 0 ? rel : rel.slice(slash + 1), slash < 0 ? "" : rel.slice(0, slash));
             QuickNotes.refresh();
         }
+        // already open, it comes forward with what it was given
+        Niri.raiseApp({ viewer: "dev.shani.ImageViewer", pdf: "dev.shani.DocumentViewer", text: "dev.shani.TextEditor",
+                        archive: "dev.shani.Archives", media: "dev.shani.MediaPlayer", calendar: "dev.shani.Calendar",
+                        contacts: "dev.shani.Contacts", notes: "dev.shani.Notes" }[app]);
         return app;
     }
 

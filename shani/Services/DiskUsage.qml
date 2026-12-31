@@ -64,6 +64,7 @@ Singleton {
     function open(dir) {
         Ui.closeAll();
         Ui.diskUsage = true;
+        Niri.raiseApp("dev.shani.DiskUsage");
         scanRoot = dir || homeDir();
         current = scanRoot;
         history = [];

@@ -33,6 +33,7 @@ Singleton {
     function show(slug) {
         Ui.closeAll();
         Ui.help = true;
+        Niri.raiseApp("dev.shani.Help");
         if (root.pages.length === 0) root.loadList();
         if (slug) root.open(slug);
         else if (root.slug === "" && root.pages.length) root.open(root.first());

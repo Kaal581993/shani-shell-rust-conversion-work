@@ -350,9 +350,9 @@ ColumnLayout {
                             Ui.closeAll();
                             Ui.settingsCat = modelData.cat;
                         } else if (modelData.app === "models") {
-                            Ui.closeAll(); Ui.models = true;
+                            Ui.closeAll(); Ui.models = true; Niri.raiseApp("dev.shani.Models");
                         } else if (modelData.app === "services") {
-                            Ui.closeAll(); Ui.servicesApp = true;
+                            Ui.closeAll(); Ui.servicesApp = true; Niri.raiseApp("dev.shani.Services");
                         }
                     }
                 }

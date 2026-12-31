@@ -86,6 +86,7 @@ Singleton {
         tab = page || "home";
         Ui.closeAll();
         Ui.backup = true;
+        Niri.raiseApp("dev.shani.Backup");
     }
 
     function formatBytes(n) { return Format.humanSize(n || 0, "whole"); }

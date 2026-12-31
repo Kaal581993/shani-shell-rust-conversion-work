@@ -486,7 +486,7 @@ ColumnLayout {
             icon: "send-to"
             title: Tr.t("Open Nearby Share")
             subtitle: Tr.t("Devices around you, and files on the way")
-            onClicked: { Ui.closeAll(); Ui.nearby = true; }
+            onClicked: { Ui.closeAll(); Ui.nearby = true; Niri.raiseApp("dev.shani.Nearby"); }
         }
     }
 

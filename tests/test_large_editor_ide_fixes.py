@@ -117,9 +117,9 @@ def test_group_chips_filter_the_tab_strip():
 
 def test_line_overview_is_sampled_and_clickable():
     assert "id: minimap" in PANEL
-    assert "model: Math.min(edit.lineCount, 120)" in PANEL
+    assert "model: Math.min(win.textLines, minimap.marks)" in PANEL
     assert "flick.contentY / flick.contentHeight * minimap.height" in PANEL
-    assert "Math.round(mouseY / Math.max(1, minimap.height) * edit.lineCount)" in PANEL
+    assert "Math.round(mouseY / Math.max(1, minimap.height) * win.textLines)" in PANEL
     assert "win.goToLine(line)" in PANEL
 
 
@@ -357,3 +357,10 @@ def test_chord_map_is_total_for_its_documented_keys():
         "syntax",
     ]
     assert chord_action("x") is None
+
+
+def test_lines_are_counted_as_lines_not_wrapped_rows():
+    """TextEdit.lineCount is rows: numbering by it put every line after a wrapped one off."""
+    assert "text: win.numberText" in PANEL
+    assert '"  ·  " + win.textLines + " "' in PANEL
+    assert "edit.positionToRectangle(at).y" in PANEL

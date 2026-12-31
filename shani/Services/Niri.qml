@@ -53,7 +53,19 @@ Singleton {
     }
     // the window of one of the shell's apps, to bring it forward when it is asked for again
     function appWindow(id) { return mru().find(w => w.app_id === id) || null; }
-    function raiseApp(id) { const w = appWindow(id); if (w) focusWin(w); }
+    function raiseApp(id) { const w = appWindow(id); if (w) { focusWin(w); inFront(w); } }
+    // niri draws every floating window over every tiled one, focused or not: a
+    // big app opened from Settings (or from the Calculator) came up behind it.
+    // When the window used last there floats, one of ours floats as well, in
+    // front of it. Other apps are left as niri places them, and a pinned window
+    // (picture in picture) is meant to stay on top.
+    function inFront(w) {
+        if (!w.shell || w.is_floating) return;
+        const last = mru().find(o => o.id !== w.id && o.workspace_id === w.workspace_id);
+        if (last && last.shell && last.is_floating && !isPinned(last.id))
+            action("move-window-to-floating", "--id", w.id);
+    }
+    onWindowOpened: w => inFront(windows[w.id] || w)
     function mru() {
         const seen = new Set(focusOrder.filter(id => windows[id]));
         const rest = Object.keys(windows).map(Number).filter(id => !seen.has(id));

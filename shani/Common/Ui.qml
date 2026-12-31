@@ -379,6 +379,7 @@ Singleton {
         closeAll();
         softwareTab = tab || "";
         software = true;
+        Niri.raiseApp("dev.shani.Software");
     }
     function openTool(flag) {
         const tool = Tools.list.find(t => t.flag === flag);

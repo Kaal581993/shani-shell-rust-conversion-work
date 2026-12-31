@@ -419,6 +419,6 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Button { text: Tr.t("What fills the disk…"); flat: true; onClicked: { Ui.closeAll(); Ui.diskUsage = true; } }
+        Button { text: Tr.t("What fills the disk…"); flat: true; onClicked: { DiskUsage.open(""); } }
     }
 }

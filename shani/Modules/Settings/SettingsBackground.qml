@@ -134,7 +134,7 @@ ColumnLayout {
         Button {
             Layout.fillWidth: true
             text: Tr.t("Open services and timers")
-            onClicked: { Ui.closeAll(); Ui.servicesApp = true; }
+            onClicked: { Ui.closeAll(); Ui.servicesApp = true; Niri.raiseApp("dev.shani.Services"); }
         }
     }
 
@@ -177,7 +177,7 @@ ColumnLayout {
             text: Tr.t("Open the Background app")
             flat: true
             Accessible.name: Tr.t("Open the Background app with the grouped switches")
-            onClicked: { Ui.closeAll(); Ui.backgroundServices = true; }
+            onClicked: { Ui.closeAll(); Ui.backgroundServices = true; Niri.raiseApp("dev.shani.Background"); }
         }
     }
 }

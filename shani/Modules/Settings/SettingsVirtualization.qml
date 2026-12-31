@@ -6,6 +6,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.Common
+import qs.Services
 import "../../Common/ToolPath.js" as ToolPath
 
 ColumnLayout {
@@ -162,6 +163,6 @@ ColumnLayout {
         title: Tr.t("Manage containers and toolboxes")
         subtitle: Tr.t("Open the Containers window")
         trailing: Tr.t("Open")
-        onClicked: { Ui.closeAll(); Ui.containers = true; }
+        onClicked: { Ui.closeAll(); Ui.containers = true; Niri.raiseApp("dev.shani.Containers"); }
     }
 }

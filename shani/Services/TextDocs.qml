@@ -199,6 +199,7 @@ Singleton {
         root.error = "";
         root.goToLine = line;
         root.lastPath = path;
+        Niri.raiseApp("dev.shani.TextEditor");       // already open: it comes forward with the file
         const at = indexOf(path);
         if (at >= 0) {
             show(at);

@@ -16,13 +16,14 @@ Item {
     id: pane
     property bool compact: false
     property bool open: false
+    property bool shut: false                  // wide: the column put away, its room given to the content
     property real paneWidth: Theme.px(176)
     property string label: Tr.t("Places")      // what the header's button says it opens
     default property alias content: holder.data
 
     z: compact ? 50 : 0
-    Layout.preferredWidth: compact ? 0 : paneWidth
-    Layout.maximumWidth: compact ? 0 : paneWidth
+    Layout.preferredWidth: compact || shut ? 0 : paneWidth
+    Layout.maximumWidth: compact || shut ? 0 : paneWidth
     Layout.fillWidth: false
     Layout.fillHeight: true
     onCompactChanged: open = false
@@ -55,7 +56,7 @@ Item {
         width: pane.compact ? Math.min(pane.Window.width * 0.82, Theme.px(300)) : pane.paneWidth
         height: pane.height
         x: !pane.compact ? 0 : (pane.open ? 0 : -width - Theme.px(12))
-        visible: !pane.compact || pane.open || slide.running
+        visible: pane.compact ? pane.open || slide.running : !pane.shut
         Behavior on x { NumberAnimation { id: slide; duration: Theme.anim; easing.type: Easing.OutCubic } }
     }
 }

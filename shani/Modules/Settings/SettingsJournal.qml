@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Common
+import qs.Services
 
 ColumnLayout {
     id: page
@@ -179,7 +180,7 @@ ColumnLayout {
             icon: "gnome-logs"
             title: Tr.t("Open Logs")
             subtitle: Tr.t("Everything the system wrote down, with filters and search")
-            onClicked: { Ui.closeAll(); Ui.logs = true; }
+            onClicked: { Ui.closeAll(); Ui.logs = true; Niri.raiseApp("dev.shani.Logs"); }
         }
     }
 }

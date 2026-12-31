@@ -36,7 +36,7 @@ AppWindow {
         IconButton { size: Theme.px(30); icon: "edit-redo"; tip: Tr.t("Redo") + " (Ctrl+Shift+Z)"; enabled: TextDocs.canRedo; onClicked: win.redo() },
         IconButton { size: Theme.px(30); icon: "document-open"; tip: Tr.t("Open") + " (Ctrl+O)"; onClicked: win.pick() },
         IconButton { size: Theme.px(30); icon: "document-open-recent"; tip: Tr.t("Open recent (Ctrl+Shift+R)"); onClicked: recentDialog.open() },
-        IconButton { size: Theme.px(30); icon: "folder-open"; tip: Tr.t("Project folder (Ctrl+K, O)"); on: filesPane.open; onClicked: { if (TextDocs.folder === "") win.pickFolder(); else filesPane.open = !filesPane.open; } },
+        IconButton { size: Theme.px(30); icon: "folder-open"; tip: Tr.t("Project folder (Ctrl+K, O)"); on: win.compact ? filesPane.open : !filesPane.shut; onClicked: win.toggleFiles() },
         IconButton { size: Theme.px(30); icon: "edit-find-in"; tip: Tr.t("Find in files (Ctrl+Shift+F)"); on: win.findFilesOpen; onClicked: win.openFindFiles() },
         IconButton { size: Theme.px(30); icon: "view-split-left-right"; tip: Tr.t("Split view (Ctrl+K, D)"); on: win.splitView; visible: !win.compact; onClicked: win.splitView = !win.splitView },
         IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("Syntax language"); onClicked: syntaxDialog.open() },
@@ -391,11 +391,35 @@ AppWindow {
     // line lengths for the minimap, measured once per typing pause: each of its
     // 120 marks split the whole text on every key
     property var lineLens: []
+    // The text's own lines. TextEdit.lineCount counts rows, and a wrapped line
+    // is several: numbered by row, every line after it had the wrong number.
+    property int textLines: 1
+    property var lineRows: []             // the row each line starts on; [] when none is wrapped
+    readonly property real rowHeight: edit.lineCount > 0 ? edit.contentHeight / edit.lineCount : 0
+    readonly property string numberText: {
+        const out = [];
+        for (let i = 0; i < win.textLines; i++) {
+            if (win.lineRows.length > i) while (out.length < win.lineRows[i]) out.push("");
+            out.push(i + 1);
+        }
+        return out.join("\n");
+    }
+    function lineTop(i) { return (win.lineRows.length > i ? win.lineRows[i] : i) * win.rowHeight; }
+    function measureLines() {
+        const lens = edit.text.split("\n").map(l => l.length);
+        win.lineLens = lens;
+        win.textLines = lens.length;
+        const rows = [];
+        if (edit.lineCount !== lens.length && win.rowHeight > 0)
+            for (let i = 0, at = 0; i < lens.length; at += lens[i++] + 1)
+                rows.push(Math.round((edit.positionToRectangle(at).y - edit.topPadding) / win.rowHeight));
+        win.lineRows = rows;
+    }
     Timer {
         id: repaint
         interval: 60
         onTriggered: {
-            if (minimap.visible) win.lineLens = edit.text.split("\n").map(l => l.length);
+            win.measureLines();
             win.recolour();
         }
     }
@@ -712,7 +736,13 @@ AppWindow {
                           startPath: TextDocs.folder || "",
                           onPicked: paths => { if (paths.length) win.openFolder(paths[0]); } });
     }
-    function openFolder(path) { TextDocs.folder = path; filesPane.open = true; }
+    property bool filesHidden: false      // the column put away while a folder is open
+    function openFolder(path) { TextDocs.folder = path; win.filesHidden = false; filesPane.open = win.compact; }
+    function toggleFiles() {
+        if (TextDocs.folder === "") win.pickFolder();
+        else if (win.compact) filesPane.open = !filesPane.open;
+        else win.filesHidden = !win.filesHidden;
+    }
     function openSidebarEntry(e) {
         if (!e) return;
         if (e.isDir) TextDocs.folder = e.path;
@@ -802,7 +832,7 @@ AppWindow {
         chordTimer.stop();
         if (e.key === Qt.Key_O) win.pickFolder();
         else if (e.key === Qt.Key_F) win.openFindFiles();
-        else if (e.key === Qt.Key_B) filesPane.open = !filesPane.open;
+        else if (e.key === Qt.Key_B) win.toggleFiles();
         else if (e.key === Qt.Key_D) win.splitView = !win.splitView;
         else if (e.key === Qt.Key_L) syntaxDialog.open();
         else return false;
@@ -838,15 +868,28 @@ AppWindow {
 
             // ---- the open documents ----
             Flickable {
+                id: tabStrip
+                // the tab in front stays in sight, however many there are
+                function follow() {
+                    const t = tabs.itemAt(TextDocs.active);
+                    if (!t || width <= 0) return;
+                    const most = Math.max(0, contentWidth - width);
+                    contentX = Math.max(0, Math.min(most, Math.max(t.x + t.width - width, Math.min(contentX, t.x))));
+                }
+                onWidthChanged: follow()
+                onContentWidthChanged: Qt.callLater(follow)
+                Connections { target: TextDocs; function onActiveChanged() { Qt.callLater(tabStrip.follow); } }
                 Layout.fillWidth: true
                 Layout.preferredHeight: win.compact ? Math.max(Theme.px(32), Theme.touchTarget) : Theme.px(32)
                 contentWidth: tabRow.implicitWidth
+                boundsBehavior: Flickable.StopAtBounds
                 clip: true
                 flickableDirection: Flickable.HorizontalFlick
                 Row {
                     id: tabRow
                     spacing: Theme.px(4)
                     Repeater {
+                        id: tabs
                         model: TextDocs.docs
                         delegate: Rectangle {
                             id: tab
@@ -855,7 +898,7 @@ AppWindow {
                             readonly property bool front: TextDocs.active === index
                             readonly property bool asking: win.confirmClose === index
                             visible: win.activeGroup === "" || TextDocs.groupOf(tab.modelData) === win.activeGroup
-                            width: tabText.implicitWidth + 50
+                            width: tabText.implicitWidth + tabClose.width + Theme.px(22)
                             height: win.compact ? Math.max(Theme.px(32), Theme.touchTarget) : Theme.px(32)
                             radius: Theme.radiusSmall
                             color: front ? Theme.accentSoft : tabArea.containsMouse ? Theme.hover : "transparent"
@@ -883,6 +926,7 @@ AppWindow {
                             }
                             KeyFocus { onActivated: TextDocs.show(tab.index) }
                             IconButton {
+                                id: tabClose
                                 anchors { right: parent.right; rightMargin: Theme.px(4); verticalCenter: parent.verticalCenter }
                                 icon: "window-close"
                                 size: Theme.px(22)
@@ -905,11 +949,10 @@ AppWindow {
                         required property var modelData
                         text: modelData === "Scratch" ? Tr.t("Unsaved") : modelData.split("/").pop()
                         selected: win.activeGroup === modelData
-                                  || (win.activeGroup === "" && modelData === TextDocs.groupOf(TextDocs.current))
                         onClicked: { win.activeGroup = modelData; TextDocs.showGroup(modelData); }
                     }
                 }
-                Button { text: Tr.t("All tabs"); flat: true; checked: win.activeGroup === ""; onClicked: win.activeGroup = "" }
+                Choice { text: Tr.t("All tabs"); selected: win.activeGroup === ""; onClicked: win.activeGroup = "" }
             }
 
             // ---- a failed open is a state with its own way out ------------------
@@ -1061,6 +1104,7 @@ AppWindow {
                     id: filesPane
                     compact: win.compact
                     paneWidth: Theme.px(220)
+                    shut: TextDocs.folder === "" || win.filesHidden      // no folder: the text has the width
                     label: Tr.t("Files")
                     Rectangle {
                         anchors.fill: parent
@@ -1084,19 +1128,21 @@ AppWindow {
                                 font.pixelSize: Theme.type("small")
                                 textFormat: Text.PlainText
                             }
+                            IconButton { size: Theme.px(24); icon: "go-up"; tip: Tr.t("Up one folder"); visible: TextDocs.folder.length > 1; onClicked: TextDocs.folder = TextDocs.folder.replace(/\/[^\/]*\/?$/, "") || "/" }
                             IconButton { size: Theme.px(24); icon: "folder-open"; tip: Tr.t("Open another folder"); onClicked: win.pickFolder() }
-                            IconButton { size: Theme.px(24); icon: "window-close"; tip: Tr.t("Hide sidebar"); onClicked: filesPane.open = false }
+                            IconButton { size: Theme.px(24); icon: "window-close"; tip: Tr.t("Hide sidebar"); onClicked: { if (win.compact) filesPane.open = false; else win.filesHidden = true; } }
                         }
                         TextField {
                             id: sidebarFilter
                             Layout.fillWidth: true
+                            visible: TextDocs.folder !== ""
                             placeholder: Tr.t("Filter files")
                             label: Tr.t("Filter files")
                             onTextChanged: dirModel.query = text
                         }
                         Text {
                             Layout.fillWidth: true
-                            visible: dirModel.error !== ""
+                            visible: dirModel.error !== "" && TextDocs.folder !== ""
                             text: dirModel.error
                             color: Theme.danger
                             wrapMode: Text.Wrap
@@ -1105,6 +1151,7 @@ AppWindow {
                             textFormat: Text.PlainText
                         }
                         ListView {
+                            id: filesList
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             visible: dirModel.error === "" && TextDocs.folder !== ""
@@ -1138,12 +1185,12 @@ AppWindow {
                             }
                         }
                         EmptyState {
-                            visible: TextDocs.folder === "" && dirModel.error === ""
+                            visible: TextDocs.folder === ""
                             Layout.fillWidth: true
                             icon: "folder-open"
                             title: Tr.t("No folder open")
                             subtitle: Tr.t("Open a project folder to browse its files")
-                            actionText: "Open folder"
+                            actionText: Tr.t("Open folder")
                             onAction: win.pickFolder()
                         }
                         Text {
@@ -1155,6 +1202,7 @@ AppWindow {
                             font.pixelSize: Theme.type("small")
                             textFormat: Text.PlainText
                         }
+                        Item { visible: !filesList.visible; Layout.fillHeight: true }      // what is there stays at the top
                     }
                 }
 
@@ -1167,7 +1215,7 @@ AppWindow {
                     border.color: Theme.border
                     clip: true
 
-                    // line numbers: beside unwrapped text, where a line is a row
+                    // line numbers: each beside its line's first row
                     Item {
                         id: gutter
                         visible: win.lineNumbers && !win.markdownPreview
@@ -1178,7 +1226,7 @@ AppWindow {
                             id: numbers
                             x: 8
                             y: 8 - flick.contentY
-                            text: Array.from({ length: edit.lineCount }, (_, i) => i + 1).join("\n")
+                            text: win.numberText
                             color: Theme.faint
                             horizontalAlignment: Text.AlignRight
                             font: edit.font
@@ -1188,7 +1236,7 @@ AppWindow {
                             model: TextDocs.bookmarks()
                             Rectangle {
                                 x: 2
-                                y: 8 + modelData * (edit.font.pixelSize * 1.6) - flick.contentY
+                                y: 8 + win.lineTop(modelData) + (win.rowHeight - height) / 2 - flick.contentY
                                 width: Theme.px(4); height: Theme.px(4); radius: 2
                                 color: Theme.accent
                                 visible: y > 0 && y < gutter.height
@@ -1288,6 +1336,9 @@ AppWindow {
                             Accessible.role: Accessible.EditableText
                             Accessible.name: Tr.t("Text") + ": " + (TextDocs.current ? TextDocs.current.name : "")
                             onTextChanged: { if (!win.loading) TextDocs.setText(text); repaint.restart(); }
+                            // a line more or less, or the wrapping: at once, not at the pause
+                            onLineCountChanged: Qt.callLater(win.measureLines)
+                            onWidthChanged: if (win.wordWrap) repaint.restart()
                             onCursorRectangleChanged: { if (!win.computingRects) flick.follow(cursorRectangle); }
                             Keys.onPressed: e => {
                                 // multiple cursors / column selection
@@ -1335,9 +1386,10 @@ AppWindow {
                         // ---- right dock: split reading pane + line overview ---------
                         Item {
                             id: rightAnchor
+                            parent: flick.parent        // beside the text: in the Flickable it scrolled away with it
                             anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
                             // one pane on a phone: no split view and no line overview
-                            visible: !win.compact
+                            visible: !win.compact && flick.visible
                             width: win.compact ? 0 : (splitPane.visible ? splitPane.width : 0) + (minimap.visible ? minimap.width : 0)
                             z: 3
 
@@ -1377,8 +1429,8 @@ AppWindow {
                                         anchors.fill: parent
                                         onClicked: {
                                             const y = mouseY + mirrorFlick.contentY - Theme.px(8);
-                                            const line = Math.max(1, Math.min(edit.lineCount,
-                                                Math.floor(y / Math.max(1, edit.font.pixelSize * 1.6)) + 1));
+                                            const line = Math.max(1, Math.min(win.textLines,
+                                                Math.floor(y / Math.max(1, mirror.height) * win.textLines) + 1));
                                             win.goToLine(line);
                                             edit.forceActiveFocus();
                                         }
@@ -1386,26 +1438,29 @@ AppWindow {
                                 }
                             }
 
-                            // line overview: one tick per line (sampled on long files)
+                            // line overview: one tick per line (sampled on long files), when
+                            // there is more text than fits. By lines, not by the wrapped
+                            // height: its own width changes the wrapping
                             Item {
                                 id: minimap
-                                visible: win.lineNumbers && TextDocs.docs.length > 0
+                                visible: win.lineNumbers && TextDocs.docs.length > 0 && win.textLines * win.rowHeight > flick.height
                                 width: visible ? Theme.px(48) : 0
                                 anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
                                 Accessible.role: Accessible.List
                                 Accessible.name: Tr.t("Line overview")
                                 Accessible.description: Tr.t("Click a line to jump there")
+                                readonly property int marks: 120
                                 Rectangle { anchors.fill: parent; color: Theme.surface1; border.width: 1; border.color: Theme.border }
                                 Repeater {
-                                    model: Math.min(edit.lineCount, 120)
+                                    model: Math.min(win.textLines, minimap.marks)
                                     Rectangle {
-                                        readonly property real frac: index / Math.max(1, edit.lineCount)
-                                        readonly property int sample: Math.min(edit.lineCount - 1, Math.round(frac * edit.lineCount))
+                                        readonly property real frac: index / Math.max(1, Math.min(win.textLines, minimap.marks))
+                                        readonly property int sample: Math.min(win.textLines - 1, Math.floor(frac * win.textLines))
                                         x: 2
                                         y: frac * minimap.height
                                         width: Math.max(2, Math.min(minimap.width - 6, (win.lineLens[sample] || 0) * 0.55))
-                                        height: Math.max(1, minimap.height / Math.max(1, edit.lineCount) - 1)
-                                        color: Theme.alpha(Theme.accent, 0.5)
+                                        height: Math.max(1, Math.min(Theme.px(2), minimap.height / Math.min(win.textLines, minimap.marks) - 1))
+                                        color: Theme.alpha(Theme.text, 0.28)
                                     }
                                 }
                                 Rectangle {
@@ -1421,8 +1476,8 @@ AppWindow {
                                     objectName: "nav:pointer"
                                     anchors.fill: parent
                                     onClicked: {
-                                        const line = Math.max(1, Math.min(edit.lineCount,
-                                            Math.round(mouseY / Math.max(1, minimap.height) * edit.lineCount)));
+                                        const line = Math.max(1, Math.min(win.textLines,
+                                            Math.round(mouseY / Math.max(1, minimap.height) * win.textLines)));
                                         win.goToLine(line);
                                     }
                                 }
@@ -1535,10 +1590,12 @@ AppWindow {
                     }
                     // a phone keeps line and column; the longer counts would
                     // push this row off the side of the window
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
                     text: Tr.t("Line") + " " + at[0] + ", " + Tr.t("column") + " " + at[1]
                           + (win.compact
                              ? "  ·  " + edit.text.split(/\s+/).filter(w => w.length > 0).length + " " + Tr.t("words")
-                             : "  ·  " + edit.lineCount + " " + Tr.t("lines")
+                             : "  ·  " + win.textLines + " " + Tr.t("lines")
                                + "  ·  " + edit.text.split(/\s+/).filter(w => w.length > 0).length + " " + Tr.t("words")
                                + "  ·  " + edit.text.length + " " + Tr.t("characters")
                                + (win.lang !== "text" ? "  ·  " + win.lang : "")
