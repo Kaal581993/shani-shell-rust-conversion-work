@@ -763,24 +763,23 @@ def _cmd_report(_args) -> int:
     return subprocess.run([sys.executable, here]).returncode
 
 
-def _kaal_shani_bridge() -> list[str]:
-    here = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bridge", "kaal_shani.py"))
-    for p in (os.environ.get("SHANI_KAAL_SHANI_TOOL", ""), "/usr/lib/shani-shell/kaal_shani.py", here):
-        if p and os.path.isfile(p):
-            return [sys.executable, p]
-    raise RuntimeError("the optional security bridge (kaal_shani.py) is not installed")
-
-
-def _cmd_security(args) -> int:
-    """Optional KAAL-SHANI-Security bridge (graceful no-op when absent)."""
-    try:
-        cmd = _kaal_shani_bridge()
-    except RuntimeError as exc:
-        print(json.dumps({"available": False, "gap": str(exc)}))
-        return 0
-    action = args.security_cmd or "status"
-    extra = list(getattr(args, "extra", None) or [])
-    return subprocess.run(cmd + [action] + extra).returncode
+def _cmd_agent_scan(args) -> int:
+    """What AI agents here are told to do, looked over (bridge/agent-scan.py)."""
+    here = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bridge", "agent-scan.py"))
+    tool = next((p for p in (os.environ.get("SHANI_AGENT_SCAN_TOOL", ""), "/usr/lib/shani-shell/agent-scan.py", here)
+                 if p and os.path.isfile(p)), None)
+    if not tool:
+        print("shani: the agent scan (agent-scan.py) is not installed", file=sys.stderr)
+        return 1
+    run = subprocess.run([sys.executable, tool, "scan", *args.paths], stdout=subprocess.PIPE, text=True)
+    if args.json or run.returncode:
+        print(run.stdout, end="")
+        return run.returncode
+    d = json.loads(run.stdout)
+    for x in d["findings"]:
+        print(f"{x['level']:5} {x['code']:13} {x['file']}:{x['line']}\n      {x['text']}")
+    print(f"{d['total']} to look at in {d['files']} files" if d["folders"] else "no AI agent folders here")
+    return 0
 
 
 # ---- software: one front for every ShaniOS way in (shani-docs software/*) ----
@@ -974,17 +973,10 @@ def build_parser() -> argparse.ArgumentParser:
     # the read-only problem report, printed to stdout
     p = sub.add_parser("report", help="print a read-only problem report")
     p.set_defaults(func=_cmd_report)
-    # optional KAAL-SHANI-Security integration (graceful no-op if not installed)
-    p = sub.add_parser("security", help="optional AI agent security shield commands")
-    sec_sub = p.add_subparsers(dest="security_cmd")
-    sec_sub.add_parser("status", help="show optional shield and daemon status")
-    sp = sec_sub.add_parser("scan-skills", help="scan AI agent skill/config directories")
-    sp.add_argument("extra", nargs="*", metavar="DIR")
-    sp = sec_sub.add_parser("netguard-scan", help="scan a downloaded file or archive")
-    sp.add_argument("extra", nargs=1, metavar="PATH")
-    sp = sec_sub.add_parser("shield", help="check or toggle the optional security daemon")
-    sp.add_argument("extra", nargs=1, choices=["on", "off", "all"])
-    p.set_defaults(func=_cmd_security)
+    p = sub.add_parser("agent-scan", help="look over the skills and settings of AI agents for hidden orders and leaked keys")
+    p.add_argument("paths", nargs="*", metavar="PATH", help="a file or folder (default: the agents' own folders)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_agent_scan)
     # the shell's own apps, the way a desktop entry starts them
     p = sub.add_parser("app", help="open one of the shell's apps, with a file if it takes one (no name: list them)")
     p.add_argument("name", nargs="?")

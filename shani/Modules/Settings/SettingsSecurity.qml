@@ -71,8 +71,8 @@ ColumnLayout {
     property string faillockNote: ""
     property bool faillockNoteOk: false
     property bool faillockBusy: false
-    onActiveChanged: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
-    Component.onCompleted: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    onActiveChanged: if (active) { SecurityInfo.refresh(); AgentScan.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    Component.onCompleted: if (active) { SecurityInfo.refresh(); AgentScan.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
 
     readonly property var r: SecurityInfo.report || ({})
     readonly property var aa: r.apparmor || ({})
@@ -1008,50 +1008,60 @@ ColumnLayout {
         }
     }
 
-    // the optional KAAL-SHANI-Security helper (bridge/kaal_shani.py): shown only
-    // when it is installed - the page does not advertise a tool ShaniOS does
-    // not ship. Card moves its children into its own layout, so they name the
-    // section by id, never by parent.
+    // what AI agents here are told to do (Services/AgentScan): shown only when
+    // there are any. Card moves its children into its own layout, so they name
+    // the section by id, never by parent.
     SettingsSection {
         id: agentSec
         objectName: "agent-security"
         Layout.fillWidth: true
-        title: Tr.t("AI agent security")
-        hint: Tr.t("Checks AI agent skills and settings for hidden instructions and secrets, and which cameras and microphones are in use. Shown because the optional agent security helper is installed.")
-        readonly property var ks: KaalShani.report || ({})
-        visible: !!ks.available
-        // what the last scan or check found, in words
-        readonly property var last: KaalShani.lastAction || ({})
-        readonly property var res: last.result && typeof last.result === "object" ? last.result : ({})
-        readonly property int findings: Array.isArray(res.findings) ? res.findings.length : 0
-        readonly property string outcome: {
-            if (!KaalShani.lastKind || KaalShani.busy) return "";
-            if (last.ok === false) return (last.error || last.gap || "").split("\n")[0] || Tr.t("The helper could not finish");
-            if (KaalShani.lastKind === "scan-skills") {
-                if (last.note && !last.targets) return Tr.t("No AI agent folders to scan");
-                return Tr.p(findings, "%1 finding", "%1 findings") + " · " + Tr.p(res.files_scanned || 0, "%1 file scanned", "%1 files scanned");
-            }
-            return Tr.p(res.video_nodes || 0, "%1 camera", "%1 cameras") + " · " + Tr.p(res.mic_capture_nodes || 0, "%1 microphone capturing", "%1 microphones capturing") + " · " + Tr.p(findings, "%1 finding", "%1 findings");
-        }
-        ListRow {
-            Layout.fillWidth: true
-            interactive: false
-            icon: "security-high"
-            title: agentSec.ks.daemon_running ? Tr.t("Helper installed, daemon active") : Tr.t("Helper installed, daemon not running")
-            subtitle: agentSec.ks.binary || ""
-        }
+        title: Tr.t("AI agents")
+        hint: Tr.t("Skills and settings copied from the web can carry orders you never see. This reads the ones your coding agents use and shows the lines worth a look. It changes nothing.")
+        visible: AgentScan.folders.length > 0
+        readonly property var report: AgentScan.report
+        readonly property var found: report ? report.findings : []
+        readonly property int serious: found.filter(x => x.level === "alert").length
+        property bool all: false
         RowLayout {
             Layout.fillWidth: true
-            spacing: Theme.px(6)
-            Button { text: Tr.t("Scan agent skills"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "scan-skills"; onClicked: KaalShani.runAction(["scan-skills"]) }
-            Button { text: Tr.t("Check cameras and microphones"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "shield"; onClicked: KaalShani.runAction(["shield", "all"]) }
-            Item { Layout.fillWidth: true }
+            spacing: Theme.px(8)
+            Text {
+                Layout.fillWidth: true
+                text: AgentScan.folders.map(f => f.replace(Quickshell.env("HOME") || "", "~")).join(", ")
+                color: Theme.dim
+                wrapMode: Text.Wrap
+                font.family: Theme.font
+                font.pixelSize: Theme.type("small")
+                textFormat: Text.PlainText
+            }
+            Button { text: agentSec.report ? Tr.t("Look again") : Tr.t("Look them over"); kind: agentSec.report ? "plain" : "primary"; enabled: !AgentScan.busy; busy: AgentScan.busy; onClicked: AgentScan.scan() }
         }
         InfoBanner {
             Layout.fillWidth: true
-            visible: agentSec.outcome !== ""
-            tone: agentSec.last.ok === false ? "error" : agentSec.last.alerts || agentSec.findings > 0 ? "warn" : "ok"
-            text: agentSec.outcome
+            visible: AgentScan.failed || agentSec.report !== null
+            tone: AgentScan.failed ? "error" : agentSec.serious > 0 ? "warn" : agentSec.found.length > 0 ? "info" : "ok"
+            text: AgentScan.failed || !agentSec.report ? Tr.t("The files could not be looked over")
+                : (agentSec.report.total === 0 ? Tr.t("Nothing stood out") : Tr.p(agentSec.report.total, "%1 line worth a look", "%1 lines worth a look"))
+                  + " · " + Tr.p(agentSec.report.files, "%1 file read", "%1 files read")
+                  + (agentSec.report.all ? "" : " · " + Tr.t("there are more files than it reads in one go"))
+        }
+        Repeater {
+            model: agentSec.all ? agentSec.found : agentSec.found.slice(0, 8)
+            ListRow {
+                required property var modelData
+                Layout.fillWidth: true
+                icon: modelData.level === "alert" ? "dialog-warning" : "dialog-information"
+                title: AgentScan.says(modelData.code)
+                subtitle: modelData.file.replace(Quickshell.env("HOME") || "", "~") + ":" + modelData.line + "\n" + modelData.text
+                // open at the line
+                onClicked: { Ui.textEditor = true; TextDocs.open("+" + modelData.line + " " + modelData.file); }
+            }
+        }
+        Button {
+            visible: agentSec.found.length > 8
+            flat: true
+            text: agentSec.all ? Tr.t("Show fewer") : Tr.t("Show all %1", agentSec.found.length)
+            onClicked: agentSec.all = !agentSec.all
         }
     }
 }

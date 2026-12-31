@@ -303,24 +303,16 @@ The Tour app shows every shortcut.
 
 </details>
 
-### Optional AI agent security (`KAAL-SHANI-Security`)
+### What AI agents are told
 
-Shani Shell includes an optional, zero-startup-cost bridge for
-The shell can drive [KAAL-SHANI-Security](https://github.com/Kaal581993/KAAL_SHANI_Security_Agent)
-(`GPL-2.0-or-later`, not shipped with ShaniOS) when its `kaal-shani` command
-is installed: AI agent skill scanning, download and archive scanning, and a
-snapshot of which cameras, microphones and Wi-Fi interfaces are in use.
-Settings > Security then shows an "AI agent security" section; without the
-helper there is no such section, and nothing runs at startup. `shield on` and
-`shield off` start and stop its `kaalclamav.service` (a system unit, so polkit
-asks for the administrator's password).
-
-```sh
-shani security status
-shani security scan-skills ~/.claude ~/.codex
-shani security netguard-scan ~/Downloads/example.tar.gz
-shani security shield all   # or: on / off
-```
+Settings > Security > "AI agents" looks over the skills, instructions and tool
+settings of the coding agents in your home (`bridge/agent-scan.py`): orders
+hidden in invisible characters, "ignore your instructions", downloads run
+unread, keys sent away or left in a file. It only reads, runs when you ask, and
+shows each line it stopped at. In a terminal: `shani agent-scan [PATH ...]`.
+The idea and the first rules are from
+[KAAL-SHANI-Security](https://github.com/Kaal581993/KAAL_SHANI_Security_Agent)
+(GPL-2.0-or-later).
 
 ## For developers
 
