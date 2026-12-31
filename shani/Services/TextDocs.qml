@@ -67,7 +67,9 @@ Singleton {
         root.redoCount = d && d.future ? d.future.length : 0;
     }
     // line bookmarks are per document, stored with it (0-based line numbers)
-    function bookmarks() { const d = root.current; return d && d.bookmarks ? d.bookmarks.slice() : []; }
+    // (the list is changed in place, in the document: marksRev tells the gutter)
+    property int marksRev: 0
+    function bookmarks() { const d = root.current; return root.marksRev >= 0 && d && d.bookmarks ? d.bookmarks.slice() : []; }
     function toggleBookmark(line) {
         const d = root.current;
         if (!d) return;
@@ -75,6 +77,7 @@ Singleton {
         const i = d.bookmarks.indexOf(line);
         if (i >= 0) d.bookmarks.splice(i, 1);
         else { d.bookmarks.push(line); d.bookmarks.sort((a, b) => a - b); }
+        root.marksRev++;
         root.touch();
     }
     // take the restored bookmark list for a path (once), or an empty one

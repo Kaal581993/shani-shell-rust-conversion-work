@@ -20,12 +20,12 @@ def _fn(src, name):
 
 
 def test_text_editor_present_copies_document_and_opens_teleprompter():
-    """Ctrl+Shift+P (and the toolbar button) hand the document to the prompter."""
+    """Ctrl+Shift+P (and the More menu) hand the document to the prompter."""
     present = _fn(TE, "present()")
     assert "Quickshell.clipboardText = edit.text;" in present
     assert "Ui.teleprompter = true;" in present
     assert "e.key === Qt.Key_P && shift" in TE
-    assert 'tip: Tr.t("Present (Ctrl+Shift+P)")' in TE
+    assert 'label: Tr.t("Present"), keys: "Ctrl+Shift+P"' in TE
 
 
 def test_notes_present_note_copies_open_note_and_opens_teleprompter():

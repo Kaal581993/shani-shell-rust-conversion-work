@@ -583,6 +583,9 @@ Singleton {
             property string themingMonitor: ""         // which monitor's wallpaper drives color extraction; "" = first available
             property bool wallpaperPerMonitor: false    // per-monitor wallpapers
             property var wallpapersByMonitor: ({})      // monitor name -> wallpaper path
+            property bool wallpaperSpan: false          // one picture across all the screens (Common/Span.js)
+            property var togetherSinks: []              // outputs that play at once, by name (Services/Audio)
+            property var mutedApps: ({})                // apps muted for a while: name -> until (ms)
             // desktop widgets (Background/DesktopWidgets): which cards float on the
             // wallpaper — clock, media, weather, stats — and where each was dragged
             property bool desktopIcons: false           // the Desktop folder's files on the desktop (nothing while it is empty)

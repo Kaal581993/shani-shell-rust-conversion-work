@@ -45,6 +45,7 @@ ColumnLayout {
             o[pickScreen] = p;
             d.wallpapersByMonitor = o;
             d.wallpaperPerMonitor = true;
+            d.wallpaperSpan = false;
         } else if (pickFor === "light") d.wallpaperLight = p;
         else if (pickFor === "dark") d.wallpaperDark = p;
         else { d.wallpaper = p; d.wallpaperLight = ""; d.wallpaperDark = ""; }   // one for both: the per-style ones step aside
@@ -722,6 +723,16 @@ ColumnLayout {
                         nameFilters: [Tr.t("Pictures") + " (*.png *.jpg *.jpeg *.webp)"]
                         onAccepted: page.useWallpaper(FilePaths.fromUrl(selectedFile))
                     }
+                }
+
+                SwitchRow {
+                    setting: "wallpaperSpan"
+                    visible: Quickshell.screens.length > 1 || page.d.wallpaperSpan
+                    Layout.fillWidth: true
+                    text: Tr.t("One picture across all screens")
+                    hint: Tr.t("each screen shows its part of it, the way the screens stand in Displays")
+                    checked: page.d.wallpaperSpan
+                    onToggled: on => { page.d.wallpaperSpan = on; if (on) page.pickScreen = ""; }
                 }
 
                 // a slideshow: the pictures in a folder, changed every so often

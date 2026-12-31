@@ -45,6 +45,10 @@ FloatingWindow {
     signal gone()
     default property alias content: body.data
     property alias tools: toolStrip.actions
+    // What is used less, in a menu at the end of the header instead of a button
+    // each: [{ icon, label, keys, on, off, run }]. `keys` is the shortcut, shown
+    // beside it; `on` ticks it; `off` leaves it out for now.
+    property var more: []
     // Uniform shortcuts: an app points Ctrl+F at its search field and Ctrl+R at
     // its refresh action (both default to null, so existing apps keep theirs).
     // Escape and Ctrl+W always go through requestClose() so the unsaved-work
@@ -213,10 +217,11 @@ FloatingWindow {
                 ActionStrip {
                     id: toolStrip
                     visible: row.children.length > 0
-                    Layout.maximumWidth: win.width * (win.compact ? 0.45 : 0.60)
+                    Layout.maximumWidth: win.width * (!win.compact ? 0.60 : win.more.length ? 0.36 : 0.45)
                     spacing: Theme.space(1)
                 }
-                Rectangle { visible: toolStrip.visible; Layout.preferredWidth: 1; Layout.preferredHeight: Theme.px(20); color: Theme.border }
+                WindowButton { id: moreButton; visible: win.more.length > 0; icon: "view-more"; tip: Tr.t("More"); onClicked: moreMenu.toggle() }
+                Rectangle { visible: toolStrip.visible && !win.compact; Layout.preferredWidth: 1; Layout.preferredHeight: Theme.px(20); color: Theme.border }
                 WindowButton { visible: !win.compact && !win.onPhone; icon: "window-minimize"; tip: Tr.t("Minimise"); onClicked: Ui.minimise(win.desktopId) }
                 WindowButton { visible: !win.compact && !win.onPhone; icon: win.maximized ? "window-restore" : "window-maximize"; tip: win.maximized ? Tr.t("Restore") : Tr.t("Maximise"); onClicked: win.toggleMaximised() }
                 WindowButton { icon: "window-close"; tip: Tr.t("Close"); danger: true; onClicked: win.requestClose() }
@@ -278,6 +283,71 @@ FloatingWindow {
                 cursorShape: modelData.c
                 enabled: !win.maximized
                 onPressed: win.startSystemResize(modelData.e)
+            }
+        }
+
+        // ---- the header's More menu ----
+        MouseArea {
+            // beside the open menu: a press puts it away (keys: Escape)
+            objectName: "nav:pointer"
+            anchors.fill: parent
+            z: 29
+            visible: moreMenu.visible
+            acceptedButtons: Qt.AllButtons
+            onPressed: moreMenu.close()
+        }
+        Glass {
+            id: moreMenu
+            property var from: null            // what had the focus, to give it back
+            visible: false
+            z: 30
+            strong: true
+            solid: true
+            radius: Theme.px(12)
+            width: Math.min(frame.width - Theme.px(16), Theme.px(300))
+            height: Math.min(moreCol.implicitHeight + Theme.px(12), frame.height - y - Theme.px(8))
+            y: bar.height + Theme.px(4)
+            transform: Grow { id: moreGrow; shown: moreMenu.visible }
+            opacity: moreGrow.shade
+            Accessible.role: Accessible.PopupMenu
+            Accessible.name: Tr.t("More")
+            function toggle() {
+                if (visible) { close(); return; }
+                const at = moreButton.mapToItem(frame, moreButton.width, 0).x;
+                x = Math.max(Theme.px(8), Math.min(frame.width - width - Theme.px(8), at - width));
+                moreGrow.origin = Qt.vector3d(at - moreButton.width / 2 - x, 0, 0);
+                from = win.activeFocusItem;
+                visible = true;
+                Ui.focusFirst(moreCol);
+            }
+            function close() {
+                visible = false;
+                if (from) from.forceActiveFocus();
+                from = null;
+            }
+            Keys.onEscapePressed: close()
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: Theme.px(6)
+                contentHeight: moreCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: moreCol
+                    width: parent.width
+                    Repeater {
+                        model: moreMenu.visible ? win.more.filter(m => !m.off) : []
+                        ListRow {
+                            required property var modelData
+                            width: moreCol.width
+                            icon: modelData.icon
+                            title: modelData.label
+                            trailing: win.onPhone ? "" : modelData.keys || ""
+                            selected: !!modelData.on
+                            onClicked: { moreMenu.close(); modelData.run(); }
+                        }
+                    }
+                }
             }
         }
 

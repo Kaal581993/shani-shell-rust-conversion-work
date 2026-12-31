@@ -624,7 +624,7 @@ def test_wave5_new_controls_have_accessible_names():
     notes = src(NOTES)
     popups = src(POPUPS)
     proc = src(PROCESSES)
-    assert re.search(r'accessibleName:\s*Tr\.t\("Markdown preview"\)', ed)
+    assert 'label: Tr.t("Markdown preview")' in ed          # a row of the More menu, named by its label
     assert 'Accessible.name: Tr.t("Permanently delete every trashed note")' in notes
     assert 'Accessible.name: Tr.t("Restore note %1").arg(modelData)' in notes
     assert 'accessibleName: Tr.p(stack.modelData.items.length, "Dismiss %1 notification from %2"' in popups

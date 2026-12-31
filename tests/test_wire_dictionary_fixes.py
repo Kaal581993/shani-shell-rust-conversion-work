@@ -38,8 +38,7 @@ def test_editor_look_up_word_action_uses_the_current_selection():
     assert "const word = edit.selectedText.trim();" in action
     assert "Quickshell.clipboardText = word;" in action
     assert "Ui.dictionary = true;" in action
-    assert 'tip: Tr.t("Look up word")' in EDITOR
-    assert "enabled: win.canDefine" in EDITOR
+    assert 'label: Tr.t("Look up word"), off: !win.canDefine' in EDITOR      # in the More menu
     assert 'win.canDefine = edit.selectedText.trim() !== "";' in EDITOR
 
 

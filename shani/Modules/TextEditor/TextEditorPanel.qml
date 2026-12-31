@@ -30,34 +30,43 @@ AppWindow {
     // opening a file leaves one pane on screen: close the drawer (and a phone
     // never shows a second, split pane)
     Connections { target: TextDocs; function onActiveChanged() { if (filesPane.open) filesPane.open = false; } }
+    // what is used all the time; the rest is under More, with its keys
     tools: [
-        IconButton { size: Theme.px(30); icon: "document-new"; tip: Tr.t("New") + " (Ctrl+N)"; onClicked: TextDocs.newDoc() },
+        IconButton { size: Theme.px(30); icon: "document-new"; tip: Tr.t("New") + " (Ctrl+N)"; visible: !win.compact; onClicked: TextDocs.newDoc() },
+        IconButton { size: Theme.px(30); icon: "document-open"; tip: Tr.t("Open") + " (Ctrl+O)"; visible: !win.compact; onClicked: win.pick() },
         IconButton { size: Theme.px(30); icon: "edit-undo"; tip: Tr.t("Undo") + " (Ctrl+Z)"; enabled: TextDocs.canUndo; onClicked: win.undo() },
         IconButton { size: Theme.px(30); icon: "edit-redo"; tip: Tr.t("Redo") + " (Ctrl+Shift+Z)"; enabled: TextDocs.canRedo; onClicked: win.redo() },
-        IconButton { size: Theme.px(30); icon: "document-open"; tip: Tr.t("Open") + " (Ctrl+O)"; onClicked: win.pick() },
-        IconButton { size: Theme.px(30); icon: "document-open-recent"; tip: Tr.t("Open recent (Ctrl+Shift+R)"); onClicked: recentDialog.open() },
-        IconButton { size: Theme.px(30); icon: "folder-open"; tip: Tr.t("Project folder (Ctrl+K, O)"); on: win.compact ? filesPane.open : !filesPane.shut; onClicked: win.toggleFiles() },
-        IconButton { size: Theme.px(30); icon: "edit-find-in"; tip: Tr.t("Find in files (Ctrl+Shift+F)"); on: win.findFilesOpen; onClicked: win.openFindFiles() },
-        IconButton { size: Theme.px(30); icon: "view-split-left-right"; tip: Tr.t("Split view (Ctrl+K, D)"); on: win.splitView; visible: !win.compact; onClicked: win.splitView = !win.splitView },
-        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("Syntax language"); onClicked: syntaxDialog.open() },
-        Button { text: Tr.t("Save"); kind: TextDocs.current && TextDocs.current.modified ? "primary" : "plain"; enabled: TextDocs.current !== null && !TextDocs.saving; onClicked: win.save() },
-        Button { text: Tr.t("Save as…"); flat: true; onClicked: win.saveAs() },
-        IconButton { size: Theme.px(30); icon: "view-fullscreen"; tip: Tr.t("Present (Ctrl+Shift+P)"); onClicked: win.present() },
-        IconButton { size: Theme.px(30); icon: "edit-find"; tip: Tr.t("Find") + " (Ctrl+F)"; on: win.finding; onClicked: { win.finding = !win.finding; if (win.finding) findField.input.forceActiveFocus(); } },
-        IconButton { size: Theme.px(30); icon: "accessories-dictionary"; tip: Tr.t("Look up word"); enabled: win.canDefine; onClicked: win.lookUpWord() },
-        IconButton { size: Theme.px(30); icon: "bookmark-new"; tip: Tr.t("Toggle bookmark (Ctrl+B)"); onClicked: win.toggleBookmark() },
-        IconButton { size: Theme.px(30); icon: "go-jump"; tip: Tr.t("Go to line (Ctrl+G)"); onClicked: win.openGoto() },
-        IconButton { size: Theme.px(30); icon: "entry-calendar"; tip: Tr.t("Insert date and time"); onClicked: win.insertDateTime() },
-        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("TextMate theme"); onClicked: themeDialog.open() },
-        IconButton { size: Theme.px(30); icon: "preferences-desktop-theme"; tip: Tr.t("TextMate colours"); on: TextMate.enabled; onClicked: { TextMate.enabled = !TextMate.enabled; Settings.data.textmateEnabled = TextMate.enabled; Settings.save(); win.recolour(); } },
-        IconButton { size: Theme.px(30); icon: "format-justify-left"; tip: Tr.t("Wrap long lines"); on: win.wordWrap; onClicked: win.wordWrap = !win.wordWrap },
-        IconButton { size: Theme.px(30); icon: "view-list"; tip: Tr.t("Line numbers"); on: win.lineNumbers; onClicked: win.lineNumbers = !win.lineNumbers },
-        IconButton { size: Theme.px(30); icon: "applications-graphics"; tip: Tr.t("Syntax colours"); on: win.colours; onClicked: { win.colours = !win.colours; Settings.data.textEditorColours = win.colours; } },
-        IconButton { size: Theme.px(30); icon: "zoom-out"; tip: Tr.t("Smaller text") + " (Ctrl+-)"; onClicked: win.fontSize = Math.max(8, win.fontSize - 1) },
-        IconButton { size: Theme.px(30); icon: "zoom-in"; tip: Tr.t("Larger text") + " (Ctrl++)"; onClicked: win.fontSize = Math.min(28, win.fontSize + 1) },
-        IconButton { size: Theme.px(30); icon: "text-x-generic"; tip: Tr.t("Markdown preview") + " (Ctrl+Shift+M)"; keys: "Ctrl+Shift+M"; accessibleName: Tr.t("Markdown preview"); on: win.markdownPreview; onClicked: win.toggleMarkdownPreview() },
-        IconButton { size: Theme.px(30); icon: "preferences-desktop-font"; tip: Tr.t("Editor font"); onClicked: fontDialog.open() }
+        IconButton { size: Theme.px(30); icon: "edit-find"; tip: Tr.t("Find") + " (Ctrl+F)"; on: win.finding; visible: !win.compact; onClicked: win.toggleFind() },
+        IconButton { size: Theme.px(30); icon: "folder-open"; tip: Tr.t("Project folder (Ctrl+K, O)"); on: !filesPane.shut; visible: !win.compact; onClicked: win.toggleFiles() },
+        IconButton { size: Theme.px(30); icon: "document-save"; tip: Tr.t("Save"); visible: win.compact; on: TextDocs.current !== null && TextDocs.current.modified; enabled: TextDocs.current !== null && !TextDocs.saving; onClicked: win.save() },
+        Button { text: Tr.t("Save"); visible: !win.compact; kind: TextDocs.current && TextDocs.current.modified ? "primary" : "plain"; enabled: TextDocs.current !== null && !TextDocs.saving; onClicked: win.save() }
     ]
+    more: [
+        { icon: "document-new", label: Tr.t("New"), keys: "Ctrl+N", off: !win.compact, run: () => TextDocs.newDoc() },
+        { icon: "document-open", label: Tr.t("Open"), keys: "Ctrl+O", off: !win.compact, run: () => win.pick() },
+        { icon: "document-open-recent", label: Tr.t("Open recent"), keys: "Ctrl+Shift+R", run: () => recentDialog.open() },
+        { icon: "document-save-as", label: Tr.t("Save as…"), keys: "Ctrl+Shift+S", run: () => win.saveAs() },
+        { icon: "folder-open", label: Tr.t("Project folder"), keys: "Ctrl+K, B", off: !win.compact, run: () => win.toggleFiles() },
+        { icon: "edit-find", label: Tr.t("Find"), keys: "Ctrl+F", off: !win.compact, on: win.finding, run: () => win.toggleFind() },
+        { icon: "edit-find-in", label: Tr.t("Find in files"), keys: "Ctrl+Shift+F", on: win.findFilesOpen, run: () => win.openFindFiles() },
+        { icon: "go-jump", label: Tr.t("Go to line"), keys: "Ctrl+G", run: () => win.openGoto() },
+        { icon: "bookmark-new", label: Tr.t("Toggle bookmark"), keys: "Ctrl+B", run: () => win.toggleBookmark() },
+        { icon: "entry-calendar", label: Tr.t("Insert date and time"), run: () => win.insertDateTime() },
+        { icon: "accessories-dictionary", label: Tr.t("Look up word"), off: !win.canDefine, run: () => win.lookUpWord() },
+        { icon: "text-x-generic", label: Tr.t("Markdown preview"), keys: "Ctrl+Shift+M", on: win.markdownPreview, run: () => win.toggleMarkdownPreview() },
+        { icon: "view-split-left-right", label: Tr.t("Split view"), keys: "Ctrl+K, D", on: win.splitView, off: win.compact, run: () => win.splitView = !win.splitView },
+        { icon: "view-fullscreen", label: Tr.t("Present"), keys: "Ctrl+Shift+P", run: () => win.present() },
+        { icon: "format-justify-left", label: Tr.t("Wrap long lines"), on: win.wordWrap, run: () => win.wordWrap = !win.wordWrap },
+        { icon: "view-list", label: Tr.t("Line numbers"), on: win.lineNumbers, run: () => win.lineNumbers = !win.lineNumbers },
+        { icon: "zoom-in", label: Tr.t("Larger text"), keys: "Ctrl++", run: () => win.fontSize = Math.min(28, win.fontSize + 1) },
+        { icon: "zoom-out", label: Tr.t("Smaller text"), keys: "Ctrl+-", run: () => win.fontSize = Math.max(8, win.fontSize - 1) },
+        { icon: "preferences-desktop-font", label: Tr.t("Editor font"), run: () => fontDialog.open() },
+        { icon: "applications-graphics", label: Tr.t("Syntax language"), keys: "Ctrl+K, L", run: () => syntaxDialog.open() },
+        { icon: "applications-graphics", label: Tr.t("Syntax colours"), on: win.colours, run: () => { win.colours = !win.colours; Settings.data.textEditorColours = win.colours; } },
+        { icon: "preferences-desktop-theme", label: Tr.t("TextMate colours"), on: TextMate.enabled, run: () => { TextMate.enabled = !TextMate.enabled; Settings.data.textmateEnabled = TextMate.enabled; Settings.save(); win.recolour(); } },
+        { icon: "preferences-desktop-theme", label: Tr.t("TextMate theme"), run: () => themeDialog.open() }
+    ]
+    function toggleFind() { win.finding = !win.finding; if (win.finding) findField.input.forceActiveFocus(); }
     implicitWidth: Theme.px(1000)
     implicitHeight: Theme.px(720)
 
@@ -1237,7 +1246,7 @@ AppWindow {
                             Rectangle {
                                 x: 2
                                 y: 8 + win.lineTop(modelData) + (win.rowHeight - height) / 2 - flick.contentY
-                                width: Theme.px(4); height: Theme.px(4); radius: 2
+                                width: Theme.px(3); height: win.rowHeight - 2; radius: 1
                                 color: Theme.accent
                                 visible: y > 0 && y < gutter.height
                             }

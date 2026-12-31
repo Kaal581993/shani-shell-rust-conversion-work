@@ -12,6 +12,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import "../../Common/FilePaths.js" as FilePaths
+import "../../Common/Span.js" as Span
 import QtMultimedia
 import qs.Common
 import qs.Services
@@ -22,6 +23,9 @@ Variants {
     Scope {
     id: scr
     required property var modelData
+    // the picture's place: the screen, or its part of one picture over them all
+    readonly property var area: Span.area(Array.from(Quickshell.screens).map(q => ({ x: q.x, y: q.y, width: q.width, height: q.height })),
+                                          { x: modelData.x, y: modelData.y, width: modelData.width, height: modelData.height }, Settings.data.wallpaperSpan)
     LazyLoader {
         active: Niri.overviewOpen
         PanelWindow {
@@ -33,10 +37,11 @@ Variants {
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             Image {
-                anchors.fill: parent
+                x: scr.area.x; y: scr.area.y; width: scr.area.width; height: scr.area.height
                 fillMode: Image.PreserveAspectCrop
+                clip: true
                 asynchronous: true
-                sourceSize: Qt.size(parent.width, parent.height)
+                sourceSize: Qt.size(scr.area.width, scr.area.height)
                 source: Theme.wallpaper ? FilePaths.fileUrl(Theme.wallpaper) : ""
                 visible: status !== Image.Error
             }
@@ -65,7 +70,7 @@ Variants {
 
         // two images, so a change fades from the old picture to the new one
         readonly property string wanted: {
-            if (Settings.data.wallpaperPerMonitor) {
+            if (Settings.data.wallpaperPerMonitor && !Settings.data.wallpaperSpan) {
                 const perMon = Settings.data.wallpapersByMonitor || {};
                 const monWall = perMon[scr.modelData.name];
                 if (monWall) return monWall;
@@ -174,10 +179,11 @@ Variants {
         }
         Image {
             id: a
-            anchors.fill: parent
+            x: scr.area.x; y: scr.area.y; width: scr.area.width; height: scr.area.height
             fillMode: Image.PreserveAspectCrop
+            clip: true
             asynchronous: true
-            sourceSize: Qt.size(parent.width, parent.height)
+            sourceSize: Qt.size(scr.area.width, scr.area.height)
             opacity: 0
             onStatusChanged: {
                 // the path, not the URL text: Qt writes a space back unescaped
@@ -189,10 +195,11 @@ Variants {
         }
         Image {
             id: b
-            anchors.fill: parent
+            x: scr.area.x; y: scr.area.y; width: scr.area.width; height: scr.area.height
             fillMode: Image.PreserveAspectCrop
+            clip: true
             asynchronous: true
-            sourceSize: Qt.size(parent.width, parent.height)
+            sourceSize: Qt.size(scr.area.width, scr.area.height)
             opacity: 0
             onStatusChanged: {
                 // the path, not the URL text: Qt writes a space back unescaped
@@ -206,7 +213,7 @@ Variants {
         // the live wallpaper (Services/LiveWallpaper): made only when one is chosen,
         // played only while it can be seen; its first frame fades in over the picture
         Loader {
-            anchors.fill: parent
+            x: scr.area.x; y: scr.area.y; width: scr.area.width; height: scr.area.height
             active: LiveWallpaper.enabled
             sourceComponent: Item {
                 id: live

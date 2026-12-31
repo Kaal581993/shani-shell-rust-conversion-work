@@ -157,6 +157,7 @@ and a `Theme.touchTarget` hit area (pinned by
 - `forCountry(code)` (112 when the country is not listed), `countryOf(locale)`.
   The lock screen's Emergency card and Calls > Emergency use it.
 
+### Span.js  ·  where one picture lies across several screens (the wallpaper).
 ### Tips.js  ·  one tip a day for the desktop's Tip widget.
 - `forDay(date)`, `keyLabel(keys)`; every tip's key is a shipped niri bind (tests/test_tips.py).
 

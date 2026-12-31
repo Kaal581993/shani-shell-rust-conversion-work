@@ -72,21 +72,67 @@ ColumnLayout {
                 Layout.fillWidth: true
                 icon: "audio-speakers"
                 title: Audio.nodeName(modelData)
-                selected: modelData === Audio.sink
+                selected: Audio.playsOn(modelData)
                 onClicked: Audio.useSink(modelData)
+            }
+        }
+        // more than one at once: tick the outputs that should play
+        ListRow {
+            id: several
+            property bool open: false
+            property var picked: []
+            visible: Audio.sinks.length > 1 || Audio.togetherOn
+            Layout.fillWidth: true
+            icon: "view-grid"
+            title: Tr.t("Several at once")
+            subtitle: Audio.togetherError !== "" ? Audio.togetherError
+                : several.open && several.picked.length < 2 ? Tr.t("pick two or more") : ""
+            onClicked: {
+                several.picked = Audio.togetherOn ? Audio.together : Audio.sinks.filter(n => Audio.playsOn(n)).map(n => n.name);
+                several.open = !several.open;
+            }
+        }
+        Flow {
+            visible: several.visible && several.open
+            Layout.fillWidth: true
+            Layout.bottomMargin: Theme.px(6)
+            spacing: Theme.px(6)
+            Repeater {
+                model: several.open ? Audio.sinks : []
+                Choice {
+                    required property var modelData
+                    text: Audio.nodeName(modelData)
+                    selected: several.picked.indexOf(modelData.name) >= 0
+                    onClicked: {
+                        const rest = several.picked.filter(n => n !== modelData.name);
+                        several.picked = rest.length < several.picked.length ? rest : rest.concat([modelData.name]);
+                        if (several.picked.length > 1 || Audio.togetherOn) Audio.setTogether(several.picked);
+                    }
+                }
             }
         }
         SectionTitle { visible: Audio.players.length > 0; text: Tr.t("Apps") }
         Repeater {
             model: Audio.players
+            ColumnLayout {
+            id: app
+            required property var modelData
+            readonly property int minutesLeft: Audio.mutedLeft(modelData)
+            property bool open: false
+            Layout.fillWidth: true
+            spacing: Theme.px(4)
             SliderRow {
-                required property var modelData
+                readonly property var modelData: app.modelData
                 Layout.fillWidth: true
+                label: Audio.streamName(modelData)
+                hasDetail: true
+                expanded: app.open
+                onDetail: app.open = !app.open
                 icon: modelData.audio && modelData.audio.muted ? "audio-volume-muted" : "audio-volume-high"
                 value: modelData.audio ? modelData.audio.volume : 0
                 muted: modelData.audio ? modelData.audio.muted : false
                 onMoved: v => modelData.audio.volume = v
-                onIconClicked: modelData.audio.muted = !modelData.audio.muted
+                onIconClicked: Audio.toggleAppMute(modelData)
                 Text {
                     text: Audio.streamName(modelData)
                     color: Theme.dim
@@ -96,6 +142,35 @@ ColumnLayout {
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }
+            }
+            // quiet for a while, and its sound back by itself
+            Flow {
+                visible: app.open || app.minutesLeft > 0
+                Layout.fillWidth: true
+                Layout.bottomMargin: Theme.px(6)
+                spacing: Theme.px(6)
+                Text {
+                    height: Theme.px(28)
+                    verticalAlignment: Text.AlignVCenter
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                    text: app.minutesLeft > 0 ? Tr.p(app.minutesLeft, "Muted for %1 more minute", "Muted for %1 more minutes") : Tr.t("Mute for")
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: Theme.type("small")
+                    textFormat: Text.PlainText
+                }
+                Repeater {
+                    model: app.open ? [{ m: 15, t: Tr.t("15 min") }, { m: 60, t: Tr.t("1 hour") }, { m: 480, t: Tr.t("8 hours") }] : []
+                    Choice {
+                        required property var modelData
+                        text: modelData.t
+                        accessibleName: Tr.t("Mute %1 for %2").arg(Audio.streamName(app.modelData)).arg(modelData.t)
+                        onClicked: { Audio.muteFor(app.modelData, modelData.m); app.open = false; }
+                    }
+                }
+                Choice { visible: app.minutesLeft > 0; text: Tr.t("Unmute now"); onClicked: Audio.muteFor(app.modelData, 0) }
+            }
             }
         }
         // a heading only over a list: with no microphone to pick it read as broken

@@ -30,11 +30,11 @@ Singleton {
     // filter on media.class matched nothing. Playback stream = Audio|Stream|Sink.
     function has(n, f) { return (n.type & f) === f; }
     // the sound-effects output (SoundFx) is not a device: picking a device while it is on retargets it
-    readonly property var sinks: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioSink) && !has(n, PwNodeType.Stream) && n.name !== "effect_input.shani")
+    readonly property var sinks: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioSink) && !has(n, PwNodeType.Stream) && n.name !== "effect_input.shani" && n.name !== togetherName)
     readonly property var sources: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioSource) && !has(n, PwNodeType.Stream))
     // apps capturing from a microphone, and apps playing sound (the mixer)
     readonly property var recorders: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioInStream))
-    readonly property var players: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioOutStream))
+    readonly property var players: Pipewire.nodes.values.filter(n => has(n, PwNodeType.AudioOutStream) && n.name.indexOf(togetherName) < 0)
     readonly property bool micInUse: recorders.length > 0
     // a screen being shared: a video source with no device behind it (the
     // portal's screencast stream); cameras carry device.api. Video sources are
@@ -83,8 +83,135 @@ Singleton {
             micNode.audio.volume = Math.max(0, Math.min(1.0, v));
     }
     function useSink(node) {
-        Pipewire.preferredDefaultAudioSink = node;
+        setTogether([], node);               // one output picked: the others stop
     }
+
+    // ---- several outputs at once ----------------------------------------------
+    // PipeWire's combine-stream module in a `pipewire -c` of the shell's own, as
+    // the sound effects are (SoundFx): one output that plays into every chosen
+    // one, their delays evened out. It takes a chosen device in again when it
+    // comes back (a Bluetooth speaker), and goes when the shell stops.
+    readonly property string togetherName: "shani_together"
+    readonly property var together: Array.from(Settings.data.togetherSinks || [])
+    readonly property bool togetherOn: together.length > 1
+    readonly property bool togetherRunning: togetherProc.running
+    readonly property var togetherNode: Pipewire.nodes.values.find(n => n.name === togetherName) || null
+    property string togetherError: ""
+    function playsOn(node) {
+        return togetherOn ? together.indexOf(node.name) >= 0 : node === sink || (SoundFx.on && node.name === SoundFx.target);
+    }
+    // names of the outputs to play on; fewer than two is one output again (`only`, or the one left)
+    function setTogether(names, only) {
+        const was = together;
+        const list = names.length > 1 ? names.slice() : [];
+        if (JSON.stringify(list) !== JSON.stringify(was))
+            Settings.data.togetherSinks = list;
+        if (list.length)
+            return;
+        const one = only || (was.length ? sinks.find(n => n.name === names[0]) || sinks.find(n => was.indexOf(n.name) >= 0) : null);
+        if (one)
+            Pipewire.preferredDefaultAudioSink = one;
+    }
+    readonly property string togetherConf: togetherOn ? `context.properties = { log.level = 0 }
+context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert support.* = support/libspa-support }
+context.modules = [
+  { name = libpipewire-module-rt args = { } flags = [ ifexists nofail ] }
+  { name = libpipewire-module-protocol-native }
+  { name = libpipewire-module-client-node }
+  { name = libpipewire-module-adapter }
+  { name = libpipewire-module-combine-stream
+    args = {
+      combine.mode = sink
+      node.name = "${togetherName}"
+      node.description = "${Tr.t("Several outputs").replace(/["\\]/g, "")}"
+      combine.latency-compensate = true
+      combine.props = { audio.position = [ FL FR ] }
+      stream.props = { stream.dont-remix = true }
+      stream.rules = [ {
+        matches = [ ${together.map(n => `{ media.class = "Audio/Sink" node.name = "${String(n).replace(/["\\]/g, "")}" }`).join(" ")} ]
+        actions = { create-stream = { } }
+      } ]
+    }
+  }
+]
+` : ""
+    onTogetherConfChanged: togetherSoon.restart()
+    // settled for a moment: ticking three outputs is one start, not two
+    Timer {
+        id: togetherSoon
+        interval: 300
+        onTriggered: {
+            togetherProc.running = false;
+            root.togetherError = "";
+            if (!root.togetherOn)
+                return;
+            togetherSave.command = ["sh", "-c", 'printf "%s" "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", root.togetherPath, root.togetherConf];
+            togetherSave.running = true;
+        }
+    }
+    readonly property string togetherPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/shani-together.conf"
+    Process { id: togetherSave; onExited: code => { if (code === 0 && root.togetherOn) togetherProc.running = true; } }
+    Process {
+        id: togetherProc
+        command: ["pipewire", "-c", root.togetherPath]
+        stderr: StdioCollector { id: togetherErr }
+        onExited: code => { if (root.togetherOn && code !== 0) root.togetherError = togetherErr.text.trim().split("\n").pop() || Tr.t("It stopped"); }
+    }
+    onTogetherNodeChanged: if (togetherOn && togetherNode) Pipewire.preferredDefaultAudioSink = togetherNode
+
+    // ---- an app muted for a while ---------------------------------------------
+    // By the app's name, not its stream: a player opens a new one for each song.
+    // Kept in the settings, so a restart of the shell does not leave it silent
+    // (WirePlumber remembers the mute). An app that is not playing when the time
+    // is up gets its sound back as soon as it plays.
+    readonly property var mutedApps: Settings.data.mutedApps || ({})
+    property real now: Date.now()
+    function mutedLeft(n) {                  // minutes left, rounded up; 0: not timed
+        const until = mutedApps[streamName(n)] || 0;
+        return until > now ? Math.ceil((until - now) / 60000) : 0;
+    }
+    function muteFor(n, minutes) {
+        const name = streamName(n), m = Object.assign({}, mutedApps);
+        if (minutes > 0) m[name] = Date.now() + minutes * 60000; else delete m[name];
+        Settings.data.mutedApps = m;
+        for (const p of players)
+            if (p.audio && streamName(p) === name) p.audio.muted = minutes > 0;
+        now = Date.now();
+    }
+    // the mute button: by hand it is on or off, and any time limit ends
+    function toggleAppMute(n) {
+        if (!n.audio) return;
+        const on = !n.audio.muted;
+        if (mutedApps[streamName(n)]) muteFor(n, 0);
+        n.audio.muted = on;
+    }
+    function checkMuted() {
+        now = Date.now();
+        const m = Object.assign({}, mutedApps);
+        let done = false;
+        for (const p of players) {
+            if (!p.audio || !p.ready) continue;
+            const name = streamName(p), until = m[name];
+            if (!until) continue;
+            if (until > now) { if (!p.audio.muted) p.audio.muted = true; }      // its next song
+            else { p.audio.muted = false; done = true; }
+        }
+        if (!done) return;
+        for (const name of Object.keys(m))
+            if (m[name] <= now && players.some(p => streamName(p) === name)) delete m[name];
+        Settings.data.mutedApps = m;
+    }
+    Timer {
+        // to the end of the nearest one, and once a minute for what the rows say
+        readonly property var ends: Object.values(root.mutedApps).filter(t => t > root.now)
+        running: ends.length > 0
+        interval: Math.max(200, Math.min(60000, Math.min(...ends) - root.now + 50))
+        repeat: true
+        onTriggered: root.checkMuted()
+    }
+    // a new stream's name comes a moment after it
+    onPlayersChanged: if (Object.keys(mutedApps).length) mutedSoon.restart()
+    Timer { id: mutedSoon; interval: 300; onTriggered: root.checkMuted() }
     function useSource(node) {
         Pipewire.preferredDefaultAudioSource = node;
     }

@@ -59,7 +59,7 @@ def test_03_text_editor_moves_app_keys_off_the_central_shortcuts():
     assert "e.key === Qt.Key_W && shift) win.closeTab(TextDocs.active)" in s
     assert "e.key === Qt.Key_R) recentDialog.open()" not in s
     assert "e.key === Qt.Key_W) win.closeTab(" not in s
-    assert 'tip: Tr.t("Open recent (Ctrl+Shift+R)")' in s
+    assert 'label: Tr.t("Open recent"), keys: "Ctrl+Shift+R"' in s
     assert "Ctrl+R refreshes: both belong to AppWindow" in s
     # the find bar is local: Ctrl+F opens it rather than focusing a hidden field
     assert "win.finding = true; win.replacing = false; findField.text" in s
