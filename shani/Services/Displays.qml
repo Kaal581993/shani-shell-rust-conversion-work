@@ -149,11 +149,14 @@ Singleton {
                     l.push("    transform \"" + c.transform + "\"");
                 if (c.x !== undefined && c.y !== undefined)
                     l.push("    position x=" + Math.round(c.x) + " y=" + Math.round(c.y));
+                // "fullscreen": on demand, which Services/WindowRules asks for when a window fills the screen
                 if (c.vrr)
-                    l.push("    variable-refresh-rate");
-                // colour depth: 10 bits a channel where the cable and screen take it (8: the safe one)
-                if (c.bpc)
-                    l.push("    max-bpc " + parseInt(c.bpc));
+                    l.push(c.vrr === "fullscreen" ? "    variable-refresh-rate on-demand=true" : "    variable-refresh-rate");
+                // niri sends 10-bit colour by itself where the screen takes it; this only
+                // caps the cable's depth at 8, for a screen that goes blank at a mode it
+                // lists. A 10 saved before niri 26.12 is what niri does anyway
+                if (parseInt(c.bpc) === 8)
+                    l.push("    max-bpc 8");
                 // a VR headset: lent whole to the VR runtime (SteamVR, Monado), not a desktop screen
                 if (c.vrLease)
                     l.push("    drm-lease");

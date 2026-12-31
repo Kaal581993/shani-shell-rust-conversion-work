@@ -1,10 +1,11 @@
 pragma Singleton
-// Window preview on hover: a cropped capture of the window's on-screen area,
-// via grim over wlr-screencopy (niri offers it). Niri has no per-window capture
-// protocol, so we use the window's workspace-view geometry from its event
-// stream, clipped to the output's logical rect. Only the currently visible
-// region can be captured — a hidden/overlapped window shows what is on top.
-// Cached by window id for a short TTL; one capture per hover settle.
+// Pictures of windows: the dock's hover preview, and the tiles of Alt+Tab.
+// grim -T captures one window by its ext-foreign-toplevel identifier, which in
+// niri is the window's own id (niri 26.12: src/window/mapped.rs,
+// to_protocol_identifier), so a covered window, or one scrolled off the screen
+// or on another workspace, shows itself and not what lies on top of it.
+// The pictures stay in the session's runtime folder (this account's only) and
+// go when the switcher closes.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -18,33 +19,22 @@ Singleton {
     readonly property bool shown: path !== ""
     readonly property string dir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/shani-shell-preview"
 
-    function capture(win, outName) {
-        if (!win || !win.layout) { clear(); return; }
-        const L = win.layout;
-        const pos = L.tile_pos_in_workspace_view;
-        const size = L.tile_size;
-        if (!pos || !size || pos.length < 2 || size.length < 2) { clear(); return; }
-        const o = (typeof outName === "string" ? Displays.outputs.find(d => d.name === outName) : outName) || {};
-        const ox = o.x || 0, oy = o.y || 0, ow = o.width || 0, oh = o.height || 0;
-        let x = ox + pos[0], y = oy + pos[1], w = size[0], h = size[1];
-        if (w <= 0 || h <= 0 || ow <= 0 || oh <= 0) { clear(); return; }
-        // clip to the output so grim never grabs outside the screen
-        const x1 = Math.max(x, ox), y1 = Math.max(y, oy);
-        const x2 = Math.min(x + w, ox + ow), y2 = Math.min(y + h, oy + oh);
-        // Displays and niri's workspace-view geometry are logical pixels;
-        // grim's -g rectangle is physical. Scale the clipped rect once.
-        const s = o.scale || 1;
-        x = x1 * s; y = y1 * s; w = (x2 - x1) * s; h = (y2 - y1) * s;
-        if (w <= 4 || h <= 4) { clear(); return; }
+    // a window this wide or more is captured smaller: a preview is 360 wide
+    function factor(win) {
+        const w = win && win.layout && win.layout.tile_size ? win.layout.tile_size[0] : 0;
+        return w > 1440 ? "0.25" : w > 480 ? "0.5" : "1";
+    }
+
+    function capture(win) {
+        if (!win || win.id === undefined) { clear(); return; }
         const file = dir + "/win-" + String(win.id) + ".png";
         if (path === file && clearTimer.running) { clearTimer.restart(); return; }
-        Quickshell.execDetached(["mkdir", "-p", dir]);
         cap.pendingFile = file;
         cap.pendingTitle = win.title || win.app_id || "";
         cap.pendingId = String(win.id);
         cap.command = ["sh", "-c",
-            'g="$1"; out="$2"; grim -g "$g" "$out" 2>/dev/null && printf %s "$out"',
-            "sh", x + "," + y + " " + w + "x" + h, file];
+            'mkdir -p "$1" && grim -T "$2" -s "$3" -l 1 "$4" 2>/dev/null && printf %s "$4"',
+            "sh", dir, String(win.id), factor(win), file];
         cap.running = true;
         clearTimer.restart();
     }
@@ -77,5 +67,40 @@ Singleton {
         cap.pendingFile = "";          // invalidate any capture still in flight
         path = ""; title = ""; windowId = "";
         clearTimer.stop();
+    }
+
+    // ---- a picture of each window in a list (Alt+Tab) --------------------------
+    property var thumbs: ({})          // window id -> its picture's path
+    property int batch: 0              // a new name each time: Image keeps a path it has read
+    function shoot(wins) {
+        dropThumbs();
+        const args = [];
+        for (const w of wins)
+            args.push(String(w.id), factor(w));
+        if (args.length === 0) return;
+        batch++;
+        many.command = ["sh", "-c",
+            'd="$1"; b="$2"; shift 2; mkdir -p "$d"; while [ $# -ge 2 ]; do f="$d/tile-$b-$1.png"; '
+            + 'grim -T "$1" -s "$2" -l 1 "$f" 2>/dev/null && printf "%s %s\\n" "$1" "$f"; shift 2; done',
+            "sh", dir, String(batch)].concat(args);
+        many.running = true;
+    }
+    Process {
+        id: many
+        stdout: SplitParser {
+            onRead: line => {
+                const at = line.indexOf(" ");
+                if (at < 1 || line.indexOf("/tile-" + root.batch + "-") < 0) return;
+                root.thumbs = Object.assign({}, root.thumbs, { [line.slice(0, at)]: line.slice(at + 1) });
+            }
+        }
+        stderr: StdioCollector {}
+    }
+    function dropThumbs() {
+        many.running = false;
+        if (Object.keys(thumbs).length === 0) return;
+        const files = Object.values(thumbs);
+        thumbs = ({});
+        Quickshell.execDetached(["rm", "-f", "--"].concat(files));
     }
 }

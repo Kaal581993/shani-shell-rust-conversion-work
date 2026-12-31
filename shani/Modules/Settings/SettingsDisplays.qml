@@ -197,20 +197,22 @@ ColumnLayout {
             current: page.sel ? page.sel.transform : "normal"
             onPicked: v => Displays.apply(page.selected, { transform: v })
         }
-        SwitchRow {
-            Layout.fillWidth: true
-            visible: page.sel ? page.sel.vrrSupported : false
-            text: Tr.t("Variable refresh rate")
-            hint: Tr.t("smoother games and video; some screens flicker with it")
-            checked: page.sel ? page.sel.vrr : false
-            onToggled: on => Displays.apply(page.selected, { vrr: on })
-        }
-        // colour depth: 10 bits a channel where cable and screen take it (smoother gradients, HDR's way in)
+        // smoother games and video; on the desktop some screens flicker with it, so
+        // it can wait for a window that fills the screen
         Picks {
-            label: Tr.t("Colour depth")
-            options: [{ label: Tr.t("Automatic"), value: "" }, { label: Tr.t("8 bits"), value: "8" }, { label: Tr.t("10 bits"), value: "10" }]
-            current: String(((Settings.data.displays || {})[page.selected] || {}).bpc || "")
-            onPicked: v => Displays.apply(page.selected, { bpc: v === "" ? 0 : parseInt(v) })
+            visible: page.sel ? page.sel.vrrSupported : false
+            label: Tr.t("Variable refresh rate")
+            options: [{ label: Tr.t("Off"), value: "off" }, { label: Tr.t("In full-screen games and video"), value: "fullscreen" }, { label: Tr.t("Always"), value: "on" }]
+            current: ((Settings.data.displays || {})[page.selected] || {}).vrr === "fullscreen" ? "fullscreen" : page.sel && page.sel.vrr ? "on" : "off"
+            onPicked: v => Displays.apply(page.selected, { vrr: v === "fullscreen" ? "fullscreen" : v === "on" })
+        }
+        // the colours themselves are niri's (10 bits a channel where the screen takes
+        // it); this only eases the cable
+        Picks {
+            label: Tr.t("If this screen goes blank or flickers")
+            options: [{ label: Tr.t("Automatic"), value: "" }, { label: Tr.t("Use a lighter signal"), value: "8" }]
+            current: parseInt(((Settings.data.displays || {})[page.selected] || {}).bpc) === 8 ? "8" : ""
+            onPicked: v => Displays.apply(page.selected, { bpc: v === "" ? 0 : 8 })
         }
         // a resolution the screen does not offer (a projector, an old monitor): kept only if confirmed
         Picks {

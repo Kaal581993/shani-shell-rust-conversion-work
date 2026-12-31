@@ -10,6 +10,7 @@ org.freedesktop.impl.portal.FileChooser OpenFile and SaveFile, and
 org.freedesktop.impl.portal.Request.Close for the dialog it shows. Each ask goes
 to the shell (`qs ipc call shani portalPick ID OPTIONS`) and the answer is
 fetched by its id until the person has chosen; the method answers then.
+An app's global shortcuts are the same process's: bridge/portal_shortcuts.py.
 SHANI_QS_CONFIG: a checkout's shani/ (tests run the shell with `qs -p`).
 """
 
@@ -28,6 +29,9 @@ import gi
 
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from portal_shortcuts import Shortcuts  # noqa: E402
 
 NAME = "org.freedesktop.impl.portal.desktop.shani"
 PATH = "/org/freedesktop/portal/desktop"
@@ -135,51 +139,78 @@ class Backend:
         # without copying it, and the call's arguments are freed once this returns -
         # read on the thread, the folder came out as garbage
         wanted = options_for(method, title, opts)
-        pid = uuid.uuid4().hex
-        self.requests[handle] = pid
-        reg = (
-            conn.register_object(handle, NODE.interfaces[1], self.call, None, None)
-            if handle and handle != "/"
-            else 0
-        )
+        pid, reg = self.request(handle)
         threading.Thread(
             target=self.ask, args=(inv, wanted, pid, handle, reg), daemon=True
         ).start()
 
-    def ask(self, inv, wanted, pid, handle, reg):
+    def question(self, command, wanted, pid, handle):
+        """Ask the shell and wait for the person's answer (on a thread)."""
         # base64: `qs ipc call` splits its arguments at commas, and JSON is full of them
         import base64
 
         want = base64.b64encode(json.dumps(wanted).encode()).decode()
         try:
-            # the picker may be busy (another app asked): ask again until it takes
+            # the shell may be busy (another app asked): ask again until it takes
             # this one. A bound matters: an answer that stays busy forever must
             # fail the request, not hang the app's Open dialog indefinitely.
-            picked = False
             for _ in range(600):
-                qs("portalPick", pid, want)
+                qs(command, pid, want)
                 time.sleep(0.15)
                 got = qs("portalResult", pid)
                 if got and json.loads(got).get("busy"):
                     time.sleep(0.5)
                     continue
-                picked = True
                 break
-            if not picked:
-                answer = {"failed": True}
             else:
-                while True:
-                    if handle not in self.requests:
-                        answer = {"cancelled": True}
-                        break
-                    got = qs("portalResult", pid)
-                    if got:
-                        answer = json.loads(got)
-                        if not answer.get("busy"):
-                            break
-                    time.sleep(0.2)
+                return {"failed": True}
+            while True:
+                if handle not in self.requests:
+                    return {"cancelled": True}
+                got = qs("portalResult", pid)
+                if got:
+                    answer = json.loads(got)
+                    if not answer.get("busy"):
+                        return answer
+                time.sleep(0.2)
         except (OSError, subprocess.TimeoutExpired, ValueError):
-            answer = {"failed": True}
+            return {"failed": True}
+
+    def request(self, handle):
+        """The Request object an app closes when it gives up; its object id."""
+        pid = uuid.uuid4().hex
+        self.requests[handle] = pid
+        reg = (
+            self.conn.register_object(handle, NODE.interfaces[1], self.call, None, None)
+            if handle and handle != "/"
+            else 0
+        )
+        return pid, reg
+
+    def ask_shortcuts(self, handle, wanted, done):
+        """portal_shortcuts' way to the shell; done(answer) on the main loop."""
+        # Configure has no Request of its own: it asks under its session's path
+        own = "/session/" in handle
+        pid, reg = (uuid.uuid4().hex, 0) if own else self.request(handle)
+        if own:
+            self.requests[handle] = pid
+
+        def work():
+            answer = self.question("portalShortcuts", wanted, pid, handle)
+            self.requests.pop(handle, None)
+
+            def tell():
+                if reg:
+                    self.conn.unregister_object(reg)
+                done(answer)
+                return False
+
+            GLib.idle_add(tell)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def ask(self, inv, wanted, pid, handle, reg):
+        answer = self.question("portalPick", wanted, pid, handle)
         self.requests.pop(handle, None)
         if reg:
             GLib.idle_add(lambda: self.conn.unregister_object(reg) and False)
@@ -208,6 +239,7 @@ def main() -> int:
     def acquired(conn, name):
         b = Backend(conn)
         conn.register_object(PATH, NODE.interfaces[0], b.call, b.prop, None)
+        b.shortcuts = Shortcuts(conn, b.ask_shortcuts)
 
     Gio.bus_own_name(
         Gio.BusType.SESSION,

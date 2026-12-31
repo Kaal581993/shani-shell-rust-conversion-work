@@ -25,7 +25,8 @@ def test_drag_to_edge_is_keyboard_backed():
     # niri exposes no drag events to the shell; the keyboard snap is the
     # supported path and is documented as such
     assert "function snapToEdge" in svc
-    assert "move-column-to-side" in svc
+    assert "move-column-to-first" in svc and "move-column-to-last" in svc
+    assert "move-column-to-side" not in svc  # no niri has it
     cfg = (
         ROOT.parent / "shani-pkgbuilds/shani-desktop-niri/etc/niri/config.kdl"
     ).read_text()

@@ -50,6 +50,7 @@ Singleton {
             r.output ? "    open-on-output " + JSON.stringify(r.output) : "",
             usesSize ? size("column-width", r.width) : "",
             usesSize ? size("window-height", r.height) : "",
+            r.keepPointer ? "    grab-mouse-when-focused true" : "",
             "}",
             ""
         ].filter(x => x !== "").join("\n");
@@ -82,8 +83,22 @@ Singleton {
         ? "window-rule {\n    exclude app-id=\"^shani-pad-\"\n    exclude title=\"^Picture.in.[Pp]icture$\"\n    open-floating false\n    open-maximized-to-edges true\n}\n"
         : ""
 
+    // Steam's games (native and Proton: steam_app_N) and gamescope: with a second
+    // screen, the pointer slips off a game that does not hold it itself
+    readonly property string gameRule: d.gameKeepPointer
+        ? "window-rule {\n    match app-id=\"^(steam_app_.*|gamescope)$\"\n    grab-mouse-when-focused true\n}\n" : ""
+    // a screen set to vary its refresh only in full screen (Settings > Displays)
+    readonly property string vrrRule: Object.values(d.displays || {}).some(c => c && c.vrr === "fullscreen")
+        ? "window-rule {\n    variable-refresh-rate \"fullscreen-only\"\n}\n" : ""
+    // niri hands the overview's search the first letter typed and keeps its own
+    // keys (arrows, Enter, Escape) until then (Modules/Overview/OverviewSearch)
+    readonly property string overviewRule: "layer-rule {\n    match namespace=\"^shani-overview-search$\"\n    focus-on-type-in-overview true\n}\n"
+
     readonly property string kdl: Settings.loaded
         ? "// written by shani-shell: Settings > Windows > Per-app rules. Edits here are replaced.\n"
+            + root.overviewRule
+            + root.vrrRule
+            + root.gameRule
             + root.phoneRule
             + root.uniqueRules(Array.from(d.windowRules || [])).map(r => root.kdlRule(r.app, r)).join("")
         : ""

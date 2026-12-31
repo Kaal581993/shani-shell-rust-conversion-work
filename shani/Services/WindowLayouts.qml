@@ -97,7 +97,7 @@ Singleton {
     // ---- apply a layout --------------------------------------------------------
     // Niri doesn't have a "grid layout" action — it's a column-based tiler.
     // The shell approximates grids by sending:
-    //   - "move-column-to-side" (left/right) to position the focused column
+    //   - "move-column-to-first" / "move-column-to-last" to position the focused column
     //   - "focus-column-left/right" to navigate
     //   - "move-window-to-workspace" for multi-workspace layouts
     // For a true grid, the user would need a different compositor or a
@@ -156,12 +156,12 @@ Singleton {
         Niri.action("focus-window", "--id", String(w.id));
         if (edge === "left" || edge === "right") {
             Niri.action("set-column-width", "50%");
-            Niri.action("move-column-to-side", edge);   // ignored on niri without it
+            Niri.action(edge === "left" ? "move-column-to-first" : "move-column-to-last");
         } else if (edge === "top" || edge === "bottom") {
             Niri.action("set-column-width", "100%");
         } else if (edge === "top-left" || edge === "top-right") {
             Niri.action("set-column-width", "50%");
-            Niri.action("move-column-to-side", edge.indexOf("left") >= 0 ? "left" : "right");
+            Niri.action(edge.indexOf("left") >= 0 ? "move-column-to-first" : "move-column-to-last");
         }
     }
     function onEdgeDrop(output, edge) { snapToEdge(edge); root.apply(edge === "top" || edge === "bottom" ? "stack" : "half", output); }

@@ -9,18 +9,17 @@ dock = (ROOT / "shani/Modules/Dock/Dock.qml").read_text()
 files = (ROOT / "shani/Modules/Files/FilesPanel.qml").read_text()
 
 
-def test_window_preview_uses_grim_geometry():
-    assert "grim -g" in wp
-    assert "tile_pos_in_workspace_view" in wp and "tile_size" in wp
-    assert (
-        "Math.max(x, ox)" in wp and "Math.min(x + w, ox + ow)" in wp
-    )  # clipped to output
+def test_window_preview_captures_the_window_itself():
+    # by its toplevel identifier (niri: the window's id), never a piece of the
+    # screen, which showed whatever lay on top
+    assert 'grim -T "$2"' in wp and 'grim -T "$1"' in wp
+    assert "grim -g" not in wp
 
 
-def test_window_preview_scales_logical_rect_for_grim():
-    # Displays and niri geometry are logical; grim -g takes physical pixels
-    assert "o.scale" in wp
-    assert "x1 * s" in wp and "(x2 - x1) * s" in wp
+def test_switcher_pictures_are_dropped_when_it_closes():
+    sw = (ROOT / "shani/Modules/Switcher/Switcher.qml").read_text()
+    assert "WindowPreview.shoot(win.list)" in sw and "WindowPreview.dropThumbs()" in sw
+    assert '"rm", "-f", "--"' in wp
 
 
 def test_dock_preview_uses_the_hovered_windows_output():

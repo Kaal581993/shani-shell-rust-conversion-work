@@ -29,6 +29,7 @@ import qs.Modules.Terminal
 import qs.Modules.Osd
 import qs.Modules.Lock
 import qs.Modules.Polkit
+import qs.Modules.Portal
 import qs.Modules.Chronoa
 import qs.Modules.Dock
 import qs.Modules.PhoneNav
@@ -153,6 +154,7 @@ ShellRoot {
     Osd {}
     Dim {}
     PolkitDialog {}
+    AppShortcuts {}
     LazyLoader { active: Lens.phase === "reading" || Lens.phase === "ready" || Lens.phase === "failed"; LensPanel {} }
     LazyLoader { active: Ruler.phase !== "idle"; RulerPanel {} }    Ring {}
     Switcher {}                     // always made: it opens itself on Ui.switcherRequested
@@ -779,6 +781,8 @@ ShellRoot {
         // dialog is the shell's own picker. Asked with an id; the answer is fetched
         // with portalResult(id) ("" while the person is still choosing)
         function portalPick(id: string, opts: string) { Portal.pick(id, opts); }
+        function portalShortcuts(id: string, opts: string) { Portal.askShortcuts(id, opts); }
+        function portalForgetShortcuts(app: string) { Portal.forgetShortcuts(app); }
         function portalResult(id: string): string { return Portal.result(id); }
         function portalCancel(id: string) { Portal.cancel(id); }
         function voiceRecorderTrim(path: string, start: string, end: string) {
@@ -963,6 +967,22 @@ ShellRoot {
         function filesSearch(words: string) { Files.searchText = words; }
         function filesSplitMove() { Files.moveToSplit(); }
         // the keyboard into the dock or the bar (a key binds these; Escape gives it back)
+        // the Super key tapped on its own (a release bind in niri's config)
+        function superTap() {
+            if (Lock.locked) return;
+            if (Niri.overviewOpen) Niri.action("close-overview");
+            else if (Settings.data.superTap === "overview") { Ui.closeAll(); Niri.action("open-overview"); }
+            else if (Settings.data.superTap === "launcher") Ui.toggleLauncher();
+        }
+        // Ctrl+Alt+Tab: the keyboard into the bar, then the dock, then back to the windows
+        function nextPanel() {
+            const to = Ui.barFocus ? "dock" : Ui.dockFocus ? "" : "bar";
+            Ui.closeAll(); Ui.barFocus = to === "bar"; Ui.dockFocus = to === "dock";
+        }
+        function previousPanel() {
+            const to = Ui.dockFocus ? "bar" : Ui.barFocus ? "" : "dock";
+            Ui.closeAll(); Ui.barFocus = to === "bar"; Ui.dockFocus = to === "dock";
+        }
         function focusDock() { Ui.closeAll(); Ui.dockFocus = true; }
         function focusBar() { Ui.closeAll(); Ui.barFocus = true; }
         function desktopMenu() { Ui.closeAll(); Ui.desktopMenu = true; }
@@ -982,7 +1002,7 @@ ShellRoot {
         function btRename(name: string) { BtAgent.setAdapterName(name); }
         // set one screen's setting: key = mode | scale | transform | x | y | vrr | off
         function display(name: string, key: string, value: string) {
-            const v = key === "scale" || key === "x" || key === "y" ? parseFloat(value) : key === "vrr" || key === "off" ? value === "true" : value;
+            const v = key === "scale" || key === "x" || key === "y" ? parseFloat(value) : key === "vrr" && value === "fullscreen" ? value : key === "vrr" || key === "off" ? value === "true" : value;
             const patch = {};
             patch[key] = v;
             Displays.apply(name, patch);
@@ -1249,7 +1269,7 @@ ShellRoot {
                 controlCenter: Ui.controlCenter,
                 expanded: Ui.expanded,
                 ring: Ui.ring,
-                switcher: Ui.switcher,
+                switcher: Ui.switcher, thumbs: Object.keys(WindowPreview.thumbs),
                 windowMenu: Ui.windowMenu, appMenus: AppMenu.menus.map(m => m.label), appMenuItems: AppMenu.menus.map(m => (m.items || []).filter(i => !i.separator).map(i => i.label + (i.shortcut ? " " + i.shortcut : "") + (i.items ? " >" : ""))), appMenuLoading: AppMenu.loading, appMenuWhy: AppMenu.why, appMenuDid: AppMenu.did, windowMenuLabels: Ui.windowMenuLabels, windowPid: Niri.focusedWindow ? (Niri.focusedWindow.pid || 0) : 0,
                 processes: TopProcesses.list.length,
                 logs: Ui.logs,
@@ -1509,6 +1529,7 @@ ShellRoot {
                 disktree: Ui.diskUsage, diskUsageRoot: DiskUsage.scanRoot, diskUsageCurrent: DiskUsage.current, diskUsageEntries: DiskUsage.entries.length, diskUsageMarked: DiskUsage.markedCount, diskUsageTotal: DiskUsage.totalSize, diskUsageScanning: DiskUsage.scanning, diskUsageLast: DiskUsage.last, diskUsageView: DiskUsage.view, diskUsageDupes: DiskUsage.dupes.map(g => g.paths.length), diskUsageBig: DiskUsage.big.length, diskUsageMarkedPaths: DiskUsage.marked,
                 studioLint: Studio.lastLint, remoteHosts: TerminalApp.brief(),
                 remoteError: TerminalApp.error, remoteLast: TerminalApp.lastLaunch, filesShown: Ui.files, filesPath: Files.path, filesTabs: Files.tabPaths, filesTabIndex: Files.tabIndex, filesZoom: Files.zoom, filesStarred: Files.starred, filesFree: Files.freeBytes, filesTemplates: Files.templates.map(x => x.name), filesSelectedNames: Files.selected.map(p => p.split("/").pop()), filesThumbs: Object.keys(Files.thumbs).map(p => p.split("/").pop()), filesDevices: Files.devices.map(d => d.name + (d.mounted ? ":open" : ":closed")), filesConnectError: Files.connectError, filesConnectLogin: Files.connectNeedsLogin, filesJobRunning: Files.jobRunning, filesJobTotal: Files.jobTotal, filesJobDone: Files.jobDone, filesSelected: Files.selected.length, filesView: Files.viewMode, filesError: Files.error, filesPlaces: Files.places.length, filesEntries: Files.entryCount, filesNote: Files.note, filesUndo: Files.undoLabel, filesProps: Files.props ? JSON.stringify(Files.props) : "", filesUsbDrives: Files.usb ? (Files.usb.drives || []).map(d => d.name) : [], filesUsbBusy: Files.usbBusy, filesUsbResult: Files.usbResult, filesImageMounted: Files.imageMounted, filesUnlockFor: Files.unlockFor ? Files.unlockFor.name : "", filesUnlockError: Files.unlockError, filesShares: Object.keys(Files.shares), filesServers: Files.servers.map(s => s.name), filesLocker: Files.locker ? Files.locker.mode : "", filesLockError: Files.lockError, filesLockResult: Files.lockResult, filesServedUrl: Files.servedUrl, filesServedGot: Files.servedGot, filesClouds: Files.clouds.map(c => c.name + ":" + c.type), filesCloudError: Files.cloudError, filesAsAdmin: Files.asAdmin, filesConflict: Files.conflictAsk ? Files.conflictAsk.names : [], filesJobPaused: Files.jobPaused, filesJobRate: Files.jobRate, filesJobFailed: Files.jobFailed.map(f => f.path.split("/").pop()), filesJobsWaiting: Files.jobsWaiting, filesLastCheck: Files.lastCheck ? JSON.stringify({ good: Files.lastCheck.good, bad: (Files.lastCheck.bad || []).length, missing: (Files.lastCheck.missing || []).length }) : "", filesCopyHistory: Files.copyHistory.length, filesBurst: Files.lastBurstCount + "/" + Math.round(Files.lastBurstMs), filesRedo: Files.redoLabel, filesScripts: Files.scripts.map(s => s.name), filesCompare: Files.comparison ? JSON.stringify({ kind: Files.comparison.kind || "", changes: Files.comparison.changes || 0, same: !!Files.comparison.same, rows: (Files.comparison.rows || []).length, loading: !!Files.comparison.loading }) : "", filesTrashNames: Object.keys(Files.trashItems), filesBookmarks: Files.places.filter(p => p.bookmark).map(p => p.path), filesNames: Files._paths.map(p => p.split("/").pop()),
+                shortcutsAsked: Portal.asking ? Portal.asking.app : "", shortcutApps: Portal.shortcutApps,
                 pickerShown: FilePicker.shown, pickerPath: FilePicker.path, pickerPicked: FilePicker.lastPicked.join(" "),
                 voiceRecorder: Ui.voiceRecorder, voiceRecording: VoiceRecorder.recording, voicePaused: VoiceRecorder.paused, voiceElapsed: VoiceRecorder.elapsed, voiceFiles: VoiceRecorder.recordings.length, voiceFile: VoiceRecorder.file, voiceLast: VoiceRecorder.last, voiceLevel: Math.round(VoiceRecorder.level * 100), voiceTrimFile: VoiceRecorder.trimFile, voiceTrimStart: VoiceRecorder.trimStart, voiceTrimEnd: VoiceRecorder.trimEnd, voiceTrimmed: VoiceRecorder.trimmedLast,
                 videoTrimmer: Ui.videoTrimmer, videoTrimmerInput: VideoTrimmer.input, videoTrimmerStart: VideoTrimmer.start, videoTrimmerEnd: VideoTrimmer.end, videoTrimmerDuration: VideoTrimmer.inputDuration, videoTrimmerResult: VideoTrimmer.result, videoTrimmerCutting: VideoTrimmer.cutting, videoTrimmerError: VideoTrimmer.error, videoTrimmerAvailable: VideoTrimmer.available, videoTrimmerResultDuration: VideoTrimmer.resultDuration,

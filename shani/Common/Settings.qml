@@ -522,6 +522,7 @@ Singleton {
             property int winCorners: 12            // 0 square .. 18 round
             property string blurStrength: "medium" // light | medium | strong
             property var windowRules: []           // [{ app, float, workspace, width }] — per-app, niri window-rules
+            property bool gameKeepPointer: false   // Steam games and gamescope hold the pointer (WindowRules)
             property string screenshotDir: "~/Pictures/Screenshots"
             // screenshot output format/quality (subagent finding #2 — missing adapter entries)
             property string screenshotFormat: "png"        // niri's format: png | jpeg; webp also affects the drawing tool
@@ -673,6 +674,7 @@ Singleton {
             property real weatherLat: 0
             property real weatherLon: 0
             property bool useLocation: false   // ask GeoClue2 where the computer is
+            property string superTap: "launcher"   // the Super key on its own: launcher | overview | none
             // hot corners: overview | launcher | sidebar | chronoa | lock | none
             property string hotCornerTopLeft: "overview"
             property string hotCornerTopRight: "none"

@@ -22,12 +22,14 @@ and against what a session needs before any app runs.
 - **Switch user from the lock screen.** greetd runs one session; there is no greeter to switch back to (loginctl has no such command).
 - **Online accounts.** GNOME Online Accounts needs GNOME's own settings app.
 - **Remote desktop through the portal.** ScreenCast now has a backend: niri
-  26.04 speaks ext-background-effect and `zwlr_screencopy`, and
+  speaks ext-background-effect and `zwlr_screencopy`, and
   `xdg-desktop-portal-wlr` is named for ScreenCast in niri-portals.conf, so a
   browser's Share… can capture the screen. **RemoteDesktop still has none** —
   portal-wlr 0.8.4 implements only Screenshot and ScreenCast — so GNOME Remote
   Desktop, RustDesk and FreeRDP's shadow server cannot *control* it (niri issue
-  #390; PR #1966 is open, not merged). What works is Sunshine + Moonlight (KMS
+  #390; PR #1966 is open, not merged). What works is Settings > Sharing > Share this screen
+  (wayvnc: a VNC viewer sees and controls the session, dev/shell-parts/screen-share.sh),
+  and Sunshine + Moonlight (KMS
   capture, discussion #680): Settings > Sharing switches Sunshine's user service
   when it is installed (it needs `cap_sys_admin`; LizardByte's repo / AUR, not in
   the image).
@@ -321,8 +323,8 @@ Each needs real hardware or shani-testbed:
 
 ## Input & accessibility (Nov 2026)
 - Keyboard backlight: auto/on/off + sidebar tile + brightnessctl wiring (ThinkPad-style `tpacpi::kbd_backlight`).
-- Touchpad: middle-emulation, drag-lock, tap-button-map added to InputConfig.kdl; niri 26.04 does not expose per-gesture toggles (3-finger swipe etc. are built in) — left as niri's.
-- niri options that are only in git main ("next release"): tablet mapping to the focused window, per-output `max-bpc` and `drm-lease`. Arch's `extra/niri` is 26.04; the config guard puts the old file back if a setting writes one of these, with a warning. `track-layout "window"` *is* in 26.04.
+- Touchpad: middle-emulation, drag-lock, tap-button-map added to InputConfig.kdl; niri does not expose per-gesture toggles (3-finger swipe etc. are built in) — left as niri's.
+- niri 26.12 is what the desktop package asks for: tablet mapping to the focused window, per-output `max-bpc` and `drm-lease`, release binds (Super on its own), `focus-on-type-in-overview`, `variable-refresh-rate "fullscreen-only"`, `grab-mouse-when-focused` and one window's own picture (`grim -T`). 10-bit colour is niri's own choice, so Settings offers only the lighter 8-bit signal for a cable that cannot carry it.
 - Recording: video codec choice (auto/H.264/HEVC/VP9/AV1) via wf-recorder -c; screenshot auto-copy to clipboard.
 - Snooze length (5/10/30/60 min) and media controls on the lock screen are now settings.
 
@@ -354,7 +356,7 @@ Each needs real hardware or shani-testbed:
   No zone *policies* (firewalld 2.3's successor to zones), no ipset, no
   direct rules.
 - **Tablet readout** — Settings > Keyboard & input names the connected drawing
-  tablet from libwacom-list-local-devices. Read-only: niri 26.04 has no pen
+  tablet from libwacom-list-local-devices. Read-only: niri has no pen
   button remapping, and the page says so.
 - **Printing from Files** — the file-actions card offers Print… for PDFs,
   images and text when a printer is there (CUPS `lp`).

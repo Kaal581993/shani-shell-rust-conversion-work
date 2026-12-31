@@ -26,15 +26,30 @@ grep -q "track-layout" "$F" && result niri-options-kept PASS || result niri-opti
 
 # per screen, each alone in a copy of the session's config: which this niri knows
 o=$(niri msg -j outputs | python3 -c "import json,sys; print(next(iter(json.load(sys.stdin))))")
-for opt in 'mode custom=true "1600x900@60"' 'max-bpc 10' 'drm-lease' 'focus-at-startup'; do
+for opt in 'mode custom=true "1600x900@60"' 'max-bpc 8' 'variable-refresh-rate on-demand=true' 'drm-lease' 'focus-at-startup'; do
     { cat /work/dev/niri/session.kdl; printf 'output "%s" {\n    %s\n}\n' "$o" "$opt"; } > /tmp/niri-one.kdl
     name=$(echo "$opt" | cut -d' ' -f1)
     niri validate -c /tmp/niri-one.kdl >/tmp/niri-one.txt 2>&1 && result "niri-knows-output-$name" PASS \
-        || result "niri-knows-output-$name" SKIP "not in this niri yet (Arch has 26.04)"
+        || result "niri-knows-output-$name" SKIP "not in this niri yet (needs 26.12)"
 done
 
 # the actions the window menu, the bar and the binds now use
 acts=$(niri msg action --help 2>&1)
+# every action any part of the shell asks for, not a list kept by hand: the window
+# menu once asked for swap-column-left, which no niri has, and nothing happened
+printf '%s\n' "$acts" > /tmp/niri-actions.txt
+odd=$(python3 - <<'PY'
+import pathlib, re
+have = {l.split()[0] for l in pathlib.Path("/tmp/niri-actions.txt").read_text().splitlines() if l.startswith("  ") and l.split()}
+used = {}
+for f in pathlib.Path("/work/shani").rglob("*.qml"):
+    for a in re.findall(r'(?:Niri|root)\.action\("([a-z][a-z-]+)"', f.read_text()):
+        used.setdefault(a, f.name)
+assert len(used) > 20, len(used)
+print(" ".join(f"{a}({f})" for a, f in sorted(used.items()) if a not in have))
+PY
+)
+[ -z "$odd" ] && result niri-knows-every-action-used PASS || result niri-knows-every-action-used FAIL "$odd"
 for a in toggle-windowed-fullscreen maximize-window-to-edges expand-column-to-available-width toggle-column-tabbed-display \
          swap-window-left swap-window-right move-workspace-up move-workspace-down move-workspace-to-monitor-next stop-cast \
          switch-focus-between-floating-and-tiling switch-preset-window-height reset-window-height; do

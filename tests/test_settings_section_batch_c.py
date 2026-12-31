@@ -35,8 +35,10 @@ def test_displays_uses_settings_sections_and_keeps_actions():
     assert 'label: Tr.t("Kind of screen")' in s
     assert 'label: Tr.t("Shell size")' in s
     assert 'label: Tr.t("Rotation")' in s
-    assert 'text: Tr.t("Variable refresh rate")' in s
-    assert 'label: Tr.t("Colour depth")' in s
+    assert 'label: Tr.t("Variable refresh rate")' in s
+    # niri picks 10-bit colour itself; the page only offers the fix for a bad cable
+    assert "Colour depth" not in s
+    assert 'label: Tr.t("If this screen goes blank or flickers")' in s
     assert 'label: Tr.t("Resolution of your own")' in s
     assert 'text: Tr.t("Start the session on this screen")' in s
     assert 'text: Tr.t("This is a VR headset")' in s

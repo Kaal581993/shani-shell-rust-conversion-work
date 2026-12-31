@@ -43,7 +43,7 @@ def test_the_overview_opens_from_a_command_with_a_clean_field():
     # every open starts the field empty and focused, whatever reopened it
     assert "The overview comes from a command" in SEARCH
     vis = block(SEARCH, "onVisibleChanged")
-    assert 'if (!visible) { handOver.stop(); typed = ""; }' in vis
+    assert 'if (!visible) { handOver.stop(); typed = ""; ready = false; }' in vis
     assert 'typed = "";' in vis.split("else", 1)[1]
     assert "if (win.visible) keys.forceActiveFocus()" in SEARCH
 

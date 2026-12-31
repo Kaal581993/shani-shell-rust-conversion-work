@@ -61,8 +61,8 @@ PanelWindow {
         { id: "tabs", label: Tr.t("Show this column as tabs"), icon: "tab-new", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("toggle-column-tabbed-display"); } },
         { id: "swapleft", label: Tr.t("Swap with the window on the left"), icon: "go-previous", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("swap-window-left"); } },
         { id: "swapright", label: Tr.t("Swap with the window on the right"), icon: "go-next", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("swap-window-right"); } },
-        { id: "swapcolleft", label: Tr.t("Swap with the column on the left"), icon: "go-previous", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("swap-column-left"); } },
-        { id: "swapcolright", label: Tr.t("Swap with the column on the right"), icon: "go-next", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("swap-column-right"); } },
+        { id: "swapcolleft", label: Tr.t("Swap with the column on the left"), icon: "go-previous", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-column-left"); } },
+        { id: "swapcolright", label: Tr.t("Swap with the column on the right"), icon: "go-next", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-column-right"); } },
         // snap layouts (after Windows): the column at a half, a third or two thirds of the screen
         { id: "half", label: Tr.t("Half the screen"), icon: "view-dual", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("set-column-width", "50%"); } },
         { id: "third", label: Tr.t("A third"), icon: "view-dual", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("set-column-width", "33.333%"); } },
@@ -73,6 +73,9 @@ PanelWindow {
         { id: "snapright", label: Tr.t("Snap right"), icon: "go-next", run: () => { Niri.action("focus-window", "--id", target.id); WindowLayouts.snapToEdge("right"); } },
         ...(Displays.outputs.length > 1 ? [{ id: "monitor", sep: true, label: Tr.t("Move to the other monitor"), icon: "video-display",
             run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-column-to-monitor-next"); } }] : []),
+        // a workspace of its own, made beside this one
+        { id: "newwsup", sep: true, label: Tr.t("Move to a new workspace above"), icon: "go-up", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-window-to-new-workspace-above"); } },
+        { id: "newwsdown", label: Tr.t("Move to a new workspace below"), icon: "go-down", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-window-to-new-workspace-below"); } },
         // the whole workspace this window is on: up or down the list, or to the other screen
         { id: "wsup", sep: true, label: Tr.t("Move this workspace up"), icon: "go-up", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-workspace-up"); } },
         { id: "wsdown", label: Tr.t("Move this workspace down"), icon: "go-down", run: () => { Niri.action("focus-window", "--id", target.id); Niri.action("move-workspace-down"); } },

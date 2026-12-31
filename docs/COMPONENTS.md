@@ -193,6 +193,8 @@ and a `Theme.touchTarget` hit area (pinned by
   `weekNames(sundayFirst, Tr.dayNamesShort)` for every month grid.
 - **Markup.js** — `draw(ctx, w, h, kind, …)`: one markup mark (pen, line,
   arrow, box, blur, text), shaped by the mark's kind. Viewer and PdfReader.
+- **KeyCombo.js** — a key press as niri names it, for "press the keys"
+  (Settings > Keyboard shortcuts, an app's own shortcuts).
 - **FilePaths.js / FileFilter.js / FileIcons.js** — path, extension and icon
   rules shared by Files, QuickLook and the pickers.
 - **ServiceRun.js / FilesReveal.js / JobQueue.js / NetToolsOpen.js** — the four

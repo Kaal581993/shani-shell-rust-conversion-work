@@ -137,6 +137,18 @@ ColumnLayout {
     }
     SettingsSection {
         Layout.fillWidth: true
+        title: Tr.t("Games")
+        SwitchRow {
+            setting: "gameKeepPointer"
+            Layout.fillWidth: true
+            text: Tr.t("Keep the pointer inside games")
+            hint: Tr.t("Steam games and gamescope; switch windows with Alt+Tab to leave one")
+            checked: page.d.gameKeepPointer
+            onToggled: on => page.d.gameKeepPointer = on
+        }
+    }
+    SettingsSection {
+        Layout.fillWidth: true
         title: Tr.t("Per-app rules")
         Text {
             Layout.fillWidth: true
@@ -184,6 +196,13 @@ ColumnLayout {
                 label: Tr.t("Window title")
                 text: rule.modelData.title || ""
                 onTextChanged: page.setRule(index, { title: text })
+            }
+            SwitchRow {
+                Layout.fillWidth: true
+                text: Tr.t("Keep the pointer inside while it is in use")
+                hint: Tr.t("for a game whose pointer slips onto another screen")
+                checked: !!rule.modelData.keepPointer
+                onToggled: on => page.setRule(rule.index, { keepPointer: on })
             }
             RowLayout {
                 Layout.fillWidth: true

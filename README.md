@@ -226,7 +226,7 @@ apps' players.
 
 | Keys | | Keys | |
 |---|---|---|---|
-| <kbd>Super</kbd>+<kbd>Space</kbd> | Launcher — apps, files, actions, answers | <kbd>Super</kbd>+<kbd>A</kbd> | Chronoa |
+| <kbd>Super</kbd>, tapped, or <kbd>Super</kbd>+<kbd>Space</kbd> | Launcher — apps, files, actions, answers | <kbd>Super</kbd>+<kbd>A</kbd> | Chronoa |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> | Writing tools on the selection | <kbd>Super</kbd>+<kbd>S</kbd> | Lens |
 | <kbd>Super</kbd>+<kbd>X</kbd> | The Ring | <kbd>Super</kbd>+<kbd>E</kbd> | Files |
 | <kbd>Super</kbd>+<kbd>V</kbd> | Clipboard history (pinned texts on top) | <kbd>Super</kbd>+<kbd>.</kbd> | Emoji |
@@ -276,7 +276,7 @@ The Tour app shows every shortcut.
 | **Files** | the file manager, in the shell: the places on the left (Home, Documents, Downloads, Pictures, Videos, plugged-in drives), the folder as a grid of tiles or a list of rows, a search box, a preview of what is chosen. Click to choose, Ctrl-click for more, Shift-click for a range, Enter to open, F2 to rename, Delete to the **trash** (the desktop trash, so it can be put back). The folder is watched (inotify), so a file made or removed elsewhere shows up at once. The **chooser** it offers replaces the portal's native dialog — that one held the whole shell while D-Bus waited |
 | **Lens** | select part of the screen: its text (Tesseract, offline), QR/barcodes (zbar), copy/search/translate — or ask Chronoa, which *sees* it through its `look_at_image` skill |
 | **Ring** | a pie menu at the pointer (Mod+X): Chronoa, Lens, screenshot, media, window, workspaces, apps, power; sub-rings on dwell |
-| **Alt+Tab** | every window, most recent first, the previous one preselected; releasing Alt switches |
+| **Alt+Tab** | every window with its own picture (a covered one too), most recent first, the previous one preselected; releasing Alt switches |
 | **Screen keyboard** | the shell's own, typing through niri's virtual-keyboard protocol: hand-made English and **मराठी** (smart matras: क + आ = का), plus **any of xkb's layouts** — about 600 (over 40 Indian — Marathi, Hindi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Odia, Gurmukhi, Sanskrit …; Cyrillic, Arabic, Greek, Hebrew, Thai …) generated from the system's own xkb data by `bridge/osk-layout.py`, chosen in settings; never steals focus, never fights the input method |
 | **Input methods** | fcitx5 (English + Hindi phonetic by default, plus the m17n tables); the active one in the bar (हि), switched from the sidebar |
 | **Window menu** | click the focused window's title: the app's own menus (File, Edit …), then close, fullscreen, float, maximize, center, move to a workspace, ask Chronoa about it |
@@ -297,6 +297,8 @@ The Tour app shows every shortcut.
 | **Settings** | a page in the sidebar: wallpaper picker, bar and dock items, blur, reduce motion, night-light temperature, idle timings |
 | **Lock / idle** | ext-session-lock + PAM (`/etc/pam.d/shani-lock`); dim → lock → screen off → suspend; `loginctl lock-session`; locks **before** sleep (logind delay inhibitor) |
 | **Plugged in** | a device that arrives during the session is greeted once with its next step: a monitor (extend / mirror / only this screen / Presenting - mirrored, quiet, awake, undone when unplugged), a drawing tablet (use it on this screen), a game controller (name, battery, test the buttons), a security key (sign in with it - pam-u2f on the lock and sign-in screens), a scanner (Simple Scan), a camera or a phone or an iPhone (its files), a presentation clicker, a capture card (Camera), a MIDI device, a serial board (its port), a card reader, a braille display (the screen reader on, with Undo), an external GPU; the sound moving to new headphones is said on the OSD; a charger too slow to keep up is said once — one `udevadm monitor`, no polling; Settings also has a gaming mouse's DPI, polling rate and buttons (libratbag) and the game controllers |
+| **Shortcuts of apps** | an app asks for keys that reach it from any window (push to talk): you see each one, press others or refuse; Settings › Keyboard shortcuts takes them back |
+| **Work and university Wi-Fi** | username and password, or your organisation's profile file; the network's server is checked, and a refused sign-in leaves nothing saved |
 | **Keyboard and controller** | every surface answers the keys: arrows in reading order (the tiles in 2-D), Enter / Space press, the Menu key right-clicks, Tab jumps between regions, Escape goes back, an accent ring shows where you are (Common/KeyFocus); Super+T the dock, Super+B the bar, Super+F10 the desktop menu. A game controller drives the same (d-pad/stick arrows, A Enter, B back, X menu, Y launcher, Start Quick Settings, Select overview, LB/RB workspaces) while no game is fullscreen; read, never grabbed |
 | **Never locked out** | the lock screen, the sign-in screen, setup and the administrator prompt each have a screen keyboard a tap away; with no working keyboard (none in udev, or only a touchscreen) it opens by itself; the desktop's keyboard hides with ⌄ and a floating button brings it back on touch; a convertible folded into a tablet shows it |
 | **Polkit agent**, **OSD**, **notifications** (DND lets critical through), **greeter** (greetd, same theme, remembers the user) | |

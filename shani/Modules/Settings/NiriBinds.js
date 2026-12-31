@@ -8,7 +8,9 @@ function parse(text) {
     const out = [];
     const inBinds = text.slice(text.indexOf("binds {"));
     for (const line of inBinds.split("\n")) {
-        const m = /^\s+([A-Za-z0-9+_]+)((?:\s+[a-z-]+=(?:true|false|"[^"]*"|[0-9.]+))*)\s*\{\s*([^;}]+)/.exec(line);
+        // a bind that acts when the key is let go: `Mod { release { spawn "x"; }; }`
+        const flat = line.replace(/\{\s*(?:press|release)\s*\{/, "{");
+        const m = /^\s+([A-Za-z0-9+_]+)((?:\s+[a-z-]+=(?:true|false|"[^"]*"|[0-9.]+))*)\s*\{\s*([^;}]+)/.exec(flat);
         if (!m)
             continue;
         const t = /hotkey-overlay-title="([^"]*)"/.exec(m[2]);

@@ -16,9 +16,9 @@ def test_edge_snap_wired_to_menu():
 
 
 def test_swap_column_entries():
-    assert 'Niri.action("swap-column-left")' in MENU
-    assert 'Niri.action("swap-column-right")' in MENU
-    for action in ("swap-column-left", "swap-column-right"):
+    # niri has no swap-column action: a column moved past its neighbour swaps them
+    assert "swap-column-" not in MENU
+    for action in ("move-column-left", "move-column-right"):
         line = next(l for l in MENU.splitlines() if f'"{action}"' in l)
         assert 'Niri.action("focus-window", "--id", target.id)' in line
 

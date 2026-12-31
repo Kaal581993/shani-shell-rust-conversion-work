@@ -11,6 +11,7 @@ import QtQuick.Layouts
 import qs.Common
 import qs.Services
 import "NiriBinds.js" as NiriBinds
+import "../../Common/KeyCombo.js" as KeyCombo
 
 ColumnLayout {
     id: page
@@ -36,6 +37,13 @@ ColumnLayout {
         return c ? (c.title || c.command) : "";
     }
     function pretty(k) { return String(k).replace(/\bMod\b/, "Super").replace(/\+/g, " + "); }
+
+    Picks {
+        label: Tr.t("The Super key on its own")
+        options: [{ label: Tr.t("Launcher"), value: "launcher" }, { label: Tr.t("Overview"), value: "overview" }, { label: Tr.t("Nothing"), value: "none" }]
+        current: page.d.superTap
+        onPicked: v => page.d.superTap = v
+    }
 
     // ---- search + category filters ----------------------------------------------
     TextField { id: find; Layout.fillWidth: true; placeholder: Tr.t("Find a shortcut - screenshot, close, workspace…") }
@@ -148,6 +156,42 @@ ColumnLayout {
 
     }
 
+    // ---- apps allowed keys of their own (bridge/portal_shortcuts.py) --------------------
+    SettingsSection {
+        Layout.fillWidth: true
+        visible: Portal.shortcutApps.length > 0
+        title: Tr.t("Shortcuts of apps")
+        Repeater {
+            model: Portal.shortcutApps
+            ColumnLayout {
+                id: appKeys
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Theme.px(4)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.px(12)
+                    Text { Layout.fillWidth: true; text: Portal.appName(appKeys.modelData.app); color: Theme.text; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("body"); textFormat: Text.PlainText }
+                    Button {
+                        text: Tr.t("Ask again")
+                        Accessible.name: Tr.t("Forget the shortcuts of %1; it asks again", Portal.appName(appKeys.modelData.app))
+                        onClicked: Portal.forgetShortcuts(appKeys.modelData.app)
+                    }
+                }
+                Repeater {
+                    model: appKeys.modelData.shortcuts
+                    RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: Theme.px(12)
+                        Text { text: modelData.key ? page.pretty(modelData.key) : Tr.t("Not allowed"); color: Theme.dim; font.family: modelData.key ? Theme.mono : Theme.font; font.pixelSize: Theme.type("small"); Layout.preferredWidth: Theme.px(190); textFormat: Text.PlainText }
+                        Text { text: modelData.description; color: Theme.dim; Layout.fillWidth: true; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
+                    }
+                }
+            }
+        }
+    }
+
     // ---- 1. press the keys ------------------------------------------------------------
     property string combo: ""
     property bool capturing: false
@@ -155,17 +199,6 @@ ColumnLayout {
     property var pendingReassign: null      // { title, oldKey, newKey, key } while a reassign waits for confirm
     readonly property string conflict: combo === "" ? "" : takenBy(combo, reassignTarget)
     readonly property var reassigningTarget: reassignTarget !== "" ? (d.customBinds || []).find(x => norm(x.key) === reassignTarget) || null : null
-    function keyName(e) {
-        if (e.key >= Qt.Key_A && e.key <= Qt.Key_Z) return String.fromCharCode(e.key);
-        if (e.key >= Qt.Key_0 && e.key <= Qt.Key_9) return String.fromCharCode(e.key);
-        if (e.key >= Qt.Key_F1 && e.key <= Qt.Key_F12) return "F" + (e.key - Qt.Key_F1 + 1);
-        return ({ [Qt.Key_Space]: "Space", [Qt.Key_Return]: "Return", [Qt.Key_Tab]: "Tab", [Qt.Key_Left]: "Left", [Qt.Key_Right]: "Right",
-                  [Qt.Key_Up]: "Up", [Qt.Key_Down]: "Down", [Qt.Key_Home]: "Home", [Qt.Key_End]: "End", [Qt.Key_PageUp]: "Page_Up",
-                  [Qt.Key_PageDown]: "Page_Down", [Qt.Key_Delete]: "Delete", [Qt.Key_Insert]: "Insert", [Qt.Key_Comma]: "Comma",
-                  [Qt.Key_Period]: "Period", [Qt.Key_Slash]: "Slash", [Qt.Key_Minus]: "Minus", [Qt.Key_Equal]: "Equal",
-                  [Qt.Key_Semicolon]: "Semicolon", [Qt.Key_Apostrophe]: "Apostrophe", [Qt.Key_BracketLeft]: "BracketLeft",
-                  [Qt.Key_BracketRight]: "BracketRight", [Qt.Key_Backslash]: "Backslash", [Qt.Key_QuoteLeft]: "Grave" })[e.key] || "";
-    }
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: Theme.px(48)
@@ -192,14 +225,10 @@ ColumnLayout {
         Keys.onPressed: e => {
             if (!page.capturing)
                 return;
-            const k = page.keyName(e);
-            if (k === "")
-                return;                     // a modifier on its own: wait for the key
-            const mods = (e.modifiers & Qt.MetaModifier ? ["Mod"] : []).concat(e.modifiers & Qt.ControlModifier ? ["Ctrl"] : [])
-                .concat(e.modifiers & Qt.AltModifier ? ["Alt"] : []).concat(e.modifiers & Qt.ShiftModifier ? ["Shift"] : []);
-            if (mods.length === 0 && !/^F\d+$/.test(k))
-                return;                     // a bare letter would stop it being typed anywhere
-            page.combo = mods.concat([k]).join("+");
+            const c = KeyCombo.from(e);
+            if (c === "")
+                return;                     // a modifier on its own, or a bare letter: wait
+            page.combo = c;
             page.capturing = false;
             page.onCaptured();
             e.accepted = true;

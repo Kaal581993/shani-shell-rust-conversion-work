@@ -52,7 +52,7 @@ Item {
             color: "transparent"
             onVisibleChanged: {
                 if (!visible) { textProc.running = false; WindowPreview.clear(); }
-                else if (root.win !== null) WindowPreview.capture(root.win, root.output);
+                else if (root.win !== null) WindowPreview.capture(root.win);
                 else if (root.path !== "") {
                     textProc.command = ["sh", "-c", 'head -c 4096 "$1" 2>/dev/null', "sh", root.path];
                     textProc.running = true;

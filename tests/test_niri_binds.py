@@ -28,6 +28,11 @@ def test_the_named_binds_are_listed(config):
     assert {"Clipboard history", "Minimise", "Launcher"} <= titles, sorted(titles)
 
 
+def test_a_bind_that_acts_on_release_is_listed():
+    binds = parse('binds {\n    Mod hotkey-overlay-title="Launcher (tap)" { release { spawn "qs"; }; }\n    Ctrl+B { release { close-window; }; }\n}\n')
+    assert binds == [{"key": "Mod", "title": "Launcher (tap)"}, {"key": "Ctrl+B", "title": "Close window"}]
+
+
 def test_hidden_and_unnamed_commands_are_left_out():
     binds = parse('binds {\n    Mod+A hotkey-overlay-title="" { spawn "x"; }\n    Mod+B { spawn "y"; }\n'
                   '    Mod+C repeat=false { close-window; }\n    Mod+D hotkey-overlay-title="Files" { spawn "nautilus"; }\n}\n')

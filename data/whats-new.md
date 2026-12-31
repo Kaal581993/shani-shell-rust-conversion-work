@@ -16,6 +16,14 @@ a glance away, and when you are not using it, it costs almost nothing.
 
 ## A desktop that stays out of your way
 
+- **Tap Super** for the launcher (or the overview: Settings, Keyboard
+  shortcuts). In the overview, just type to search.
+- **See your windows** — Alt+Tab and the dock show each window's own picture,
+  even when another window covers it.
+- **Shortcuts for apps** — push to talk and the like work from any window, after
+  you allow the keys.
+- **Work and university Wi-Fi** — sign in with your account, or open the
+  profile file your organisation gives you.
 - **New in the apps** — undo and redo in Text Editor; contacts and calendar
   edits that keep the fields you can't see; a fuller Weather report; host
   testing and key import in Terminal; Reply and Forward in Mail; live app

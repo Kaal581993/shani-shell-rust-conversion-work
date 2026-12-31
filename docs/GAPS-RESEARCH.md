@@ -285,7 +285,7 @@ Absent across all five systems: variables/expressions, if/else, wait/delay steps
 19. **No niri crash-recovery UX.** Niri.qml:466-472 reconnects after 1.5s but no banner/config check.
 20. **Always-on-top genuinely impossible.** Niri.qml:152-180 floated-window carry instead. OUT OF SCOPE.
 21. **No Activities/multi-workspace-set abstraction.** OUT OF SCOPE.
-22. **No window thumbnails in switcher/overview.** Switcher.qml:1-8 notes niri has no per-window capture protocol. OUT OF SCOPE.
+22. **No window thumbnails in switcher/overview.** Switcher.qml:1-8 notes niri has no per-window capture protocol. **Done** since niri 26.12: Services/WindowPreview (`grim -T`) in Alt+Tab and the dock.
 Already correct: focus-follows-mouse, warp-pointer, workspace double-tap-back, named workspaces, per-app open-on-workspace rules, hidden workspace names, resize/snap presets.
 
 ## User documentation accuracy (agent ses_dfbedda7affeky9ejG2QXE0VRT)
@@ -3077,7 +3077,7 @@ Comparison (Tasker / Shortcuts / Power Automate / Home Assistant): Consistently 
 19. **No crash-recovery UX for niri.** `Niri.qml:466-472` reconnects the event stream after 1.5 s but does not detect that niri died, show a banner, or verify config; `NiriConfig.qml:68-86` only restores files on `ConfigLoaded(failed)`. *Sketch: on repeated reconnect failure, notify "Compositor restarted" and offer `niri msg action` re-application of shell-owned state.*
 20. **Always-on-top is genuinely impossible.** `Niri.qml:152-180` implements the floated-window "show on all workspaces" carry instead; there is no Wayland layer a client can request above other windows. **Out of scope (compositor). Do not file as a buildable gap; the existing docs already say so.**
 21. **No Activities / multi-workspace-set abstraction.** niri exposes a flat per-output workspace list; KDE Activities, GNOME workspaces-as-separate-sets and macOS Spaces groups have no analogue. The shell's only grouping is `hiddenWorkspaceNames` (`Niri.qml:71-84`) and `floatingWorkspaces`. **Compositor-level model — out of scope** for a layer-shell client; a shell-side "workspace set" would have to rename and hide workspaces wholesale.
-22. **No window thumbnails in switcher or overview.** `Switcher.qml:1-8` explicitly notes niri has no per-window capture protocol and uses icons. **Out of scope (compositor protocol).**
+22. **No window thumbnails in switcher or overview.** `Switcher.qml:1-8` explicitly notes niri has no per-window capture protocol and uses icons. **Done** since niri 26.12 (Services/WindowPreview).
 
 Already correct — not gaps: Focus-follows-mouse, warp-pointer-to-focused-window, workspace double-tap-back, named workspaces, per-app open-on-workspace/screen rules, hidden-workspace names and resize/snap presets are all implemented (`InputConfig.qml:90-95,124`, `SettingsWindows.qml:34,131-219,281-316`, `Bar.qml:364-378`). Kill-by-pid, rename and monitor swap exist but only in the forms listed above.
 

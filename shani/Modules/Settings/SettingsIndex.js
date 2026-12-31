@@ -139,6 +139,7 @@ var entries = [
     { key: "winShadow", label: "Window shadow", cat: "windows", hint: "none, soft or deep", words: "shadow depth window drop shadow" },
     { key: "winCorners", label: "Window corners", cat: "windows", hint: "square to round", words: "corners rounded radius round square window" },
     { key: "blurStrength", label: "Frosted glass", cat: "windows", hint: "how strong the blur behind the panels is", words: "blur frosted glass transparency translucent effect" },
+    { key: "gameKeepPointer", label: "Keep the pointer inside games", cat: "windows", hint: "a game holds the mouse while it is in use", words: "game games gaming mouse pointer cursor grab confine lock second screen steam" },
     { key: "windowRules", label: "Per-app rules", cat: "windows", hint: "open an app floating or on a workspace", words: "window rules per app floating workspace" },
 
     // ---- Sound
@@ -187,6 +188,7 @@ var entries = [
     // ---- Keyboard & input
     { key: "kbLayouts", label: "Keyboard layouts", cat: "input", hint: "the layouts Switch (Ctrl+Space) cycles", words: "keyboard layout language input" },
     { key: "kbSwitch", label: "Layout switch shortcut", cat: "input", hint: "the key that switches layouts", words: "keyboard layout switch shortcut ctrl space" },
+    { key: "superTap", label: "The Super key on its own", cat: "input", hint: "what a tap of Super opens", words: "super windows key command start menu tap launcher overview" },
     { key: "customBinds", label: "Your own shortcuts", cat: "input", hint: "shortcuts you made for yourself", words: "custom shortcuts keys binds keybindings keyboard own" },
     { key: "kbCompose", label: "Compose key", cat: "input", hint: "a key for accents and symbols", words: "compose key keyboard accents" },
     { key: "kbCaps", label: "Caps Lock behaviour", cat: "input", hint: "no caps, escape, or backspace", words: "caps lock keyboard escape backspace" },
@@ -387,10 +389,10 @@ var groups = {
     notifications: ["smartReplies", "doNotDisturb", "plugGreetings", "dndSchedule", "dndFrom", "dndTo", "dndWhileLocked", "notifHideContent", "notifSound", "popupSeconds", "popupPosition", "silentApps", "dndAllowedApps", "notifApps", "quietWhileSharing", "quietWhileFullscreen", "focusModes", "focusMode"],
     network: ["proxyMode", "proxyHttp", "proxyHttps", "proxySocks", "proxyPac", "bluetoothAutoConnect", "bluetoothOnBoot", "hotspotName", "hotspotBand", "wifiMacRandom", "wakeOnLan", "obexDir"],
     displays: ["displays", "autoRotate"],
-    windows: ["winGaps", "winFocusRing", "winDefaultWidth", "winFocusFollowsMouse", "winAnimations", "winMotion", "winSpeed", "winShadow", "winCorners", "blurStrength", "windowRules"],
+    windows: ["winGaps", "winFocusRing", "winDefaultWidth", "winFocusFollowsMouse", "winAnimations", "winMotion", "winSpeed", "winShadow", "winCorners", "blurStrength", "gameKeepPointer", "windowRules"],
     sound: ["fxEnabled", "fxSpatial", "fxEq", "fxPreset", "fxBass", "fxAutoEq", "fxIr", "fxWidth", "fxCrossfeed", "fxLoudness", "micNoise", "fxCompress", "onePlayer", "overAmplify", "togetherSinks", "audioBalance", "systemSounds", "soundVolumeChange", "soundScreenshot", "soundNotification", "volumeStep"],
     access: ["screenReader", "largeText", "highContrast", "invertColours", "monoAudio", "flashAlerts", "speakNotifications", "speechRate", "captionLanguage", "sttBackend", "whisperModel", "compassEnabled", "tourEnabled", "assistiveTouch", "touchX", "touchY", "reduceTransparency", "reduceTransparencyOnBattery", "animationSpeed"],
-    input: ["tapToClick", "typingGuard", "naturalScroll", "touchpadSpeed", "mouseNaturalScroll", "mouseSpeed", "leftHanded", "tpAccel", "tpScroll", "tpClick", "tpScrollMethod", "tpOffWithMouse", "mouseAccel", "mouseScroll", "numlock", "middlePaste", "doubleClickSpeed", "keyRepeatDelay", "keyRepeatRate", "kbCompose", "kbCaps", "kbLayouts", "kbSwitch", "oskLanguages", "tabletOutput", "tabletLeftHanded", "touchOutput", "customBinds", "kbdBacklight", "kbdBacklightLevel", "tpMiddleEmulation", "tpDragLock", "tpTapButtonMap", "dndEdgeViewScroll", "dndEdgeWorkspaceSwitch", "gamepadNav", "oskButton", "oskWithTabletMode"],
+    input: ["superTap", "tapToClick", "typingGuard", "naturalScroll", "touchpadSpeed", "mouseNaturalScroll", "mouseSpeed", "leftHanded", "tpAccel", "tpScroll", "tpClick", "tpScrollMethod", "tpOffWithMouse", "mouseAccel", "mouseScroll", "numlock", "middlePaste", "doubleClickSpeed", "keyRepeatDelay", "keyRepeatRate", "kbCompose", "kbCaps", "kbLayouts", "kbSwitch", "oskLanguages", "tabletOutput", "tabletLeftHanded", "touchOutput", "customBinds", "kbdBacklight", "kbdBacklightLevel", "tpMiddleEmulation", "tpDragLock", "tpTapButtonMap", "dndEdgeViewScroll", "dndEdgeWorkspaceSwitch", "gamepadNav", "oskButton", "oskWithTabletMode"],
     time: ["use24h", "worldClocks", "showCalendarEvents", "machineTranslate", "weekStartsOn"],
     apps: ["terminal", "terminalThemed", "reopenApps", "recordingsDir", "screenshotDir", "screenshotFormat", "screenshotQuality", "clipboardOutputFormat", "screenshotAnnotationTool", "recordArea", "recordSound", "recordFps", "screenSaverMinutes", "screenSaverEnabled", "webApps"],
     search: ["searchFiles", "searchInside", "searchProviders", "searchCalc", "searchFolders", "webSearch", "launcherIgnoreMouse", "launcherHideNavLabels"],

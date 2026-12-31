@@ -6,6 +6,7 @@ pragma Singleton
 // asking until the picker is free).
 import Quickshell
 import QtQuick
+import Quickshell.Io
 import qs.Common
 
 Singleton {
@@ -48,9 +49,62 @@ Singleton {
     // must keep asking instead of waiting on an answer that will never come.
     function result(id) {
         const a = root.answers[id];
-        if (!a) return root.current === id ? "" : JSON.stringify({ busy: true });
+        if (!a) return root.current === id || (root.asking && root.asking.id === id) ? "" : JSON.stringify({ busy: true });
         const m = Object.assign({}, root.answers); delete m[id]; root.answers = m;
         return JSON.stringify(a);
     }
-    function cancel(id) { if (root.current === id) FilePicker.cancel(); }
+    function cancel(id) {
+        if (root.current === id) FilePicker.cancel();
+        if (root.asking && root.asking.id === id) root.answerShortcuts(null);
+    }
+
+    // ---- an app's own shortcuts (bridge/portal_shortcuts.py) ----------------------
+    // { id, app, shortcuts: [{ id, description, key }] } while the person is asked
+    // (Modules/Portal/AppShortcuts); one at a time, as the picker
+    property var asking: null
+    function askShortcuts(id, optsJson) {
+        if (!id || root.asking) return;
+        let o = {};
+        try { o = JSON.parse(decodeURIComponent(escape(root.unbase64(optsJson || "")))); } catch (e) { return; }
+        root.asking = { id: id, app: String(o.app || ""), shortcuts: Array.from(o.shortcuts || []) };
+    }
+    // keys: { shortcut id: "Ctrl+F9" | "" }; null: not now, the app may ask again
+    function answerShortcuts(keys) {
+        if (!root.asking) return;
+        const id = root.asking.id;
+        root.asking = null;
+        root._answer(id, keys ? { keys: keys } : { cancelled: true });
+        if (keys) kept.restart();
+    }
+    // the first app's answer makes the file, which a watch on a missing file does not see
+    Timer { id: kept; interval: 1200; onTriggered: keptFile.reload() }
+    function appName(app) {
+        if (!app) return Tr.t("An app");
+        const e = DesktopEntries.byId(app) || DesktopEntries.heuristicLookup(app);
+        return e ? e.name : app;
+    }
+    // what was allowed: [{ app, shortcuts: [{ id, description, key }] }]
+    readonly property var shortcutApps: Object.keys(root._kept).sort().map(app => ({
+        app: app, shortcuts: Object.keys(root._kept[app] || {}).map(id => Object.assign({ id: id, key: "", description: id }, root._kept[app][id])) }))
+    property var _kept: ({})
+    function forgetShortcuts(app) {
+        const m = Object.assign({}, root._kept);
+        delete m[app];
+        root._kept = m;
+        keptFile.setText(JSON.stringify(m, null, 1));     // the bridge watches it and gives the keys back
+    }
+    FileView {
+        id: keptFile
+        path: Quickshell.env("SHANI_APP_SHORTCUTS") || ((Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/shani-shell/app-shortcuts.json")
+        watchChanges: true
+        atomicWrites: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            let m = {};
+            try { m = JSON.parse(text()); } catch (e) {}
+            root._kept = m && typeof m === "object" && !Array.isArray(m) ? m : ({});
+        }
+        onLoadFailed: root._kept = ({})
+    }
 }

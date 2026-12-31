@@ -11,6 +11,7 @@ reached by a test, and names the file and line.
 """
 
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 QML = sorted(p for p in (ROOT / "shani").rglob("*.qml") if p.name not in ("Tr.qml",))
 
 
+@lru_cache(maxsize=None)
 def read(p):
     return p.read_text(encoding="utf-8")
 
@@ -45,6 +47,7 @@ def blocks(text, kind):
     return out
 
 
+@lru_cache(maxsize=None)  # each case asks again: the tree was parsed 4,500 times
 def widgets(kind):
     """(file, line, body) for every control of a kind in the tree."""
     found = []

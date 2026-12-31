@@ -4,8 +4,8 @@
 // Shift+Q closes every window of the selected app. Tab / Shift+Tab / arrows
 // move, releasing Alt switches (the shell holds the keyboard while open, so it
 // sees the release), Escape cancels, Q closes the selected window.
-// niri has no per-window capture protocol, so these are icons and titles,
-// not live thumbnails.
+// Each tile shows the window's own picture (Services/WindowPreview), taken as
+// the switcher opens; its app's icon stands in until then.
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -13,6 +13,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import "../../Common/FilePaths.js" as FilePaths
 
 PanelWindow {
     NavWindow {}     // known to the keys-and-controller reach check (Ui.navAuditAll)
@@ -80,7 +81,11 @@ PanelWindow {
         win.clampSel();
         Ui.switcher = true;
         keys.forceActiveFocus();
+        pictures.restart();
     }
+    // a quick Alt+Tab is over before this: nothing is captured for it
+    Timer { id: pictures; interval: 120; onTriggered: if (Ui.switcher) WindowPreview.shoot(win.list) }
+    Connections { target: Ui; function onSwitcherChanged() { if (!Ui.switcher) { pictures.stop(); WindowPreview.dropThumbs(); } } }
     function step(d) {
         const n = win.count();
         if (n > 0)
@@ -178,8 +183,8 @@ PanelWindow {
         id: card
         strong: true
         anchors.centerIn: parent
-        width: Math.min(parent.width - 80, Math.max(320, row.implicitWidth + 32))
-        height: Theme.px(200)
+        width: Math.min(parent.width - 80, Math.max(keysHint.implicitWidth + 40, row.implicitWidth + 32))
+        height: Theme.px(240)
         radius: Theme.radiusLarge
 
         MouseArea { anchors.fill: parent }
@@ -197,16 +202,17 @@ PanelWindow {
             reuseItems: true
             cacheBuffer: 400
             id: row
-            anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors { top: parent.top; bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
+            anchors.topMargin: Theme.px(16)
             anchors.bottomMargin: Theme.px(40)
+            width: Math.min(parent.width - Theme.px(32), implicitWidth)
             orientation: ListView.Horizontal
             spacing: Theme.px(10)
             clip: true
             model: win.grouped ? win.groups : win.list
             currentIndex: win.sel
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
-            implicitWidth: win.count() * 130
+            implicitWidth: win.count() * Theme.px(202) - Theme.px(10)
             delegate: Rectangle {
                 id: cell
                 required property var modelData
@@ -220,8 +226,10 @@ PanelWindow {
                     ? (cell.entry ? cell.entry.name : cell.appId)
                     // read the live window: the MRU snapshot keeps a stale title after a rename
                     : ((Niri.windows[cell.modelData.id] || cell.modelData).title || cell.appId)
-                width: Theme.px(120)
-                height: Theme.px(144)
+                width: Theme.px(192)
+                height: Theme.px(184)
+                readonly property var firstWindow: isGroup ? cell.modelData.windows[0] : cell.modelData
+                readonly property string picture: cell.firstWindow ? (WindowPreview.thumbs[String(cell.firstWindow.id)] || "") : ""
                 radius: Theme.px(16)
                 color: index === win.sel ? Theme.accentSoft : (cellArea.containsMouse ? Theme.hover : "transparent")
                 border.width: index === win.sel ? 2 : 0
@@ -230,11 +238,28 @@ PanelWindow {
                     anchors.fill: parent
                     anchors.margins: Theme.px(10)
                     spacing: Theme.px(6)
-                    AppIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        implicitSize: 56
-                        icon: cell.entry ? cell.entry.icon : cell.appId
-                        name: cell.title
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.px(104)
+                        Image {
+                            id: shotImage
+                            anchors.fill: parent
+                            source: cell.picture !== "" ? FilePaths.fileUrl(cell.picture) : ""
+                            visible: status === Image.Ready
+                            asynchronous: true
+                            cache: false
+                            fillMode: Image.PreserveAspectFit
+                            sourceSize: Qt.size(Theme.px(344), Theme.px(208))
+                        }
+                        // the app's icon: alone until the picture is there, then on its corner
+                        AppIcon {
+                            readonly property bool small: shotImage.visible
+                            x: small ? 0 : (parent.width - width) / 2
+                            y: small ? parent.height - height : (parent.height - height) / 2
+                            implicitSize: small ? 28 : 56
+                            icon: cell.entry ? cell.entry.icon : cell.appId
+                            name: cell.title
+                        }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -300,6 +325,7 @@ PanelWindow {
         }
 
         Text {
+            id: keysHint
             anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: Theme.px(8) }
             text: Tr.t("Tab move · Enter switch · Esc cancel · G group · Q close · Shift+Q close app")
             color: Theme.text

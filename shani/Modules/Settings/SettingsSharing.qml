@@ -32,7 +32,8 @@ ColumnLayout {
     property bool sshTcpForwarding: true
     property bool sshX11Forwarding: false
     property string sshMaxAuthTries: "6"
-    // remote desktop: niri cannot be reached over VNC or RDP; Sunshine captures
+    // remote desktop beside "Share this screen" below (wayvnc: see and control the
+    // session); niri has no RemoteDesktop portal yet for RDP servers. Sunshine captures
     // the screen through KMS (it needs cap_sys_admin) and Moonlight shows it on
     // another computer, a phone or a TV (niri discussion #680). Its user service
     // is the switch; pairing is a PIN on its own page.

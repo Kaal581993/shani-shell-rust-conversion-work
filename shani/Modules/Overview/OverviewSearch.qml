@@ -35,7 +35,13 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "shani-overview-search"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: (visible) && !Osk.remote ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Not taken on opening: niri keeps the keyboard, its own overview keys and the
+    // focused window's look, and gives this surface the first letter typed
+    // (WindowRules.overviewRule). It must first be seen without a keyboard, then
+    // turn on-demand in a later commit, or niri focuses it as it maps.
+    property bool ready: false
+    Timer { interval: 50; running: win.visible; onTriggered: win.ready = true }
+    WlrLayershell.keyboardFocus: ready && !Osk.remote ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Settings.blurWanted ? pillRegion : null
     Region { id: pillRegion; item: pill; radius: pill.radius }
 
@@ -85,7 +91,7 @@ PanelWindow {
     // The overview comes from a command (niri msg action open-overview) or the
     // Super key: every open starts from a clean field, focused (keys.forceActiveFocus).
     onVisibleChanged: {
-        if (!visible) { handOver.stop(); typed = ""; }
+        if (!visible) { handOver.stop(); typed = ""; ready = false; }
         else typed = "";
     }
 
