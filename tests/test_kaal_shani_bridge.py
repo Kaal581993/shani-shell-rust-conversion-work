@@ -103,3 +103,42 @@ def test_cli_security_subcommand_missing_binary(tmp_path: Path):
     d = json.loads(r.stdout)
     assert d["available"] is False
     assert "KC_GAP" in d["gap"]
+
+
+def test_alerts_are_a_finished_scan_not_a_failure(tmp_path: Path):
+    # kaal-shani exits 1 when a scan found alerts (2 is bad usage): the bridge
+    # reports ok with alerts, so the page shows the findings, not an error
+    fake = tmp_path / "kaal-shani"
+    fake.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, sys\n"
+        "print(json.dumps({'files_scanned': 3, 'findings': [{'rule': 'secret'}]}))\n"
+        "raise SystemExit(1 if sys.argv[1] == '--scan-skills' else 2)\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    env = os.environ.copy()
+    env["SHANI_KAAL_SHANI_BIN"] = str(fake)
+    r = subprocess.run([sys.executable, str(BRIDGE), "scan-skills", str(tmp_path)], env=env, capture_output=True, text=True)
+    d = json.loads(r.stdout)
+    assert (d["ok"], d["alerts"], d["exit_code"]) == (True, True, 1)
+    r = subprocess.run([sys.executable, str(BRIDGE), "netguard-scan", str(fake)], env=env, capture_output=True, text=True)
+    d = json.loads(r.stdout)
+    assert (d["ok"], d["alerts"], d["exit_code"]) == (False, False, 2)
+
+
+def test_shield_on_off_drive_the_system_unit(tmp_path: Path):
+    # the tool's package installs kaalclamav.service as a system unit: a
+    # --user start would never find it
+    fake = _make_fake_bin(tmp_path)
+    log = tmp_path / "systemctl.log"
+    ctl = tmp_path / "systemctl"
+    ctl.write_text(f"#!/bin/sh\necho \"$@\" >> '{log}'\n", encoding="utf-8")
+    ctl.chmod(0o755)
+    env = os.environ.copy()
+    env["SHANI_KAAL_SHANI_BIN"] = str(fake)
+    env["PATH"] = str(tmp_path)
+    for action in ("on", "off"):
+        r = subprocess.run([sys.executable, str(BRIDGE), "shield", action], env=env, capture_output=True, text=True)
+        assert json.loads(r.stdout)["ok"] is True
+    assert log.read_text(encoding="utf-8").split("\n")[:2] == ["start kaalclamav.service", "stop kaalclamav.service"]

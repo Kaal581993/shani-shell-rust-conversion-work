@@ -26,7 +26,16 @@ DEFAULT_SKILL_DIRS = (
     "~/.cursor",
     "~/.config/Code/User",
 )
-SYSTEMD_UNIT = "kaalclamav"
+# the daemon's unit, as the tool's own package installs it: a system unit
+# (/usr/lib/systemd/system, WantedBy=multi-user.target), not a user one, so
+# starting or stopping it goes through polkit
+SYSTEMD_UNIT = "kaalclamav.service"
+
+
+def _outcome(rc: int) -> dict:
+    """kaal-shani exits 1 when a scan found alerts and 2 on bad usage: an
+    alert is a finished scan, not a failure."""
+    return {"ok": rc in (0, 1), "alerts": rc == 1, "exit_code": rc}
 
 
 def _find_binary() -> str | None:
@@ -156,8 +165,7 @@ def cmd_scan_skills(args: list[str]) -> dict:
     return {
         "available": True,
         "installed": True,
-        "ok": rc == 0,
-        "exit_code": rc,
+        **_outcome(rc),
         "targets": targets,
         "result": parsed if parsed is not None else out.strip()[:4000],
         "error": err.strip()[:1000] if err.strip() else "",
@@ -176,8 +184,7 @@ def cmd_netguard_scan(args: list[str]) -> dict:
     return {
         "available": True,
         "installed": True,
-        "ok": rc == 0,
-        "exit_code": rc,
+        **_outcome(rc),
         "target": target,
         "result": parsed if parsed is not None else out.strip()[:4000],
         "error": err.strip()[:1000] if err.strip() else "",
@@ -196,8 +203,7 @@ def cmd_shield(args: list[str]) -> dict:
             "available": True,
             "installed": True,
             "action": "all",
-            "ok": rc == 0,
-            "exit_code": rc,
+            **_outcome(rc),
             "result": parsed if parsed is not None else out.strip()[:4000],
             "error": err.strip()[:1000] if err.strip() else "",
         }
@@ -209,10 +215,11 @@ def cmd_shield(args: list[str]) -> dict:
                 "installed": True,
                 "action": action,
                 "ok": False,
-                "gap": "KC_GAP: systemctl not available to manage user daemon",
+                "gap": "KC_GAP: systemctl not available to manage the daemon",
             }
         verb = "start" if action == "on" else "stop"
-        rc, out, err = _run_cmd([systemctl, "--user", verb, SYSTEMD_UNIT], timeout=10.0)
+        # polkit asks for the administrator's password: give it time
+        rc, out, err = _run_cmd([systemctl, verb, SYSTEMD_UNIT], timeout=120.0)
         return {
             "available": True,
             "installed": True,

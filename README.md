@@ -306,10 +306,14 @@ The Tour app shows every shortcut.
 ### Optional AI agent security (`KAAL-SHANI-Security`)
 
 Shani Shell includes an optional, zero-startup-cost bridge for
-[KAAL-SHANI-Security](https://github.com/Kaal581993/KAAL_SHANI_Security_Agent)
-(`GPL-2.0-or-later`), adding AI agent skill scanning, MCP runtime checks,
-download/archive scanning, and webcam/mic/Wi-Fi privacy snapshots. If
-`kaal-shani` is not installed, the shell runs normally with no errors or delay.
+The shell can drive [KAAL-SHANI-Security](https://github.com/Kaal581993/KAAL_SHANI_Security_Agent)
+(`GPL-2.0-or-later`, not shipped with ShaniOS) when its `kaal-shani` command
+is installed: AI agent skill scanning, download and archive scanning, and a
+snapshot of which cameras, microphones and Wi-Fi interfaces are in use.
+Settings > Security then shows an "AI agent security" section; without the
+helper there is no such section, and nothing runs at startup. `shield on` and
+`shield off` start and stop its `kaalclamav.service` (a system unit, so polkit
+asks for the administrator's password).
 
 ```sh
 shani security status

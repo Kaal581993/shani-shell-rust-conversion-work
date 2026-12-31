@@ -11,6 +11,7 @@ Singleton {
     readonly property string tool: ToolPath.of(Quickshell.env("SHANI_KAAL_SHANI_TOOL"), "kaal_shani.py")
     property var report: ({})
     property var lastAction: ({})
+    property string lastKind: ""            // the action lastAction answers: "scan-skills" or "shield"
     property bool loaded: false
     property bool busy: false
 
@@ -23,6 +24,8 @@ Singleton {
         if (actionProc.running)
             return;
         root.busy = true;
+        root.lastKind = args[0] || "";
+        root.lastAction = ({});
         actionProc.command = ["python3", root.tool].concat(args);
         actionProc.running = true;
     }

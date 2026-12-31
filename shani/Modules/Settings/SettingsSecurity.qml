@@ -977,6 +977,7 @@ ColumnLayout {
     }
 
     SettingsSection {
+        objectName: "login-defaults"
         Layout.fillWidth: true
         title: Tr.t("Login defaults")
         Text { Layout.fillWidth: true; text: Tr.t("Managed keys in /etc/login.defs. Only the listed keys are changed."); color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
@@ -1007,41 +1008,50 @@ ColumnLayout {
         }
     }
 
+    // the optional KAAL-SHANI-Security helper (bridge/kaal_shani.py): shown only
+    // when it is installed - the page does not advertise a tool ShaniOS does
+    // not ship. Card moves its children into its own layout, so they name the
+    // section by id, never by parent.
     SettingsSection {
+        id: agentSec
+        objectName: "agent-security"
         Layout.fillWidth: true
         title: Tr.t("AI agent security")
+        hint: Tr.t("Checks AI agent skills and settings for hidden instructions and secrets, and which cameras and microphones are in use. Shown because the optional agent security helper is installed.")
         readonly property var ks: KaalShani.report || ({})
-        readonly property bool ksReady: !!ks.available
-        Text {
-            Layout.fillWidth: true
-            visible: !parent.ksReady
-            text: Tr.t("Optional agent skill, MCP, network and hardware privacy shield is not installed. The shell works normally without it.")
-            color: Theme.dim
-            wrapMode: Text.Wrap
-            font.family: Theme.font
-            font.pixelSize: Theme.type("small")
-            textFormat: Text.PlainText
+        visible: !!ks.available
+        // what the last scan or check found, in words
+        readonly property var last: KaalShani.lastAction || ({})
+        readonly property var res: last.result && typeof last.result === "object" ? last.result : ({})
+        readonly property int findings: Array.isArray(res.findings) ? res.findings.length : 0
+        readonly property string outcome: {
+            if (!KaalShani.lastKind || KaalShani.busy) return "";
+            if (last.ok === false) return (last.error || last.gap || "").split("\n")[0] || Tr.t("The helper could not finish");
+            if (KaalShani.lastKind === "scan-skills") {
+                if (last.note && !last.targets) return Tr.t("No AI agent folders to scan");
+                return Tr.p(findings, "%1 finding", "%1 findings") + " · " + Tr.p(res.files_scanned || 0, "%1 file scanned", "%1 files scanned");
+            }
+            return Tr.p(res.video_nodes || 0, "%1 camera", "%1 cameras") + " · " + Tr.p(res.mic_capture_nodes || 0, "%1 microphone capturing", "%1 microphones capturing") + " · " + Tr.p(findings, "%1 finding", "%1 findings");
         }
-        Text {
+        ListRow {
             Layout.fillWidth: true
-            visible: parent.ksReady
-            text: parent.ks.daemon_running
-                ? Tr.t("Agent security helper installed and daemon active.")
-                : Tr.t("Agent security helper installed. Background daemon is not running.")
-            color: parent.ks.daemon_running ? Theme.ok : Theme.dim
-            wrapMode: Text.Wrap
-            font.family: Theme.font
-            font.pixelSize: Theme.type("small")
-            textFormat: Text.PlainText
+            interactive: false
+            icon: "security-high"
+            title: agentSec.ks.daemon_running ? Tr.t("Helper installed, daemon active") : Tr.t("Helper installed, daemon not running")
+            subtitle: agentSec.ks.binary || ""
         }
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            visible: parent.ksReady
-            Button { text: Tr.t("Refresh"); onClicked: KaalShani.refresh() }
-            Button { text: Tr.t("Check shields"); enabled: !KaalShani.busy; onClicked: KaalShani.runAction(["shield", "all"]) }
-            Button { text: Tr.t("Scan agent skills"); enabled: !KaalShani.busy; busy: KaalShani.busy; onClicked: KaalShani.runAction(["scan-skills"]) }
+            Button { text: Tr.t("Scan agent skills"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "scan-skills"; onClicked: KaalShani.runAction(["scan-skills"]) }
+            Button { text: Tr.t("Check cameras and microphones"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "shield"; onClicked: KaalShani.runAction(["shield", "all"]) }
             Item { Layout.fillWidth: true }
+        }
+        InfoBanner {
+            Layout.fillWidth: true
+            visible: agentSec.outcome !== ""
+            tone: agentSec.last.ok === false ? "error" : agentSec.last.alerts || agentSec.findings > 0 ? "warn" : "ok"
+            text: agentSec.outcome
         }
     }
 }
