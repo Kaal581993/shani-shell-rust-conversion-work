@@ -1958,7 +1958,9 @@ ipc closeAll
 printf 'pin-me-4713' | wl-copy; sleep 0.8
 ipc launcher "c pin-me"
 waitfor "d['topResult'].startswith('pin-me-4713')" 4
-wtype -M ctrl -k p -m ctrl; sleep 1
+wtype -M ctrl -k p -m ctrl
+# the pin is decoded by cliphist, then saved 400 ms later: wait for the file (up to 5 s)
+i=0; until grep -q pin-me-4713 "$SHANI_SHELL_SETTINGS" || [ $i -ge 20 ]; do sleep 0.25; i=$((i+1)); done
 grep -q pin-me-4713 "$SHANI_SHELL_SETTINGS" && result clipboard-pin PASS || result clipboard-pin FAIL "$(cat "$SHANI_SHELL_SETTINGS" | head -c 300)"
 ipc closeAll
 

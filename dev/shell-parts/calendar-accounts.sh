@@ -24,7 +24,11 @@ if command -v radicale >/dev/null; then
     for i in $(seq 1 20); do ipc calendarAccounts; waitfor "any(a.startswith('Work:') and len(a) > 5 for a in d['calendarAccounts'])" 3 && break; done
     waitfor "any(a.startswith('Work:') and len(a) > 5 for a in d['calendarAccounts'])" 2 && result calendar-account-added PASS "$(q "['calendarAccounts']")" \
         || result calendar-account-added FAIL "$(q "['calendarAccounts'], d['calendarAccountError']")"
-    # EDS fetches the calendar's events a moment after finding it
+    # EDS fetches the calendar's events a moment after finding it. The Calendar
+    # is stepped two months back first (PageUp): its window then misses the
+    # coming week, which a refresh must still read for the agenda (it read only
+    # the window on screen, so tomorrow's event went missing at a month's end)
+    wtype -k Prior; sleep 0.3; wtype -k Prior; sleep 0.5
     for i in $(seq 1 20); do ipc calendarRefresh; waitfor "'Planning on the server' in d['agenda']" 3 && break; done
     waitfor "'Planning on the server' in d['agenda']" 2 && result calendar-account-events PASS || result calendar-account-events FAIL "$(q "['agenda'], d['calendarNames']")"
     shot calendar-accounts 0.3

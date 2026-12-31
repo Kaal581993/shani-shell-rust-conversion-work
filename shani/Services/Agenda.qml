@@ -82,7 +82,23 @@ Singleton {
         if (read.running) root._pending = root._pending.concat([root._activeCommand]);
         else root._startRead(root._activeCommand);
     }
+    // the next 7 days from midnight, as a range read (what "upcoming", the
+    // reminders and the bar's agenda show)
+    function _upcomingCommand() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        const s = Math.floor(d.getTime() / 1000);
+        return ["python3", root.tool, "range", String(s), String(s + 7 * 86400)];
+    }
+    // re-read the window the Calendar shows - and the next 7 days too when
+    // that window does not hold them (a month view at the month's end, or one
+    // stepped to another month), so an account's first sync or an import still
+    // reaches "upcoming"
     function refresh() {
+        const w = root._windowOf(root._activeCommand);
+        const up = root._upcomingCommand(), u = root._windowOf(up);
+        if (w && (w[0] > u[0] || w[1] < u[1]) && !root._pending.some(c => c.join(" ") === up.join(" ")))
+            root._pending = root._pending.concat([up]);
         if (read.running) root._readAgain = true;
         else root._startRead(root._activeCommand);
         if (!sources.running) sources.running = true;
