@@ -132,6 +132,11 @@ for n in nebula dunes tide; do magick -size 960x640 plasma:fractal -blur 0x6 -mo
 ipc filesOpen /root/Pictures; wide
 grim $O/files.png
 ipc closeAll; sleep 0.5
+# 10b: the sidebar as the bar's status icons open it: volume, brightness, the
+#      tiles, notes, the month and the music playing (no section expanded)
+ipc toggleControlCenter; sleep 1.5
+grim $O/sidebar.png
+ipc closeAll; sleep 0.5
 # 11: Emergency: medical details and contacts, also on the lock screen
 printf '{%s, "emergencyCountry": "IN", "emergencyContacts": [{"name": "Asha (sister)", "number": "+91 98000 00001"}, {"name": "Dr. Rao", "number": "+91 98000 00002"}], "medicalInfo": "Blood group B+. Allergic to penicillin. Asthma: inhaler in the left pocket."}' "$BASE" > "$SHANI_SHELL_SETTINGS"; sleep 2
 ipc emergency; wide
