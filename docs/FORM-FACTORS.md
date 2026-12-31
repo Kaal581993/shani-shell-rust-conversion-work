@@ -83,8 +83,12 @@ and ten-foot ones start in the layout made for them, once, with Undo.
 
 | Input | Action |
 |---|---|
-| Bottom-edge swipe | Launcher/home surface |
-| Bottom-edge swipe, then pause | Overview |
+| Bottom-edge swipe (no home bar) | Launcher/home surface |
+| Bottom-edge swipe, then pause (no home bar) | Overview |
+| Phone's home bar, up | Home (all windows aside, the dock back) |
+| Phone's home bar, up and pause | Overview |
+| Phone's home bar, along | The app used before, or after |
+| Phone's home bar, held | On-screen keyboard |
 | Top-edge swipe | Quick Settings |
 | Left-edge swipe | Close a shell surface, otherwise send Alt+Left to the app |
 | Right-edge swipe | Overview |
@@ -98,8 +102,32 @@ Android or iOS.
 
 Edge strips reserve a narrow part of the screen: taps there do not pass through
 to applications. They do not yet provide compositor-level touch navigation.
-Alt+Left is not a universal Android-style Back action. The current recognizer
-does not implement multi-finger arbitration or animated gesture progress.
+Alt+Left is not a universal Android-style Back action. The back arrow follows
+the finger; app windows cannot, because niri draws them. Settings can bring the
+navigation keys back in place of the home bar; on a phone held sideways they
+stand at the right, so the height stays the app's.
+
+On a phone the dock belongs to the home screen: it goes when an app is open.
+
+Video under a finger (`Modules/MediaPlayer/TouchPlayer.qml`): tap for the
+controls, twice at a side for ten seconds, along to seek, up and down for
+brightness (left) and volume (right), held for twice the speed, pinch to fill,
+and a lock. Held sideways a phone gives it the whole screen. In the Image Viewer
+a flick is the next picture, down closes, pinch zooms.
+
+### A classroom board: several hands
+
+The whiteboard draws a line per finger, for as many people as the panel
+follows. `Pen.hands` tells a resting hand from fingers: a contact broader than a
+finger, or three or more landing together within a hand's width (most infrared
+panels give no contact size); a line the hand had begun is taken back. "Wipe
+with your hand" (off at first) makes a hand moved across the board rub out.
+Limits: three fingertips put down together, close, read as a hand; a hand that
+lands as one or two small contacts reads as fingers. The numbers are ours and
+need trying on real panels.
+
+`dev/vtouch.py` sends all of this in the harness (`pinch`, `twist`, `swipes`,
+`palm`, `wipe`, `down@ID`). It cannot send a contact's size or a pen.
 
 Long press, pinch and swipe-away actions exist in several surfaces. Keyboard,
 mouse, pen and touch must remain independent: adding a hold must not disable a

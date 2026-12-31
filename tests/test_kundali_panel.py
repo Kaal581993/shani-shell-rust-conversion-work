@@ -24,3 +24,23 @@ def test_the_window_reads_the_birth_time_as_local_time():
     assert 'Tr.t("Local time, %1"' in qml
 
 
+def test_every_area_the_engine_sends_has_a_name():
+    """The engine sends keys and the words live here: an area added there
+    without a name here would show its key to the person."""
+    import re
+    import sys
+
+    import pytest
+
+    engine = ROOT.parent / "jyotish-engine/jyotish"
+    if not (engine / "kundali_aspects.py").exists():
+        pytest.skip("jyotish-engine is not checked out beside this repo")
+    sys.path.insert(0, str(engine))
+    try:
+        from kundali_aspects import EXTRA_ASPECTS
+        from kundali_indications import TOPICS
+    finally:
+        sys.path.remove(str(engine))
+    qml = (ROOT / "shani/Modules/Kundali/LifeAreas.qml").read_text()
+    names = qml[qml.index("property var names"):qml.index("property var icons")]
+    assert set(re.findall(r"(\w+): Tr\.t\(", names)) == {*TOPICS, *EXTRA_ASPECTS}

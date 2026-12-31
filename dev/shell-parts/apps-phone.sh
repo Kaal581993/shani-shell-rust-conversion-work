@@ -75,14 +75,16 @@ PY
     if waitfor "d.get('$key')" 8; then
         sleep 0.6; after=$(errs)
         shot "phone-app-$name" 0.3
-        # on a phone niri opens the app maximised: the whole width, under the bar
+        # on a phone niri opens the app to the edges: the whole width (no gap, no
+        # rail), under the bar
         python3 - <<'PY' && result "app-$name-fills-phone-width" PASS \
             || result "app-$name-fills-phone-width" FAIL "the window is narrower than the phone"
 import json, subprocess
 w = json.loads(subprocess.check_output(["niri", "msg", "-j", "focused-window"]))
 o = next(iter(json.loads(subprocess.check_output(["niri", "msg", "-j", "outputs"])).values()))["logical"]
-assert w["layout"]["tile_size"][0] >= o["width"] * 0.90, (w["layout"], o)
+assert w["layout"]["tile_size"][0] >= o["width"], (w["layout"], o)
 PY
+        [ "$(q "['dockShown']")" = False ] || result "app-$name-dock-hides" FAIL "the dock is over the app"
         [ "$after" = "$before" ] && result "app-$name-opens-on-phone" PASS \
             || result "app-$name-opens-on-phone" FAIL "open, but $(( after - before )) QML error(s): $(grep -E "TypeError|ReferenceError|is not a function|is not defined|Unable to assign" /work/out/logs/qs.log | tail -1 | cut -c1-200)"
     else

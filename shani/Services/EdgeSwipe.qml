@@ -27,5 +27,33 @@ Singleton {
             Ui.back();
         } else if (action === "overview")
             Niri.action("toggle-overview");
+        else if (action === "home") {
+            // what lies over the app first, then the app, then every app
+            const over = Ui.launcher || Ui.controlCenter || Ui.quickPanel || Ui.settingsOpen;
+            const seen = Niri.overviewOpen;
+            Ui.closeAll();
+            if (seen) Niri.action("close-overview");
+            if (!Niri.goHome() && !over && !seen) Ui.toggleLauncher("");
+        } else if (action === "app-before" || action === "app-after")
+            root.step(action === "app-before" ? 1 : -1);
+    }
+    // The apps in the order they were last used. The order is kept while the
+    // person is flicking through them: taken afresh each time, the second flick
+    // would only go back to the first app.
+    property var order: []
+    property int at: 0
+    Timer { id: keep; interval: 4000; onTriggered: root.order = [] }
+    function step(by) {
+        if (!order.length) {
+            order = Niri.mru().map(w => w.id);
+            at = Niri.focusedWindow ? 0 : -1;      // from home, the app before is the last one used
+        }
+        order = order.filter(id => Niri.windows[id]);
+        const to = Math.max(0, Math.min(order.length - 1, at + by));
+        keep.restart();
+        if (!order.length || to === at) return;
+        at = to;
+        Ui.closeAll();
+        Niri.focusWin(Niri.windows[order[at]]);
     }
 }

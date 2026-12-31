@@ -143,7 +143,7 @@ AppWindow {
         Flickable {
             id: contentScroll
             anchors.fill: parent
-            anchors.margins: Theme.px(20)
+            anchors.margins: Theme.edge(Theme.px(20))
             clip: true
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
@@ -178,10 +178,11 @@ AppWindow {
             }
 
             // codec and channels, chosen before the next take
-            RowLayout {
-                Layout.fillWidth: true
+            GridLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: Theme.px(8)
+                columns: win.compact ? 3 : 6          // a phone: format, then channels
+                columnSpacing: Theme.px(8)
+                rowSpacing: Theme.px(8)
                 Text { text: Tr.t("Format"); color: Theme.faint; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
                 Choice { text: "Opus"; selected: VoiceRecorder.format === "opus"; onClicked: VoiceRecorder.format = "opus" }
                 Choice { text: "FLAC"; selected: VoiceRecorder.format === "flac"; onClicked: VoiceRecorder.format = "flac" }

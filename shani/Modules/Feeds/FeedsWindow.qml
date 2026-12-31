@@ -10,6 +10,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Feeds"
+    lowHeight: Theme.px(440)
     visible: Ui.feeds
     onGone: Ui.feeds = false
     sidePane: feedsPane
@@ -120,7 +121,7 @@ AppWindow {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(10)
+        anchors.margins: Theme.edge(Theme.px(10))
         spacing: Theme.px(10)
 
         // ---- what you subscribe to ------------------------------------------

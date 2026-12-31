@@ -407,6 +407,8 @@ Singleton {
             property list<string> dndAllowedApps: []
             property bool assistiveTouch: false
             property bool whiteboardDark: false          // the whiteboard as a green chalkboard
+            property bool palmErases: false             // the whiteboard: a hand wiped over the board rubs out (Modules/Whiteboard)
+            property bool homeBar: true                 // a phone: swipes on a thin line instead of the navigation keys (Modules/PhoneNav/HomeBar)
             property bool navButtons: true              // Back and the keyboard in the dock on a touch screen (Modules/Dock)
             property bool edgeSwipes: true              // a tablet's / phone's edge swipes (Modules/EdgeStrips)
             property bool barWorldClock: false          // the first world clock beside the bar's clock

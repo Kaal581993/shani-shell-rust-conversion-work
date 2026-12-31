@@ -30,6 +30,15 @@ FloatingWindow {
     property int margins: Theme.px(14)
     property bool header: true
     readonly property bool compact: width < Theme.px(600)
+    // a phone shows one app at a time: nothing to minimise to or maximise from
+    readonly property bool onPhone: Theme.formFactor === "phone"
+    // a phone on its side: the height is what is short
+    readonly property bool low: onPhone && height < Theme.px(460)
+    // The height an app's page needs. On a phone held sideways a page that is
+    // shorter than this scrolls, so nothing in it is squeezed to nothing (a list
+    // under its search and filter rows was). 0: it fits, or scrolls by itself.
+    property real lowHeight: 0
+    readonly property alias headerHeight: bar.height
     // its sidebar (Common/SidePane): on a narrow window a menu button in the header opens it
     property var sidePane: null
     // closed by the compositor (Mod+Q, the bar's close button) or by the app itself
@@ -145,9 +154,10 @@ FloatingWindow {
         // ---- the header: icon, title, the app's own buttons, the window's ----
         Rectangle {
             id: bar
+            z: 1                     // over a picture that reaches under it (Media Player)
             visible: win.header
             anchors { left: parent.left; right: parent.right; top: parent.top }
-            height: visible ? Math.max(Theme.px(42), Theme.touchTarget + Theme.space(2), toolStrip.visible ? toolStrip.implicitHeight : 0) : 0
+            height: visible ? Math.max(Theme.px(42), Theme.touchTarget + (win.low ? 0 : Theme.space(2)), toolStrip.visible ? toolStrip.implicitHeight : 0) : 0
             color: Theme.surface1
             Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Theme.border }
 
@@ -206,16 +216,26 @@ FloatingWindow {
                     spacing: Theme.space(1)
                 }
                 Rectangle { visible: toolStrip.visible; Layout.preferredWidth: 1; Layout.preferredHeight: Theme.px(20); color: Theme.border }
-                WindowButton { visible: !win.compact; icon: "window-minimize"; tip: Tr.t("Minimise"); onClicked: Ui.minimise(win.desktopId) }
-                WindowButton { visible: !win.compact; icon: win.maximized ? "window-restore" : "window-maximize"; tip: win.maximized ? Tr.t("Restore") : Tr.t("Maximise"); onClicked: win.toggleMaximised() }
+                WindowButton { visible: !win.compact && !win.onPhone; icon: "window-minimize"; tip: Tr.t("Minimise"); onClicked: Ui.minimise(win.desktopId) }
+                WindowButton { visible: !win.compact && !win.onPhone; icon: win.maximized ? "window-restore" : "window-maximize"; tip: win.maximized ? Tr.t("Restore") : Tr.t("Maximise"); onClicked: win.toggleMaximised() }
                 WindowButton { icon: "window-close"; tip: Tr.t("Close"); danger: true; onClicked: win.requestClose() }
             }
         }
 
+        Flickable {
+            id: page
+            anchors { left: parent.left; right: parent.right; top: bar.bottom; bottom: parent.bottom }
+            // narrow, the app gets the width: most apps leave their own margin too
+            anchors.margins: win.compact || win.low ? Math.min(win.margins, Theme.px(6)) : win.margins
+            contentWidth: width
+            contentHeight: win.low ? Math.max(height, win.lowHeight) : height
+            interactive: contentHeight > height
+            clip: interactive
+            boundsBehavior: Flickable.StopAtBounds
         Item {
             id: body
-            anchors { left: parent.left; right: parent.right; top: bar.bottom; bottom: parent.bottom }
-            anchors.margins: win.margins
+            width: page.width
+            height: page.contentHeight
             focus: true
             // QtQuick.Controls inside an app (a field, a combo box, a spin box)
             // draw with the palette: left alone they are white boxes with
@@ -233,6 +253,7 @@ FloatingWindow {
             palette.mid: Theme.border
             palette.dark: Theme.border
             palette.light: Theme.surface3
+        }
         }
 
         // ---- the edges and corners resize a floating window (niri sizes a tiled one) ----

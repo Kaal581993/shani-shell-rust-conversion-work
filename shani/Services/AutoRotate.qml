@@ -26,6 +26,8 @@ Singleton {
         root.apply(root.suggest);
         root.suggest = "";
     }
+    // the Media Player's own turn: sideways, and back
+    function turn() { root.apply(root.applied === "" || root.applied === "normal" ? "left-up" : "normal"); }
     Timer { id: suggestTimer; interval: 6000; onTriggered: root.suggest = "" }
 
     function toggle() {

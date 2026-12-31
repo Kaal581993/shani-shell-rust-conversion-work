@@ -417,6 +417,7 @@ Singleton {
     signal toggleRequested()
     signal frameRequested()                 // save the frame on screen (the window does it)
     signal seekRequested(real seconds)
+    property bool filling: false          // the picture fills the screen, its edges cut (a pinch)
 
     readonly property var videoTypes: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "mpg", "mpeg", "ogv", "wmv", "flv", "3gp", "ts"]
     readonly property var audioTypes: ["mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "wma", "aiff", "mka"]

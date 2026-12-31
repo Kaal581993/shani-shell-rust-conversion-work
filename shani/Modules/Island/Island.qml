@@ -102,7 +102,10 @@ PanelWindow {
     // it rides on the bar: hidden with it, unless it has something to say (and then the bar comes back too)
     readonly property bool busy: hasApproval || asking || working
     onBusyChanged: Ui.islandBusy = busy
-    visible: Chronoa.visible && (busy || Hiding.barShown[Niri.focusedOutput] !== false)   // its screen is the focused one; reading screen here looped
+    // Over a full-screen window only for what needs a person (a call, a recording,
+    // a question) - never to name the film they are watching.
+    readonly property bool onlyMedia: activity === null || activity.icon === "media-playback-pause"
+    visible: Chronoa.visible && (busy || (Hiding.barShown[Niri.focusedOutput] !== false && !(onlyMedia && Hiding.fullscreen(Niri.focusedOutput))))   // its screen is the focused one; reading screen here looped
     // in the middle of the bar, on whichever edge the bar is: the top, or the
     // bottom of a classroom board (within reach) and of a bottom taskbar (where the
     // assistant's box sits) - but a centred taskbar's middle is its apps', so then the top

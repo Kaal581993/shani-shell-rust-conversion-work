@@ -27,16 +27,23 @@ Singleton {
         // "manage every controller" is on), so one managed pad is a built-in one
         builtinPad: InputPlumber.running && !InputPlumber.manageAll && InputPlumber.devices.length > 0
     })
+    // what a screen says about itself, for FF.detect
+    function facts(o) {
+        // the mode in use ("412x915@60.000"), before any turn; a screen can list
+        // a preferred one it is not on
+        const m = String(o.mode || "").match(/^(\d+)x(\d+)@/);
+        return { name: o.name, physical: o.physical, label: o.label, native: m ? [Number(m[1]), Number(m[2])] : null, scale: o.scale };
+    }
     function detected(name) {
         const o = Displays.outputs.find(x => x.name === name);
-        return FF.detect({ name: name, physical: o ? o.physical : [0, 0], label: o ? o.label : "" }, root.input, "");
+        return FF.detect(o ? root.facts(o) : { name: name, physical: [0, 0], label: "" }, root.input, "");
     }
     readonly property var screens: {
         const chosen = Settings.data.formFactors || {};
         const scales = Settings.data.formFactorScales || {};
         const m = {};
         for (const o of Displays.outputs) {
-            const p = FF.detect({ name: o.name, physical: o.physical, label: o.label }, root.input, root.forced || chosen[o.name] || "");
+            const p = FF.detect(root.facts(o), root.input, root.forced || chosen[o.name] || "");
             m[o.name] = { profile: p, scale: FF.scale(p, scales[o.name]) };
         }
         return m;
@@ -68,6 +75,19 @@ Singleton {
     // the left workspace rail: not on a phone (no room), a ten-foot screen, or a
     // projector (what the room sees is what is presented)
     function hasRail(name) { const p = of(name).profile; return p !== "phone" && p !== "projector" && !tenFootKind(p); }
+    // a phone held on its side: its navigation keys stand at the right edge
+    // (Modules/PhoneNav), since the height is what is short
+    function sideways(name) {
+        const o = Displays.outputs.find(x => x.name === name);
+        return !!o && of(name).profile === "phone" && o.width > o.height;
+    }
+    // how a phone is got around: the home bar's swipes, or the three keys
+    function homeBar(name) { return Settings.data.homeBar && of(name).profile === "phone"; }
+    function navKeys(name) { return Settings.data.navButtons && !Settings.data.homeBar && of(name).profile === "phone"; }
+    readonly property int homeBarHeight: Theme.px(16)
+    // the width the keys take from the app on a phone's side, and the height either takes upright
+    function sideNav(name) { return navKeys(name) && sideways(name) ? Theme.px(44) : 0; }
+    function bottomNav(name) { return homeBar(name) ? homeBarHeight : navKeys(name) && !sideways(name) ? Theme.px(44) : 0; }
     function barEdge(name) { return FF.barEdge(of(name).profile, Settings.data.barEdge); }
     readonly property string focusedBarEdge: barEdge(Niri.focusedOutput || "")
     // seen from across a room or at arm's length, driven by a remote or a pad:

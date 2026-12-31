@@ -19,6 +19,7 @@ import qs.Services
 import "../../Common/Format.js" as Format
 import qs.Modules.MediaPlayer   // MusicLibraryView: a file read on first open does not see its folder by itself
 import "../../Common/Time.js" as Time
+import "../../Common/Gestures.js" as G
 
 AppWindow {
     id: win
@@ -45,7 +46,42 @@ AppWindow {
     }
     // the mini player: a small floating picture, on every workspace (Niri's pinning)
     property bool mini: false
-    header: !mini
+    // A video in full screen, or on a phone held on its side, has the whole
+    // window: the header and the controls lie over it and go after 3 seconds of
+    // playing. A tap, a key or a moved pointer brings them back.
+    readonly property bool immersive: page === "playing" && player.hasVideo && !mini && !listShown
+        && (win.fullscreen || win.touchUi)
+    // fingers have controls of their own over the picture (TouchPlayer.qml)
+    readonly property bool touchUi: Theme.touchTarget > 0 && page === "playing" && player.hasVideo && !mini
+    // a phone turned on its side gives a video the whole screen, and takes it
+    // back upright or out of the video; left by hand, it stays left
+    readonly property bool wide: touchUi && low
+    property bool wentFull: false
+    onWideChanged: {
+        if (wide && !fullscreen) { wentFull = true; fullscreen = true; }
+        else if (!wide && wentFull) { wentFull = false; fullscreen = false; }
+    }
+    readonly property bool hasTracks: player.audioTracks.length > 1 || player.subtitleTracks.length > 0 || cues.length > 0
+    property bool touchLocked: false
+    onTouchUiChanged: if (!touchUi) { touchLocked = false; phoneMore = false; }
+    readonly property bool peeking: chrome.running
+    property real touchLevel: -1         // what a finger is dragging: 0..1, and which ("volume" | "brightness")
+    property string touchLevelSide: ""
+    function level(side, v) { touchLevelSide = side; touchLevel = v; touchNoteOff.restart(); }
+    // out of the video: to the Library, the way in to everything else
+    function leaveVideo() {
+        fullscreen = false;
+        page = "library";
+    }
+    readonly property bool chromeShown: !immersive || !PlayQueue.playing || chrome.running || phoneMore
+        || tracksShown || infoShown || recentShown || streamShown || audiobookShown || seekArea.pressed
+    property string touchNote: ""        // what a finger is changing, in the middle of the picture
+    Timer { id: touchNoteOff; interval: 700; onTriggered: { win.touchNote = ""; win.touchLevel = -1; } }
+    function note(text) { touchNote = text; touchNoteOff.restart(); }
+    function peek() { if (immersive) chrome.restart(); }
+    onImmersiveChanged: peek()
+    Timer { id: chrome; interval: 3000 }
+    header: !mini && !touchUi && chromeShown
     implicitWidth: mini ? 480 : 960
     implicitHeight: mini ? 270 : 620
     function myWindowId() {
@@ -358,6 +394,7 @@ AppWindow {
         const at = p.lastIndexOf("/"); Files.show(at === 0 ? "/" : p.substring(0, at)); Files.select(p, "single");
     }
     function key(e) {
+        win.peek();
         const big = e.modifiers & Qt.ShiftModifier;
         if (e.key === Qt.Key_Space || e.key === Qt.Key_K) win.toggle();
         else if (e.key === Qt.Key_Left) win.skip(big ? -30 : -5);
@@ -454,9 +491,29 @@ AppWindow {
                     Layout.fillHeight: true
                     visible: win.page === "playing" || win.mini
                     color: "black"
+                    // under the header and the controls while they show, so the picture never moves
+                    Layout.topMargin: win.immersive && win.chromeShown && !win.touchUi ? -win.headerHeight : 0
+                    Layout.bottomMargin: win.immersive && win.chromeShown && !win.touchUi ? -(controlsShade.height) : 0
+                    Rectangle {
+                        id: controlsShade
+                        z: 1
+                        visible: win.immersive && win.chromeShown && !win.touchUi
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: seekBar.height + Theme.px(8) + controls.height + 2 * controls.Layout.margins
+                        color: Theme.alpha(Theme.bg, 0.7)
+                    }
                     // the mini player's own controls, over the picture while the pointer is on it
                     HoverHandler { id: miniHover; enabled: win.mini }
-                    HoverHandler { id: videoHover; enabled: !win.mini }
+                    HoverHandler {
+                        id: videoHover
+                        enabled: !win.mini
+                        property point last
+                        // a mouse moved (a finger taps instead, below)
+                        onPointChanged: {
+                            const p = point.scenePosition;
+                            if (Theme.touchTarget === 0 && (p.x !== last.x || p.y !== last.y)) { last = p; win.peek(); }
+                        }
+                    }
                     MouseArea {
                         objectName: "nav:pointer"          // the mini player moved by its picture (Mod+arrows move it with keys)
                         anchors.fill: parent
@@ -487,7 +544,8 @@ AppWindow {
                     VideoOutput {
                         id: video
                         anchors.fill: parent
-                        fillMode: VideoOutput.PreserveAspectFit
+                        // two fingers apart fill the screen (the edges cut), together show it all
+                        fillMode: PlayQueue.filling && !win.mini ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
                         visible: player.hasVideo
                     }
                     ColumnLayout {
@@ -580,9 +638,100 @@ AppWindow {
                         z: -1
                         anchors.fill: parent
                         enabled: PlayQueue.current !== ""
-                        onClicked: win.toggle()
-                        onDoubleClicked: Niri.action("fullscreen-window")
+                        // a finger over a video: along it the position, up and down the
+                        // volume (right half) or the brightness (left half), as it moves
+                        property string drag: ""
+                        property bool dragged: false
+                        property point from
+                        property real was: 0
+                        property real seekTo: 0
+                        onPressed: m => { from = Qt.point(m.x, m.y); drag = ""; dragged = false; }
+                        onPositionChanged: m => {
+                            if (!pressed || !win.touchUi || win.touchLocked || fast) return;
+                            const dx = m.x - from.x, dy = m.y - from.y;
+                            if (drag === "") {
+                                drag = G.videoDrag(from.x, dx, dy, width, Theme.px(12));
+                                if (drag === "") return;
+                                dragged = true;
+                                was = drag === "seek" ? player.position : drag === "volume" ? PlayQueue.volume : Brightness.value;
+                            }
+                            if (drag === "seek") {
+                                if (!player.seekable) return;
+                                // the width of the screen is 90 seconds, or the whole of a shorter video
+                                seekTo = Math.max(0, Math.min(player.duration, was + dx / width * Math.min(90000, player.duration)));
+                                win.note(PlayQueue.clock(seekTo / 1000) + " / " + PlayQueue.clock(player.duration / 1000));
+                            } else {
+                                const v = Math.max(0, Math.min(1, was - dy / height * 1.2));
+                                if (drag === "volume") { PlayQueue.muted = false; PlayQueue.volume = v; }
+                                else Brightness.set(v);
+                                win.level(drag, v);
+                            }
+                        }
+                        // held still: twice the speed until let go
+                        property bool fast: false
+                        property real rateWas: 1
+                        function slow() { if (fast) { fast = false; PlayQueue.setRate(rateWas); } }
+                        onPressAndHold: {
+                            if (!win.touchUi || win.touchLocked || dragged || !PlayQueue.playing) return;
+                            rateWas = PlayQueue.rate; fast = true; dragged = true;
+                            PlayQueue.setRate(2);
+                            win.note(Tr.t("Twice the speed"));
+                        }
+                        onReleased: { slow(); if (drag === "seek" && player.seekable) player.position = seekTo; drag = ""; }
+                        onCanceled: { slow(); drag = ""; }
+                        onClicked: {
+                            if (dragged) return;
+                            if (win.touchLocked) { win.peek(); return; }
+                            // with fingers a tap shows or hides the controls, as every phone's player does
+                            if (win.touchUi && !PlayQueue.playing) return;
+                            if (win.touchUi) {
+                                if (win.chromeShown) { chrome.stop(); win.phoneMore = false; } else win.peek();
+                            } else win.toggle();
+                        }
+                        onDoubleClicked: m => {
+                            // with fingers, twice at a side is 10 seconds that way
+                            if (win.touchLocked) return;
+                            const side = win.touchUi ? (m.x < width / 3 ? -10 : m.x > width * 2 / 3 ? 10 : 0) : 0;
+                            if (side === 0) { Niri.action("fullscreen-window"); return; }
+                            win.skip(side);
+                            win.note(side < 0 ? Tr.t("Back 10 seconds") : Tr.t("On 10 seconds"));
+                        }
                         onWheel: w => win.louder(w.angleDelta.y > 0 ? 0.05 : -0.05)
+                    }
+                    PinchHandler {
+                        target: null
+                        enabled: player.hasVideo && !win.mini && !win.touchLocked
+                        onActiveScaleChanged: {
+                            if (activeScale > 1.15 && !PlayQueue.filling) { PlayQueue.filling = true; win.note(Tr.t("Fills the screen")); }
+                            else if (activeScale < 0.87 && PlayQueue.filling) { PlayQueue.filling = false; win.note(Tr.t("The whole picture")); }
+                        }
+                    }
+                    Rectangle {
+                        z: 5
+                        anchors.centerIn: parent
+                        visible: win.touchNote !== ""
+                        width: touchNoteText.implicitWidth + Theme.px(32)
+                        height: Theme.px(44)
+                        radius: height / 2
+                        color: Theme.alpha(Theme.bg, 0.75)
+                        Text {
+                            id: touchNoteText
+                            anchors.centerIn: parent
+                            text: win.touchNote
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.type("heading")
+                            font.weight: Font.DemiBold
+                            font.features: { "tnum": 1 }
+                            textFormat: Text.PlainText
+                        }
+                    }
+                    TouchPlayer {
+                        z: 4
+                        anchors.fill: parent
+                        visible: win.touchUi
+                        host: win
+                        media: player
                     }
                     DropArea {
                         z: -1
@@ -611,7 +760,7 @@ AppWindow {
                     Rectangle {
                         z: 4
                         anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.px(14) }
-                        visible: player.hasVideo && !win.mini && (titleNote.running || videoHover.hovered)
+                        visible: player.hasVideo && !win.mini && !win.immersive && (titleNote.running || videoHover.hovered)
                         implicitHeight: videoTitle.implicitHeight + Theme.px(16)
                         radius: Theme.radiusSmall
                         color: Qt.rgba(0, 0, 0, 0.6)
@@ -938,7 +1087,9 @@ AppWindow {
 
                 // ---- where it is: click or drag to seek ----
                 Item {
-                    visible: !win.mini && !win.pageReplaced
+                    id: seekBar
+                    z: 1
+                    visible: !win.mini && !win.pageReplaced && win.chromeShown && !win.touchUi
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.px(22)
                     Layout.leftMargin: Theme.px(14)
@@ -996,7 +1147,9 @@ AppWindow {
 
                 // ---- the controls: Flow wraps them on a narrow window ----
                 Flow {
-                    visible: !win.mini && !win.pageReplaced
+                    id: controls
+                    z: 1
+                    visible: !win.mini && !win.pageReplaced && win.chromeShown && !win.touchUi
                     Layout.fillWidth: true
                     Layout.margins: win.phonePlayer ? Theme.px(6) : Theme.px(10)
                     spacing: Theme.px(6)
@@ -1130,7 +1283,7 @@ AppWindow {
                     IconButton { visible: !win.phonePlayer || win.phoneMore; icon: "document-save-as"; tip: Tr.t("Convert this file…"); enabled: PlayQueue.current !== ""; onClicked: { Ui.converterFiles = [PlayQueue.current]; Ui.converter = true; } }
                     IconButton { visible: !win.phonePlayer || win.phoneMore; icon: "document-open"; tip: Tr.t("Open") + " (O)"; onClicked: win.pick() }
                     IconButton { visible: !win.phonePlayer || win.phoneMore; icon: "view-restore"; tip: Tr.t("Mini player") + " (I)"; enabled: PlayQueue.current !== ""; onClicked: win.setMini(true) }
-                    IconButton { visible: !win.phonePlayer || win.phoneMore; icon: "view-fullscreen"; tip: Tr.t("Full screen") + " (F)"; onClicked: Niri.action("fullscreen-window") }
+                    IconButton { visible: true; icon: "view-fullscreen"; tip: Tr.t("Full screen") + " (F)"; onClicked: Niri.action("fullscreen-window") }
                 }
             }
 

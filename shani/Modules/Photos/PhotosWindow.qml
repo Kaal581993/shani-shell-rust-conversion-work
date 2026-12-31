@@ -14,6 +14,7 @@ import "../../Common/FilesReveal.js" as FilesReveal
 AppWindow {
     id: win
     appName: "Photos"
+    lowHeight: Theme.px(440)
     visible: Ui.photos
     onGone: Ui.photos = false
     implicitWidth: Theme.px(1000)

@@ -31,16 +31,16 @@ Item {
         id: flick
         anchors.fill: parent
         contentWidth: width
-        contentHeight: column.implicitHeight + Theme.space(page.compact ? 8 : 14)
+        contentHeight: column.implicitHeight + Theme.space(page.compact ? 6 : 14)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: flick.contentHeight > flick.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
 
         ColumnLayout {
             id: column
-            width: Math.min(page.maxContentWidth, flick.width - Theme.space(page.compact ? 8 : 14))
+            width: Math.min(page.maxContentWidth, flick.width - Theme.space(page.compact ? 4 : 14))
             x: (flick.width - width) / 2
-            y: Theme.space(page.compact ? 4 : 7)
+            y: Theme.space(page.compact ? 3 : 7)
             spacing: Theme.space(page.compact ? 4 : 6)
 
             GridLayout {
@@ -76,10 +76,10 @@ Item {
                         textFormat: Text.PlainText
                     }
                 }
-                RowLayout {
+                ActionGrid {
                     id: actionRow
+                    room: page.compact ? column.width : 0
                     Layout.alignment: page.compact ? Qt.AlignLeft : (Qt.AlignRight | Qt.AlignBottom)
-                    spacing: Theme.space(2)
                 }
             }
 

@@ -13,6 +13,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Converter"
+    lowHeight: Theme.px(440)
     visible: Ui.converter
     onGone: Ui.converter = false
     implicitWidth: Theme.px(620)

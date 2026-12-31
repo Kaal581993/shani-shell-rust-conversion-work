@@ -12,10 +12,11 @@ if [ -z "${SHANI_FORM_FACTOR:-}" ]; then
         && result tv-home-shown-on-a-tv PASS "$(q "['tvSelected']")" || result tv-home-shown-on-a-tv FAIL "$(q "['formFactor'], d['tvHome'], d['tvSelected']")"
     shot tv-home 0.4
 
-    # the arrows move along a shelf and between shelves
+    # the arrows move along a shelf and between shelves (along the pinned one: the
+    # games shelf below it can hold a single game, with nothing to its right)
     s0=$(q "['tvSelected']")
-    wtype -k Down; sleep 0.3; s1=$(q "['tvSelected']")
-    wtype -k Right; sleep 0.3; s2=$(q "['tvSelected']")
+    wtype -k Right; sleep 0.3; s1=$(q "['tvSelected']")
+    wtype -k Down; sleep 0.3; s2=$(q "['tvSelected']")
     [ "$s0" != "$s1" ] && [ "$s1" != "$s2" ] \
         && result tv-home-arrows-move PASS "$s0 -> $s1 -> $s2" || result tv-home-arrows-move FAIL "$s0 -> $s1 -> $s2"
 

@@ -99,6 +99,22 @@ def test_the_owners_choice_wins_and_auto_is_no_choice():
     assert detect("HDMI-A-1", 55, chosen="nonsense") == "tv"
 
 
+def test_a_phone_shaped_panel_that_gives_no_size_is_a_phone():
+    def shaped(name, native, scale=1, physical=(0, 0), **inp):
+        return call("detect", {"name": name, "physical": list(physical), "native": native, "scale": scale}, inp, "")
+
+    assert shaped("DSI-1", [1080, 2400], 2.5) == "phone"
+    assert shaped("winit", [412, 915]) == "phone"
+    assert shaped("winit", [412, 915], builtinPad=True) == "phone"  # the pad is not in this screen
+    # not a phone: a tablet's panel, a monitor turned upright, a wide screen
+    # drawn very large, a handheld's portrait panel, one that gives its size
+    assert shaped("DSI-1", [1200, 1920], 2, touch=True) == "tablet"
+    assert shaped("DP-1", [1080, 1920]) == "computer"
+    assert shaped("winit", [1920, 1080], 4) == "computer"
+    assert shaped("eDP-1", [800, 1280], 2, builtinPad=True) != "phone"
+    assert shaped("DP-1", [480, 800], 1, physical=mm(27, (9, 16))) == "computer"
+
+
 def test_each_profile_has_a_scale_and_a_name():
     for p in ["computer", "laptop", "tablet", "handheld", "phone", "tv", "board", "projector"]:
         assert call("scale", p) >= 1.0 and call("label", p) not in ("", "Automatic")

@@ -138,7 +138,7 @@ AppWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors.margins: Theme.edge(Theme.px(16))
             spacing: Theme.px(8)
 
             // a failed paste is a state with its own way out

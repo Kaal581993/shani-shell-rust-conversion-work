@@ -363,7 +363,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(14)
+        anchors.margins: Theme.edge(Theme.px(14))
         spacing: Theme.px(8)
         focus: true
         // Escape goes back to the list first, then closes the window: never traps

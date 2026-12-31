@@ -629,7 +629,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(14)
+        anchors.margins: Theme.edge(Theme.px(14))
         spacing: Theme.px(8)
         focus: true
         Keys.onEscapePressed: win.visible = false
@@ -637,17 +637,19 @@ AppWindow {
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.px(6)
-            Repeater {
-                model: [["toolboxes", Tr.t("Toolboxes")], ["containers", Tr.t("Containers")],
-                        ["machines", Tr.t("Machines & VMs")], ["android", Tr.t("Android")]]
-                Choice {
-                    required property var modelData
-                    text: modelData[1]
-                    selected: win.group === modelData[0]
-                    onClicked: win.go(modelData[0], win.group === modelData[0] ? win.tab : "")
+            ActionStrip {
+                Layout.fillWidth: true
+                Repeater {
+                    model: [["toolboxes", Tr.t("Toolboxes")], ["containers", Tr.t("Containers")],
+                            ["machines", Tr.t("Machines & VMs")], ["android", Tr.t("Android")]]
+                    Choice {
+                        required property var modelData
+                        text: modelData[1]
+                        selected: win.group === modelData[0]
+                        onClicked: win.go(modelData[0], win.group === modelData[0] ? win.tab : "")
+                    }
                 }
             }
-            Item { Layout.fillWidth: true }
             IconButton { icon: "view-refresh"; size: Theme.px(28); tip: Tr.t("Read again"); onClicked: win.refresh() }
         }
         RowLayout {
@@ -705,11 +707,13 @@ AppWindow {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
-                Repeater {
-                    model: win.distros
-                    Choice { required property var modelData; text: modelData[1]; selected: win.distro === modelData[0]; onClicked: win.distro = modelData[0] }
+                ActionStrip {
+                    Layout.fillWidth: true
+                    Repeater {
+                        model: win.distros
+                        Choice { required property var modelData; text: modelData[1]; selected: win.distro === modelData[0]; onClicked: win.distro = modelData[0] }
+                    }
                 }
-                Item { Layout.fillWidth: true }
                 Button {
                     kind: "primary"
                     text: job.running && job.what.indexOf("create") === 0 ? Tr.t("Making it…") : Tr.t("New toolbox")
@@ -733,6 +737,7 @@ AppWindow {
                 onPicked: v => win.boxHome = v
             }
             SwitchRow {
+                Layout.fillWidth: true
                 text: Tr.t("Use the graphics card")
                 hint: Tr.t("Toolboxes share the graphics card without extra setup")
                 checked: win.boxNvidia === "yes"
@@ -945,6 +950,7 @@ AppWindow {
                 onTextChanged: win.customCommand = text
             }
             SwitchRow {
+                Layout.fillWidth: true
                 text: Tr.t("Use the graphics card")
                 hint: Tr.t("Needs a CDI setup for raw containers; a toolbox with a graphics card works without one")
                 checked: win.useGpu
@@ -2122,6 +2128,7 @@ AppWindow {
                 Button { text: Tr.t("Run as a service"); enabled: win.serviceName !== "" && !job.running; onClicked: win.serviceCreate() }
             }
             SwitchRow {
+                Layout.fillWidth: true
                 text: Tr.t("Use the graphics card")
                 hint: Tr.t("Only when a CDI setup is present")
                 checked: win.serviceGpu

@@ -19,6 +19,9 @@ import qs.Services as Services
 AppWindow {
     id: win
     appName: "Calculator"
+    // a phone on its side: the keys stand beside the display, both in sight
+    readonly property bool beside: low && tab === "standard"
+    lowHeight: beside ? 0 : Theme.px(520)
     tools: [
         IconButton { size: Theme.px(30); icon: "edit-copy"; tip: Tr.t("Copy result"); onClicked: Services.Calculator.copyResult() }
     ]
@@ -161,14 +164,18 @@ AppWindow {
     Item {
         id: card
         anchors.fill: parent
-        ColumnLayout {
+        GridLayout {
             id: col
             anchors.fill: parent
-            anchors.margins: Theme.px(20)
-            spacing: Theme.px(10)
+            anchors.margins: Theme.edge(Theme.px(20))
+            columns: win.beside ? 2 : 1
+            rowSpacing: Theme.px(10)
+            columnSpacing: Theme.px(10)
 
 
             Flow {
+                Layout.row: 0
+                Layout.column: 0
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
                 Repeater {
@@ -184,6 +191,8 @@ AppWindow {
             }
 
             Rectangle {
+                Layout.row: 1
+                Layout.column: 0
                 radius: Theme.radiusSmall
                 color: Theme.hover
                 implicitHeight: Theme.px(72)
@@ -219,6 +228,8 @@ AppWindow {
 
             // ---- memory (standard + scientific) -----------------------------
             RowLayout {
+                Layout.row: 2
+                Layout.column: 0
                 visible: win.tab === "standard" || win.tab === "scientific"
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -241,6 +252,11 @@ AppWindow {
             // ---- standard keypad --------------------------------------------
             GridLayout {
                 visible: win.tab === "standard" || win.tab === "scientific"
+                Layout.row: win.beside ? 0 : 3
+                Layout.column: win.beside ? 1 : 0
+                Layout.rowSpan: win.beside ? 3 : 1
+                Layout.fillHeight: win.beside
+                Layout.preferredWidth: win.beside ? col.width / 2 : -1
                 Layout.fillWidth: true
                 columns: 5
                 columnSpacing: Theme.px(6)
@@ -254,7 +270,8 @@ AppWindow {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         Layout.fillHeight: true
-                        Layout.preferredHeight: Theme.px(44)
+                        Layout.minimumHeight: 0
+                        Layout.preferredHeight: win.beside ? Theme.px(30) : Theme.px(44)
                         onClicked: {
                             if (modelData.key === "copy")
                                 Services.Calculator.copyResult();
@@ -269,6 +286,8 @@ AppWindow {
             // GNOME Calculator and KCalc put the angle switch beside the trig
             // keys; the service already evaluates through angleUnit.
             RowLayout {
+                Layout.row: 4
+                Layout.column: 0
                 visible: win.tab === "scientific"
                 Layout.fillWidth: true
                 spacing: Theme.px(6)
@@ -286,6 +305,8 @@ AppWindow {
 
             // ---- scientific keys ---------------------------------------------
             GridLayout {
+                Layout.row: 5
+                Layout.column: 0
                 visible: win.tab === "scientific"
                 Layout.fillWidth: true
                 columns: 5
@@ -308,6 +329,8 @@ AppWindow {
 
             // ---- unit converter ----------------------------------------------
             ColumnLayout {
+                Layout.row: 6
+                Layout.column: 0
                 visible: win.tab === "converter"
                 Layout.fillWidth: true
                 spacing: Theme.px(10)
@@ -367,6 +390,8 @@ AppWindow {
             // ddb = double-declining-balance in the given period. Every op
             // goes through Services.Calculator.financial() → calc() whitelist.
             ColumnLayout {
+                Layout.row: 7
+                Layout.column: 0
                 visible: win.tab === "financial"
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
@@ -447,6 +472,8 @@ AppWindow {
             // bin/oct/dec/hex output, bitwise AND/OR/XOR/NOT/shifts,
             // two's complement at 8/16/32/64 bits, char <-> code conversion.
             ColumnLayout {
+                Layout.row: 8
+                Layout.column: 0
                 visible: win.tab === "programming"
                 Layout.fillWidth: true
                 spacing: Theme.px(8)
@@ -573,6 +600,8 @@ AppWindow {
 
             // ---- history: last 20 evaluations, click to recall ---------------
             ColumnLayout {
+                Layout.row: 9
+                Layout.column: 0
                 visible: (win.tab === "standard" || win.tab === "scientific") && Services.Calculator.history.length > 0
                 Layout.fillWidth: true
                 spacing: Theme.px(4)
@@ -628,6 +657,8 @@ AppWindow {
 
             Text {
                 Layout.fillWidth: true
+                Layout.row: 10
+                Layout.column: 0
                 horizontalAlignment: Text.AlignHCenter
                 text: win.tab === "converter" ? Tr.t("Tap a unit to cycle · Enter converts")
                     : win.tab === "financial" ? Tr.t("Tap an op, then type A–D · Enter computes")

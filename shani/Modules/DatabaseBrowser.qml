@@ -153,7 +153,7 @@ except Exception as e:
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(12)
+            anchors.margins: Theme.edge(Theme.px(12))
             spacing: Theme.px(10)
 
             SectionTitle { Layout.fillWidth: true; text: Tr.t("Database") }

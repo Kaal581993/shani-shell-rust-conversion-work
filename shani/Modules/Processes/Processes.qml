@@ -227,7 +227,7 @@ AppWindow {
         ColumnLayout {
             id: col
             anchors.fill: parent
-            anchors.margins: Theme.px(10)
+            anchors.margins: Theme.edge(Theme.px(10))
             spacing: Theme.px(6)
             SectionTitle {
                 Layout.fillWidth: true

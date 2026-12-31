@@ -211,7 +211,7 @@ AppWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors.margins: Theme.edge(Theme.px(16))
             spacing: Theme.px(8)
 
             InfoBanner {

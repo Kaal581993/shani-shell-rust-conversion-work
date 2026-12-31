@@ -151,6 +151,16 @@ Singleton {
         desktopShown = ids;
     }
 
+    // a phone's Home: what is open here goes away and stays away (showDesktop
+    // brings the same windows back the second time). False when already there.
+    function goHome() {
+        const here = workspaces.find(w => w.is_focused);
+        const ids = windowsOn(here).map(w => w.id);
+        ids.forEach(id => minimise(id));
+        if (ids.length) desktopShown = ids;
+        return ids.length > 0;
+    }
+
     // ---- on every workspace (a Picture-in-Picture video, a call): niri keeps a
     // window on one workspace, so a pinned one floats and is carried to each
     // workspace as it is shown. Videos' own PiP windows are pinned as they open.

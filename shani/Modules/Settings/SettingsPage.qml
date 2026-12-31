@@ -1233,6 +1233,14 @@ ColumnLayout {
                     onToggled: on => page.d.edgeSwipes = on
                 }
                 SwitchRow {
+                    setting: "homeBar"
+                    Layout.fillWidth: true
+                    text: Tr.t("Swipes instead of buttons")
+                    hint: Tr.t("on a phone: swipe up for home, up and pause for open apps, along the line to change app, hold it for the keyboard, in from the left edge to go back")
+                    checked: page.d.homeBar
+                    onToggled: on => page.d.homeBar = on
+                }
+                SwitchRow {
                     setting: "navButtons"
                     Layout.fillWidth: true
                     text: Tr.t("Back and keyboard buttons")

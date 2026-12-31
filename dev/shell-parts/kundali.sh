@@ -68,6 +68,31 @@ ipc kundaliChart 1990-01-01 12:00 18.5204 73.8567 Asia/Kolkata Pune
 waitfor "d['kundali']" 6
 if [ -f "$A11Y" ]; then
     timeout 20 python3 "$A11Y" press "radio button:^Days ahead$" >/dev/null 2>&1; shot kundali-ahead 3
+    # every area of life: the ones with dates, the quiet ones, and a row opened
+    timeout 20 python3 "$A11Y" press "radio button:^Life areas$" >/dev/null 2>&1; sleep 4
+    # the whole tree: `find` sees only what is on screen, and the quiet areas are below
+    areas() { timeout 20 python3 "$A11Y" tree 2>/dev/null > /tmp/kundali-areas.txt; }
+    areas
+    for want in "Health and vitality" "Relationships" "Friends and networks"; do
+        grep -q "list item '$want'" /tmp/kundali-areas.txt \
+            && result "kundali-area-$(printf %s "$want" | tr ' ' -)" PASS \
+            || result "kundali-area-$(printf %s "$want" | tr ' ' -)" FAIL "no row: $want"
+    done
+    shot kundali-areas 0.5
+    first=$(python3 /jyotish/jyotish/kundali_forecast.py 1990-01-01T12:00@Asia/Kolkata 18.5204 73.8567 "$SHANI_KUNDALI_TODAY" 30 --indications \
+        | python3 -c 'import json,sys; a=json.load(sys.stdin)["indications"]["aspects"]; print(next(k for k, v in a.items() if v["days"]))')
+    case "$first" in career) row="Career and responsibilities" ;; pay) row="Pay and finances" ;; home) row="Home and property" ;; *) row=$first ;; esac
+    timeout 20 python3 "$A11Y" press "list item:^$row$" >/dev/null 2>&1; sleep 1
+    areas
+    grep -q "At birth:" /tmp/kundali-areas.txt \
+        && result kundali-area-opens PASS || result kundali-area-opens FAIL "no reasons under $row"
+    shot kundali-area-open 0.5
+    timeout 20 python3 "$A11Y" press "button:^The 30 days after$" >/dev/null 2>&1; sleep 4
+    areas
+    # the harness's 30 days start on 2 December, so the next start on 1 January
+    grep -q "1–30 Jan" /tmp/kundali-areas.txt && grep -q "list item 'Health and vitality'" /tmp/kundali-areas.txt \
+        && result kundali-areas-next PASS || result kundali-areas-next FAIL "no areas for the next 30 days"
+    shot kundali-areas-next 0.5
     timeout 20 python3 "$A11Y" press "radio button:^Doshas$" >/dev/null 2>&1; shot kundali-doshas 4
     timeout 20 python3 "$A11Y" press "radio button:^KP$" >/dev/null 2>&1; shot kundali-kp 3
     timeout 20 python3 "$A11Y" press "radio button:^Annual chart$" >/dev/null 2>&1; shot kundali-annual 4

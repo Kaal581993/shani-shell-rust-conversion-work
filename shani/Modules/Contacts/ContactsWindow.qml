@@ -14,6 +14,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Contacts"
+    lowHeight: Theme.px(440)
     visible: Ui.contacts
     onGone: Ui.contacts = false
     implicitWidth: Theme.px(680)
@@ -247,7 +248,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(16)
+        anchors.margins: Theme.edge(Theme.px(16))
         spacing: Theme.px(8)
 
         // ---- header row: title + actions ----

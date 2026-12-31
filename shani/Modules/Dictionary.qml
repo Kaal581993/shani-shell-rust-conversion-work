@@ -128,7 +128,7 @@ AppWindow {
     ColumnLayout {
         id: col
         anchors.fill: parent
-            anchors.margins: Theme.px(14)
+            anchors.margins: Theme.edge(Theme.px(14))
             spacing: Theme.px(10)
 
             RowLayout {
@@ -354,5 +354,7 @@ AppWindow {
                     }
                 }
             }
+            // the room left over, so the rows above stay together
+            Item { Layout.fillHeight: true }
         }
 }

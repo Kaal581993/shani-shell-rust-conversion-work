@@ -22,6 +22,11 @@ ipc mapsPan "512,0"; sleep 0.6
 python3 -c "import sys; sys.exit(0 if float('$(q "['mapsView']['lon']")') > float('$lon0') else 1)" && result maps-drag-pans PASS || result maps-drag-pans FAIL "lon $lon0 -> $(q "['mapsView']['lon']")"
 z0=$(q "['mapsView']['zoom']"); ipc mapsZoomBy -2; sleep 0.4
 [ "$(q "['mapsView']['zoom']")" = "$((z0 - 2))" ] && result maps-zoom PASS || result maps-zoom FAIL "$z0 -> $(q "['mapsView']['zoom']")"
+# two fingers on the map (dev/vtouch.py): apart is nearer, together is further
+z0=$(q "['mapsView']['zoom']"); set -- $(niri msg -j focused-output | python3 -c "import json,sys; l=json.load(sys.stdin)['logical']; print(l['width']//2, l['height']//2)")
+python3 /work/dev/vtouch.py pinch $1 $2 80 340 500; sleep 0.5; z1=$(q "['mapsView']['zoom']")
+python3 /work/dev/vtouch.py pinch $1 $2 340 80 500; sleep 0.5; z2=$(q "['mapsView']['zoom']")
+[ "$z1" -gt "$z0" ] && [ "$z2" -lt "$z1" ] && result maps-pinch-zooms PASS "$z0 $z1 $z2" || result maps-pinch-zooms FAIL "$z0, apart $z1, together $z2"
 # directions: no location in the container, so from a typed start
 ipc mapsFrom "Pune Station"
 waitfor "d['mapsView'].get('distance') == 2450 and d['mapsView'].get('steps') == 3 and d['mapsView'].get('route') == 3" 10 \

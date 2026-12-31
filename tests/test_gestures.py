@@ -207,3 +207,45 @@ def test_a_board_reaches_its_tools_from_either_side_and_nothing_from_the_top():
     prog = js + "\nprocess.stdout.write(JSON.stringify(['left','right','bottom','top'].map(e => boardAction(e, 'x')).concat([boardAction('left', '')])));"
     out = _j.loads(subprocess.run([shutil.which("node"), "-e", prog], capture_output=True, text=True, check=True).stdout)
     assert out == ["ring-left", "ring-right", "launcher", "", ""]
+
+
+def js(expr):
+    prog = JS.read_text().replace(".pragma library", "") + "\nprocess.stdout.write(JSON.stringify(%s));" % expr
+    return json.loads(subprocess.run([node, "-e", prog], capture_output=True, text=True, check=True).stdout)
+
+
+def test_the_home_bar_reads_where_the_finger_was_going():
+    still = "{x: 0, y: 0}"
+    assert js(f"homeBar(0, -60, {still}, 44)") == "home"
+    assert js(f"homeBar(70, -5, {still}, 44)") == "app-before"
+    assert js(f"homeBar(-70, -5, {still}, 44)") == "app-after"
+    assert js(f"homeBar(0, -20, {still}, 44)") == ""      # let go too soon
+    assert js("homeBar(0, -20, {x: 0, y: -600}, 44)") == "home"   # a flick
+    assert js("homeBar(0, -60, {x: 0, y: 600}, 44)") == ""        # thrown back down
+    assert js("homeBar(2, -3, {x: 0, y: -900}, 44)") == ""        # a tap that slipped
+
+
+def test_a_quick_flick_from_an_edge_counts_and_a_stop_does_not():
+    assert tracked_swipe([[0, 0, 0], [0, -15, 20], [0, -35, 40]]) == "launcher"
+    assert tracked_swipe([[0, 0, 0], [0, -35, 40], [0, -35, 400]]) == ""
+
+
+def test_a_drag_over_a_video_is_settled_by_its_first_movement():
+    assert js("videoDrag(100, 3, 2, 400, 12)") == ""
+    assert js("videoDrag(100, 20, 5, 400, 12)") == "seek"
+    assert js("videoDrag(100, 5, 20, 400, 12)") == "brightness"
+    assert js("videoDrag(300, 5, -20, 400, 12)") == "volume"
+
+
+def test_the_further_past_the_end_the_less_it_follows():
+    a, b = js("[rubberband(50, 100), rubberband(500, 100)]")
+    assert 0 < a < 50 and a < b < 100
+
+
+def test_a_flick_handed_over_in_one_lump_is_still_a_flick():
+    # a slow frame: pressed at 0, then every move stamped 150
+    lump = "[[300,50,0],[250,50,150],[200,50,151],[150,50,151]]"
+    assert js(f"velocity({lump}, 152).x") < -800
+    # the same lump long after the press was a slow drag
+    slow = "[[300,50,0],[250,50,900],[150,50,901]]"
+    assert js(f"velocity({slow}, 902).x") != js(f"velocity({lump}, 152).x")

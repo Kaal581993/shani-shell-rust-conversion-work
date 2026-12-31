@@ -15,6 +15,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Mail"
+    lowHeight: Theme.px(440)
     visible: Ui.mail
     onGone: Ui.mail = false
     sidePane: foldersPane
@@ -363,7 +364,7 @@ AppWindow {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(10)
+        anchors.margins: Theme.edge(Theme.px(10))
         // below the banner while it shows, never under it
         anchors.topMargin: errorBanner.visible ? errorBanner.height + Theme.px(20) : Theme.px(10)
         spacing: Theme.px(10)

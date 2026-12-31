@@ -17,7 +17,7 @@ AppWindow {
     implicitHeight: Theme.px(560)
     Flickable {
         anchors.fill: parent
-        anchors.margins: Theme.space(5)
+        anchors.margins: Theme.edge(Theme.space(5))
         contentHeight: card.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds

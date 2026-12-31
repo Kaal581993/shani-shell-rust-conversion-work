@@ -38,3 +38,27 @@ def test_touch_is_ignored_while_the_pen_is_near():
     assert call("rejectTouch", True, 20, 20, 60) is True
     assert call("rejectTouch", False, 20, 20, 60) is False
     assert call("rejectTouch", False, 200, 150, 60) is True
+
+
+def touch(i, x, y, at=0, w=0, h=0, hand=False):
+    return {"id": i, "x": x, "y": y, "at": at, "w": w, "h": h, "hand": hand}
+
+
+def test_a_hand_on_a_panel_that_gives_no_size_is_contacts_landing_together():
+    palm = [touch(1, 500, 400), touch(2, 522, 386, 10), touch(3, 480, 388, 20)]
+    assert call("hands", palm, 60, 140) == [1, 2, 3]
+    # two are not enough to say, nor three that came one by one, nor far apart
+    assert call("hands", palm[:2], 60, 140) == []
+    assert call("hands", [touch(1, 500, 400), touch(2, 522, 386, 400), touch(3, 480, 388, 800)], 60, 140) == []
+    assert call("hands", [touch(1, 100, 400), touch(2, 500, 400), touch(3, 900, 400)], 60, 140) == []
+
+
+def test_a_finger_writing_beside_a_resting_hand_still_writes():
+    palm = [touch(i, 500 + 15 * i, 400, 0, hand=True) for i in range(3)]
+    assert 9 not in call("hands", palm + [touch(9, 500, 290, 900)], 60, 140)
+    assert 9 in call("hands", palm + [touch(9, 520, 420, 900)], 60, 140)      # more of the same hand
+
+
+def test_a_contact_that_grows_becomes_a_hand():
+    assert call("hands", [touch(1, 5, 5, 0, 20, 20)], 60, 140) == []
+    assert call("hands", [touch(1, 5, 5, 0, 90, 70)], 60, 140) == [1]

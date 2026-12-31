@@ -21,7 +21,7 @@ Rectangle {
     readonly property bool isCard: true
     // narrow (a phone, a split window): less padding, the same order
     readonly property bool compact: width > 0 && width < Theme.px(420)
-    property int padding: flat ? 0 : Theme.space(compact ? 4 : 5)
+    property int padding: flat ? 0 : Theme.space(compact ? 3 : 5)
     property alias spacing: body.spacing
     property alias actions: actionRow.data
     default property alias content: body.data
@@ -88,12 +88,12 @@ Rectangle {
                     textFormat: Text.PlainText
                 }
             }
-            RowLayout {
+            ActionGrid {
                 id: actionRow
+                room: root.compact ? col.width : 0
                 Layout.columnSpan: root.compact ? 2 : 1
                 Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignVCenter
                 visible: children.length > 0
-                spacing: Theme.space(2)
             }
         }
 

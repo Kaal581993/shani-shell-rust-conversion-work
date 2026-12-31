@@ -38,7 +38,7 @@ AppWindow {
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: Theme.px(12)
+        anchors.margins: Theme.edge(Theme.px(12))
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width

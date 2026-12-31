@@ -474,6 +474,11 @@ Singleton {
     // and goes with it (a short wait: focus moving between two fields is not a
     // leaving); one opened by hand stays
     property bool autoShown: false
+    // The field a person put the keyboard away from: it stays away until they go
+    // to another or leave. The keyboard's going moves the focus for a moment,
+    // which read as a field reached anew and brought it straight back: Back
+    // could never get past the keyboard to close the app list.
+    property var putAwayFrom: null
     Connections {
         target: Ui
         function onTextFocusChanged() { textFocusSettle.restart(); }
@@ -499,7 +504,9 @@ Singleton {
             // a text field reached with a game controller: there is no keyboard in the hand
             // (moved onto it - a field a surface focuses by itself, the launcher's search, is not)
             const padFirst = GamepadNav.recent() && Ui.textByKeys;
-            if (Ui.textFocus && (touchFirst || padFirst) && !root.shown && !Lock.locked) {
+            if (!Ui.textInput || !Ui.textInput.visible || Ui.textInput !== root.putAwayFrom)
+                root.putAwayFrom = null;
+            if (Ui.textFocus && root.putAwayFrom === null && (touchFirst || padFirst) && !root.shown && !Lock.locked) {
                 root.shown = true; root.typed = ""; root.padDriven = padFirst && !touchFirst; root.remote = false;
                 root.autoShown = true;
             } else if ((!Ui.textFocus || !(touchFirst || padFirst)) && root.autoShown) {
@@ -523,6 +530,7 @@ Singleton {
             openRemote();
             return;
         }
+        putAwayFrom = shown ? Ui.textInput : null;
         shown = !shown;
         typed = "";
         dismissedWord = "";

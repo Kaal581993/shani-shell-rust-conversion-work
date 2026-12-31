@@ -28,6 +28,7 @@ AppWindow {
     id: win
     property var openWithPaths: []
     appName: "Files"
+    lowHeight: Theme.px(440)
     sidePane: placesPane
     // on a phone the toolbar is the app's one bar (docs/DESIGN.md): no window
     // header above it - the phone's own bar has back, home and the app switcher
@@ -606,7 +607,7 @@ AppWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(14)
+            anchors.margins: Theme.edge(Theme.px(14))
             spacing: Theme.px(10)
 
             // ---- the toolbar ----------------------------------------------------

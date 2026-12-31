@@ -15,6 +15,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Fonts"
+    lowHeight: Theme.px(440)
     visible: Ui.fonts
     onGone: Ui.fonts = false
     margins: 0
@@ -205,7 +206,7 @@ AppWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors.margins: Theme.edge(Theme.px(16))
             spacing: Theme.px(12)
 
             RowLayout {

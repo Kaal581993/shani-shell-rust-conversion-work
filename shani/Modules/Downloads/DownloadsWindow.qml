@@ -52,7 +52,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.space(3)
+        anchors.margins: Theme.edge(Theme.space(3))
         spacing: Theme.space(2)
 
         RowLayout {

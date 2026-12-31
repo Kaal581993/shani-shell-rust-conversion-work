@@ -63,7 +63,7 @@ AppWindow {
         strong: true
 
         ColumnLayout {
-            anchors { fill: parent; margins: Theme.px(16) }
+            anchors { fill: parent; margins: Theme.edge(Theme.px(16)) }
             spacing: Theme.px(10)
 
             ActionStrip {

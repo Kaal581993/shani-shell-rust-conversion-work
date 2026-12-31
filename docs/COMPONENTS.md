@@ -70,6 +70,8 @@ writing; treat them as a reach warning, not a target.
 
 ## Navigation and selection
 
+### ActionGrid.qml  ·  a header's buttons: one row, wrapping when there is no `room`.
+- `room` (0: never wrap). `Card` and `AppPage` use it for their `actions` on a phone.
 ### ActionStrip.qml  ·  one scrollable row of actions or filters.
 - Default children populate the row. The scrollbar appears when the row
   exceeds the available width. `KeyFocus` reveals focused controls.

@@ -14,6 +14,7 @@ import qs.Services
 AppWindow {
     id: win
     appName: "Disk Usage"
+    lowHeight: Theme.px(440)
     visible: Ui.diskUsage
     onGone: DiskUsage.close()
     margins: 0
@@ -39,7 +40,7 @@ AppWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors.margins: Theme.edge(Theme.px(16))
             spacing: Theme.px(10)
 
             RowLayout {
@@ -271,6 +272,7 @@ AppWindow {
 
             Text {
                 Layout.fillWidth: true
+                wrapMode: Text.WordWrap
                 text: DiskUsage.entries.length
                     ? Tr.t("%1 shown · %2 total · larger blocks are larger").arg(DiskUsage.entries.length).arg(DiskUsage.humanSize(DiskUsage.totalSize))
                     : Tr.t("Click a folder to walk in · click a file to mark it")
@@ -335,6 +337,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 visible: DiskUsage.markedCount === 0
+                wrapMode: Text.WordWrap
                 text: Tr.t("Nothing marked — click a file block to mark it for removal")
                 color: Theme.faint
                 font.family: Theme.font
@@ -373,6 +376,7 @@ AppWindow {
             Text {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
                 text: Tr.t("Click a folder to walk in · Esc goes back · nothing is deleted until you review the marked list")
                 color: Theme.faint
                 font.family: Theme.font

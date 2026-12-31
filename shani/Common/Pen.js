@@ -26,3 +26,30 @@ function isPalm(diameterW, diameterH, maxPx) {
 function rejectTouch(penNear, diameterW, diameterH, maxPx) {
     return !!penNear || isPalm(diameterW, diameterH, maxPx);
 }
+
+// A resting hand on a panel that does not say how broad a contact is (most
+// infrared boards): it lands as several contacts close together at almost the
+// same moment, where fingers writing - one person's or a class's - land one by
+// one or far apart. Which of the touches now down are a hand:
+//   - a broad one, however it came (it may grow after it lands)
+//   - three or more within `reach` of one another that landed within 150 ms
+//   - one that lands beside a contact already known to be the hand
+// down: [{ id, x, y, at, w, h, hand }]; at: ms when it landed. Returns the ids.
+var TOGETHER_MS = 150;
+function hands(down, maxPx, reach) {
+    function near(a, b, r) { return Math.hypot(a.x - b.x, a.y - b.y) <= r; }
+    var hand = {};
+    down.forEach(function (t) {
+        if (t.hand || isPalm(t.w, t.h, maxPx))
+            hand[t.id] = true;
+        var group = down.filter(function (o) { return Math.abs(o.at - t.at) <= TOGETHER_MS && near(o, t, reach / 2); });
+        if (group.length >= 3)
+            group.forEach(function (o) { hand[o.id] = true; });
+    });
+    down.forEach(function (t) {
+        // half the reach: the finger that writes above its own resting hand is further
+        if (!hand[t.id] && down.some(function (o) { return o.id !== t.id && hand[o.id] && t.at >= o.at && near(o, t, reach / 4); }))
+            hand[t.id] = true;
+    });
+    return down.filter(function (t) { return hand[t.id]; }).map(function (t) { return t.id; });
+}

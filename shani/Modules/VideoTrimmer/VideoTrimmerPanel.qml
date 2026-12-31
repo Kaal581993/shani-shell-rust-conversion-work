@@ -105,7 +105,7 @@ AppWindow {
 
         Flickable {
             anchors.fill: parent
-            anchors.margins: Theme.px(20)
+            anchors.margins: Theme.edge(Theme.px(20))
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
@@ -189,6 +189,7 @@ AppWindow {
                 Text {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
                     text: VideoTrimmer.inputDuration > 0
                         ? Tr.t("Duration %1 · Selection %2").arg(VideoTrimmer.fmt(VideoTrimmer.inputDuration)).arg(VideoTrimmer.selectionText || "--")
                         : Tr.t("Duration unknown — set start and end in seconds")

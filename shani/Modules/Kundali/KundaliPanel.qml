@@ -177,6 +177,7 @@ AppWindow {
         win.sectionData = null;
         if (id === "chart" || id === "all" || !win.chart) return;
         if (id === "ahead") { win.loadAhead(); return; }
+        if (id === "areas") return;     // LifeAreas reads its own data while shown
         if (id === "doshas") { win.loadData(["mangaldosha", "kalasarpa", "sadesati"]); return; }
         if (id === "kp") { win.loadData(["kplords"]); return; }
         if (id === "annual") { win.loadData(["varshaphal"]); return; }
@@ -942,7 +943,7 @@ AppWindow {
             visible: win.mode === "kundali"
             spacing: Theme.space(2)
             Repeater {
-                model: [win.sections[0], ["ahead", Tr.t("Days ahead")], ["doshas", Tr.t("Doshas")], ["match", Tr.t("Match")]]
+                model: [win.sections[0], ["ahead", Tr.t("Days ahead")], ["areas", Tr.t("Life areas")], ["doshas", Tr.t("Doshas")], ["match", Tr.t("Match")]]
                        .concat(win.sections.slice(1))
                        .concat([["kp", Tr.t("KP")], ["annual", Tr.t("Annual chart")], ["lalkitab", Tr.t("Lal Kitab")], ["all", Tr.t("Every calculation")]])
                 Choice {
@@ -1361,6 +1362,16 @@ AppWindow {
                     subtitle: Services.KundaliProfiles.changeText(modelData)
                 }
             }
+        }
+
+        // ---- every area of life -----------------------------------------------------------
+        LifeAreas {
+            Layout.fillWidth: true
+            visible: win.section === "areas" && win.chart !== null
+            tool: win.forecastTool
+            birth: win.chart !== null ? win.birthArg() : ""
+            lat: Number(win.place.lat)
+            lon: Number(win.place.lon)
         }
 
         // the chart: drawn, beside its planets

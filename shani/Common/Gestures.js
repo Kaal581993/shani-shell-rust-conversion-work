@@ -94,12 +94,13 @@ function classifyHold(edge, dx, dy, min, heldMs) {
 }
 
 function startSwipe(x, y) {
-    return { x: x, y: y, anchorX: x, anchorY: y, stillSince: null };
+    return { x: x, y: y, anchorX: x, anchorY: y, stillSince: null, history: [] };
 }
 
 function moveSwipe(s, edge, x, y, min, jitter, now) {
     if (!s)
         return;
+    s.history = s.history.slice(-12).concat([[x, y, now]]);
     if (!classify(edge, x - s.x, y - s.y, min)) {
         s.stillSince = null;
         s.anchorX = x;
@@ -116,6 +117,62 @@ function finishSwipe(s, edge, x, y, min, jitter, now) {
     if (!s)
         return "";
     moveSwipe(s, edge, x, y, min, jitter, now);
+    // a quick flick that covered part of the way counts for where it was going
+    var dx = x - s.x, dy = y - s.y;
+    if (!classify(edge, dx, dy, min) && classify(edge, dx, dy, min * 0.35)) {
+        var v = velocity(s.history, now);
+        return classify(edge, dx + project(v.x), dy + project(v.y), min);
+    }
     return classifyHold(edge, x - s.x, y - s.y, min,
                         s.stillSince === null ? 0 : now - s.stillSince);
+}
+
+// ---- flicks: where the finger was going, not only where it let go ----------
+// px per second over the last 100 ms of a [[x, y, ms] ...] history. A finger
+// that stopped before lifting has no speed, so a pause is never a flick.
+function velocity(history, now) {
+    var h = (history || []).filter(function (p) { return now - p[2] <= 100; });
+    if (h.length === 0)
+        return { x: 0, y: 0 };
+    var a = h[0], b = h[h.length - 1], dt = b[2] - a[2];
+    // a slow frame hands a whole flick over in one lump, all stamped alike: the
+    // speed is then that of the whole of it, if the whole of it was quick
+    if (dt < 16 && now - history[0][2] <= 400) {
+        a = history[0];
+        dt = Math.max(16, now - a[2]);
+    }
+    return dt > 0 ? { x: (b[0] - a[0]) * 1000 / dt, y: (b[1] - a[1]) * 1000 / dt } : { x: 0, y: 0 };
+}
+
+// how much further something moving at v would coast (px)
+function project(v) { return v / 1000 * 0.99 / (1 - 0.99); }
+
+// past its end a thing follows the finger less and less, never stopping dead
+function rubberband(over, size) {
+    var o = Math.abs(over);
+    return size > 0 ? (over < 0 ? -1 : 1) * o * size * 0.55 / (size + 0.55 * o) : 0;
+}
+
+// The home bar of a phone: up is home, along it the app before (right) or
+// after (left). dx, dy: how far the finger went; v: its speed when it let go.
+function homeBar(dx, dy, v, min) {
+    if (Math.hypot(dx, dy) < min / 4)
+        return "";
+    var x = dx + project(v.x), y = dy + project(v.y);
+    if (-y >= min && -y >= Math.abs(x))
+        return "home";
+    if (Math.abs(x) >= min && Math.abs(x) > Math.abs(y))
+        return x > 0 ? "app-before" : "app-after";
+    return "";
+}
+
+// What a finger dragging over a playing video changes, settled by its first
+// real movement: along it the position, up and down the brightness (left half)
+// or the volume (right half).
+function videoDrag(x, dx, dy, width, slop) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < slop)
+        return "";
+    if (Math.abs(dx) >= Math.abs(dy))
+        return "seek";
+    return x < width / 2 ? "brightness" : "volume";
 }

@@ -14,6 +14,7 @@ import qs.Modules.Notes
 AppWindow {
     id: win
     appName: "Notes"
+    lowHeight: Theme.px(440)
     sidePane: notebooksPane
     visible: Ui.notes
     onGone: Ui.notes = false

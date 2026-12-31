@@ -56,7 +56,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(10)
+        anchors.margins: Theme.edge(Theme.px(10))
         spacing: Theme.px(8)
 
         // ---- connection form and live status ---------------------------------

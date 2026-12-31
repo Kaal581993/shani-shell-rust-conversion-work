@@ -38,9 +38,11 @@ ColumnLayout {
         onTriggered: game.seconds++
     }
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: Theme.space(2)
+        columnSpacing: Theme.space(2)
+        rowSpacing: Theme.space(2)
+        columns: game.width < Theme.px(520) ? 1 : 2       // a phone: the sizes, then the count and New game
         Picks {
             Layout.fillWidth: false
             label: ""
@@ -48,16 +50,20 @@ ColumnLayout {
             current: game.size
             onPicked: v => { game.size = v; game.fresh(); }
         }
-        Item { Layout.fillWidth: true }
-        Text {
-            text: (game.rev, Tr.p(Mines.flagsLeft(game.board), "%1 mine left", "%1 mines left")) + "  ·  " + game.seconds + " s"
-            color: Theme.dim
-            font.family: Theme.font
-            font.pixelSize: Theme.type("body")
-            font.features: { "tnum": 1 }
-            textFormat: Text.PlainText
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space(2)
+            Item { Layout.fillWidth: true }
+            Text {
+                text: (game.rev, Tr.p(Mines.flagsLeft(game.board), "%1 mine left", "%1 mines left")) + "  ·  " + game.seconds + " s"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.type("body")
+                font.features: { "tnum": 1 }
+                textFormat: Text.PlainText
+            }
+            Button { text: Tr.t("New game"); onClicked: game.fresh() }
         }
-        Button { text: Tr.t("New game"); onClicked: game.fresh() }
     }
     Text {
         Layout.fillWidth: true

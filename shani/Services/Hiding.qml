@@ -83,9 +83,17 @@ Singleton {
         const sc = Quickshell.screens.find(s => s.name === output);
         if (!ws || !sc)
             return false;
-        const room = sc.width - (root.railWidth[output] || 0);
+        const room = sc.width - (root.railWidth[output] || 0) - FormFactor.sideNav(output);
         return Object.values(Niri.windows).some(w => w.workspace_id === ws.id && !w.is_floating
             && w.layout && w.layout.tile_size && w.layout.tile_size[0] >= room - 2);
+    }
+
+    // a window over the whole screen, the bar's strip too: a film, a game
+    function fullscreen(output) {
+        const ws = Niri.workspacesOn(output).find(w => w.is_active);
+        const sc = Quickshell.screens.find(s => s.name === output);
+        return !!ws && !!sc && Object.values(Niri.windows).some(w => w.workspace_id === ws.id && w.is_focused
+            && w.layout && w.layout.tile_size && w.layout.tile_size[0] >= sc.width - 1 && w.layout.tile_size[1] >= sc.height - 1);
     }
 
     // the left rail's state, per screen (the tests read it)

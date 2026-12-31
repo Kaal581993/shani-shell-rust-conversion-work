@@ -241,7 +241,7 @@ AppWindow {
             objectName: "region:page"
             visible: !winRoot.compact || winRoot.showingPage
             anchors { top: parent.top; bottom: parent.bottom; left: winRoot.compact ? parent.left : side.right; right: parent.right }
-            anchors.margins: winRoot.compact ? Theme.px(14) : Theme.px(28)
+            anchors.margins: Theme.edge(winRoot.compact ? Theme.px(14) : Theme.px(28))
             contentHeight: body.implicitHeight + 40
             contentWidth: width
             flickableDirection: Flickable.VerticalFlick

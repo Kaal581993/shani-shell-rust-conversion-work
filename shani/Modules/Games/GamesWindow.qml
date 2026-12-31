@@ -11,6 +11,7 @@ import qs.Modules.Games
 AppWindow {
     id: win
     appName: "Games"
+    lowHeight: Theme.px(440)
     visible: Ui.games
     onGone: Ui.games = false
     implicitWidth: Theme.px(860)
@@ -19,7 +20,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.space(4)
+        anchors.margins: Theme.edge(Theme.space(4))
         spacing: Theme.space(3)
         SegmentedTabs {
             Layout.alignment: Qt.AlignHCenter

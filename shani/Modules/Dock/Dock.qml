@@ -27,7 +27,7 @@ PanelWindow {
     // a classroom board's bar is at the bottom (docs/FORM-FACTORS.md): the dock
     // rides above it, still within reach, never under it
     readonly property real barLift: FormFactor.barEdge(output) === "bottom" ? Theme.barHeight + 8 : 0
-    readonly property real phoneNavInset: phone && Settings.data.navButtons ? Theme.px(44) : 0
+    readonly property real phoneNavInset: phone ? FormFactor.bottomNav(output) : 0
     margins.bottom: phone ? barLift + phoneNavInset : barLift
     // the screen's width: never resized on a pointer move, and never narrower than
     // the base. A width counted from the items once fell behind as the dock grew
@@ -56,8 +56,11 @@ PanelWindow {
 
     readonly property bool covered: mode === "smart" && (filled || Hiding.covered(output, "bottom", base + 32 + 2 + barLift, screen ? screen.height : 1080,
         ((screen ? screen.width : 1920) - dock.width) / 2, ((screen ? screen.width : 1920) + dock.width) / 2))
+    // as on Android: the dock is the home screen's (and the recents'). With an app
+    // open it is gone, and nothing at the edge calls it over the app - a finger
+    // near the bottom did, as a pointer resting there does on a computer
     readonly property bool phoneHasWindow: phone && Niri.windowsOn(allSpaces.find(w => w.is_active)).length > 0
-    readonly property bool shown: menuFor >= 0 || dragging || Ui.dockFocus || (revealed && hover.hovered)
+    readonly property bool shown: menuFor >= 0 || dragging || Ui.dockFocus || (!phone && revealed && hover.hovered)
         || Niri.overviewOpen || (phone ? !phoneHasWindow && !Osk.shown : mode === "always" || (mode === "smart" && (!covered || Hiding.urgent)))
     Component.onCompleted: { Hiding.setDockShown(output, shown); Hiding.setDockFits(output, baseFits); }
     // the base fits its surface (the tests read it: a base wider than the surface
@@ -119,7 +122,7 @@ PanelWindow {
         }
     }
     // when hidden only a 4 px strip at the bottom edge takes input
-    mask: Region { item: win.menuFor >= 0 ? whole : win.shown ? zone : edge }
+    mask: Region { item: win.menuFor >= 0 ? whole : win.shown ? zone : win.phone ? null : edge }
 
     // this screen's workspaces, for the dock's switcher (Pantheon's): the ones in
     // use or shown; niri keeps one empty at the end, which "+" goes to

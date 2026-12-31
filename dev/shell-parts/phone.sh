@@ -51,7 +51,7 @@ screen = next(iter(query("outputs").values()))["logical"]
 width, height = window["layout"]["tile_size"]
 # the whole width; the height between the status bar above and the dock and the
 # navigation bar below - those stay in view, the window is not over them
-assert width >= screen["width"] * 0.95 and screen["height"] * 0.6 <= height < screen["height"] - 60, (window, screen)
+assert width >= screen["width"] and screen["height"] * 0.6 <= height < screen["height"] - 60, (window, screen)
 PY
     niri msg action close-window --id "$(niri msg -j windows | python3 -c 'import json,sys
 print(next((w["id"] for w in json.load(sys.stdin) if w["app_id"] == "fs-test"), ""))' 2>/dev/null)" 2>/dev/null
@@ -87,11 +87,15 @@ print(next((w["id"] for w in json.load(sys.stdin) if w["app_id"] == "fs-test"), 
     waitfor "not d['locked']" 8 && result phone-unlocks PASS || result phone-unlocks FAIL "$(q "['locked']")"
     settings '{}'
     if [ -z "${SHANI_FORM_FACTOR:-}" ]; then
+        # with nobody's choice, a screen of a phone's shape is a phone still
+        [ "${SHANI_WIDTH:-1920}" -le 500 ] && { waitfor "d['formFactor'] == 'phone'" 5 \
+            && result phone-shape-is-recognised PASS || result phone-shape-is-recognised FAIL "$(q "['formFactor']")"; settings '{"formFactors": {"winit": "computer"}}'; }
         waitfor "d['formFactor'] == 'computer' and not d['barNarrow']" 5 \
             && result phone-wide-screen-keeps-everything PASS || result phone-wide-screen-keeps-everything FAIL "$(q "['formFactor'], d['barNarrow']")"
         i=0; while grep -q 'open-maximized' "$kdl" && [ "$i" -lt 20 ]; do sleep 0.25; i=$((i+1)); done
         ! grep -q 'open-maximized' "$kdl" && result phone-leaves-no-phone-rule PASS \
             || result phone-leaves-no-phone-rule FAIL
+        settings '{}'
     fi
 else
     result phone-profile SKIP "requires automatic or phone profile"

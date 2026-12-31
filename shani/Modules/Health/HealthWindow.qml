@@ -75,7 +75,7 @@ AppWindow {
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: Theme.px(16)
+        anchors.margins: Theme.edge(Theme.px(16))
         contentWidth: width
         contentHeight: col.implicitHeight
         clip: true

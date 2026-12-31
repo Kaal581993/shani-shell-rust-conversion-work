@@ -246,6 +246,9 @@ Singleton {
     readonly property int fontTitle: typeScale.heading
     // spacing: a 4px grid (docs/DESIGN.md)
     function space(n) { return px(4 * n); }
+    // an app's outer margin: as designed, and no more than 8 on a phone, where
+    // the width belongs to the app
+    function edge(n) { return formFactor === "phone" ? Math.min(n, px(8)) : n; }
 
     // the corner scale: one table of shapes (Shape.js), so a card, a button
     // and a chip are cut from the same scale instead of each picking a number

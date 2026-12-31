@@ -15,6 +15,7 @@ import qs.Modules.Passwords   // PasswordGenerator: a file read on first open do
 AppWindow {
     id: win
     appName: "Passwords and Keys"
+    lowHeight: Theme.px(440)
     visible: Ui.passwords
     onGone: Ui.passwords = false
     implicitWidth: Theme.px(640)
@@ -447,7 +448,7 @@ AppWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.px(14)
+        anchors.margins: Theme.edge(Theme.px(14))
         spacing: Theme.px(8)
         focus: true
         Keys.onEscapePressed: win.visible = false

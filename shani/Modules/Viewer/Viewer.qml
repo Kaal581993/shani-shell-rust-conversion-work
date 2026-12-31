@@ -28,7 +28,10 @@ AppWindow {
     implicitHeight: Theme.px(720)
     // blur behind the card, as on every shell surface (ext-background-effect)
 
+    // a phone on its side opens on the picture alone: with the toolbars it had a
+    // strip a fifth of the screen tall. The button in its corner brings them.
     property bool immersive: false
+    onLowChanged: immersive = low
     property string saveAsTarget: ""
     property string note: ""
     property int dragStartX: 0
@@ -145,7 +148,7 @@ AppWindow {
         MouseArea { anchors.fill: parent; objectName: "nav:pointer" }       // clicks inside do not close it
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.px(16)
+            anchors.margins: Theme.edge(Theme.px(16))
             spacing: Theme.px(8)
 
             RowLayout {
@@ -388,7 +391,7 @@ AppWindow {
                     target: null
                     enabled: !Viewer.gridMode
                     property real last: 1
-                    onActiveChanged: last = 1
+                    onActiveChanged: { last = 1; if (!active && Viewer.zoom <= 1.05) Viewer.zoomFit(); }     // smaller than the screen: back to fit
                     onActiveScaleChanged: {
                         const f = activeScale / last;
                         last = activeScale;
@@ -410,12 +413,37 @@ AppWindow {
                     }
                     onPressed: m => {
                         Hold.press(held);
+                        track = [[m.x, m.y, Date.now()]];
                         win.dragStartX = m.x;
                         win.dragStartY = m.y;
                         win.dragPanX = Viewer.panX;
                         win.dragPanY = Viewer.panY;
                     }
+                    // At fit a finger flicks to the next picture, or down to close;
+                    // the picture goes with it, and comes back if let go too soon.
+                    property var track: []
+                    property bool flicking: false
+                    function settle() { flicking = false; Viewer.panX = 0; Viewer.panY = 0; }
+                    onCanceled: if (flicking) settle()
+                    onReleased: m => {
+                        if (!flicking) return;
+                        const v = Hold.velocity(track, Date.now());
+                        const x = m.x - win.dragStartX + Hold.project(v.x), y = m.y - win.dragStartY + Hold.project(v.y);
+                        settle();
+                        if (Math.abs(x) > Math.min(width * 0.3, Theme.px(120)) && Math.abs(x) > Math.abs(y)) { if (x < 0) Viewer.next(); else Viewer.prev(); }
+                        else if (y > Math.min(height * 0.3, Theme.px(120)) && y > Math.abs(x)) win.requestClose();
+                    }
                     onPositionChanged: m => {
+                        if (pressed && Theme.touchTarget > 0 && Viewer.zoom <= 1.05) {
+                            const dx = m.x - win.dragStartX, dy = m.y - win.dragStartY;
+                            track = track.slice(-60).concat([[m.x, m.y, Date.now()]]);
+                            if (!flicking && Math.hypot(dx, dy) < Theme.px(10)) return;
+                            flicking = true;
+                            const across = Math.abs(dx) > Math.abs(dy);
+                            Viewer.panX = across ? dx : 0;
+                            Viewer.panY = across ? 0 : dy > 0 ? dy : Hold.rubberband(dy, height);
+                            return;
+                        }
                         // at fit the picture is not draggable (the cursor says so)
                         if (!(m.buttons & Qt.LeftButton) || Viewer.zoom <= 1.05) return;
                         Viewer.panX = win.dragPanX + (m.x - win.dragStartX);
@@ -437,7 +465,8 @@ AppWindow {
                     visible: win.immersive
                     z: 10
                     anchors { top: parent.top; right: parent.right; margins: Theme.px(12) }
-                    text: Tr.t("Exit full screen (Esc)")
+                    kind: win.low ? "primary" : "plain"      // over the picture itself
+                    text: win.low ? Tr.t("Show the tools") : Tr.t("Exit full screen (Esc)")
                     onClicked: win.immersive = false
                 }
             }

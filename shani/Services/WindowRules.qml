@@ -76,8 +76,10 @@ Singleton {
     // Maximised, not fullscreen: one app at a time, with the bar kept above it as
     // a phone's status bar is (the clock, the battery, and the Island in it rather
     // than over the app's own header); a video or a game still goes fullscreen.
+    // To the edges: no gap, border or corner around the app, which took 24 of a
+    // phone's 412 pixels, and the bar meets the top edge (Hiding.filled).
     readonly property string phoneRule: FF.phoneOnly(FormFactor.screens)
-        ? "window-rule {\n    exclude app-id=\"^shani-pad-\"\n    exclude title=\"^Picture.in.[Pp]icture$\"\n    open-floating false\n    open-maximized true\n}\n"
+        ? "window-rule {\n    exclude app-id=\"^shani-pad-\"\n    exclude title=\"^Picture.in.[Pp]icture$\"\n    open-floating false\n    open-maximized-to-edges true\n}\n"
         : ""
 
     readonly property string kdl: Settings.loaded

@@ -81,8 +81,8 @@ PanelWindow {
     function newPage() { if (saving >= 0) return; clearArmed = false; const p = pages.slice(); p.splice(page + 1, 0, []); pages = p; page = page + 1; canvas.requestPaint(); }
     function go(d) { if (saving >= 0) return; clearArmed = false; page = Math.max(0, Math.min(pages.length - 1, page + d)); canvas.requestPaint(); }
     // a stroke the eraser touched goes whole (the board's eraser, not a pixel rubber)
-    function eraseAt(x, y) {
-        const r = Theme.px(18);
+    function eraseAt(x, y, reach) {
+        const r = reach || Theme.px(18);
         const keep = strokes().filter(s => !s.points.some(p => Math.abs(p.x - x) < r && Math.abs(p.y - y) < r));
         if (keep.length !== strokes().length) setStrokes(keep);
     }
@@ -264,13 +264,45 @@ PanelWindow {
             id: live
             anchors { fill: parent; bottomMargin: bar.height + Theme.px(24) }
             mouseEnabled: true
-            maximumTouchPoints: 10
+            maximumTouchPoints: 40        // a class at the board: each hand is several contacts
             property var drawing: ({})       // touch point id -> stroke being drawn
             enabled: win.saving < 0
             readonly property bool penAround: penNear.hovered || pen.active || penEraser.active
+            property var down: ({})          // touch point id -> what Pen.hands needs to know
+            // which touches are a resting hand (Pen.hands). A line one of them had
+            // begun is taken back; with "the hand erases" on, moving, it rubs out.
+            function sortHands(pts) {
+                const seen = Object.assign({}, down);
+                for (const p of pts) {
+                    const t = seen[p.pointId] || { id: p.pointId, at: Date.now(), hand: false };
+                    seen[p.pointId] = Object.assign({}, t, { x: p.x, y: p.y, w: p.ellipseDiameters.width, h: p.ellipseDiameters.height });
+                }
+                const d = Object.assign({}, drawing);
+                for (const id of Pen.hands(Object.values(seen), Theme.px(60), Theme.px(140))) {
+                    seen[id].hand = true;
+                    delete d[id];
+                }
+                down = seen;
+                drawing = d;
+            }
+            function lift(pts) {
+                const seen = Object.assign({}, down);
+                for (const p of pts) delete seen[p.pointId];
+                down = seen;
+            }
+            // the compositor took the touches (an edge swipe): nothing is kept
+            onCanceled: pts => {
+                const d = Object.assign({}, drawing);
+                for (const p of pts) delete d[p.pointId];
+                drawing = d;
+                lift(pts);
+                canvas.requestPaint();
+            }
             onPressed: pts => {
+                sortHands(pts);
                 const d = Object.assign({}, drawing);
                 for (const p of pts) {
+                    if (down[p.pointId].hand) continue;
                     if (Pen.rejectTouch(penAround, p.ellipseDiameters.width, p.ellipseDiameters.height, Theme.px(60))) continue;
                     if (win.erasing) { win.eraseAt(p.x, p.y); continue; }
                     d[p.pointId] = { color: String(win.ink), width: win.thickness, points: [{ x: p.x, y: p.y }] };
@@ -279,7 +311,14 @@ PanelWindow {
                 canvas.requestPaint();
             }
             onUpdated: pts => {
+                sortHands(pts);
                 for (const p of pts) {
+                    if ((down[p.pointId] || {}).hand) {
+                        // only a hand wiped across, never the one resting while a pen writes
+                        if (Settings.data.palmErases && !penAround && Math.hypot(p.x - p.startX, p.y - p.startY) > Theme.px(24))
+                            win.eraseAt(p.x, p.y, Theme.px(30));
+                        continue;
+                    }
                     if (win.erasing) { win.eraseAt(p.x, p.y); continue; }
                     const s = drawing[p.pointId];
                     if (s) s.points.push({ x: p.x, y: p.y });
@@ -292,6 +331,7 @@ PanelWindow {
                 for (const p of pts)
                     if (d[p.pointId]) { done.push(d[p.pointId]); delete d[p.pointId]; }
                 drawing = d;
+                lift(pts);
                 if (done.length) win.setStrokes(win.strokes().concat(done));
             }
         }
@@ -343,6 +383,7 @@ PanelWindow {
                 }
                 Rectangle { width: 1; height: Theme.px(36); color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
                 IconButton { icon: "draw-eraser"; size: Theme.px(40); anchors.verticalCenter: parent.verticalCenter; Accessible.name: Tr.t("Eraser"); on: win.erasing; onClicked: win.erasing = !win.erasing }
+                IconButton { icon: "edit-clear"; size: Theme.px(40); anchors.verticalCenter: parent.verticalCenter; tip: Tr.t("Wipe with your hand"); Accessible.name: Tr.t("Wipe with your hand"); on: Settings.data.palmErases; onClicked: Settings.data.palmErases = !Settings.data.palmErases }
                 IconButton { icon: "edit-undo"; size: Theme.px(40); anchors.verticalCenter: parent.verticalCenter; Accessible.name: Tr.t("Undo"); onClicked: win.undo() }
                 IconButton { icon: "edit-clear-all"; size: Theme.px(40); anchors.verticalCenter: parent.verticalCenter; Accessible.name: Tr.t("Clear the page"); onClicked: win.clearPage() }
                 Rectangle { width: 1; height: Theme.px(36); color: Theme.border; anchors.verticalCenter: parent.verticalCenter }

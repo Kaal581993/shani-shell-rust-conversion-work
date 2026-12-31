@@ -166,7 +166,7 @@ AppWindow {
         ColumnLayout {
             id: mergeCol
             anchors.fill: parent
-            anchors.margins: Theme.px(14)
+            anchors.margins: Theme.edge(Theme.px(14))
             spacing: Theme.px(8)
             RowLayout {
                 Layout.fillWidth: true

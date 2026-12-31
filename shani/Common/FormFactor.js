@@ -5,6 +5,7 @@
 //
 // What decides it, in order:
 //   - the owner's choice for that screen (Settings > Displays), always first
+//   - phone-shaped, giving no size           -> phone
 //   - a big touch panel                      -> board   (a classroom board)
 //   - a projector, by its EDID name          -> projector (shown to a room)
 //   - a big screen that is not built in      -> tv
@@ -15,7 +16,8 @@
 //   - anything else                          -> computer
 // A screen that does not say how big it is (physical size 0) is a computer
 // unless it is built in: guessing "tv" from a resolution would be wrong for
-// every 4K monitor.
+// every 4K monitor. A tall panel no wider than a hand is the exception: only a
+// phone is that shape, and many phone panels give no size.
 
 var PROFILES = ["computer", "laptop", "tablet", "handheld", "phone", "tv", "board", "projector"];
 
@@ -41,7 +43,15 @@ function builtIn(name) {
     return /^(eDP|LVDS|DSI)/i.test(name || "");
 }
 
-// screen: { name, physical: [mm, mm] }; input: { touch, tabletMode, keyboard,
+// a panel made upright (its own mode, so turning the phone changes nothing) and
+// at most 500 logical pixels across
+function phoneShaped(native, scale) {
+    if (!native || !(native[0] > 0) || !(native[1] > 0))
+        return false;
+    return native[0] / (scale > 0 ? scale : 1) <= 500 && native[1] / native[0] >= 1.5;
+}
+
+// screen: { name, physical: [mm, mm], native: [w, h], scale }; input: { touch, tabletMode, keyboard,
 // builtinPad }; chosen: the owner's choice ("" or "auto" for none)
 function detect(screen, input, chosen) {
     if (chosen && PROFILES.indexOf(chosen) >= 0)
@@ -49,6 +59,8 @@ function detect(screen, input, chosen) {
     input = input || {};
     var d = diagonalInches(screen && screen.physical);
     var internal = builtIn(screen && screen.name);
+    if (d === 0 && !(internal && input.builtinPad) && phoneShaped(screen && screen.native, screen && screen.scale))
+        return "phone";
     if (!internal) {
         if (d >= 50 && input.touch)
             return "board";

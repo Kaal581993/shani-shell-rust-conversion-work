@@ -31,6 +31,7 @@ Scope {
             readonly property bool across: modelData === "top" || modelData === "bottom"
             screen: root.modelData
             visible: root.on && !(modelData === "left" && root.railHere) && !(root.board && modelData === "top")
+                && !(modelData === "bottom" && FormFactor.homeBar(root.modelData.name))      // the home bar has that edge
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "shani-edge-" + modelData
@@ -46,19 +47,43 @@ Scope {
             margins.top: across ? 0 : Math.round(48 * root.uiScale)
             margins.bottom: across ? 0 : Math.round(48 * root.uiScale)
             implicitHeight: across ? Math.round(8 * root.uiScale) : 0
-            implicitWidth: across ? 0 : Math.round(8 * root.uiScale)
+            // Back draws an arrow beside the finger, so its surface is wider; only
+            // the edge itself takes a touch (the mask)
+            readonly property bool back: modelData === "left" && !root.board
+            readonly property real edge: Math.round(8 * root.uiScale)
+            implicitWidth: across ? 0 : back ? Math.round(80 * root.uiScale) : edge
+            mask: Region { item: finger }
+            Rectangle {
+                id: arrow
+                readonly property bool ready: finger.pull >= finger.distance
+                visible: strip.back && finger.pressed && finger.pull > 4
+                width: Math.round(40 * root.uiScale); height: width; radius: width / 2
+                x: Math.min(strip.width - width, G.rubberband(finger.pull, strip.width) * 1.6 - width / 2)
+                y: Math.max(0, Math.min(strip.height - height, finger.at - height / 2))
+                scale: ready ? 1.1 : 0.9
+                color: ready ? Theme.accent : Theme.surface3
+                Behavior on scale { enabled: !Settings.lessMotion; NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
+                Icon { anchors.centerIn: parent; name: "go-previous"; size: Math.round(20 * root.uiScale); color: arrow.ready ? Theme.accentInk : Theme.text }
+            }
             MouseArea {
-                anchors.fill: parent
+                id: finger
+                x: 0; y: 0
+                width: strip.across ? strip.width : strip.edge
+                height: strip.height
+                property real pull: 0             // how far in from the edge
+                property real at: 0
                 property var swipe: null
                 readonly property real distance: 60 * root.uiScale
                 readonly property real jitter: 8 * root.uiScale
                 onPressed: m => {
                     const p = mapToGlobal(m.x, m.y);
                     swipe = G.startSwipe(p.x, p.y);
+                    pull = 0; at = m.y;
                 }
                 onPositionChanged: m => {
                     if (!pressed || !swipe) return;
                     const p = mapToGlobal(m.x, m.y);
+                    pull = p.x - swipe.x; at = m.y;
                     G.moveSwipe(swipe, strip.modelData, p.x, p.y, distance, jitter, Date.now());
                 }
                 onCanceled: swipe = null
