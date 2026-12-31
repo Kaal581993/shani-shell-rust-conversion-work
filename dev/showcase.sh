@@ -93,3 +93,66 @@ ipc launcher "why is my laptop slow"
 sleep 1
 grim /work/out/showcase/launcher.png
 ipc closeAll
+
+# ---- the rest of the website's shell page (shani.dev/shell): one scene each,
+#      every one a real surface in its real state. The staging windows go
+#      first: each app is shown alone, wide and centred on the wallpaper ----
+O=/work/out/showcase
+BASE='"dimAfter": 0, "lockAfter": 0, "screenOffAfter": 0'
+for w in $(niri msg -j windows | python3 -c "import json,sys; print(' '.join(str(w['id']) for w in json.load(sys.stdin)))"); do
+    niri msg action close-window --id "$w" >/dev/null 2>&1
+done
+pkill -f shani-demo; pkill -f gnome-text-editor; pkill -f gnome-calculator; sleep 1
+# the focused window, 72% wide and centred
+wide() { sleep 0.8; niri msg action set-column-width 72% >/dev/null 2>&1; niri msg action center-column >/dev/null 2>&1; sleep 1.2; }
+# 6: games - solitaire dealt, a Mines board (the shell's own Games app)
+ipc gamesPick solitaire; ipc gamesOpen; wide
+grim $O/games-solitaire.png
+ipc gamesPick mines; sleep 1.2
+# the first cell opened, by a screen reader's press as by a click (games.sh)
+timeout 20 python3 /testbed/lib/a11y_client.py press "button:^closed$" >/dev/null 2>&1; sleep 1
+grim $O/games-mines.png
+# 7: the game overlay (Super+G) over a game played full screen
+ipc gamesPick solitaire; sleep 0.5; niri msg action fullscreen-window >/dev/null 2>&1; sleep 1.2
+ipc gameOverlay; sleep 1.2
+grim $O/game-overlay.png
+ipc gameOverlay; sleep 0.3; niri msg action fullscreen-window >/dev/null 2>&1; ipc closeAll; sleep 0.8
+# 8: Settings - Personalisation, where the accent and style are picked
+ipc settingsCategory personal; wide
+grim $O/settings.png
+ipc closeAll; sleep 0.5
+# 9: the Calendar's month
+ipc calendarOpen; wide
+grim $O/calendar.png
+ipc closeAll; sleep 0.5
+# 10: Files, at home with a few real folders and pictures
+for d in Documents Music Pictures Projects Videos Downloads; do mkdir -p /root/$d; done
+cp /usr/share/backgrounds/shani/* /desk/usr/share/backgrounds/shani/* /root/Pictures/ 2>/dev/null
+for n in nebula dunes tide; do magick -size 960x640 plasma:fractal -blur 0x6 -modulate 100,140 /root/Pictures/$n.jpg 2>/dev/null; done
+ipc filesOpen /root/Pictures; wide
+grim $O/files.png
+ipc closeAll; sleep 0.5
+# 11: Emergency: medical details and contacts, also on the lock screen
+printf '{%s, "emergencyCountry": "IN", "emergencyContacts": [{"name": "Asha (sister)", "number": "+91 98000 00001"}, {"name": "Dr. Rao", "number": "+91 98000 00002"}], "medicalInfo": "Blood group B+. Allergic to penicillin. Asthma: inhaler in the left pocket."}' "$BASE" > "$SHANI_SHELL_SETTINGS"; sleep 2
+ipc emergency; wide
+grim $O/emergency.png
+ipc closeAll; sleep 0.5
+# 12: a few windows open again, for the switcher and the shortcuts sheet
+gnome-text-editor /work/docs/COMPONENTS.md >/dev/null 2>&1 & sleep 2
+gnome-calculator >/dev/null 2>&1 & sleep 2
+ipc gamesOpen; sleep 1.5
+ipc switcher; sleep 1
+grim $O/switcher.png
+ipc switcherBack; ipc closeAll; sleep 0.5
+ipc shortcuts; sleep 1.2
+grim $O/shortcuts.png
+ipc closeAll; sleep 0.5
+# 13: the TV home: this screen chosen as a TV (Settings > Displays)
+printf '{%s, "formFactors": {"winit": "tv"}}' "$BASE" > "$SHANI_SHELL_SETTINGS"; sleep 2
+ipc tvHome true; sleep 2
+grim $O/tv-home.png
+printf '{%s}' "$BASE" > "$SHANI_SHELL_SETTINGS"; sleep 2
+ipc closeAll; sleep 0.5
+# 14: the lock screen (last: nothing is staged after it)
+ipc lock; sleep 2
+grim $O/lock.png
