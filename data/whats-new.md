@@ -50,7 +50,7 @@ a glance away, and when you are not using it, it costs almost nothing.
   work.
 - **Earlier versions of your files** from daily snapshots, and **backups
   to another drive**.
-- **ShaniOS updates** shown in Quick Settings, with a reboot nudge when
+- **Shani OS updates** shown in Quick Settings, with a reboot nudge when
   one is ready — and this note, once per version, after an update.
 
 ## Make it yours, without hunting

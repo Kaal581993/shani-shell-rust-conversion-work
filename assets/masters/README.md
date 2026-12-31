@@ -1,6 +1,6 @@
 # The wallpaper masters
 
-`day.png`, `dusk.png`, `night.png` — ShaniOS's wallpaper masters, supplied by
+`day.png`, `dusk.png`, `night.png` — Shani OS's wallpaper masters, supplied by
 the project. Same composition in three palettes:
 
 | Master      | Look                          | Meta name      |

@@ -162,7 +162,7 @@ Surveyed 45 AppWindows, Common tooltip/empty-state helpers, Tour, Hints, Setting
 
 Part A — features from desktops not yet compared:
 
-| Idea (desktop) | What they do | ShaniOS today | Feas. | Sketch |
+| Idea (desktop) | What they do | Shani OS today | Feas. | Sketch |
 |---|---|---|---|---|
 | HUD — type a menu command (Unity) | Alt + fuzzy-type any app menu action | app menus in bar via bridge/appmenu.py; Launcher is ranked command list | High | HUD overlay filtering appmenu + shell actions via Launcher ranker |
 | Named panel profiles (XFCE) | Save "Work"/"Me" panel layouts | 2 automatic dock states + 6 presets (Docking.qml:20-22,33-55), none user-named | High | Generalize Docking.snapshot() into named profiles |
@@ -628,7 +628,7 @@ systemd/compositor-level:
 14. Restart=on-failure only; no success-exit semantics/watchdog (shani-shell.service:21-22).
 15. Sleep inhibition covers only sleep, not shutdown (logind.py:98).
 
-Comparison: GNOME Session tracks inhibitor clients + EndSessionDialog; KDE ksmserver per-app save-then-quit; macOS applicationShouldTerminate:; Windows WM_QUERYENDSESSION. ShaniOS has a two-click "Sure?" and systemctl.
+Comparison: GNOME Session tracks inhibitor clients + EndSessionDialog; KDE ksmserver per-app save-then-quit; macOS applicationShouldTerminate:; Windows WM_QUERYENDSESSION. Shani OS has a two-click "Sure?" and systemctl.
 
 ## Latest releases (2024-2026) comparison (agent ses_dfbc74427ffeaP772aSwHXc92l)
 
@@ -1361,7 +1361,7 @@ Risk: items 7/11 need backend work; rest UI/docs-only.
 
 ## Boot / splash / first-boot UX (agent ses_dfb6f960effeVUTa0KIKPZBUzE)
 
-What exists: Plymouth bgrt theme (firmware logo + spinner), quiet/splash cmdline, no account at install (vendor wizards for GNOME/Plasma/COSMIC; ShaniOS wizard for niri), automatic slot rollback, no graphical recovery UI.
+What exists: Plymouth bgrt theme (firmware logo + spinner), quiet/splash cmdline, no account at install (vendor wizards for GNOME/Plasma/COSMIC; Shani OS wizard for niri), automatic slot rollback, no graphical recovery UI.
 Shell-fixable: 1 update entry point raw terminal (pkexec shani-deploy, no progress/ETA/phase); 2 account creation one undifferentiated "working" state (6 sequential steps); 3 no "welcome" page on GNOME/Plasma/COSMIC; 4 orphaned-home warning console text only; 5 "Signing you in…" bare status; 6 no boot-time readout (shani-health boot time unsurfaced).
 Installer/firmware/docs: 7 no boot progress at all (static logo indistinguishable from hang); 8 impossible docs instruction ("remove splash from cmdline" — embedded in signed UKI, editor disabled); 9 recovery messages invisible under splash; 10 slot-switch notice hidden by design; 11 first-boot script claims console output it never writes; 12 no disk-unlock recovery-key UX at prompt; 13 no hardware detection/driver prompt at first boot; 14 Plymouth updates mode never used.
 Comparison: Windows WinRE + BitLocker key escrow; macOS Cmd-R recovery + progress; Ubuntu plymouth text + recovery entry; SteamOS branded animation vs Shani's OEM bgrt looking unbranded.
@@ -1468,14 +1468,14 @@ Read-only, static. Skipped prior items: safe-mode boot entry, verify-media boot,
 ## What actually exists
 
 - **Splash:** Plymouth theme `bgrt` (`iso_profiles/shared/airootfs/etc/plymouth/plymouthd.conf:2`, `os-installer-config/scripts/configure.sh:656-658`). It is the two-step theme using the firmware BGRT logo plus `spinner` assets (`bgrt.plymouth:50,56`). Boot cmdline is `quiet loglevel=3 splash udev.log_level=3` (`iso_profiles/shared/efiboot/loader/entries/*.conf:4`; installed cmdline `configure.sh:900`).
-- **First boot:** no account is created at install (`config.yaml:107-108` `skip_user/skip_region: yes`). Vendor wizards create it (plasma-setup / gnome-initial-setup / cosmic-initial-setup — `shani-deploy/scripts/shani-first-boot.sh:14-15,242-246`); niri instead runs the ShaniOS wizard (`shani-shell/setup/shell.qml:1-6`, pages `welcome,keyboard,network,time,account,chronoa,done` at `:36`).
+- **First boot:** no account is created at install (`config.yaml:107-108` `skip_user/skip_region: yes`). Vendor wizards create it (plasma-setup / gnome-initial-setup / cosmic-initial-setup — `shani-deploy/scripts/shani-first-boot.sh:14-15,242-246`); niri instead runs the Shani OS wizard (`shani-shell/setup/shell.qml:1-6`, pages `welcome,keyboard,network,time,account,chronoa,done` at `:36`).
 - **Recovery:** automatic slot rollback plus dracut hooks; no graphical recovery UI.
 
 ## Shell-fixable (ranked by value × ease)
 
 1. **Update entry point is a raw terminal, not a progress UI.** `shani/Services/Updates.qml:69-82` hands off to `pkexec shani-deploy` in a terminal with "Press Enter to close". No progress bar, no ETA, no phase text, nothing answering "why is this taking so long". *Sketch:* stream `--status --json` phase into an in-shell progress panel with a "usually 10–15 min, do not power off" line.
 2. **Account creation shows one undifferentiated "working" state.** `setup/shell.qml:75,320,1307`; `bridge/first-account.py:105-140` actually does 6 sequential steps (useradd, chpasswd, locale, keymap, timezone, hostname), each up to 60 s. *Sketch:* emit step names over IPC and show "Creating account (2 of 6)".
-3. **No "welcome" page on GNOME/Plasma/COSMIC.** Only niri gets the ShaniOS wizard (`setup/shell.qml:1-6`); the other profiles get vendor wizards with no Shani branding, privacy or Chronoa offer. *Sketch:* offer `shani-setup` as the first-login session on all profiles, or at minimum a branded first-run card in the shell.
+3. **No "welcome" page on GNOME/Plasma/COSMIC.** Only niri gets the Shani OS wizard (`setup/shell.qml:1-6`); the other profiles get vendor wizards with no Shani branding, privacy or Chronoa offer. *Sketch:* offer `shani-setup` as the first-login session on all profiles, or at minimum a branded first-run card in the shell.
 4. **Orphaned-home warning is console text only.** `shani-first-boot.sh:247-249` tells users to reuse the *same* username or they will not see their files; this goes to journal/kmsg, never to the screen. *Sketch:* detect the orphaned-home condition in the shell and show a one-time dialog after first login.
 5. **"Signing you in…" is a bare status.** `setup/shell.qml:301,599`. *Sketch:* "Creating your desktop — first login can take a minute" with a spinner.
 6. **No boot-time readout for users.** shani-health measures boot time (`shani-docs/docs/updates/shani-health.md:93`) but nothing surfaces it. *Sketch:* show last boot time on Settings › About.
@@ -2821,7 +2821,7 @@ Static only. Skipped the seven passes' existing items (session-restore layout, e
 
 ## Comparison
 
-GNOME Session tracks inhibitor clients and shows `EndSessionDialog` with dirty apps; KDE `ksmserver` runs per-app save-then-quit with a fallback timer; macOS `loginwindow` calls `applicationShouldTerminate:`; Windows sends `WM_QUERYENDSESSION`/`WM_ENDSESSION` so apps can veto. ShaniOS has a two-click "Sure?" and `systemctl` — none of the four session-level contracts.
+GNOME Session tracks inhibitor clients and shows `EndSessionDialog` with dirty apps; KDE `ksmserver` runs per-app save-then-quit with a fallback timer; macOS `loginwindow` calls `applicationShouldTerminate:`; Windows sends `WM_QUERYENDSESSION`/`WM_ENDSESSION` so apps can veto. Shani OS has a two-click "Sure?" and `systemctl` — none of the four session-level contracts.
 
 **Skipped / not checked:** no runtime, real logind session, suspend/resume or second-user boot was available — all verdicts are source-only; I did not re-audit the seven passes' items above. **Risk:** the startup-ordering and lock-secure findings are timing-sensitive and could be masked by systemd's actual `Before=graphical-session.target` edges on pipewire/keyring in the shipped image — needs one real boot to confirm.
 
@@ -3129,7 +3129,7 @@ Skipped: live browser crawl and dynamic shell execution (static-only per brief).
 ## Sixth pass — Installer / upgrade / recovery UX (VERBATIM)
 
 Shell-fixable (ranked): failed update toast no cause/retry; pending reboot cannot defer; no update history on Updates page; no support bundle at failure; no "last checked" time; health results text-only with no remediation actions; setup failure raw error with no retry; no Wi-Fi-only/metered warning before a multi-GB update; channel switch no explanation; Boot & Recovery read-only; two divergent health systems; Settings › About has no in-OS recovery entry.
-Installer/daemon: no basic-graphics/safe-mode boot entry; image size/ETA not in deploy JSON; health recommendations not in JSON so UI cannot render actions; no "reinstall ShaniOS keeping files"; restoring an older snapshot is manual btrfs; failed-install help button dead (no browser on live ISO); encryption choice and recovery key not explained at install; metered enforcement needs daemon.
+Installer/daemon: no basic-graphics/safe-mode boot entry; image size/ETA not in deploy JSON; health recommendations not in JSON so UI cannot render actions; no "reinstall Shani OS keeping files"; restoring an older snapshot is manual btrfs; failed-install help button dead (no browser on live ISO); encryption choice and recovery key not explained at install; metered enforcement needs daemon.
 Deliberate win: no log-upload consent flow exists — report as a privacy win.
 Two-desktop comparison: Shani already beats GNOME Software / KDE Discover / SteamOS / macOS / Windows Update on blue-green rollback and phase-level progress, but is weakest on exactly those human affordances: no pause/history/safe-mode/keep-files path and no failure-to-action bridge.
 
@@ -3499,7 +3499,7 @@ Ranked by value × ease.
 14. Weak PWA install story. manifest.json:11-16 single SVG icon, no 192/512 PNG, no scope/id/shortcuts, no apple-touch-icon. Sketch: add PNG icons + scope.
 15. Offline fallback shows wrong page, no indicator. sw.js cache-first shell; :70-73 answers any offline navigation with cached /index.html — homepage body at /doc/ URL. No online/offline listener. Sketch: cache stub per URL + offline banner.
 16. aria-label on generic element. index.html:171 div with aria-label no role. Sketch: drop or put on child link.
-17. og:image alt describes different image. index.html:31-32 og:image gnome-screenshot.jpg, alt "Shanios Docs logo". Sketch: align.
+17. og:image alt describes different image. index.html:31-32 og:image gnome-screenshot.jpg, alt "Shani OS Docs logo". Sketch: align.
 18. 20 CDN scripts + 2 stylesheets on every page. 18 Prism languages unconditionally; local JS 158KB unminified. Sketch: self-host minified bundle, lazy-load languages.
 19. Tests don't cover any of the above. check-html.py checks parse errors, h1 count, title/description uniqueness, BreadcrumbList, CSP presence; generated-contract.test.js checks link wiring. No heading-order/ARIA/SRI/lang/a11y assertions. Sketch: add regex assertions.
 Risk: top fixes (1,9,10) touch shared render template and client router — verify stubs and hydrated pages match testbed web heading checks.
@@ -3786,7 +3786,7 @@ Named: network (`:786`), portal (`:796`), audio (`:812`), battery (`:820`). Unna
 
 **1. `iconPath(name, true)` still kills six fallback guards (HIGH × EASY).** `AppWindow.qml:113`, `Bar.qml:473`, `Dock.qml:784`, `NotificationCard.qml:41,43`, `Popups.qml:117,119` all pass `true`. With the fallback flag on, `iconPath` always answers with the theme's missing-icon placeholder, so every `source !== ""` / `visible` emptiness check is unreachable and an app the theme does not know paints a placeholder instead of an initial or drawn glyph. `test_icon_fallbacks.py:24-31` polices only `Icon.qml`/`AppIcon.qml`, so this regressed silently elsewhere. **Fix:** flip the six call sites to `false` (or a string fallback) and let their existing guards run.
 
-**2. ShaniOS brand mark appears in two places only (MED × EASY).** The filesystem package installs five logo assets (`shani-pkgbuilds/filesystem/PKGBUILD:224-228`), but QML references only `SettingsAbout.qml:96` and `setup/shell.qml:555`. The main shell (`shani/shell.qml`), the bar, the launcher and the greeter (`greeter/shell.qml`, whose only `Image` is the wallpaper at `:264-266`) carry no logo at all — a first-time user sees an unbranded login and desktop. **Fix:** reuse `file:///usr/share/pixmaps/shani-logo.svg` in the greeter header and the launcher/bar brand chip with `visible: status === Image.Ready`.
+**2. Shani OS brand mark appears in two places only (MED × EASY).** The filesystem package installs five logo assets (`shani-pkgbuilds/filesystem/PKGBUILD:224-228`), but QML references only `SettingsAbout.qml:96` and `setup/shell.qml:555`. The main shell (`shani/shell.qml`), the bar, the launcher and the greeter (`greeter/shell.qml`, whose only `Image` is the wallpaper at `:264-266`) carry no logo at all — a first-time user sees an unbranded login and desktop. **Fix:** reuse `file:///usr/share/pixmaps/shani-logo.svg` in the greeter header and the launcher/bar brand chip with `visible: status === Image.Ready`.
 
 **3. Most shipped app icons are foreign names that Adwaita cannot resolve (HIGH × EASY).** `bin/shani:444,476,478,502,506,534,536,538,548,582,584,586,588` set `evince`, `gnome-clocks`, `ark`, `gcolor3`, `kmag`, `shotwell`, `translator`, `kruler`, `seahorse`, `xournalpp`, `kdenlive`, `kstars`; many entries use `org.gnome.*` / `com.belmoussaoui.Authenticator` (`:510,544,550,560,564,574`). None exist in Adwaita/hicolor. The service defaults to Adwaita when gsettings is unset (`data/systemd/shani-shell.service:20`) and the greeter/setup hardcode it (`greeter/shell.qml:9`, `setup/shell.qml:15`), so these apps are blank in exactly the first-run and login surfaces. **Fix:** switch the APPS icons to freedesktop names (`org.gnome.*` → `gnome-*`/generic) or ship a hicolor icon for each desktop id.
 

@@ -1,4 +1,4 @@
-# ShaniOS shell spike — findings (2026-10-27)
+# Shani OS shell spike — findings (2026-10-27)
 
 ## State at close
 
@@ -279,7 +279,7 @@ AT-SPI tree; the sidebar's tile reads "check box · Do Not Disturb · checked".
 
 ### First-boot setup (shani-setup)
 
-ShaniOS installs no account and a factory reset removes them all; on Plasma and
+Shani OS installs no account and a factory reset removes them all; on Plasma and
 GNOME their own wizards make the first one, and the niri desktop had none — it
 would have booted to a login screen nobody could use. The greeter niri now runs
 `qs -c shani-setup` while no regular account exists (no "done" flag to lose, so
@@ -591,9 +591,9 @@ to the tree; the previous "stuck at shot 38, niri+qs at ~150% CPU" was not a
 shell defect — it was this session's edits landing mid-run, one full reload
 each. Renders now always run on a quiet tree (all edits applied first).
 
-### 2026-11-03 (wallpaper set) — ShaniOS's own art replaces the Saturn walls
+### 2026-11-03 (wallpaper set) — Shani OS's own art replaces the Saturn walls
 
-**The shipped walls are now ShaniOS's own artwork** (assets/masters/*.png —
+**The shipped walls are now Shani OS's own artwork** (assets/masters/*.png —
 raven beneath a ringed planet, one composition in three palettes, supplied
 2026-11; upscaled 1672x941 -> 3840x2160 with Lanczos and re-encoded q88 by
 `assets/make-wallpapers.py`; masters kept in-repo so the JPEGs are derivable):

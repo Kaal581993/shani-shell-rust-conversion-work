@@ -1,13 +1,13 @@
 # AGENTS.md - shani-shell
 
-ShaniOS's niri desktop: one Quickshell (QML) shell with its own apps, settings,
+Shani OS's niri desktop: one Quickshell (QML) shell with its own apps, settings,
 phone, system pages and Chronoa surfaces. **No GTK** anywhere in it.
 
 ## Shared architecture (all repos)
 
 One implementation per capability, logic out of UI code, every UI and the
 assistant built on the same services: the plan is
-`docs/SHARED-ARCHITECTURE.md` (canonical for every ShaniOS repo), and this
+`docs/SHARED-ARCHITECTURE.md` (canonical for every Shani OS repo), and this
 repo's part is `docs/SHARED-PLAN.md`. Read both before changing a backend, a
 CLI, a device engine or a settings page, and do as much of this repo's part
 as your task allows.

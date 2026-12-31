@@ -5,7 +5,7 @@
 > including items that were later fixed or deduplicated) are in
 > [GAPS-RESEARCH.md](GAPS-RESEARCH.md).
 
-What the ShaniOS niri desktop does not do yet, or does without proof, surface
+What the Shani OS niri desktop does not do yet, or does without proof, surface
 by surface. An item leaves this file when it is built *and* a test runs it.
 Compared against GNOME Settings, KDE System Settings, Deepin's dde-control-center,
 UKUI's ukui-control-center and Cutefish's settings (the three re-read at source
@@ -293,7 +293,7 @@ Each needs real hardware or shani-testbed:
   flip-flop via gtk-reload.sh). Membership in Settings (kitty, rofi, waybar,
   btop, GTK) drove which templates were shipped and which app configs got
   the generated @import directive.
-- Pruned unused templates: ShaniOS niri ships **foot**, not kitty; shani's
+- Pruned unused templates: Shani OS niri ships **foot**, not kitty; shani's
   own bar, not waybar; no system monitor (btop). Only GTK remains relevant.
   Removed kitty/rofi/waybar/btop from the UI and from the shipped templates.
 - Wayle-inspired additions: matugen scheme options (scheme type, contrast level,

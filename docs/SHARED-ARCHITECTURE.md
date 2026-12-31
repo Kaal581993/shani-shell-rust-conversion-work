@@ -1,7 +1,7 @@
 # Shared architecture: one place for every piece of logic
 
 **Canonical copy.** This file (`shani-shell/docs/SHARED-ARCHITECTURE.md`) is the
-plan for every ShaniOS repository. Each repo has a short `docs/SHARED-PLAN.md`
+plan for every Shani OS repository. Each repo has a short `docs/SHARED-PLAN.md`
 with its own part and a pointer from its `AGENTS.md`. Change the plan here and
 only here; the per-repo files hold that repo's part, not copies of this one.
 
@@ -162,14 +162,14 @@ Each phase ends green and pushable on its own.
 | `shani-backup` (command + GTK) | `shani-backup` + `shani-backup-gtk` |
 | shell `bridge/` | `shani-shell` depends on the `chrono-services-*` it uses |
 | — | one `chrono-services` repo, a split PKGBUILD: `chrono-services-{phone,system,backup,...}` |
-| ShaniOS specifics scattered in each project | one ShaniOS extras package: the `shani-deploy`/`gen-efi` providers and the vendor config for chrono-services, `chronoa` and the shell |
+| Shani OS specifics scattered in each project | one Shani OS extras package: the `shani-deploy`/`gen-efi` providers and the vendor config for chrono-services, `chronoa` and the shell |
 
 GNOME, Plasma and COSMIC images add the `-gtk` UIs; niri does not.
 
 ## Names
 
 Distro-neutral names for what any distribution can use, `shani-` for what is
-ShaniOS's own (the backends' name is still open):
+Shani OS's own (the backends' name is still open):
 
 - **The shared backends repo: `chrono-services`** (decided 2026-12-03):
   packages `chrono-services-<domain>` (one `chrono-services` package while
@@ -182,7 +182,7 @@ ShaniOS's own (the backends' name is still open):
   unit or package aliases, no data-folder migration - every caller (all in
   our own repos) changes in the same step. The `dev.shani.*` identifiers do
   not change (below).
-- **ShaniOS extras** (`shani-*`): everything specific to ShaniOS, kept out of
+- **Shani OS extras** (`shani-*`): everything specific to Shani OS, kept out of
   the neutral projects (below).
 - **Identifiers stay `dev.shani.*`** (app IDs, D-Bus and Varlink names,
   GSettings-free config IDs): reverse-DNS IDs name the publisher, not the
@@ -190,7 +190,7 @@ ShaniOS's own (the backends' name is still open):
   distribution's own). Like `org.kde.*` and `org.gnome.*`, they stay the same on
   every distribution and through the Chrono rename, so no dock pin, default app
   or file association breaks. shani.dev is the projects' home (Chrono Shell,
-  Chronoa, the shared backends); shanios.com is ShaniOS's.
+  Chronoa, the shared backends); shanios.com is Shani OS's.
 
 ## Structure: one repo to maintain, many parts to run and package
 
@@ -231,13 +231,13 @@ the way systemd, PipeWire, NetworkManager and PackageKit are reused:
    defines a provider interface; the core ships neutral providers, and a
    distribution adds its own as a plugin (like PackageKit's backends or fwupd's
    plugins), upstream, not as a patch.
-3. **Distro specifics live in separate, distro-only packages.** For ShaniOS:
+3. **Distro specifics live in separate, distro-only packages.** For Shani OS:
    the providers for `shani-deploy` and `gen-efi` ship with `shani-deploy`
-   itself (ShaniOS-only - no other distribution will have these tools), and
+   itself (Shani OS-only - no other distribution will have these tools), and
    the vendor config for
    chrono-services, `chronoa` and the shell (names, branding, default apps, image
    paths) - the pattern of `fedora-release` or `ubuntu-settings`. The neutral
-   projects never name ShaniOS in code.
+   projects never name Shani OS in code.
 4. **Branding and paths are configuration** (vendor config files, build
    options), never code.
 5. **Stable, versioned interfaces.** The contracts are the public API:
@@ -250,7 +250,7 @@ the way systemd, PipeWire, NetworkManager and PackageKit are reused:
 8. **Releases packagers can trust:** tags, signed tarballs, a changelog, CI
    building on Arch, Debian and Fedora containers.
 9. **We use our own release:** `shani-pkgbuilds` builds from release tags with
-   no patches; a change ShaniOS needs goes upstream first.
+   no patches; a change Shani OS needs goes upstream first.
 
 ## Open decisions (the person's)
 
@@ -283,7 +283,7 @@ Add a line when you finish a piece (date, repo, what, commit).
   read-only Settings pages, and a `systemctl --user` switch with no GTK app
   (2ee10b3, fa245c4).
 - 2026-11-26 shani-shell: gaps 3 and 17-24 of the inventory closed. Every
-  ShaniOS-only tool call is a `shanios_*` function in its bridge (rule 1 and
+  Shani OS-only tool call is a `shanios_*` function in its bridge (rule 1 and
   the packaging split): `bootinfo.py` probes sbctl/EFI/MOK and parses
   pkexec `--verify-existing` SGR rows; `system_disks.py` parses btrfs
   `fi show`/`fi df`, the never-scrubbed state and the smartd schedule;

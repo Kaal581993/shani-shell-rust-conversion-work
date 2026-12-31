@@ -2,7 +2,7 @@
 
 Reviewed 2026-11-17 from the upstream sources below. These projects provide
 working implementations, device data and test methods—not certification of
-ShaniOS. We have not reproduced their physical-device tests in this session.
+Shani OS. We have not reproduced their physical-device tests in this session.
 See [FORM-FACTORS.md](FORM-FACTORS.md) for the feature backlog.
 
 ## What to reuse

@@ -12,9 +12,9 @@ for the control centres, their plugin/page directories — see
 **Ours** are the shell's apps (`shani app` lists them, `bin/shani`'s `APPS`):
 each a window (`Common/AppWindow`), opened in the suite by
 `dev/shell-parts/apps.sh` and photographed there. **Image** means another
-ShaniOS package (native or a Flatpak of the niri profile) covers it.
+Shani OS package (native or a Flatpak of the niri profile) covers it.
 
-| Need | GNOME | KDE | Deepin | Kylin | Cutefish | Cinnamon | macOS | Windows | Android | ShaniOS niri |
+| Need | GNOME | KDE | Deepin | Kylin | Cutefish | Cinnamon | macOS | Windows | Android | Shani OS niri |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Files | Files | Dolphin | File Manager | Peony | Files | Nemo | Finder | Explorer | Files | **Files** (ours) · Nautilus |
 | Text | Text Editor | Kate | Editor | — | Text Editor | Xed | TextEdit | Notepad | — | **Text Editor** |
