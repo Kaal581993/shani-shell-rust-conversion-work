@@ -71,8 +71,8 @@ ColumnLayout {
     property string faillockNote: ""
     property bool faillockNoteOk: false
     property bool faillockBusy: false
-    onActiveChanged: if (active) { SecurityInfo.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
-    Component.onCompleted: if (active) { SecurityInfo.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    onActiveChanged: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    Component.onCompleted: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
 
     readonly property var r: SecurityInfo.report || ({})
     readonly property var aa: r.apparmor || ({})
@@ -1004,6 +1004,44 @@ ColumnLayout {
             Item { Layout.fillWidth: true; visible: page.loginDefsNote === "" }
             Button { text: Tr.t("Reload"); enabled: !page.loginDefsBusy; onClicked: page.loadLoginDefs() }
             Button { text: Tr.t("Save login defaults"); kind: "primary"; enabled: !page.loginDefsBusy; busy: page.loginDefsBusy; onClicked: page.saveLoginDefs() }
+        }
+    }
+
+    SettingsSection {
+        Layout.fillWidth: true
+        title: Tr.t("AI agent security")
+        readonly property var ks: KaalShani.report || ({})
+        readonly property bool ksReady: !!ks.available
+        Text {
+            Layout.fillWidth: true
+            visible: !parent.ksReady
+            text: Tr.t("Optional agent skill, MCP, network and hardware privacy shield is not installed. The shell works normally without it.")
+            color: Theme.dim
+            wrapMode: Text.Wrap
+            font.family: Theme.font
+            font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: parent.ksReady
+            text: parent.ks.daemon_running
+                ? Tr.t("Agent security helper installed and daemon active.")
+                : Tr.t("Agent security helper installed. Background daemon is not running.")
+            color: parent.ks.daemon_running ? Theme.ok : Theme.dim
+            wrapMode: Text.Wrap
+            font.family: Theme.font
+            font.pixelSize: Theme.type("small")
+            textFormat: Text.PlainText
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.px(6)
+            visible: parent.ksReady
+            Button { text: Tr.t("Refresh"); onClicked: KaalShani.refresh() }
+            Button { text: Tr.t("Check shields"); enabled: !KaalShani.busy; onClicked: KaalShani.runAction(["shield", "all"]) }
+            Button { text: Tr.t("Scan agent skills"); enabled: !KaalShani.busy; busy: KaalShani.busy; onClicked: KaalShani.runAction(["scan-skills"]) }
+            Item { Layout.fillWidth: true }
         }
     }
 }

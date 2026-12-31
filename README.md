@@ -303,6 +303,21 @@ The Tour app shows every shortcut.
 
 </details>
 
+### Optional AI agent security (`KAAL-SHANI-Security`)
+
+Shani Shell includes an optional, zero-startup-cost bridge for
+[KAAL-SHANI-Security](https://github.com/Kaal581993/KAAL_SHANI_Security_Agent)
+(`GPL-2.0-or-later`), adding AI agent skill scanning, MCP runtime checks,
+download/archive scanning, and webcam/mic/Wi-Fi privacy snapshots. If
+`kaal-shani` is not installed, the shell runs normally with no errors or delay.
+
+```sh
+shani security status
+shani security scan-skills ~/.claude ~/.codex
+shani security netguard-scan ~/Downloads/example.tar.gz
+shani security shield all   # or: on / off
+```
+
 ## For developers
 
 ### Layout
