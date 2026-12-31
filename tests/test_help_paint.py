@@ -146,3 +146,11 @@ newPicture(100000, 0); newPicture(640, 480);
 console.log(JSON.stringify(asked));
 """
     assert js(code) == [[8000, 800], [640, 480]]
+
+
+def test_help_page_is_sized_in_points():
+    # Qt derives Markdown paragraph and list margins from the point size; with
+    # pixelSize every paragraph of the guide ran into the next.
+    src = (Path(__file__).resolve().parents[1] / "shani/Modules/Help/HelpWindow.qml").read_text()
+    page = src[src.index("id: page\n"):src.index("onLinkActivated")]
+    assert "MarkdownText" in page and "font.pointSize:" in page and "font.pixelSize:" not in page

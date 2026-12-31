@@ -185,7 +185,9 @@ AppWindow {
                     selectedTextColor: Theme.accentInk
                     selectionColor: Theme.accent
                     font.family: Theme.font
-                    font.pixelSize: Theme.type("body")
+                    // in points: Qt spaces Markdown paragraphs and lists by the
+                    // point size, and a pixel size leaves no gap between them
+                    font.pointSize: Theme.type("body") * 72 / (Screen.logicalPixelDensity * 25.4)
                     onLinkActivated: link => Help.follow(link)
                     Accessible.role: Accessible.Document
                     Accessible.name: Help.current ? Help.current.title : Tr.t("Help")

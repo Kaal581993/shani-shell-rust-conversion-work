@@ -36,7 +36,7 @@ waitfor "d['helpSlug'] == 'updates/channels'" 8 && result help-follows-a-relativ
 # a search handed over from the launcher; the words in any order
 ipc helpAsk "channels update"
 waitfor "d['helpResults'][:1] == ['updates/channels']" 6 && result help-asked-from-outside PASS || result help-asked-from-outside FAIL "$(qq "d['helpResults']")"
-ipc helpSearch zanzibar
+ipc helpAsk zanzibar
 waitfor "d['helpResults'] == ['security/keyring']" 6 && result help-search-finds-text PASS || result help-search-finds-text FAIL "$(qq "d['helpResults']")"
 sleep 0.5; shot help-page 0.3
 # no connection: a page read before still opens, said as the saved copy; one never read says why
