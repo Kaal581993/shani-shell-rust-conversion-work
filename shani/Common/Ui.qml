@@ -747,6 +747,8 @@ Singleton {
             navWindows.push(w);
     }
     property int launcherStaggered: 0        // launcher sections that came in on the cascade (the tests count them)
+    property int grown: 0                    // menus that grew out of their button, and the ones still moving (the tests)
+    property int growing: 0
     property real controlCenterDrag: 0       // how far a finger has the control centre pulled right (the tests read it)
     property int dockCellsBuilt: 0           // dock cells made so far: a focus change must not make them again
     property int navAuditWindows: 0          // how many showing windows the last navAuditAll looked into

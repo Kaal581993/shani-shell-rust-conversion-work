@@ -24,7 +24,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (visible) && !Osk.remote ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: visible && Settings.blurWanted ? menuRegion : null
-    Region { id: menuRegion; item: card; radius: Theme.radius }
+    // the blur keeps to the card as it grows (an item's region ignores its scale)
+    Region {
+        id: menuRegion
+        x: Math.round(card.x + grow.origin.x * (1 - grow.size)); y: Math.round(card.y)
+        width: Math.round(card.width * grow.size); height: Math.round(card.height * grow.size)
+        radius: Theme.radius
+    }
 
     property var target: null            // the window, captured when the menu opens
     // The window's own menus only: the shell's tools are in the launcher, the
@@ -164,6 +170,9 @@ PanelWindow {
 
     Glass {
         id: menuCard
+        // out of the card beside it
+        transform: Grow { id: sideGrow; shown: menuCard.visible; origin.x: 0; origin.y: Theme.px(40) }
+        opacity: sideGrow.shade
         strong: true
         solid: true             // it lies over the app's own window: nothing blurs what is behind it
         visible: win.openItems.length > 0
@@ -253,16 +262,32 @@ PanelWindow {
 
     Glass {
         id: card
+        // out of the title that was clicked
+        transform: Grow { id: grow; shown: win.visible; origin.x: Theme.px(24); origin.y: 0 }
+        opacity: grow.shade
         strong: true
         x: Math.max(10, Ui.windowMenuX)
         y: Theme.barHeight + 14
         width: Theme.px(280)
-        height: col.implicitHeight + 16
+        // never past the screen: a long menu scrolls, and follows the keyboard
+        height: Math.min(col.implicitHeight + Theme.px(16), parent.height - y - Theme.px(10))
         MouseArea { anchors.fill: parent }
-        ColumnLayout {
-            id: col
+        Flickable {
+            id: menuFlick
             anchors.fill: parent
             anchors.margins: Theme.px(8)
+            clip: true
+            contentHeight: col.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            function follow(row) {
+                const top = row.mapToItem(contentItem, 0, 0).y;
+                if (top < contentY) contentY = Math.max(0, top - Theme.px(8));
+                else if (top + row.height > contentY + height) contentY = Math.min(contentHeight - height, top + row.height - height + Theme.px(8));
+            }
+        ColumnLayout {
+            id: col
+            width: parent.width
             spacing: 2
             Text {
                 Layout.fillWidth: true
@@ -342,6 +367,8 @@ PanelWindow {
                     required property int index
                     Layout.fillWidth: true
                     spacing: 0
+                    readonly property bool current: win.sel === index
+                    onCurrentChanged: if (current) menuFlick.follow(entryRow)
                     Rectangle {
                         visible: !!entryRow.modelData.sep
                         Layout.fillWidth: true
@@ -356,11 +383,12 @@ PanelWindow {
                         Layout.fillWidth: true
                         icon: entryRow.modelData.icon
                         title: entryRow.modelData.label
-                        selected: win.sel === entryRow.index
+                        selected: entryRow.current
                         onClicked: win.run(entryRow.modelData.id)
                     }
                 }
             }
+        }
         }
     }
 }

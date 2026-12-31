@@ -35,8 +35,10 @@ PanelWindow {
     // surface and its rounded ends were cut off square. Input stays the dock's
     // own (mask: zone), so the transparent rest takes no clicks.
     implicitWidth: screen ? screen.width : 1920
-    // room for a zoomed icon and its label (147 at 48 px: peak 79 + 68), and the menu above it while open
-    implicitHeight: peak + 68 + (menuFor >= 0 ? Math.max(230, menuHeight + 40) : 0)
+    // room for a zoomed icon and its label (147 at 48 px: peak 79 + 68), and always for a menu
+    // above it: a window resized as the menu opened showed the dock in the wrong place for a moment
+    implicitHeight: Math.min(peak + 68 + menuTallest + 40, screen ? screen.height : 1080)
+    readonly property real menuTallest: Theme.px(420)
     color: "transparent"
     readonly property string mode: Settings.data.dockVisibility
     // always and smart keep their space (windows never tile under the dock); hide gives the windows the whole height
@@ -94,7 +96,6 @@ PanelWindow {
     property int menuFor: -1            // the cell whose right-click menu is open
     property string menuAppId: ""       // the app the open menu belongs to (survives reorder)
     property Item menuAnchor: null      // tile focus to restore when the menu closes
-    property real menuHeight: 0         // the open menu's, which grows with an app's windows and actions
     property bool speedDialOpen: false  // the Speed Dial rows in the open app menu
     // An app's menu is about that app: the shell's tools are in the launcher,
     // the app grid and the sidebar's tiles, not in every app's right-click menu.
@@ -342,8 +343,11 @@ PanelWindow {
         height: win.base * 1.42
         radius: height * 0.32
         anchors.horizontalCenter: parent.horizontalCenter
-        y: win.shown ? parent.height - height - 10 : parent.height + 4
-        Behavior on y { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        // only the going away is animated: with `y` itself animated, the dock leapt
+        // up and slid down again each time its window grew to fit a menu
+        property real away: win.shown ? 0 : height + 14
+        Behavior on away { NumberAnimation { duration: Theme.durMedium; easing.type: Easing.OutCubic } }
+        y: parent.height - height - 10 + away
         Behavior on width { NumberAnimation { duration: Theme.durMicro; easing.type: Easing.OutCubic } }
         // the gaps between tiles and the base's ends: the wheel moves along the apps there too
         WheelHandler {
@@ -770,13 +774,13 @@ PanelWindow {
                 // the right-click menu: what can be done with this app
                 Glass {
                     id: menuBox
+                    transform: Grow { id: menuGrow; shown: menuBox.visible; origin.x: menuBox.width / 2; origin.y: menuBox.height }
+                    opacity: menuGrow.shade
                     visible: win.menuFor === cell.index
-                    onHeightChanged: if (visible) win.menuHeight = height
-                    onVisibleChanged: if (visible) win.menuHeight = height
                     strong: true
                     radius: Theme.px(12)
                     width: Theme.px(190)
-                    height: Math.min(menuCol.implicitHeight + 12, Theme.px(420))
+                    height: Math.min(menuCol.implicitHeight + 12, win.menuTallest)
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.top
                     anchors.bottomMargin: Theme.px(16)

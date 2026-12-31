@@ -112,8 +112,9 @@ def test_dock_context_menu_lists_and_opens_speed_dial_places():
 def test_dock_menu_keeps_its_height_focus_and_accessibility():
     dock = read(DOCK)
     # a taller expanded menu still fits the dock's intellihide region
-    assert "Math.max(230, menuHeight + 40)" in dock
-    assert "onHeightChanged: if (visible) win.menuHeight = height" in dock
+    # room for the tallest menu at all times: resizing as one opened made the dock jump
+    assert "peak + 68 + menuTallest + 40" in dock
+    assert "Math.min(menuCol.implicitHeight + 12, win.menuTallest)" in dock
     assert "Accessible.role: Accessible.MenuItem" in dock
     assert "Accessible.name: modelData.label" in dock
     assert "KeyFocus { radius: Theme.px(8);" in dock

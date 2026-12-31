@@ -1956,6 +1956,8 @@ AppWindow {
     // ---- the right-click menu -------------------------------------------------
     Glass {
         id: menuBox
+        transform: Grow { id: menuGrow; shown: menuBox.visible; origin.x: win.menuX - menuBox.x; origin.y: win.menuY - menuBox.y }
+        opacity: menuGrow.shade
         parent: win.contentItem
         visible: win.menuEntry !== null
         z: 20

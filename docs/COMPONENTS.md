@@ -226,6 +226,8 @@ Every file in `shani/Common/` (the docs-list contract in
 - **Advanced.qml / AppPicker.qml / Picks.qml** — advanced-options panel, app
   chooser, and a small pick-list.
 - **Fade.qml** — opacity cross-fade wrapper.
+- `Grow.qml`: the transform of a menu or popup; it grows out of the point that opened it (`shown`, `origin`; `opacity: grow.shade`).
+- `Springy.qml`: the one spring: `settle` in seconds, `bounce` 0 to 1.
 - **FileIcon.qml** — the file-type glyph (pairs with `FileIcons.js`).
 - **GamepadVisual.qml** — controller button glyphs.
 - **HighlightText.qml** — search-match highlighting for text.

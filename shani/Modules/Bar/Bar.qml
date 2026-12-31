@@ -1063,13 +1063,20 @@ Variants {
             anchor.gravity: Edges.Bottom
             implicitWidth: Theme.px(250)
             implicitHeight: Math.min(appMenuCol.implicitHeight + 12, (bar.screen ? bar.screen.height : 800) - Theme.px(96))
-            color: Theme.glassStrong
+            color: "transparent"
             readonly property var items: bar.inlineFlatten(bar.inlineMenu === bar.overflowMenuIndex
                 ? bar.overflowMenus
                 : (AppMenu.menus[bar.inlineMenu] ? AppMenu.menus[bar.inlineMenu].items : []), 0)
             MouseArea { anchors.fill: parent; onClicked: bar.inlineMenu = -1 }   // click outside the items closes
             KeyFocus { name: Tr.t("Close menu"); onActivated: bar.inlineMenu = -1 }
             // a long app menu scrolls inside its popup instead of off-screen
+            Rectangle {
+                id: appMenuCard
+                anchors.fill: parent
+                radius: Theme.radius
+                color: Theme.glassStrong
+                transform: Grow { id: appMenuCardGrow; shown: appMenuPopup.visible; origin.x: Theme.px(24); origin.y: 0 }
+                opacity: appMenuCardGrow.shade
             Flickable {
                 anchors.fill: parent
                 anchors.margins: Theme.px(6)
@@ -1141,6 +1148,7 @@ Variants {
                         }
                     }
                 }
+            }
             }
             }
         }
@@ -1219,8 +1227,15 @@ Variants {
             anchor.gravity: Edges.Bottom
             implicitWidth: Theme.px(230)
             implicitHeight: Math.min(trayDrawerCol.implicitHeight + Theme.px(12), (bar.screen ? bar.screen.height : 800) - Theme.px(96))
-            color: Theme.glassStrong
+            color: "transparent"
             KeyFocus { name: Tr.t("Close tray icons"); onActivated: bar.trayOpen = false }
+            Rectangle {
+                id: trayCard
+                anchors.fill: parent
+                radius: Theme.radius
+                color: Theme.glassStrong
+                transform: Grow { id: trayCardGrow; shown: trayDrawer.visible; origin.x: trayCard.width / 2; origin.y: 0 }
+                opacity: trayCardGrow.shade
             Flickable {
                 anchors.fill: parent
                 anchors.margins: Theme.px(6)
@@ -1265,6 +1280,7 @@ Variants {
                         }
                     }
                 }
+            }
             }
             }
         }

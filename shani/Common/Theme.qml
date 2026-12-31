@@ -291,6 +291,17 @@ Singleton {
     // together (a long list must not take long to arrive)
     function stagger(i) { return mot(Math.min(Math.max(0, i), 8) * 20); }
     function mot(ms) { return Settings.lessMotion ? 0 : Math.round(ms * pace); }
+    // A spring's two numbers for the engine, from `settle` (seconds) and `bounce`
+    // (0..1). The engine steps a spring every 16 ms and that alone damps it (a
+    // bounce of 0.2 came out as none), so they are solved for that step.
+    // Common/Springy is the one that uses this.
+    function spring(settle, bounce) {
+        if (Settings.lessMotion) return { spring: 62.5, damping: 1 };      // there in one step
+        const ratio = Math.max(0.2, Math.min(1, 1 - bounce));
+        const w = 2 * Math.PI * 0.016 / (Math.max(0.05, settle) * pace);
+        const z = Math.exp(-ratio * w);
+        return { spring: (1 + z * z - 2 * z * Math.cos(w * Math.sqrt(1 - ratio * ratio))) / 0.016, damping: 1 - z * z };
+    }
     // A fade (opacity only): with reduce motion it stays, short (at most 140 ms)
     // - nothing moves, but nothing pops either (Apple's and GNOME's reading of
     // "reduce motion"); a software-rendered session still gets none.

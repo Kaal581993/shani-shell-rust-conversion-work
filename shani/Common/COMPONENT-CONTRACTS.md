@@ -117,6 +117,11 @@ CalendarPanel (month grid, week strip).
 - `Accents.js` — `derive()` and named `PRESETS`; `Theme.accent` is the single
   resolved colour. Contrast is measured, not guessed.
 
+- `Springy.qml` — the one spring: `settle` (seconds) and `bounce` (0 none; about
+  0.2 for what a finger lets go of). Never a raw `SpringAnimation`.
+- `Grow.qml` — the transform of every menu and popup: it grows out of the point
+  that opened it (`shown`, `origin`, and `opacity: grow.shade` on the card).
+
 ## Service-level single sources
 
 - `Services/Files.qml`: `routeForPath(path)` / `openEntry(path)` decide which

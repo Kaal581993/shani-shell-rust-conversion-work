@@ -93,6 +93,7 @@ Glass {
             return;
         contextMenu.x = Math.max(0, Math.min(px, root.width - contextMenu.width));
         contextMenu.y = Math.max(0, Math.min(py, root.height - contextMenu.height));
+        menuGrow.origin = Qt.vector3d(px - contextMenu.x, py - contextMenu.y, 0);
         contextMenu.visible = true;
     }
 
@@ -109,12 +110,11 @@ Glass {
             root.done();
     }
     HoverHandler { id: hover }
-    // a soft spring home: a touch past, then rest (Sinty's "snappy", as a curve)
-    NumberAnimation {
+    // let go, it springs home: a touch past, then rest
+    Springy {
         id: springBack
         target: slide; property: "x"; to: 0
-        duration: Theme.durLarge
-        easing.type: Easing.OutBack; easing.overshoot: 0.9
+        bounce: 0.2
         onStarted: Notifs.swipeReturns++
     }
     DragHandler {
@@ -520,6 +520,8 @@ Glass {
     // long press / right click: the same small menu the desktop uses elsewhere
     Glass {
         id: contextMenu
+        transform: Grow { id: menuGrow; shown: contextMenu.visible }
+        opacity: menuGrow.shade
         visible: false
         strong: true
         z: 20

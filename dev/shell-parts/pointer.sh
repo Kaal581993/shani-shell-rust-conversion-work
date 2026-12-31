@@ -17,7 +17,7 @@ at() {
     set -- "$1" $c
     case "$1" in
         bar)  echo "$(( $2 + 10 )) $3" ;;
-        dock) echo "$2 $(( $3 + sh_ - 122 ))" ;;
+        dock) echo "$2 $(( $3 + sh_ - 582 ))" ;;      # its window: 122, and 460 for the tallest menu (Dock.qml)
         rail) echo "$2 $(( $3 + 56 ))" ;;
     esac
 }

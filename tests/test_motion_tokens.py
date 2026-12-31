@@ -66,3 +66,18 @@ def test_fades_go_through_theme_fade():
             if "Theme.fade" not in m.group(1):
                 bad.append("%s: %s" % (rel(p), m.group(1)))
     assert bad == [], "a fade stays (short) with reduce motion: Theme.fade(...): %s" % bad
+
+
+def test_springs_are_the_shared_one():
+    raw = [rel(p) for p in QML if p.name not in ("Springy.qml", "Grow.qml") and "SpringAnimation {" in p.read_text()]
+    assert raw == [], "use Common/Springy (settle, bounce): %s" % raw
+
+
+def test_menus_grow_out_of_what_opened_them():
+    for f, card in (("Modules/WindowMenu/WindowMenu.qml", "card"), ("Modules/WindowMenu/WindowMenu.qml", "menuCard"),
+                    ("Modules/Dock/Dock.qml", "menuBox"), ("Modules/Background/Wallpaper.qml", "deskMenu"),
+                    ("Modules/Files/FilesPanel.qml", "menuBox"), ("Modules/Notifications/NotificationCard.qml", "contextMenu"),
+                    ("Modules/Bar/Bar.qml", "appMenuCard"), ("Modules/Bar/Bar.qml", "trayCard")):
+        t = (ROOT / "shani" / f).read_text()
+        head = t[t.index("id: %s\n" % card):][:700]
+        assert "transform: Grow {" in head and re.search(r"opacity: \w+\.shade", head), "%s in %s" % (card, f)

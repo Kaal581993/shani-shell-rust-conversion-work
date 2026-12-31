@@ -161,12 +161,7 @@ PanelWindow {
         property real dragX: 0
         transform: Translate { x: slide.dragX }
         onDragXChanged: Ui.controlCenterDrag = dragX
-        NumberAnimation {
-            id: dragHome
-            target: slide; property: "dragX"; to: 0
-            duration: Theme.durLarge
-            easing.type: Easing.OutBack; easing.overshoot: 0.9
-        }
+        Springy { id: dragHome; target: slide; property: "dragX"; to: 0; bounce: 0.2 }
         Behavior on x {
             NumberAnimation {
                 duration: Ui.controlCenter ? Theme.animEnter : Theme.animExit

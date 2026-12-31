@@ -94,8 +94,8 @@ PanelWindow {
         color: Theme.text
         opacity: finger.pressed ? 1 : home.over ? 0.25 : 0.7
         // let go, it springs back from where the finger left it
-        Behavior on x { enabled: !finger.pressed && !Settings.lessMotion; SpringAnimation { spring: 5; damping: 0.45; epsilon: 0.5 } }
-        Behavior on y { enabled: !finger.pressed && !Settings.lessMotion; SpringAnimation { spring: 5; damping: 0.45; epsilon: 0.5 } }
+        Behavior on x { enabled: !finger.pressed; Springy { bounce: 0.2 } }
+        Behavior on y { enabled: !finger.pressed; Springy { bounce: 0.2 } }
         Behavior on opacity { NumberAnimation { duration: Theme.fade(Theme.durMicro); easing.type: Easing.OutCubic } }
     }
     // held another way with auto-rotate off: turn the screen to match (a few seconds)

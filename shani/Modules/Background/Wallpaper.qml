@@ -59,9 +59,7 @@ Variants {
                 if (!Ui.desktopMenu || scr.modelData.name !== (Niri.focusedOutput || Quickshell.screens[0].name))
                     return;
                 Ui.desktopMenu = false;
-                deskMenu.x = (deskMenu.parent.width - deskMenu.width) / 2;
-                deskMenu.y = (deskMenu.parent.height - deskMenu.height) / 3;
-                deskMenu.visible = true;
+                deskMenu.openAt((deskMenu.parent.width - deskMenu.width) / 2, (deskMenu.parent.height - deskMenu.height) / 3);
             }
         }
 
@@ -89,9 +87,7 @@ Variants {
             onPressed: Hold.press(held)
             onPressAndHold: {
                 Hold.hold(held);
-                deskMenu.x = Math.min(mouseX, width - deskMenu.width - 8);
-                deskMenu.y = Math.min(mouseY, height - deskMenu.height - 8);
-                deskMenu.visible = true;
+                deskMenu.openAt(mouseX, mouseY);
             }
             onClicked: e => {
                 if (Hold.swallowed(held)) return;      // the click that ends a long press
@@ -99,14 +95,21 @@ Variants {
                     deskMenu.visible = false;
                     return;
                 }
-                deskMenu.x = Math.min(e.x, width - deskMenu.width - 8);
-                deskMenu.y = Math.min(e.y, height - deskMenu.height - 8);
-                deskMenu.visible = true;
+                deskMenu.openAt(e.x, e.y);
             }
         }
         Glass {
             id: deskMenu
             visible: false
+            transform: Grow { id: deskGrow; shown: deskMenu.visible }
+            opacity: deskGrow.shade
+            // kept on the screen, and growing out of the point that was clicked
+            function openAt(px, py) {
+                x = Math.min(px, parent.width - width - 8);
+                y = Math.min(py, parent.height - height - 8);
+                deskGrow.origin = Qt.vector3d(px - x, py - y, 0);
+                visible = true;
+            }
             focus: visible
             onVisibleChanged: if (visible) Ui.focusFirst(deskMenu)
             Keys.onEscapePressed: deskMenu.visible = false
