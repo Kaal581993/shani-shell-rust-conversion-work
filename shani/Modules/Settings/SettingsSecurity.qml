@@ -71,8 +71,8 @@ ColumnLayout {
     property string faillockNote: ""
     property bool faillockNoteOk: false
     property bool faillockBusy: false
-    onActiveChanged: if (active) { SecurityInfo.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
-    Component.onCompleted: if (active) { SecurityInfo.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    onActiveChanged: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
+    Component.onCompleted: if (active) { SecurityInfo.refresh(); KaalShani.refresh(); syncPw(); page.loadHosts(); page.loadSudoers(); page.loadFaillock(); page.loadLoginDefs(); page.loadAuditProfile(); page.loadAudit(); page.loadAuditLog(); }
 
     readonly property var r: SecurityInfo.report || ({})
     readonly property var aa: r.apparmor || ({})
@@ -977,6 +977,7 @@ ColumnLayout {
     }
 
     SettingsSection {
+        objectName: "login-defaults"
         Layout.fillWidth: true
         title: Tr.t("Login defaults")
         Text { Layout.fillWidth: true; text: Tr.t("Managed keys in /etc/login.defs. Only the listed keys are changed."); color: Theme.dim; wrapMode: Text.Wrap; font.family: Theme.font; font.pixelSize: Theme.type("small"); textFormat: Text.PlainText }
@@ -1004,6 +1005,53 @@ ColumnLayout {
             Item { Layout.fillWidth: true; visible: page.loginDefsNote === "" }
             Button { text: Tr.t("Reload"); enabled: !page.loginDefsBusy; onClicked: page.loadLoginDefs() }
             Button { text: Tr.t("Save login defaults"); kind: "primary"; enabled: !page.loginDefsBusy; busy: page.loginDefsBusy; onClicked: page.saveLoginDefs() }
+        }
+    }
+
+    // the optional KAAL-SHANI-Security helper (bridge/kaal_shani.py): shown only
+    // when it is installed - the page does not advertise a tool ShaniOS does
+    // not ship. Card moves its children into its own layout, so they name the
+    // section by id, never by parent.
+    SettingsSection {
+        id: agentSec
+        objectName: "agent-security"
+        Layout.fillWidth: true
+        title: Tr.t("AI agent security")
+        hint: Tr.t("Checks AI agent skills and settings for hidden instructions and secrets, and which cameras and microphones are in use. Shown because the optional agent security helper is installed.")
+        readonly property var ks: KaalShani.report || ({})
+        visible: !!ks.available
+        // what the last scan or check found, in words
+        readonly property var last: KaalShani.lastAction || ({})
+        readonly property var res: last.result && typeof last.result === "object" ? last.result : ({})
+        readonly property int findings: Array.isArray(res.findings) ? res.findings.length : 0
+        readonly property string outcome: {
+            if (!KaalShani.lastKind || KaalShani.busy) return "";
+            if (last.ok === false) return (last.error || last.gap || "").split("\n")[0] || Tr.t("The helper could not finish");
+            if (KaalShani.lastKind === "scan-skills") {
+                if (last.note && !last.targets) return Tr.t("No AI agent folders to scan");
+                return Tr.p(findings, "%1 finding", "%1 findings") + " · " + Tr.p(res.files_scanned || 0, "%1 file scanned", "%1 files scanned");
+            }
+            return Tr.p(res.video_nodes || 0, "%1 camera", "%1 cameras") + " · " + Tr.p(res.mic_capture_nodes || 0, "%1 microphone capturing", "%1 microphones capturing") + " · " + Tr.p(findings, "%1 finding", "%1 findings");
+        }
+        ListRow {
+            Layout.fillWidth: true
+            interactive: false
+            icon: "security-high"
+            title: agentSec.ks.daemon_running ? Tr.t("Helper installed, daemon active") : Tr.t("Helper installed, daemon not running")
+            subtitle: agentSec.ks.binary || ""
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.px(6)
+            Button { text: Tr.t("Scan agent skills"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "scan-skills"; onClicked: KaalShani.runAction(["scan-skills"]) }
+            Button { text: Tr.t("Check cameras and microphones"); enabled: !KaalShani.busy; busy: KaalShani.busy && KaalShani.lastKind === "shield"; onClicked: KaalShani.runAction(["shield", "all"]) }
+            Item { Layout.fillWidth: true }
+        }
+        InfoBanner {
+            Layout.fillWidth: true
+            visible: agentSec.outcome !== ""
+            tone: agentSec.last.ok === false ? "error" : agentSec.last.alerts || agentSec.findings > 0 ? "warn" : "ok"
+            text: agentSec.outcome
         }
     }
 }
